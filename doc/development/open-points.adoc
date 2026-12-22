@@ -24,7 +24,8 @@ them (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1). E
 that needs the owner's approval.
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
-* *Every push to `main` deploys snapshots* of the two Java modules. No release exists and no tag.
+* *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
+that changes documentation only skips the build and the deployment. No release exists and no tag.
 * *The pages are a conversion* of the planning set written in Audit Notary's orchestrator ledger, not a rewrite, and
 no architecture decision record exists. The decisions are in xref:../concepts/decisions.adoc[Decisions].
 
@@ -42,8 +43,9 @@ section 7).
 . The package `describe` and `workflow-api` (step U1); the base and the viewer can start against the recorded
 example before the core is complete (steps U2, U3).
 
-Two approvals block the steps after that and are the owner's: the new dependency edges of the clients
-(xref:rollout.adoc[Rollout], section 4, last bullet), and the build tools of `ui/`.
+Two approvals are the owner's. The build tools of `ui/` are needed before the first line of U2 and U3 can be built
+or tested, so that approval comes before those steps, not after them. The new dependency edges of the clients
+(xref:rollout.adoc[Rollout], section 4, last bullet) block the steps in which a client moves onto the core.
 
 == 3. Open decisions
 
@@ -56,9 +58,9 @@ Two approvals block the steps after that and are the owner's: the new dependency
 the shortcut registry, publishing, further controls. Each has a proposal
 |xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7
 
-|U1, U3 to U8
-|the workflow UI: one package or two, routes as data, a block's summary, fixed parts, icons, the viewer for a
-running pm plan, which host moves first. Each has a proposal. Open beside the decided U2: whether pm implements
+|U1, U3, U4, U6 to U8
+|the workflow UI: one package or two, routes as data, a block's summary, icons, the viewer for a running pm plan,
+which host moves first. Each has a proposal. U2 and U5 are decided. Open beside U2: whether pm implements
 the Jakarta REST interface or serves the same shapes by its own means
 |xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7
 
@@ -88,10 +90,8 @@ resumed finalize pins after a conflict in a numbered collection
 |xref:../clients/documents-types.adoc[Types of the Document Clients], section 11
 
 |Not decided, not designed
-|the initial review variant of each document type, the approval of the dependency edges, the module setting for
-stage verification, the fourth agent scope, the result guard on a call's routes, an open review task at a finalize
-without its verdict, review records of an earlier version of a MANY type, saving a MANY type while its finalize is
-incomplete
+|the points of the document clients and of Audit Notary's rollout that have no number. The list is kept in one
+place, the page named beside this row
 |xref:../concepts/decisions.adoc[Decisions], section _Left open_
 |===
 
