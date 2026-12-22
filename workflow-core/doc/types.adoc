@@ -478,7 +478,8 @@ the browser.
 == 9. Decisions
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-T1, T2, T6 and T7 as proposed. T3 to T5 are settled while pm-workflow moves onto the core.
+T1, T2, T6 and T7 as proposed. T3 to T5 are open and are stated in
+xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.4.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -493,21 +494,6 @@ T1, T2, T6 and T7 as proposed. T3 to T5 are settled while pm-workflow moves onto
 |A duplicate id in a dialect: a finding from `build()`, or an exception
 |a finding (B6), although it is a defect of the client's code and not of a unit
 |decided (85)
-
-|T3
-|The shape of `StepKind`
-|settled while pm moves onto the core (P1)
-|open
-
-|T4
-|A guarded route on a call
-|settled while pm moves onto the core (P1); it needs a field on `Route` or a clause the core reads
-|open
-
-|T5
-|One opaque client value on `Frame`
-|only if pm's adapter shows that data kept beside the frames is awkward (P3)
-|open
 
 |T6
 |Namespacing of ids, so that two clients' parts cannot clash in a composed dialect

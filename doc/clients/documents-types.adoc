@@ -556,7 +556,8 @@ type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reas
 == 11. Decisions
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-D2 to D7 as proposed, each after its claim was read again in the library at `782a800`. D1 is decided by the owner. D8 waits for library PLAN-11.
+D2 to D7 as proposed, each after its claim was read again in the library at `782a800`. D1 is decided by the owner. D8 to D10 are open and are stated in
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.5.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -596,20 +597,5 @@ D2 to D7 as proposed, each after its claim was read again in the library at `782
 |The profile check as "build and compare"
 |as proposed; the cost is that a finding can only say "is not a unit of the profile", with the first differing line
 |decided (75)
-
-|D8
-|The name of the reserved directory (`gdr/`)
-|set with library PLAN-11 (xref:documents-design.adoc[Design of the Document Clients], section 7); `InstancePaths` is the only type that changes
-|open until library PLAN-11
-
-|D9
-|When the editors list is emptied: by `DocFinalize`, in the commit that is finalized, or by the first save of the next version
-|not decided. Emptying it at the finalize leaves the status of a finalized version without its editors (the content commits still name them); emptying it at the next save needs the save to know that a version was finalized since
-|open
-
-|D10
-|Which commit a resumed finalize pins after a conflict in a numbered collection (xref:documents-design.adoc[Design of the Document Clients], section 5), when another entry has moved the shared branch in between
-|not decided. Pinning the act's own commit conflicts again; pinning the moved tip would finalize the other entry's unapproved save with it. Needs the pin rule of `StoreWriter.finalizeVersion` read against this case
-|open
 
 |===

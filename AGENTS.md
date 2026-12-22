@@ -13,7 +13,8 @@ dialect, and the engine knows no client.
 [`doc/README.adoc`](doc/README.adoc): concepts and decisions in `doc/concepts/`, requirements in `doc/requirements/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's design in `<module>/doc/`. Read the
 decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and where to continue is
-`doc/development/open-points.adoc`: read it first, and keep it current when a point is decided or a new one appears.
+`doc/development/open-points.adoc`: read it first. Every open decision is stated there and nowhere else: a new open point is added there, and a decided
+one moves from there to the decisions of the page it belongs to.
 
 | Module | Purpose | Depends on |
 |---|---|---|

@@ -192,32 +192,20 @@ Decided on 2026-12-22. The pages cite a decision by its number.
 
 == Left open
 
+Every open decision and every point that is not designed yet is stated in one place:
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3. This section keeps what is not a
+question.
+
 * *Shown only by building:* P1 to P4 of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11. No reading of the code can show them; pm's move onto the core
 does, and each has its way out there.
-* *Not decided:*
-** the initial review variant of each document type, which xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2 proposes;
-** when the editors list is emptied, and which commit a resumed finalize pins after a conflict in a numbered
-collection (D9, D10; xref:../clients/documents-types.adoc[Types of the Document Clients], section 11);
-** the name of the reserved instance directory, set together with library PLAN-11 (xref:../clients/documents-design.adoc[Design of the Document Clients], section 7; working name `gdr/`);
-** the owner's approval of the new dependency edges, `workflow-core` in git-forms included. Q13 does not cover it
-(xref:../development/rollout.adoc[Rollout], section 4, xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4).
 * *The user interface* (owner, 2026-12-22): a shared viewer and editor for workflows, and under them the technical
 base of the user interface as a module of its own, built to move out later. The REST API between them and a server
-is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). Open there: B1 to B7 (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7),
-U1 to U8 (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7), and how the packages are published (xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4). Not decided with it: a freely edited unit in Audit
-Notary, which turns the document profile from an exact shape into a minimum rule set (Q5; xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5).
-* *Not designed:*
-** the shape of the module setting for stage verification (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2);
-** the name of the fourth agent scope and the wording of AUN-MCP-4 with it (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
-** where the result guard on a call's routes lives (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1, P1);
-** what happens to an open review task when the document is finalized without its verdict (xref:../clients/documents-design.adoc[Design of the Document Clients], section 6);
-** how the review records of an earlier version of a MANY type are told from those of the current one (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5,
-xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
-** whether a MANY type may be saved, and so reopened, while its finalize is incomplete (xref:../clients/documents-design.adoc[Design of the Document Clients], section 4).
+is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). What is open there is in
+xref:../development/open-points.adoc[Open Points and Where to Continue], sections 3.1 to 3.3.
 * *Raised by the research and the technical design:* R1 to R3, R6 and R7 (xref:research-other-engines.adoc[Other Workflow Engines], section 6) and T1, T2, T6 and T7 (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9)
 are decided by the orchestrator under the handle-open rule. R4 is decided by the owner (a second unit id, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R9 is declined by the owner (the setup decides, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R10 is decided by the owner (unchanged, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R11 is decided by the owner (no step-up on a verdict, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R8 is decided by the owner (no exempt field, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). R5 is decided by the owner (a start-up check that reports, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R12 is decided by the owner (a known limit, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). No candidate is open for the owner. Settled while pm
 moves onto the core: T3 to T5. In the technical design for documents (xref:../clients/documents-types.adoc[Types of the Document Clients], section 11), D2 to D7 are
-decided by the orchestrator; D1 is decided by the owner (the parameter `task`), and D8 waits for library PLAN-11.
+decided by the orchestrator; D1 is decided by the owner (the parameter `task`), and D8 to D10 are open.
 * *Not verified at a remote tip:* the line references into `plan-marshall-documentation` and `plan-marshall-mcp` were
 read at the local checkouts (`0914074`, `87d378c`).
 
