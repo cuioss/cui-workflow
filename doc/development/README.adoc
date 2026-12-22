@@ -38,8 +38,6 @@ build: wiring them in needs build tools that are dependencies of their own
 
 == Not Done Yet
 
-* *SonarCloud* is switched off in `.github/project.yml` until the project `cuioss_cui-workflow` exists with the main
-  branch `main`. The comment there states the steps.
 * *plan-marshall* is not set up in this repository. The skill `/land-spec` needs it.
 * *The order of the work* is in xref:rollout.adoc[Rollout], section 4, and
   xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.

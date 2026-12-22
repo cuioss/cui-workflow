@@ -19,13 +19,9 @@ maven-build:
   maven-profiles-release: 'release,javadoc'
   npm-cache: false
 
-# Switched off until the SonarCloud project cuioss_cui-workflow exists in the organization cuioss-github with the main
-# branch renamed from master to main: the first analysis creates a missing project itself, with the wrong main
-# branch (README of cui-java-module-template, "After creating the repository"). Switch it on in a pull request of
-# its own afterwards.
 sonar:
   project-key: cuioss_cui-workflow
-  enabled: false
+  enabled: true
   skip-on-dependabot: true
 
 # No Maven site / GitHub Pages: the default of deploy-at-release is true, so it is switched off explicitly.
