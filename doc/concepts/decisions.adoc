@@ -1,0 +1,257 @@
+= Decisions and Open Points
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:source-highlighter: highlight.js
+
+xref:../README.adoc[cui-workflow documentation] » Concepts
+
+The decisions this repository rests on, who took each, and what is left open. Written 2026-12-22 as the result of
+the investigation into one workflow engine for pm-workflow, git-document-repository and Audit Notary. Every statement
+about another repository was checked against its source at the commits
+xref:current-state.adoc[Current State of the Engine] names.
+
+== The decision
+
+....
+ Workflows run on ONE workflow core, built from pm-workflow's code.
+ Three clients use it: pm-workflow, git-document-repository (git-forms) and Audit Notary.
+ The core runs generic state machines. Document types use them in a constrained way, the document profile:
+ draft → in-review → released, where in-review calls the shipped unit document.review with a written-out argument.
+....
+
+[cols="1,1",options="header"]
+|===
+|Decided |By
+
+|A workflow has two halves, a *definition* (structure) and an *instance* (state), both persisted in Git
+|owner
+
+|Review is a workflow with variants (one person, four eyes, six eyes; required by process or asked for), for every document type
+|owner
+
+|A *task for someone* is built and persisted
+|owner
+
+|One core holding the format, parser, validation, runtime and diagram, extracted from pm-workflow
+|owner
+
+|git-document-repository builds on the core as well: no second workflow format
+|owner
+
+|The library's current format and decisions are input, not a constraint
+|owner
+
+|The constrained document workflow survives only as a profile on the generic core
+|owner
+
+|A reviewer who saves becomes an editor of the version and can no longer approve it. No way out is built: the variant is the rule, and changing it holds at once for the documents in review (xref:../clients/documents-design.adoc[Design of the Document Clients], sections 3, 9)
+|owner, 2026-12-22
+
+|The editors of a version are a list in the status, which a CI check compares with the commits. The store's per-attempt step stays a view of files (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5)
+|owner, 2026-12-22
+
+|A stage's completion is an instance file, not content: completing a stage changes no revision and makes no editor (xref:../clients/documents-design.adoc[Design of the Document Clients], section 8)
+|owner, 2026-12-22
+
+|A unit file has the suffix `.cwf` (cui workflow), in every client; pm's `.pmwf` goes (WFC-D7, WFP-2, WFD-D9)
+|owner, 2026-12-22
+
+|Requirements and specification are kept per module: core, documents, pm
+|owner, 2026-12-22
+
+|===
+
+*What the decision costs.* The generic half of pm-workflow is not separable as it stands:
+plan types sit in its model, its validator is one class, and its engine evaluates no act guard and knows no unit
+version (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9). The extraction is a redesign of pm's seams with pm's code as the donor. It starts at once, without a
+proof beforehand: a problem is fixed where it shows, and a dead end is reverted (xref:../development/rollout.adoc[Rollout], section 4). It also publishes proprietary code as open source, which the owner has decided
+(Q14).
+
+== The picture
+
+[cols="1,1",options="header"]
+|===
+|Drawn |Where
+
+|the core, its clients and what each supplies
+|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 2
+
+|one act, from the request to the commit
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 4
+
+|the order in which the repositories move
+|xref:../development/rollout.adoc[Rollout], section 4
+
+|===
+
+== The owner's decisions on the questions
+
+Decided on 2026-12-22. The pages cite a decision by its number.
+
+[cols="1,1,1,1",options="header"]
+|===
+|# |Question |Decision |Where
+
+|Q1
+|One text format: the core's line DSL, YAML, or one tree read from both?
+|the DSL. Its vocabulary is pm's and closed today; the dialect opens it
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 2, xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4
+
+|Q2
+|Home of the core: git-document-repository, or a repository of its own?
+|a repository of its own
+|xref:../development/rollout.adoc[Rollout], section 2
+
+|Q3
+|Stages: a library concept that a guard reads, or parallel regions in the core?
+|a library concept read by a guard
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 8
+
+|Q4
+|Who owns the task record: the library or Audit Notary?
+|the library (git-forms); Audit Notary gives each type its meaning and the UI
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 6
+
+|Q5
+|Is a document category held to the document profile? Is a module held to it too?
+|both are held. The category editor needs a form and no text field for units
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 3
+
+|Q6
+|Tasks and the ticket system
+|a task is an accountability record with an optional issue id; nothing is synchronised; it is not for live coordination
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 6, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 5
+
+|Q7
+|Verification after the release of a frozen type: where is it recorded?
+|as task writes on the document's branch, exempt from the frozen rule (an amendment of library PLAN-16). They reach neither `main` nor a version; there is no further "evidence version"
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 7
+
+|Q8
+|The "changes requested" verdict: back to draft, or stay in review?
+|stay in review
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 3
+
+|Q9
+|Do review variants apply to configuration and category changes?
+|not now
+|xref:../clients/documents-requirements.adoc[Requirements of the Document Clients], section 8
+
+|Q10
+|Agents: may they ask for a review as well as a release?
+|yes: `+request_review+` beside `+request_release+`, under a fourth agent scope. An agent never gives a verdict and never completes a verification
+|xref:../clients/documents-requirements.adoc[Requirements of the Document Clients], section 6, xref:../clients/documents-design.adoc[Design of the Document Clients], section 6, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+
+|Q11
+|Who ships the review unit and the guard atoms?
+|the library, so that independence and the count hold for every writer; its unit names the rights as tokens it never interprets. Audit Notary ships the document profile and builds the units
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 3
+
+|Q12
+|The review variant of a module's document type: code, or a module setting?
+|a module setting under `settings:`, written in full (Audit Notary ADR-0007)
+|xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+
+|Q13
+|The library decisions this set supersedes or amends: ADR-0014 D13, D15, D16 and its rejected alternative "stored tasks"; GDR-INBOX-6; GDR-STORE-3, -13; GDR-FORMS-2, -3, -5, -6, -7, -9, -11; PLAN-09, -10, -11, -14, -15, -16, -19, -20, -24 re-scoped
+|confirmed. Nothing is recorded in the library yet: its orchestrator records them when the library's work starts
+|xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 4, 5
+
+|Q14
+|Licence and artifact flow: the donor code is proprietary and its repository "never released"
+|the core is published as Apache-2.0 on Maven Central
+|xref:../development/rollout.adoc[Rollout], section 3
+
+|Q15
+|The SAMM scope has no workflow by its concept, while AUN-GEN-1 gives every document type one
+|it stays without workflow and without variant; WFD-R1 covers the types that have a workflow
+|xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+
+|Q16
+|Variants beyond the three: a releaser who is neither editor nor reviewer; approvals by named roles
+|deferred: no document type needs them
+|xref:../clients/documents-requirements.adoc[Requirements of the Document Clients], section 8
+
+|Q17
+|Stage verification: which stage, and by which team and role?
+|a module setting; no role is shipped as a default
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 8, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+
+|Q18
+|Is the cut proven inside pm-mcp-core before anything else moves?
+|no (2026-12-22, replacing the earlier answer): the work starts at once, a problem is fixed where it shows, and a dead end is reverted
+|xref:../development/rollout.adoc[Rollout], section 4, xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3
+
+|Q19
+|The architecture decisions A1 to A3 of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11
+|all three accepted
+|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11
+
+|===
+
+== Left open
+
+* *Shown only by building:* P1 to P4 of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11. No reading of the code can show them; pm's move onto the core
+does, and each has its way out there.
+* *Not decided:*
+** the initial review variant of each document type, which xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2 proposes;
+** the name of the reserved instance directory, set together with library PLAN-11 (xref:../clients/documents-design.adoc[Design of the Document Clients], section 7; working name `gdr/`);
+** the owner's approval of the new dependency edges, `workflow-core` in git-forms included. Q13 does not cover it
+(xref:../development/rollout.adoc[Rollout], section 4, xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4).
+* *The user interface* (owner, 2026-12-22): a shared viewer and editor for workflows, and under them the technical
+base of the user interface as a module of its own, built to move out later. The REST API between them and a server
+is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). Open there: B1 to B7 (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7),
+U1 to U8 (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7), and how the packages are published (xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4). Not decided with it: a freely edited unit in Audit
+Notary, which turns the document profile from an exact shape into a minimum rule set (Q5; xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5).
+* *Not designed:*
+** the shape of the module setting for stage verification (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2);
+** the name of the fourth agent scope and the wording of AUN-MCP-4 with it (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
+** where the result guard on a call's routes lives (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1, P1);
+** what happens to an open review task when the document is finalized without its verdict (xref:../clients/documents-design.adoc[Design of the Document Clients], section 6);
+** how the review records of an earlier version of a MANY type are told from those of the current one (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5,
+xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
+** whether a MANY type may be saved, and so reopened, while its finalize is incomplete (xref:../clients/documents-design.adoc[Design of the Document Clients], section 4).
+* *Raised by the research and the technical design:* R1 to R3, R6 and R7 (xref:research-other-engines.adoc[Other Workflow Engines], section 6) and T1, T2, T6 and T7 (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9)
+are decided by the orchestrator under the handle-open rule. R4 is decided by the owner (a second unit id, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R9 is declined by the owner (the setup decides, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R10 is decided by the owner (unchanged, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R11 is decided by the owner (no step-up on a verdict, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R8 is decided by the owner (no exempt field, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). R5 is decided by the owner (a start-up check that reports, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R12 is decided by the owner (a known limit, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). No candidate is open for the owner. Settled while pm
+moves onto the core: T3 to T5. In the technical design for documents (xref:../clients/documents-types.adoc[Types of the Document Clients], section 11), D2 to D7 are
+decided by the orchestrator; D1 is decided by the owner (the parameter `task`), and D8 waits for library PLAN-11.
+* *Not verified at a remote tip:* the line references into `plan-marshall-documentation` and `plan-marshall-mcp` were
+read at the local checkouts (`0914074`, `87d378c`).
+
+== What of the INV-02 brief this set does not answer
+
+The owner's decision of 2026-12-21 superseded the brief. What it asked and this set leaves unanswered:
+
+[cols="1,1",options="header"]
+|===
+|Brief |State
+
+|Part A.2, the matrix per transition with DATA and CODE marks, side effects and UI; A.4, the reuse verdict in numbers and the lines that differ per module
+|partly: xref:current-state.adoc[Current State of the Engine], sections 2, 3 list the workflows and their status, and the numbers are 14 workflow texts in the mock in 2 shapes. There is no per-cell matrix and no count of differing lines
+
+|Part C.3, one UI contract with pm-web-app (`ActionBar`, `ActMenu`, `ConfirmDialog`)
+|not answered. The core's `offer` is the shared server-side shape; pm renders no operator links from it yet
+
+|Question 5, which staged plans change, and PLAN-21
+|no running or staged plan of Audit Notary changes (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6); the library's plans are xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4; PLAN-21 introduced no workflow or state
+
+|INV-00 section 7 and section 8: an impact table per plan and sized follow-up plans
+|xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6 names the plans and their overlaps without sizes; the library's and pm's plans are for their own orchestrators
+
+|Part B, the three options (leave as is, named presets, a richer model), with INV-00's rule that one option is always "leave as is" with its real cost
+|not answered: the owner's decision chose before the comparison. The only options this set weighs are the core's homes (xref:../development/rollout.adoc[Rollout], section 2)
+
+|Part C.2, the smallest honest form of "common" (vocabulary, description shape, UI contract, library), each with cost and risk
+|not answered: the decision chose the library form
+
+|Question 2, whether the population justifies a preset layer
+|the numbers are in xref:current-state.adoc[Current State of the Engine] (2 shapes, 14 texts); no verdict, because the decision replaced presets by the profile
+
+|Question 3, the minimal workflow description a component carries, and Question 4, the first step worth taking now
+|replaced by the decision: the description is the unit (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3), the first step the core's repository (xref:../development/rollout.adoc[Rollout], section 4)
+
+|INV-00's form: one result document of about 450 lines, lettered decisions, notes for the other two investigations
+|not kept: nine pages, numbered questions Q1 to Q19, no notes for INV-01 and INV-03 beyond xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6
+
+|===

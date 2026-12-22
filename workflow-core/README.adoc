@@ -1,0 +1,13 @@
+= workflow-core
+
+The workflow engine. It reads a workflow unit (a text file with the suffix `.cwf`) into a model, verifies it against
+the grammar and a client's dialect, offers and performs acts on an instance, renders diagrams, and describes a unit, a
+dialect and a validation as records for a user interface. It knows no client: a client supplies a dialect.
+
+*State:* an empty structure; nothing is built.
+
+== Documentation
+
+* xref:../doc/requirements/workflow-core.adoc[Requirements]
+* xref:doc/design.adoc[Design]
+* xref:doc/types.adoc[Types]

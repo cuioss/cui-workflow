@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/cuioss/cuioss-organization/main/.github/actions/read-project-config/schema.json
-name: cui-java-module-template
-description: Template for cuioss Java modules
+name: cui-workflow
+description: One workflow engine for several clients, with its REST API and the shared user interface for viewing and editing workflows
 
 # MERGING A CHANGE OF current-version IS A RELEASE to Maven Central (central version-changed guard
 # in reusable-maven-release.yml). Never change it while customizing or in an ordinary PR:
@@ -19,13 +19,18 @@ maven-build:
   maven-profiles-release: 'release,javadoc'
   npm-cache: false
 
+# Switched off until the SonarCloud project cuioss_cui-workflow exists in the organization cuioss-github with the main
+# branch renamed from master to main: the first analysis creates a missing project itself, with the wrong main
+# branch (README of cui-java-module-template, "After creating the repository"). Switch it on in a pull request of
+# its own afterwards.
 sonar:
-  project-key: cuioss_cui-java-module-template
-  enabled: true
+  project-key: cuioss_cui-workflow
+  enabled: false
   skip-on-dependabot: true
 
+# No Maven site / GitHub Pages: the default of deploy-at-release is true, so it is switched off explicitly.
 pages:
-  reference: cui-java-module-template
-  deploy-at-release: true
+  deploy-at-release: false
+
 github-automation:
   auto-merge-build-versions: true

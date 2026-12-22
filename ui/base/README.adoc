@@ -1,0 +1,13 @@
+= ui-base
+
+The technical base of the user interface: general controls, the mechanisms under them and a contract of token
+names. It knows how a control behaves; the host supplies how it looks and what it says. It imports nothing of this
+repository and names no workflow, so that it can move to a repository of its own later.
+
+*State:* an empty structure; nothing is built.
+
+== Documentation
+
+* xref:../../doc/requirements/ui-base.adoc[Requirements]
+* xref:doc/design.adoc[Design]
+* xref:doc/types.adoc[Types]

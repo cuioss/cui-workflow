@@ -1,0 +1,12 @@
+= workflow-ui
+
+The shared workflow viewer and editor, with a client for the REST API of `workflow-api`. Two entry points: the
+viewer (flow, outline, read-only text, findings) and the editor, which uses the viewer.
+
+*State:* an empty structure; nothing is built.
+
+== Documentation
+
+* xref:../../doc/requirements/workflow-ui.adoc[Requirements]
+* xref:doc/design.adoc[Design]
+* xref:doc/types.adoc[Types]
