@@ -165,7 +165,7 @@ because an instance stores no history: a state, and frames. It has no escape for
 cannot express (R4).
 * *The check of every open document before an activation matches Camunda's two-stage validation* [C4][C6] and is
 the stricter form of it. The case it does not cover is already listed as not designed: a unit that changes with a
-release instead of an activation (README, Left open). The research gives no reason to leave that open (R5).
+release instead of an activation (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3). The research gives no reason to leave that open (R5).
 * *Frames:* `normalise` maps every frame (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3), which is what Camunda 8 demands of every enclosing scope
 [C6]. Not specified: a frame whose caller state is no longer a call state after the migration (R6).
 * *Arguments:* re-reading literal arguments from the call site (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9) avoids the wrong-data case, because the

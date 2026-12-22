@@ -10,7 +10,7 @@ How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Sve
 the ports a host implements. xref:../../../doc/requirements/workflow-ui.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7 is the Java
 side of the contract.
 
-*Status: a proposal.* Nothing here is built. section 7 lists the decisions still to take. Where this page and xref:design.adoc[Design of `workflow-ui`]
+*Status: a proposal.* Nothing here is built. section 7 names the decisions taken and where the open ones are. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
 and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `23666a1d`.
 
@@ -342,42 +342,21 @@ A host passes its prefix and its own `fetch` (which carries its session and CSRF
 written by hand beside the records; the recorded JSON of the neutral example is produced by a Java test of
 `workflow-api` and read by a test of the package, so the two cannot drift unnoticed.
 
-== 7. Decisions still to take
+== 7. Decisions
 
-[cols="1,1,1",options="header"]
+U2 and U5 are decided. U1, U3, U4 and U6 to U8 are open, and so is whether pm implements the interface of
+`workflow-api` or serves the same shapes by its own means: they are stated, each with its proposal, in
+xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2.
+
 |===
-|# |Question |Proposal
-
-|U1
-|One package with two entry points, or two packages (`workflow-viewer`, `workflow-editor`)
-|one package: one version and one release for two parts that change together; the lint rule keeps the viewer free of the editor
+|# |Question |Decision
 
 |U2
 |The form of the API
-|*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (section 6). Open beside it: whether pm implements the interface or serves the same shapes by its own means
-
-|U3
-|Routes as data in the structure, which pm's wire does not have
-|yes; pm's Java structure holds them, and pm's wire exists in its mock only (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2), so it is completed and not migrated
-
-|U4
-|Where a block's summary comes from: a text in the catalogue, or a message key
-|a key (`+workflow.block.<kind>.<id>+`): the core has no texts, and a host translates
+|*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (section 6).
 
 |U5
 |How fixed parts of a text are enforced: refused in the text pane, or reported as a finding
 |*decided, 2026-12-22, with WFU-E10:* a finding from the host's verifier (pm: `INV-GEN-1` today); the pane only shades the lines. A refusal in the pane needs the browser to understand the text, which WFU-C2 excludes
-
-|U6
-|Whether the generic kind icons are new drawings or pm's `+flow-*+` set
-|pm's five, which are original line art (`workflow-visual-language.adoc`, "Licensing and Provenance"); a shape for `terminal`, `wait` and `auto` is drawn in the same grammar
-
-|U7
-|The viewer for a running pm plan: the plan view builds a `Structure` from its process tree, or keeps the donor's `FlowRail`
-|builds one: two rails in one app is what the move is meant to end
-
-|U8
-|Which host moves first
-|pm, because it is the measure (WFU-Q1); Audit Notary's first use is the viewer in the category editor
 
 |===

@@ -258,7 +258,7 @@ resume is an operation of git-forms outside the unit (git-forms `design.adoc`, "
 the status is in the state the act's route leads to, the version is not complete, so git-forms runs the access check
 and the identity verification again and finalizes the saved state, with no `advance`. The offer shows the act for as
 long as its finalize is incomplete. Whether a MANY type may be saved, and so reopened, in that interval is not
-designed (README, Left open).
+designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
 * *When a version is complete* stays the library's rule per key: for a per-document key a version points at a commit
 with the branch tip in its history; for a numbered key the trailer `Source-Commit` decides. The rule has to ignore
 commits that touch instance files only (section 7).
@@ -371,7 +371,7 @@ answering a review task names it in the parameter `task` and closes it in the sa
 2026-12-22). A verdict without the parameter is an unasked review and closes no task. Whether the actor may
 answer the named task is checked before the write, as for every task (section 6); the step checks that it is an open
 review task of this document. The records of a MANY type stay in the
-directory across its versions; how those of an earlier version are told apart is not designed (README, Left open).
+directory across its versions; how those of an earlier version are told apart is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
 * *Counted:* the `approve` records of the current revision, one per person.
 * *Who may review:* a holder of `approve` who is no editor. An editor is refused the verdict (`+SAME_PERSON+`), so every
 recorded verdict is independent, an asked-for one included (WFD-R2). A review task assigned to someone only narrows
@@ -448,7 +448,7 @@ commit that touches instance files only. The three states are fixed in code. Two
 instead: a review task by its verdict, a finalize request by the finalize.
 * *A review task waits for the review.* It can be created in any state. It can be answered only while the document
 is in review, because the verdict acts exist only there. What happens to one that is still open when the document
-is finalized is not designed (README, Left open).
+is finalized is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
 * *The record belongs to the library (Q4).* git-forms owns it, so that `doc.stages-complete` can read verifications.
 Audit Notary gives each type its meaning, its catalogue texts and its UI.
 * *A role alone names no one.* A membership is a team and a role, so an assignee is a person or that pair. The

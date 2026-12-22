@@ -144,7 +144,7 @@ to Maven Central cannot be withdrawn; both first releases are deliberate dispatc
 a version; the conformance kit (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10) tells a client before it upgrades.
 * *Running work in pm.* Two epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; step 2a competes
 with them for the same files and is scheduled by pm's orchestrator.
-* *Owner approval:* every new dependency edge needs it, and none is given yet (README, Left open): pm-workflow →
+* *Owner approval:* every new dependency edge needs it, and none is given yet (xref:open-points.adoc[Open Points and Where to Continue], section 3.6): pm-workflow →
 `workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms` and `workflow-core`.
 
 == 5. Further modules: the user interface
