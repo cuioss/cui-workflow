@@ -1,0 +1,122 @@
+{
+  "best_practices": [],
+  "generation": {
+    "by": "architecture",
+    "tree_sha": "3e0a32438fac48b33436b308ca8ae1bbb9e384c5d4295c60a1d37f487f027d72"
+  },
+  "insights": [],
+  "internal_dependencies": [],
+  "key_dependencies": [
+    "org.jspecify:jspecify"
+  ],
+  "key_dependencies_reasoning": "Boundary rules allow no client, Git, YAML, JSON, CDI or Quarkus library",
+  "key_packages": {
+    "workflow-core/src/main/java/de/cuioss/workflow/dsl": {
+      "description": "The .cwf text format: reading text into the model and writing it back."
+    },
+    "workflow-core/src/main/java/de/cuioss/workflow/model": {
+      "description": "The parsed unit and its parts; pure data, depends on nothing else of the module."
+    },
+    "workflow-core/src/main/java/de/cuioss/workflow/runtime": {
+      "description": "Offering and performing acts on an instance."
+    },
+    "workflow-core/src/main/java/de/cuioss/workflow/spi": {
+      "description": "What a client implements: dialect, unit lookup and access to the object a workflow runs on."
+    }
+  },
+  "purpose": "library",
+  "purpose_reasoning": "jar, engine without runtime of its own",
+  "responsibility": "The workflow engine: reads a .cwf unit into a model, verifies it against the grammar and a client's dialect, offers and performs acts, renders diagrams and describes units for a user interface. Nothing is built yet.",
+  "responsibility_reasoning": "workflow-core/README.adoc",
+  "skills_by_profile": {
+    "implementation": {
+      "defaults": [
+        {
+          "description": "Foundational agent behavior rules (user interaction, tool usage, research, dependency management)",
+          "skill": "plan-marshall:persona-plan-marshall-agent"
+        },
+        {
+          "description": "Language-agnostic code quality, refactoring, and documentation principles",
+          "skill": "plan-marshall:ref-code-quality"
+        },
+        {
+          "description": "marshalld build-server consumption client (submit/wait/ping/preflight) \u2014 build-dispatch routes builds through the daemon when the project is registered, else falls back in-process",
+          "skill": "plan-marshall:build-server-client"
+        },
+        "pm-dev-java-cui:cui-logging",
+        {
+          "description": "Core Java patterns including modern features and performance optimization",
+          "skill": "pm-dev-java:java-core"
+        },
+        {
+          "description": "Lombok patterns including @Delegate, @Builder, @Value, @Data, @UtilityClass for reducing boilerplate",
+          "requires": "lombok",
+          "skill": "pm-dev-java:java-lombok"
+        }
+      ]
+    },
+    "module_testing": {
+      "defaults": [
+        {
+          "description": "Foundational agent behavior rules (user interaction, tool usage, research, dependency management)",
+          "skill": "plan-marshall:persona-plan-marshall-agent"
+        },
+        {
+          "description": "Language-agnostic code quality principles (SRP, CQS, complexity, error handling)",
+          "skill": "plan-marshall:ref-code-quality"
+        },
+        {
+          "description": "Language-agnostic testing methodology (AAA, coverage, reliability, determinism)",
+          "skill": "plan-marshall:persona-module-tester"
+        },
+        {
+          "description": "marshalld build-server consumption client (submit/wait/ping/preflight) \u2014 test-run dispatch routes through the daemon when the project is registered, else falls back in-process",
+          "skill": "plan-marshall:build-server-client"
+        },
+        "pm-dev-java-cui:cui-logging",
+        {
+          "description": "Core Java patterns including modern features and performance optimization",
+          "skill": "pm-dev-java:java-core"
+        },
+        {
+          "description": "JUnit 5 testing patterns with AAA structure, coverage analysis, and assertion standards",
+          "skill": "pm-dev-java:junit-core"
+        },
+        {
+          "description": "Lombok patterns including @Delegate, @Builder, @Value, @Data, @UtilityClass for reducing boilerplate",
+          "requires": "lombok",
+          "skill": "pm-dev-java:java-lombok"
+        }
+      ]
+    },
+    "quality": {
+      "defaults": [
+        {
+          "description": "Foundational agent behavior rules (user interaction, tool usage, research, dependency management)",
+          "skill": "plan-marshall:persona-plan-marshall-agent"
+        },
+        {
+          "description": "Language-agnostic code quality, refactoring, and documentation principles",
+          "skill": "plan-marshall:ref-code-quality"
+        },
+        "pm-dev-java-cui:cui-logging",
+        {
+          "description": "Core Java patterns including modern features and performance optimization",
+          "skill": "pm-dev-java:java-core"
+        },
+        {
+          "description": "JavaDoc documentation standards including class, method, and code example patterns",
+          "skill": "pm-dev-java:javadoc"
+        },
+        {
+          "description": "Lombok patterns including @Delegate, @Builder, @Value, @Data, @UtilityClass for reducing boilerplate",
+          "requires": "lombok",
+          "skill": "pm-dev-java:java-lombok"
+        }
+      ]
+    }
+  },
+  "skills_by_profile_reasoning": "",
+  "tips": [],
+  "type": "module"
+}

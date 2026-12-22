@@ -13,6 +13,20 @@ Claude Code specifics, in addition to the shared guidance above.
   `doc/concepts/decisions.adoc`, the order in `doc/development/rollout.adoc`.
 - Ask before adding any dependency and before touching `.github/project.yml` (see _Releases_ in `AGENTS.md`).
 
+## Development Notes
+
+### Build Commands
+
+- Never hard-code build tool commands. Use the commands below, or resolve one with
+  `python3 .plan/execute-script.py plan-marshall:manage-architecture:architecture resolve --command <name> --module <module>`.
+- Compile: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "compile" --canonical compile`
+- Quality gate: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "verify -Ppre-commit" --canonical quality-gate`
+  (rewrites sources: review the diff)
+- Full verify: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "verify" --canonical verify`
+- Coverage: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "verify -Pcoverage" --canonical coverage`
+- Run builds with a Bash timeout of 600000 ms.
+- Read each build's TOON result (`status`, `errors[N]{file,line,message,category}`, `log_file`).
+
 ## Temporary Files
 
 Use `.plan/temp/` for ALL temporary and generated files.
