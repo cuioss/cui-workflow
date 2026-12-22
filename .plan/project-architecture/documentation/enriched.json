@@ -1,0 +1,54 @@
+{
+  "best_practices": [],
+  "generation": {
+    "by": "architecture",
+    "tree_sha": "3e0a32438fac48b33436b308ca8ae1bbb9e384c5d4295c60a1d37f487f027d72"
+  },
+  "insights": [],
+  "internal_dependencies": [],
+  "key_dependencies": [],
+  "key_dependencies_reasoning": "",
+  "key_packages": {
+    "doc/clients": {
+      "description": "Requirements and design for the three clients."
+    },
+    "doc/concepts": {
+      "description": "Decisions, evidence and research; read decisions.adoc before changing the architecture."
+    },
+    "doc/development": {
+      "description": "Build notes and rollout order."
+    },
+    "doc/requirements": {
+      "description": "What each module must do, including the core boundary rules B1 to B8."
+    }
+  },
+  "purpose": "",
+  "purpose_reasoning": "",
+  "responsibility": "Concepts, requirements, client pages and rollout order that span the modules; each module keeps its own design under <module>/doc.",
+  "responsibility_reasoning": "doc/README.adoc",
+  "skills_by_profile": {
+    "implementation": {
+      "defaults": [
+        {
+          "description": "AsciiDoc formatting, validation, link verification, and template creation",
+          "skill": "pm-documents:ref-asciidoc"
+        },
+        {
+          "description": "Content quality, tone analysis, organization standards, and review orchestration",
+          "skill": "pm-documents:ref-documentation"
+        },
+        {
+          "description": "Narrative styles for technical documentation \u2014 tone, voice, and arc for the engineering-narrative style",
+          "skill": "pm-documents:ref-narrative-styles"
+        },
+        {
+          "description": "SVG diagram authoring standards \u2014 visual language, theme handling, AsciiDoc embedding, per-diagram-type patterns",
+          "skill": "pm-documents:ref-svg-diagrams"
+        }
+      ]
+    }
+  },
+  "skills_by_profile_reasoning": "",
+  "tips": [],
+  "type": "module"
+}
