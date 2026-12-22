@@ -1,0 +1,11 @@
+= workflow-api
+
+The REST API of the shared workflow user interface: one Jakarta REST interface with five operations (the units, a
+unit's text, a unit's structure, the catalogue, validation) and the records it sends and takes. It holds nothing that
+runs. A client's server implements the interface under its own path prefix.
+
+*State:* an empty structure; nothing is built.
+
+== Documentation
+
+* xref:../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6

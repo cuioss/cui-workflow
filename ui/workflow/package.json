@@ -1,0 +1,11 @@
+{
+  "name": "workflow-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shared workflow viewer and editor, with a client for the REST API of workflow-api",
+  "type": "module",
+  "peerDependencies": {
+    "svelte": "^5.0.0",
+    "ui-base": "^0.1.0"
+  }
+}

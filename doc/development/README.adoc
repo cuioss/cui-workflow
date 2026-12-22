@@ -1,0 +1,50 @@
+= Development
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:source-highlighter: highlight.js
+
+xref:../README.adoc[cui-workflow documentation] » Development
+
+== Build
+
+[source,bash]
+----
+./mvnw clean verify                          # build and test the Java modules
+./mvnw -Ppre-commit clean verify -DskipTests # license headers and OpenRewrite recipes; review and commit the diff
+----
+
+The target is Java 25; CI builds on Java 25 and 27. The CI workflows are the reusable ones of
+https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured in `.github/project.yml`.
+
+== Modules
+
+[cols="1,3",options="header"]
+|===
+|Module |State
+
+|`workflow-core`
+|An empty structure: the packages `model`, `spi`, `dsl`, `verify`, `runtime`, `diagram` and `describe` with their
+descriptions. The module descriptor exports nothing yet: a package is exported when it has its first type
+
+|`workflow-api`
+|An empty structure with the dependency on the Jakarta REST API
+
+|`ui/base`, `ui/workflow`
+|A `package.json` each, in the npm workspace `ui/`. No source, no development dependency, and not part of the Maven
+build: wiring them in needs build tools that are dependencies of their own
+(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1)
+|===
+
+== Not Done Yet
+
+* *SonarCloud* is switched off in `.github/project.yml` until the project `cuioss_cui-workflow` exists with the main
+  branch `main`. The comment there states the steps.
+* *plan-marshall* is not set up in this repository. The skill `/land-spec` needs it.
+* *The order of the work* is in xref:rollout.adoc[Rollout], section 4, and
+  xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.
+
+== Releasing
+
+Merging a change of `release.current-version` in `.github/project.yml` is a release to Maven Central. Releases go
+through the runbook `.claude/skills/release/SKILL.md` only; `AGENTS.md`, _Releases_, states the rules.

@@ -12,7 +12,7 @@ API-Sheriff's release runbook (`cuioss/API-Sheriff`, `.claude/skills/release/SKI
 covers a container-image lane (GHCR, Trivy, Cosign). Extend this file when the repository gains one
 or other release-coupled content.
 
-Always pass `--repo cuioss/cui-java-module-template` to `gh` (the repository's own slug).
+Always pass `--repo cuioss/cui-workflow` to `gh` (the repository's own slug).
 Temporary files go under `.plan/temp/`.
 
 ---
@@ -29,27 +29,25 @@ template itself never releases. That literal must stay unchanged in derived repo
 
 | Path | When it publishes | Role |
 |---|---|---|
-| **A: merge of a version bump.** A PR into `main` touching `.github/project.yml`, closed with `merged == true`. | Only when the **central guard** (`release-guard` in the pinned `reusable-maven-release.yml`) finds that `release.current-version` changed between the merge commit and its first parent, **and** that no tag for it exists. | The ordinary cut. |
+| **A: merge of a version bump.** A PR into `main` touching `.github/project.yml`, closed with `merged == true`. | Only when the **central guard** (`release-guard` in the pinned `reusable-maven-release.yml`) finds that `release.current-version` changed between the merge commit and its first parent, **and** that no Git tag for it exists. | The ordinary cut. |
 | **B: `workflow_dispatch` from `main`.** | Always. The job's `if:` confines it to `refs/heads/main`; nothing else refuses, not even a re-release. | Fallback: recover a failed run, cut a version whose declaration already landed, and the **first release** (`0.1.0`, declared by the template). |
 
 ### Changing `release.current-version` IS a release
 
 A merged change of `current-version` publishes the reactor's deployable modules to **Maven Central**
 at merge time (`skipPublishing` modules excluded; list them from the `central-staging/…` lines of
-the `release / release` job log). It also creates the tag, the GitHub release and the site deployment. Maven Central releases are
-**immutable**: a coordinate can be superseded, never withdrawn. Every safety assertion below therefore
-runs **before** the merge.
+the `release / release` job log). It also creates the Git tag and the GitHub release.
+Maven Central releases are **immutable**: a coordinate can be superseded, never withdrawn. Every safety
+assertion below therefore runs **before** the merge.
 
-### How a release was cut by accident (plan-marshall-mcp, 2026-09-23)
+### Why `current-version` never changes in an ordinary PR
 
-- `plan-marshall-mcp` was created from this template, which then declared `current-version: 1.0.0`.
-- Its bootstrap PR set it to `0.1.0` in passing, among 50+ other files.
-- The guard compared the merge commit against its first parent, saw `1.0.0 -> 0.1.0`, found no tag
-  and logged `PROCEED`. `0.1.0` went to Central with the bootstrap code.
-- Since then the template declares `0.1.0` / `0.1.0-SNAPSHOT`, so a derived repository never has to
-  touch the value; its first release is a Path B dispatch.
+The guard cannot tell an intended release from an incidental edit. It compares the merge commit with its
+first parent, so a PR that changes `current-version` in passing (a bootstrap PR among 50 other files, for
+example) is a version change without a Git tag: the guard logs `PROCEED` and the code goes to Central. The
+template declares `0.1.0` / `0.1.0-SNAPSHOT`, so a derived repository never has to touch the value before
+its first release, which is a Path B dispatch.
 
-**The guard worked as designed; the PR was the release.** Lessons:
 - **Never touch `release.current-version` in an ordinary PR.** It changes only in the dedicated
   `chore/release_<version>` PR of Step 1c. A PR that changes it anyway must be split before merge.
 - `next-version` is harmless on its own. It drives the SNAPSHOT that `release:prepare` writes after
@@ -69,7 +67,7 @@ runs **before** the merge.
 
 ### Step 1 — Determine the version, choose the path, prepare (do NOT merge)
 
-**1a — Derive versions.** `.github/project.yml` and Maven are the only sources; never git tags or memory.
+**1a — Derive versions.** `.github/project.yml` and Maven are the only sources; never Git tags or memory.
 
 ```bash
 # Read as data, never eval: project.yml may come from an untrusted PR checkout.
@@ -92,7 +90,7 @@ echo "declared: current=$PREV_VERSION next=$DECLARED_NEXT pom=$POM_VERSION"
 - The usual release version is `RELEASE_VERSION="${POM_VERSION%-SNAPSHOT}"`.
 - `NEXT_VERSION` (next patch or next minor `-SNAPSHOT`) is a **decision**. Put both numbers to the user
   with `AskUserQuestion` before opening the PR; on Path A there is no later point to reconsider.
-- Pre-1.0 (CLAUDE.md): no deprecation cycles, but a released coordinate still can't be taken back.
+- Pre-1.0: no deprecation cycles, but a released coordinate still can't be taken back.
 
 **1b — Choose the path.**
 - `current-version` already declares the intended version → **Path B**. The guard would refuse a merge.
@@ -106,9 +104,9 @@ git checkout -b "chore/release_${RELEASE_VERSION}"
 git add .github/project.yml
 git commit -m "chore(release): declare version ${RELEASE_VERSION}"
 git push -u origin "chore/release_${RELEASE_VERSION}"
-gh label create skip-bot-review --repo cuioss/cui-java-module-template \
+gh label create skip-bot-review --repo cuioss/cui-workflow \
   --description "Skip automated bot review" --color ededed 2>/dev/null || true
-gh pr create --repo cuioss/cui-java-module-template --base main --label "skip-bot-review" \
+gh pr create --repo cuioss/cui-workflow --base main --label "skip-bot-review" \
   --title "chore(release): declare version ${RELEASE_VERSION}" \
   --body "Declare \`current-version\` \`${RELEASE_VERSION}\`, \`next-version\` \`${NEXT_VERSION}\`.
 
@@ -123,7 +121,7 @@ gh pr create --repo cuioss/cui-java-module-template --base main --label "skip-bo
 ### Step 2 — Clean tree and PR queue
 
 ```bash
-gh pr list --repo cuioss/cui-java-module-template --state open --json number,title,isDraft
+gh pr list --repo cuioss/cui-workflow --state open --json number,title,isDraft
 git status --porcelain
 git fetch origin main && git rev-parse HEAD origin/main
 ```
@@ -159,7 +157,7 @@ search: the architecture inventory does not walk `.github/**`.
 The release **force-pushes to `main` twice** (as the queue-bypass release bot), and a merge racing it
 can discard commits.
 
-**(iv) No tag for the release version exists.**
+**(iv) No Git tag for the release version exists.**
 
 ```bash
 V=<RELEASE_VERSION>
@@ -173,7 +171,7 @@ git ls-remote --exit-code --tags origin "refs/tags/$V"; case $? in
 ```
 
 - Match the full ref and branch on the exit code. `grep -w 0.1.0` also matches `0.1.0-rc1`.
-- On Path B this is the only thing between a re-dispatch and a force-moved tag.
+- On Path B this is the only thing between a re-dispatch and a force-moved Git tag.
 
 **(v) Check whether the version already exists on Maven Central.**
 Run `curl -s -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/<groupId path>/<artifactId>/$V/`.
@@ -184,7 +182,7 @@ is already published, so stop.
 
 ```bash
 MAIN_SHA=$(git rev-parse origin/main); echo "$MAIN_SHA"
-gh run list --repo cuioss/cui-java-module-template --commit "$MAIN_SHA" \
+gh run list --repo cuioss/cui-workflow --commit "$MAIN_SHA" \
   --json workflowName,event,status,conclusion,databaseId,url
 ```
 
@@ -199,11 +197,11 @@ gh run list --repo cuioss/cui-java-module-template --commit "$MAIN_SHA" \
 Record the high-water mark first, in both paths:
 
 ```bash
-PREV_RUN_ID=$(gh run list --repo cuioss/cui-java-module-template --workflow "Release" --limit 1 \
+PREV_RUN_ID=$(gh run list --repo cuioss/cui-workflow --workflow "Release" --limit 1 \
   --json databaseId --jq 'first | .databaseId // 0'); echo "$PREV_RUN_ID"
 ```
 
-**Path A.** Run `gh pr merge <n> --repo cuioss/cui-java-module-template --squash`.
+**Path A.** Run `gh pr merge <n> --repo cuioss/cui-workflow --squash`.
 - **Never pass `--delete-branch`.** `main` is merge-queue gated, so the merge only enqueues, and the
   flag closes the PR unmerged.
 - Poll the PR `state` or `origin/main` to see what happened.
@@ -215,7 +213,7 @@ MAIN_SHA=<from Step 4>
 git fetch origin main || { echo "ERROR: fetch failed" >&2; exit 1; }
 test "$(git rev-parse origin/main)" = "$MAIN_SHA" \
   || { echo "STOP: origin/main moved - redo Steps 3(iii) and 4" >&2; exit 1; }
-gh workflow run "Release" --repo cuioss/cui-java-module-template --ref main
+gh workflow run "Release" --repo cuioss/cui-workflow --ref main
 ```
 
 Dispatch with `--ref main`, never with a SHA: the release force-pushes its version commits to a branch.
@@ -225,7 +223,7 @@ Path A: `--event pull_request`):
 
 ```bash
 PREV_RUN_ID=<echoed above>
-RUN_ID=$(gh run list --repo cuioss/cui-java-module-template --workflow "Release" --event pull_request --limit 20 \
+RUN_ID=$(gh run list --repo cuioss/cui-workflow --workflow "Release" --event pull_request --limit 20 \
   --json databaseId --jq "[.[] | select(.databaseId > ${PREV_RUN_ID}) | .databaseId] | if length == 1 then .[0] else empty end")
 test -n "$RUN_ID" || { echo "STOP: no unique new Release run" >&2; exit 1; }
 echo "$RUN_ID"
@@ -238,11 +236,11 @@ echo "$RUN_ID"
 |---|---|---|
 | no `Release` run | the `paths:`/`branches:` prefilter | nothing |
 | `release` skipped | `merged == true` / the dispatch-to-main `if:` | nothing |
-| guard skipped the release | central guard: version unchanged or already tagged | nothing |
+| guard skipped the release | central guard: version unchanged or already released | nothing |
 | guard `PROCEED`, `release` running | the cut | yes, irrevocable once green |
 
 If the guard refused although `current-version` differs between the merge commit and its first
-parent and no tag exists, the **guard is broken**. Stop and report it. Don't paper over it with a dispatch.
+parent and no Git tag exists, the **guard is broken**. Stop and report it. Don't paper over it with a dispatch.
 
 ### Step 6 — Quiescence
 
@@ -251,19 +249,19 @@ mechanism enforces this; it is the operator's obligation.
 
 ### Step 7 — Wait
 
-Run `gh run watch "$RUN_ID" --repo cuioss/cui-java-module-template` (check that `RUN_ID` is non-empty first).
+Run `gh run watch "$RUN_ID" --repo cuioss/cui-workflow` (check that `RUN_ID` is non-empty first).
 
-The release is a single job: Maven release, then site deploy, push of the version commits, tag
-push and GitHub release. If it fails **after** `Maven release <v>` succeeded, the jars are on Central:
+The release is a single job: Maven release, then push of the version commits, push of the Git tag and
+GitHub release. If it fails **after** `Maven release <v>` succeeded, the jars are on Central:
 - Don't dispatch again; it would re-release.
 - Establish which step failed.
-- Complete the missing tag, push or GitHub release by hand, or cut a new patch version.
+- Complete the missing Git tag, push or GitHub release by hand, or cut a new patch version.
 
 ### Step 8 — Verify EXACTLY ONE of each
 
-1. **One tag.** Run `git fetch --tags --force`, then check that
-   `git ls-remote --refs --tags origin "refs/tags/$V" | wc -l` is `1` (the tag is bare, no prefix).
-2. **One GitHub release:** `gh release view "$V" --repo cuioss/cui-java-module-template`.
+1. **One Git tag.** Run `git fetch --tags --force`, then check that
+   `git ls-remote --refs --tags origin "refs/tags/$V" | wc -l` is `1` (the Git tag is bare, no prefix).
+2. **One GitHub release:** `gh release view "$V" --repo cuioss/cui-workflow`.
 3. **Every deployed coordinate on Central** (list them in `COORDS` as `group/path/artifactId`). A `404` is propagation lag (the release uses `autoPublish=true`;
    around 40 minutes was measured in API-Sheriff). Any other status means the check did not evaluate.
    ```bash
@@ -284,16 +282,16 @@ push and GitHub release. If it fails **after** `Maven release <v>` succeeded, th
 
 Run `git grep -n "$PREV_VERSION"` and partition every hit:
 - **Release-coupled claims** (README install snippets and similar) → update.
-- **Historical records** (the incident note above, `release.yml` comments) → never touch.
+- **Historical records** (the incident note in the header of `release.yml`, for example) → never touch.
 
 Read each hit; don't stream-edit the grep output. Report the count, including "checked, nothing to do".
 
 ### Step 10 — Reformat the release notes
 
 ```bash
-gh release view "$V" --repo cuioss/cui-java-module-template --json body --jq .body > .plan/temp/release-$V-orig.md
+gh release view "$V" --repo cuioss/cui-workflow --json body --jq .body > .plan/temp/release-$V-orig.md
 # build .plan/temp/release-$V.md, then:
-gh release edit "$V" --repo cuioss/cui-java-module-template --notes-file .plan/temp/release-$V.md
+gh release edit "$V" --repo cuioss/cui-workflow --notes-file .plan/temp/release-$V.md
 ```
 
 House format (the same as API-Sheriff). **The first release gets no changelog**: write a short

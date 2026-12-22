@@ -1,0 +1,140 @@
+= cui-workflow -- Documentation Index
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:source-highlighter: highlight.js
+
+`cui-workflow` holds one workflow engine for several clients, its REST API and the shared user interface for viewing
+and editing workflows. This directory holds what spans the modules: concepts, requirements, clients and the rollout.
+Each module holds its own design (see <<_layout>>).
+
+Nothing is built yet. The pages state what is to be built and why; the types in the design pages are proposals. The
+pages were written as the result of an investigation in the Audit Notary project and moved here on 2026-12-22. "The
+owner" in them is the owner of this repository, and `Q1` to `Q18` are the questions the owner answered in
+xref:concepts/decisions.adoc[Decisions and Open Points].
+
+A statement about another repository cites the commit it was read at; a statement about an external product cites
+its source.
+
+[[_layout]]
+== Layout
+
+[cols="1,3",options="header"]
+|===
+|Place |Holds
+
+|`doc/concepts/`
+|The decisions, the evidence they rest on, and the research
+
+|`doc/requirements/`
+|What each module of this repository must do
+
+|`<module>/doc/`
+|The design of a module (`design.adoc`) and its types (`types.adoc`)
+
+|`doc/clients/`
+|The three clients: their requirements, their design on the engine, and what changes in their repositories
+
+|`doc/development/`
+|How to build, and the order in which the work lands
+
+|`doc/adr/`
+|Decision records. None is written yet: the decisions are in xref:concepts/decisions.adoc[Decisions and Open Points]
+|===
+
+== Concepts
+
+* xref:concepts/decisions.adoc[Decisions and Open Points]: the decision, the owner's answers, what is left open
+* xref:concepts/current-state.adoc[Current State of the Engine]: what exists today in the three clients
+* xref:concepts/current-state-ui.adoc[Current State of the User Interface]: pm's designer and the two web apps, measured
+* xref:concepts/research-other-engines.adoc[Other Workflow Engines]: other engines and review systems, with sources
+
+== Modules
+
+[cols="1,1,1,1",options="header"]
+|===
+|Module |Requirements |Design |Types
+
+|`workflow-core`
+|xref:requirements/workflow-core.adoc[`WFC-*`, `B1` to `B8`]
+|xref:../workflow-core/doc/design.adoc[Design]
+|xref:../workflow-core/doc/types.adoc[Types]
+
+|`workflow-api`
+|xref:requirements/workflow-ui.adoc[`WFU-C3`]
+|xref:../ui/workflow/doc/types.adoc[Types of `workflow-ui`, section 6]
+|the same
+
+|`ui-base`
+|xref:requirements/ui-base.adoc[`UIB-*`]
+|xref:../ui/base/doc/design.adoc[Design]
+|xref:../ui/base/doc/types.adoc[Types]
+
+|`workflow-ui`
+|xref:requirements/workflow-ui.adoc[`WFU-*`]
+|xref:../ui/workflow/doc/design.adoc[Design]
+|xref:../ui/workflow/doc/types.adoc[Types]
+|===
+
+== Clients
+
+[cols="1,1,1,1,1",options="header"]
+|===
+|Client |Requirements |Design |Types |Rollout
+
+|Documents: `git-forms` and Audit Notary
+|xref:clients/documents-requirements.adoc[`WFD-*`]
+|xref:clients/documents-design.adoc[Design]
+|xref:clients/documents-types.adoc[Types]
+|xref:clients/rollout-git-document-repository.adoc[git-document-repository], xref:clients/rollout-audit-notary.adoc[Audit Notary]
+
+|pm-workflow
+|xref:clients/pm-requirements.adoc[`WFP-*`]
+|xref:clients/pm-design.adoc[Design and steps]
+|-
+|in the design page
+|===
+
+The client pages state what each client needs of the engine. They are kept here while the engine is designed against
+them; what a client builds is specified in its own repository.
+
+== Development
+
+* xref:development/README.adoc[Development]: build, modules, what is not wired yet
+* xref:development/rollout.adoc[Rollout]: home, dependencies, licence, the order of the repositories
+* xref:development/rollout-ui.adoc[Rollout of the User Interface Modules]: order, what changes in the two web apps, publishing
+
+[[_codes]]
+== Page Codes in Diagrams
+
+The pages were written with a short code per page. In running text each code is now a link; inside the diagrams the
+codes remain, because a diagram cannot hold a link:
+
+[cols="1,3,1,3",options="header"]
+|===
+|Code |Page |Code |Page
+
+|`01` |xref:concepts/current-state.adoc[Current State of the Engine]
+|`07` |xref:concepts/current-state-ui.adoc[Current State of the User Interface]
+
+|`06` |xref:concepts/research-other-engines.adoc[Other Workflow Engines]
+|`05C` |xref:development/rollout.adoc[Rollout]
+
+|`02C` |xref:requirements/workflow-core.adoc[Requirements of `workflow-core`]
+|`03C`, `04C` |xref:../workflow-core/doc/design.adoc[Design] and xref:../workflow-core/doc/types.adoc[Types] of `workflow-core`
+
+|`02B` |xref:requirements/ui-base.adoc[Requirements of `ui-base`]
+|`03B`, `04B` |xref:../ui/base/doc/design.adoc[Design] and xref:../ui/base/doc/types.adoc[Types] of `ui-base`
+
+|`02U` |xref:requirements/workflow-ui.adoc[Requirements of `workflow-ui`]
+|`03U`, `04U` |xref:../ui/workflow/doc/design.adoc[Design] and xref:../ui/workflow/doc/types.adoc[Types] of `workflow-ui`
+
+|`02D` |xref:clients/documents-requirements.adoc[Requirements of the Document Clients]
+|`03D`, `04D` |xref:clients/documents-design.adoc[Design] and xref:clients/documents-types.adoc[Types] of the document clients
+
+|`02P` |xref:clients/pm-requirements.adoc[Requirements of pm-workflow]
+|`03P` |xref:clients/pm-design.adoc[Design of the Move of pm-workflow]
+
+|`05U` |xref:development/rollout-ui.adoc[Rollout of the User Interface Modules]
+|`05G`, `05A` |xref:clients/rollout-git-document-repository.adoc[git-document-repository] and xref:clients/rollout-audit-notary.adoc[Audit Notary]
+|===
