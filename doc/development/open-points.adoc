@@ -1,0 +1,132 @@
+= Open Points and Where to Continue
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+
+xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
+
+This page is the entry for the next piece of work. It lists what is open and names the page that holds each point;
+the point itself, with its proposal, is stated there and not repeated here. State: 2026-12-22.
+
+== 1. State of the repository
+
+* *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules and the two
+npm package skeletons, and the documentation. No type and no test exists.
+* *Not set up: plan-marshall.* The repository has no `.plan/` directory, so the skill `/land-spec` and the plan
+orchestrator cannot run. This is the first step of the next session.
+* *Sonar is switched on and unproven.* `sonar.enabled` is `true`, and the SonarCloud project `cuioss_cui-workflow`
+is in the organization `cuioss-github` with `main` as its main branch. No analysis has come from CI: the build skips
+`sonar-build` for a change without code, and no change with code exists yet. The first pull request with Java code
+is the test. The README of `cui-java-module-template` ("After creating the repository") warns that a first analysis
+can end with the quality gate `NONE`; re-running the job is its remedy.
+* *`ui/` has no build.* Both packages lack sources, development dependencies and tests, and Maven does not drive
+them (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1). Every build tool is a dependency
+that needs the owner's approval.
+* *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
+`cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
+* *Every push to `main` deploys snapshots* of the two Java modules. No release exists and no tag.
+* *The pages are a conversion* of the planning set written in Audit Notary's orchestrator ledger, not a rewrite, and
+no architecture decision record exists. The decisions are in xref:../concepts/decisions.adoc[Decisions].
+
+== 2. Where to continue
+
+The order of the work is xref:rollout.adoc[Rollout], section 4, and
+xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. In short:
+
+. Set up plan-marshall in this repository.
+. Decide where the work is planned: an epic of its own here, or further in Audit Notary's epic `ui-extensibility`
+(section 5).
+. Build `workflow-core` with its tests and its conformance kit (step 1 of the rollout). The boundary checks B1 to B8
+are built with the first code each guards (xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`],
+section 7).
+. The package `describe` and `workflow-api` (step U1); the base and the viewer can start against the recorded
+example before the core is complete (steps U2, U3).
+
+Two approvals block the steps after that and are the owner's: the new dependency edges of the clients
+(xref:rollout.adoc[Rollout], section 4, last bullet), and the build tools of `ui/`.
+
+== 3. Open decisions
+
+[cols="1,3,2",options="header"]
+|===
+|Points |About |Stated in
+
+|B1 to B7
+|the base: its name, how the interface of each control is decided, the shared values file, change of language,
+the shortcut registry, publishing, further controls. Each has a proposal
+|xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7
+
+|U1, U3 to U8
+|the workflow UI: one package or two, routes as data, a block's summary, fixed parts, icons, the viewer for a
+running pm plan, which host moves first. Each has a proposal. Open beside the decided U2: whether pm implements
+the Jakarta REST interface or serves the same shapes by its own means
+|xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7
+
+|Publishing
+|how the two npm packages reach a host: a public registry, the organisation's registry, or a Maven artifact. With
+it: the licence the packages state when first published
+|xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4
+
+|Q5
+|whether a document type's unit may be edited freely in Audit Notary, which turns the document profile from an
+exact shape into a minimum rule set
+|xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5;
+xref:../concepts/decisions.adoc[Decisions]
+
+|T3 to T5
+|the shape of `StepKind`, a guarded route on a call, an opaque client value on `Frame`: settled while pm-workflow
+moves onto the core
+|xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9
+
+|P1 to P4
+|what only building shows, each with its way out
+|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11
+
+|D8 to D10
+|the name of the reserved directory (with library PLAN-11); when the editors list is emptied; which commit a
+resumed finalize pins after a conflict in a numbered collection
+|xref:../clients/documents-types.adoc[Types of the Document Clients], section 11
+
+|Not decided, not designed
+|the initial review variant of each document type, the approval of the dependency edges, the module setting for
+stage verification, the fourth agent scope, the result guard on a call's routes, an open review task at a finalize
+without its verdict, review records of an earlier version of a MANY type, saving a MANY type while its finalize is
+incomplete
+|xref:../concepts/decisions.adoc[Decisions], section _Left open_
+|===
+
+The review of the pull request that set the repository up changed design content on four points; they are decided
+in the pages and listed here so that they are not taken for older decisions: an approval of a person who is among
+the editors does not count (`review.enough`), an action receives the invocation's time, the describing records
+have the shape of the browser types, and WFU-E10 leaves the refusal of a change to a fixed part to the host's
+verifier.
+
+== 4. Sources outside this repository
+
+The pages cite two kinds of sources that are not here.
+
+* *Other repositories*, each at the commit it was read at: `pm-mcp-clients` `23666a1d` (the donor of the user
+interface), `pm-mcp-core` `55bea7334`, `Audit-Notary` `c9c5e0c5`, and the library `git-document-repository`
+`782a800`. A statement about one of them is checked again at its current commit before it is built on.
+* *RESULT-INV-01*, the investigation "UI reuse, view contribution, and a shared UI library". It is in the
+repository `cuioss/Audit-Notary`, file
+`.plan/orchestrator/ui-extensibility/investigations/results/RESULT-INV-01.md` (with a short version beside it,
+`RESULT-INV-01-hr.md`). What this repository uses of it:
+** its section C, the comparison of the two web apps, whose figures
+xref:../concepts/current-state-ui.adoc[Current State of the User Interface] repeats where it needs them;
+** its questions C and E, which the owner decided on 2026-12-22: the technical base is extracted in two steps, first
+as the module `ui-base` here and later into a repository of its own, owned by `cuioss`. No licence stands in the
+way, because both donor repositories are the owner's own.
+
++
+Its questions A, B and D and its follow-up plans F1 to F4 concern Audit Notary's own web app (stages in the generic
+documents view, a presentation selector, module reports, the registry). They are open, they are not staged as plans,
+and they stay in Audit Notary. F1 and F2 overlap step AN-WF-2
+(xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6).
+
+== 5. Where the planning was done
+
+The planning set was written in the orchestrator ledger of Audit Notary, epic `ui-extensibility`, and moved here.
+The ledger keeps a pointer page with the mapping from the old file names to these pages; the history of the old
+files is in `cuioss/Audit-Notary` up to its merge commit `67ff31ee`. The epic and its queue stay there. Whether
+the work on this repository gets an epic of its own here is not decided.

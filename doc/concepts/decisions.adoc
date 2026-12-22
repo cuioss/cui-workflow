@@ -196,6 +196,8 @@ Decided on 2026-12-22. The pages cite a decision by its number.
 does, and each has its way out there.
 * *Not decided:*
 ** the initial review variant of each document type, which xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2 proposes;
+** when the editors list is emptied, and which commit a resumed finalize pins after a conflict in a numbered
+collection (D9, D10; xref:../clients/documents-types.adoc[Types of the Document Clients], section 11);
 ** the name of the reserved instance directory, set together with library PLAN-11 (xref:../clients/documents-design.adoc[Design of the Document Clients], section 7; working name `gdr/`);
 ** the owner's approval of the new dependency edges, `workflow-core` in git-forms included. Q13 does not cover it
 (xref:../development/rollout.adoc[Rollout], section 4, xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4).

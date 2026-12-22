@@ -101,6 +101,7 @@ them; what a client builds is specified in its own repository.
 == Development
 
 * xref:development/README.adoc[Development]: build, modules, what is not wired yet
+* xref:development/open-points.adoc[Open Points and Where to Continue]: the state, the next steps, every open decision and the page that holds it
 * xref:development/rollout.adoc[Rollout]: home, dependencies, licence, the order of the repositories
 * xref:development/rollout-ui.adoc[Rollout of the User Interface Modules]: order, what changes in the two web apps, publishing
 

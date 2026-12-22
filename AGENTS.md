@@ -12,7 +12,8 @@ dialect, and the engine knows no client.
 **Current state:** set up, nothing built. The modules are empty structures. Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): concepts and decisions in `doc/concepts/`, requirements in `doc/requirements/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's design in `<module>/doc/`. Read the
-decisions (`doc/concepts/decisions.adoc`) before changing the architecture.
+decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and where to continue is
+`doc/development/open-points.adoc`: read it first, and keep it current when a point is decided or a new one appears.
 
 | Module | Purpose | Depends on |
 |---|---|---|

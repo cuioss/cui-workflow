@@ -39,6 +39,8 @@ build: wiring them in needs build tools that are dependencies of their own
 == Not Done Yet
 
 * *plan-marshall* is not set up in this repository. The skill `/land-spec` needs it.
+* *Everything else that is open*, with the next steps, is in
+  xref:open-points.adoc[Open Points and Where to Continue].
 * *The order of the work* is in xref:rollout.adoc[Rollout], section 4, and
   xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.
 
