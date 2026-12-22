@@ -210,7 +210,8 @@ Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm
 
 == 7. Boundary
 
-These are requirements, and each is checked by a build rule (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10). The other pages cite them by number.
+These are requirements, and each is to be checked by a build rule or a test. None of these checks exists yet: the
+module has no code, and each check is built with the first code it guards (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10). The other pages cite them by number.
 
 [cols="1,1,1",options="header"]
 |===

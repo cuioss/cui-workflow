@@ -170,7 +170,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-E10
-|A host can make the editor read-only, and can fix parts of a unit: the editor then shows them and refuses to change them, with the host's reason.
+|A host can make the editor read-only, and can fix parts of a unit: the editor then marks them with the host's reason, and a text that changes them cannot be used. The refusal is the host's verifier's, shown as a finding; the editor itself does not parse the text (WFU-C2).
 |pm ("The interface of a replacing unit"); A (a document type's unit under the document profile)
 |P, A
 

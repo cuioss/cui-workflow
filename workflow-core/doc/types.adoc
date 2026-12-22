@@ -169,7 +169,8 @@ public interface Action<S, E> {
     String id();                                    // "review.approve"
     List<ParameterDeclaration> parameters();        // must equal the parameters of every act that uses it
     Map<String, OutcomeClass> outcomes();           // every outcome it can return; each must be routed
-    ActionResult<E> run(S subject, Arguments args, Parameters params, Instance instance);
+    ActionResult<E> run(S subject, Arguments args, Parameters params, Instance instance, Instant now);
+                                                    // now: the invocation's time; an action reads no clock (B5)
 }
 
 public sealed interface ActionResult<E> {
@@ -395,7 +396,7 @@ public final class Catalogues  { public static Catalogue of(Dialect<?, ?> dialec
 public final class Validations { public static Validation of(String resource, String text, Dialect<?, ?> dialect,
                                                               UnitLookup units) { … } }
 
-record Structure(UnitRef unit, String type, String scope, List<Entry> entries, List<String> exits,
+record Structure(UnitRef unit, String type, String scope, List<Entry> entries, List<ExitView> exits,
                  List<StateView> states) { }
 record StateView(String id, String kind, int line, int lastLine, List<ActView> acts, @Nullable String action,
                  @Nullable CallView call, List<RouteView> routes) { }
@@ -405,8 +406,11 @@ sealed interface Target {
     record ToExit(String exit)   implements Target { }
 }
 
+record ExitView(String name, @Nullable String description) { }
+record OutcomeView(String name, OutcomeClass outcomeClass) { }
+
 record Catalogue(String version, String digest, List<Group> groups, List<FrontmatterField> frontmatter) { }
-record Block(String kind, String id, List<ParameterDeclaration> parameters, Map<String, OutcomeClass> outcomes,
+record Block(String kind, String id, List<ParameterDeclaration> parameters, List<OutcomeView> outcomes,
              List<String> usedIn, String template, List<Variant> variants) { }
 
 record Validation(boolean valid, List<Stage> stages, List<Finding> findings, @Nullable Structure structure,

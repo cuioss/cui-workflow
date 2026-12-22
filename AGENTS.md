@@ -27,7 +27,7 @@ unverified statements. The rule holds for code comments as well.
 ## Build
 
 ```bash
-./mvnw clean verify                       # build and test everything
+./mvnw clean verify                       # build and test the Java modules (ui/ is not part of the build yet)
 ./mvnw test -Dtest=ClassName              # one test class
 ./mvnw test -Dtest=ClassName#methodName   # one test method
 
@@ -47,7 +47,9 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 - **The boundary rules of the core are requirements** (`doc/requirements/workflow-core.adoc`, B1 to B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
-- **`ui-base` stays movable:** no import that leaves `ui/base`, and the word "workflow" nowhere in it.
+- **`ui-base` stays movable:** no import that leaves `ui/base`, and the word "workflow" nowhere in its sources
+  (`ui/base/src`). Its pages under `ui/base/doc` and its `README.adoc` describe its place in this repository and may
+  name its first user.
 - Documentation is AsciiDoc; Javadoc on every public type and method.
 - The license is Apache-2.0 (`LICENSE`). Every Java source file carries the license header; `-Ppre-commit` maintains
   it. `inceptionYear` in the root pom must stay set, otherwise every run restamps all headers.

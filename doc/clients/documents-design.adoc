@@ -142,7 +142,9 @@ there. A releaser who must be neither editor nor reviewer is deferred (Q16).
 * *A `changes` verdict* keeps the document in review (Q8). `review.enough` fails while the current revision carries a
 `changes`. Only a content save lifts it: it creates a new revision, and with it a new count. The reviewer who
 asked for changes need not be the one who approves the new revision (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R10).
-* *A reviewer who saves becomes an editor* of the version and can no longer approve it. A document needs as many
+* *A reviewer who saves becomes an editor* of the version and can no longer approve it. An approval that person gave
+earlier stops counting as well, also when a later save restores the content the approval was given for:
+`review.enough` counts only approvals of persons who are not editors. A document needs as many
 persons with `approve` who have not saved as its variant asks approvals; with fewer it stays in review until the
 variant is changed. No way out is built, and no signal for this case either (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R9): whether
 a document needs the approval of another person is decided by the setup, through the variant, and by nothing at
@@ -288,7 +290,7 @@ tell:
 |`+SAME_PERSON+` (library PLAN-16)
 
 |`review.enough`
-|the approvals of the current revision by different persons ≥ `approvals`
+|the approvals of the current revision by different persons who are not among the editors in the status ≥ `approvals`
 |`+REVIEW_MISSING+` (new)
 
 |
@@ -572,7 +574,9 @@ on the unit its status names, and the old unit is removed once no document stand
 unchanged: of each unit there is still only one version. For a module's document type the builder produces both
 graphs for that time.
 * *Literal arguments are re-read from the call site.* A frame's `args` in the status are evidence. A changed variant
-therefore holds at once for the documents already in review, and a module setting needs no unit version.
+therefore holds at once for the documents already in review, and a module setting needs no unit version. "At once"
+means from the next act: an act that is running when the setting changes is ordered before the change
+(xref:documents-types.adoc[Types of the Document Clients], section 9).
 * *A unit that changes without an activation* meets the same rule: a new version of `document.review` in a library
 release, or of the builder in an Audit Notary release, keeps its `migrate` declarations. An instance whose state has
 no target is refused with `+NO_MIGRATION+` (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3) and offers no act. Audit Notary checks for this at start

@@ -37,8 +37,9 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
 test of the package reads it, so the two cannot drift unnoticed.
 * *`workflow-api` brings one dependency,* the Jakarta REST API, and it brings it to this module only: the core
 stays without it (xref:rollout.adoc[Rollout], section 1).
-* *The Maven build drives npm* in both web apps today (`frontend-maven-plugin`). The repository's build does the
-same for `ui/`, so one command builds and tests everything.
+* *The Maven build drives npm* in both web apps today (`frontend-maven-plugin`). The repository's build is to do the
+same for `ui/`, so that one command builds and tests everything. That is not built: today `./mvnw clean verify`
+builds and tests the Java modules only, and `ui/` has no build and no test.
 * *Why the base lives here for now:* its first and only certain user is the workflow UI, and a repository per
 package before a second user exists is the cost RESULT-INV-01 named. It moves out when a host adopts controls
 for their own sake (section 3).

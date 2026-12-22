@@ -116,7 +116,9 @@ gh pr create --repo cuioss/cui-workflow --base main --label "skip-bot-review" \
 
 - The PR changes **only** those two lines.
 - Every backtick in the double-quoted body is escaped. An unescaped one starts a command substitution.
-- `skip-bot-review` skips the bots only, not CI and not Steps 2–4.
+- `skip-bot-review` is an opt-out a reviewer must honour itself: CodeRabbit does (the label rule in the central
+  `.coderabbit.yaml` of `cuioss/coderabbit`), another reviewer only where its own configuration names the label.
+  It never affects CI, the release guard or Steps 2–4.
 
 ### Step 2 — Clean tree and PR queue
 
@@ -188,6 +190,15 @@ gh run list --repo cuioss/cui-workflow --commit "$MAIN_SHA" \
 
 - Every required workflow (at least `Maven Build`, including its `sonar-build` job) must be
   `completed`/`success` for `$MAIN_SHA`.
+- The list above shows runs, not jobs. Read the job conclusions of the `Maven Build` run:
+  `gh run view <databaseId> --repo cuioss/cui-workflow --json jobs --jq '.jobs[] | "\(.name) \(.conclusion)"'`.
+  A `sonar-build` that is `skipped` is not a success:
+  - **`sonar.enabled` is `false` in `.github/project.yml`:** STOP. No release is cut while Sonar is switched off;
+    this holds for the first release (Path B) too. Sonar is provisioned and switched on first, in a pull request
+    of its own.
+  - **`$MAIN_SHA` changes documentation only**, so the build skipped the job: take the newest ancestor of
+    `$MAIN_SHA` on `main` whose `Maven Build` ran `sonar-build`, require `success` there, and record that SHA
+    in the report.
 - An absent, queued or running run is **not a pass**.
 - Path A additionally needs the release PR's own checks green (`gh pr checks <n>`) and a green
   `merge_group` run before the entry lands.

@@ -200,6 +200,11 @@ sealed interface Step<E> {
 * *`Unsettled`* is the one generic form of "the action could not produce an outcome". pm maps it to its pending
 conditions; git-forms maps it to an unavailable result. The core has no condition overlay: pm's `pendingCondition`,
 which blocks every advance until cleared, stays pm's and is checked by pm before it calls the core.
+* *An `Unsettled` step returns nothing, also not the effects of the actions that ran before it in the same advance.*
+That is safe because an effect is a value: the client applies the effects after the step, and an action changes
+nothing itself. A client whose action does act before it returns (a command pm runs) is outside this contract for
+that action: its adapter records the progress in its own store before it answers, so that a retry from the original
+instance finds the work done and does not repeat it. The core offers no checkpoint of its own.
 * *Purity is possible, not imposed.* The core calls nothing but the dialect's actions, atoms and step kinds. Whether
 an action acts on the world is the client's choice: pm's do, git-forms' do not, and return effects instead.
 * *Determinism.* With pure actions, `advance` is a function of its three arguments. The clock value is in the
@@ -310,7 +315,7 @@ annotations at run time is excluded by B7. The Java types are xref:types.adoc[Ty
 |`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 4)
 
 |*Actions*
-|id, the declared parameters, the outcomes with their classes, `run(subject, args, params, instance) → outcome, effects`, or unsettled
+|id, the declared parameters, the outcomes with their classes, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
 |an adapter over each registered pm `Primitive`
 |`doc.save`, `doc.submit`, `doc.finalize`, `doc.withdraw`, `review.approve`, `review.changes`
 

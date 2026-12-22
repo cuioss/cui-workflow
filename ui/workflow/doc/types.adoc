@@ -49,7 +49,7 @@ A lint rule forbids an import from `viewer/` into `editor/`'s direction: `+viewe
 export interface UnitRef { id: string; version: number; }
 
 export type StateKind = 'terminal' | 'auto' | 'call' | 'wait' | 'step' | (string & {});   // a dialect may add
-export type OutcomeClass = 'success' | 'skip' | 'failure' | 'indeterminate' | 'unsettled';
+export type OutcomeClass = 'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'UNSETTLED';   // the enum's names
 
 export interface Structure {
   unit: UnitRef; type: string; scope: string;
