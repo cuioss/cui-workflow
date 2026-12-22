@@ -208,6 +208,10 @@ The two web apps consume no package of each other today, and neither `package.js
 Until a way is chosen, the two hosts can consume the packages from a checkout of the repository, which is enough
 for U4 and U8 on a developer's machine and not for CI.
 
+*The licence of the two packages* is not stated: neither `package.json` has a `license` field. The repository is
+Apache-2.0; which licence the packages carry is the owner's to state when they are first published (owner,
+2026-12-22, with the decision to extract the base).
+
 == 5. Risks
 
 [cols="1,1",options="header"]

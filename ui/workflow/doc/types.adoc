@@ -366,7 +366,7 @@ written by hand beside the records; the recorded JSON of the neutral example is 
 
 |U5
 |How fixed parts of a text are enforced: refused in the text pane, or reported as a finding
-|a finding from the host's verifier (pm: `INV-GEN-1` today); the pane only shades the lines. A refusal in the pane needs the browser to understand the text
+|*decided, 2026-12-22, with WFU-E10:* a finding from the host's verifier (pm: `INV-GEN-1` today); the pane only shades the lines. A refusal in the pane needs the browser to understand the text, which WFU-C2 excludes
 
 |U6
 |Whether the generic kind icons are new drawings or pm's `+flow-*+` set
