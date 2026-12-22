@@ -12,8 +12,10 @@ stated. State: 2026-12-22.
 
 * *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules and the two
 npm package skeletons, and the documentation. No type and no test exists.
-* *Not set up: plan-marshall.* The repository has no `.plan/` directory, so the skill `/land-spec` and the plan
-orchestrator cannot run. This is the first step of the next session.
+* *plan-marshall is set up.* `.plan/marshal.json` and `.plan/project-architecture/` are part of the repository. The
+executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
+`module-tests` resolves on no module yet; once the first test exists, run `architecture discover --force` and check
+that it does.
 * *Sonar is switched on and unproven.* `sonar.enabled` is `true`, and the SonarCloud project `cuioss_cui-workflow`
 is in the organization `cuioss-github` with `main` as its main branch. No analysis has come from CI: the build skips
 `sonar-build` for a change without code, and no change with code exists yet. The first pull request with Java code
@@ -34,7 +36,6 @@ no architecture decision record exists. The decisions are in xref:../concepts/de
 The order of the work is xref:rollout.adoc[Rollout], section 4, and
 xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. In short:
 
-. Set up plan-marshall in this repository.
 . Decide where the work is planned: an epic of its own here, or further in Audit Notary's epic `ui-extensibility`
 (section 5).
 . Build `workflow-core` with its tests and its conformance kit (step 1 of the rollout). The boundary checks B1 to B8
