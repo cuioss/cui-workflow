@@ -57,7 +57,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 
 |ids of two clients in a composed dialect
 |a dotted prefix by convention (`doc.`, `review.`)
-|the duplicate check of `build()` enforces it
+|`build()` reports two equal ids as a finding; the prefix is what keeps two clients' ids apart, and it is not checked
 
 |a reason or an outcome outside the declared set
 |the step is `Unsettled`, and the fault is logged
@@ -81,7 +81,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 
 |a dialect builder
 |can replace one implementation by id
-|a test replaces one atom or action without rebuilding the dialect, as XState's `provide()` does
+|a test replaces one atom or action on the builder and builds a new dialect, without registering the others again; XState's `provide()` likewise returns a new machine and leaves the original unchanged
 
 |===
 

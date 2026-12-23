@@ -267,7 +267,7 @@ project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow
 runs the host's `./mvnw initialize` once before `npm install`.
 * *To be shown with task PM-2:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
 
-The packages reach a host as a Maven artifact that holds them built (ADR-0010, section 1), under the names
+The packages reach a host as a Maven artifact that holds them built (ADR-0010; section 1 of this page), under the names
 `@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0 (ADR-0003). Until task UI-3 has built the artifact, the two
 hosts can consume the packages from a checkout of the repository, which is enough on a developer's machine and not
 for CI.

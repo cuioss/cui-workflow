@@ -53,7 +53,7 @@ have a workflow.
 
 === Positive
 
-* Every document type has the same three document states, so the index, the wire and the web app show one
+* Every document type that has a workflow has the same three document states, so the index, the wire and the web app show one
 lifecycle.
 * The review holds for every writer of the library, not only for Audit Notary.
 * A changed variant changes an argument, not a unit version.

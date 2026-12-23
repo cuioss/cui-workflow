@@ -25,7 +25,7 @@ writes through a store that re-applies a per-attempt step onto every new remote 
 save's locks, reads the store's view of the tip only, calls no remote service and sees files, not history
 (`TransitionStep.java:40-49`, `SaveStep.java:49-51`).
 
-An act of a unit must therefore give the same result on every attempt, and everything that may call out, or that
+An act of a unit must therefore give the same result for the same tip on every attempt (WFD-X1), and everything that may call out, or that
 needs history, has to happen outside the step. Where the instance files sit decides whether the store reads,
 finalizes and deletes them with the document.
 

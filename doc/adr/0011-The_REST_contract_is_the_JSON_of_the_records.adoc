@@ -41,8 +41,8 @@ travels by its name.
 * *The browser types follow the records* and are written by hand beside them. A Java test of `workflow-api` writes
 the recorded JSON of the neutral example, and a test of the package reads it.
 * *A host is held to the paths and the shapes, not to the interface.* Audit Notary implements the interface
-directly. Whether pm implements it or serves the same shapes by its own means is pm's decision; the recorded example
-tests it either way.
+directly. Whether pm implements it or serves the same shapes by its own means is pm's decision. Either way the recorded example
+is what a host compares its answers with, in a test of its own.
 * *The package ships one client for the five operations,* in `contract/` beside the types, exported for the viewer
 and the editor alike: a host that uses the viewer alone gets a unit's structure without loading the editor (WFU-C3,
 WFU-C7).
@@ -52,7 +52,8 @@ WFU-C7).
 === Positive
 
 * A server that implements the interface cannot serve another shape than the one the browser reads.
-* The contract is tested without a server: by the recorded example, on both sides.
+* The records and the browser types are held equal without a server: one test writes the recorded example and one
+reads it.
 
 === Negative
 
@@ -62,8 +63,9 @@ records, because a client's server fills it.
 
 === Risks
 
-* A JSON library that does not write a record by its component names serves another contract. The recorded example
-is the test for it.
+* A JSON library that does not write a record by its component names serves another contract. The two tests of this
+repository do not see it, because they run no host's server: a host sees it when it compares its answers with the
+recorded example.
 
 == Alternatives Considered
 

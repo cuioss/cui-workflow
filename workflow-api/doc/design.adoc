@@ -60,7 +60,7 @@ is a `200` with `valid: false`.
 by their component names.
 * *pm has no Jakarta REST server today* (xref:../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): only its mock serves the designer, and `pm-api` is held to
 `jackson-core`. pm either implements the interface in the server it still has to build, or serves the same paths
-and shapes by its own means; the recorded example (section 4) is the test of that either way. Which one is pm's
+and shapes by its own means; either way the recorded example (section 4) is what it compares its answers with. Which one is pm's
 decision (ADR-0011).
 
 == 4. How the two sides are kept equal
