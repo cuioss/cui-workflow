@@ -16,11 +16,13 @@ module `ui` with the two npm package skeletons, and the documentation. No type a
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
 `module-tests` resolves on no module yet; once the first test exists, run `architecture discover --force` and check
 that it does.
-* *Sonar is switched on and unproven.* `sonar.enabled` is `true`, and the SonarCloud project `cuioss_cui-workflow`
-is in the organization `cuioss-github` with `main` as its main branch. No analysis has come from CI: the build skips
-`sonar-build` for a change without code, and no change with code exists yet. The first pull request with Java code
-is the test. The README of `cui-java-module-template` ("After creating the repository") warns that a first analysis
-can end with the quality gate `NONE`; re-running the job is its remedy.
+* *Sonar is switched on and has analysed no Java source.* `sonar.enabled` is `true`, and the SonarCloud project
+`cuioss_cui-workflow` is in the organization `cuioss-github` with `main` as its main branch. CI analyses a pull
+request that changes code or a POM, and the quality gate passes (seen on pull request 15, which changed a comment
+in two POMs); the build skips `sonar-build` for a change of documentation only. No Java source exists yet, so the
+first pull request with Java code is the test of the analysis itself. No analysis of `main` has come yet: the README
+of `cui-java-module-template` ("After creating the repository") warns that a first analysis can end with the
+quality gate `NONE`; re-running the job is its remedy.
 * *`ui/` is wired into the build and builds nothing yet.* It is a Maven module that holds the npm workspace, as the
 web apps of Audit Notary and pm are built (Q20; xref:rollout-ui.adoc[Rollout of the User Interface Modules],
 section 1): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check

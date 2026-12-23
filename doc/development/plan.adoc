@@ -109,7 +109,7 @@ checks: the closed dependency list in the build, the package arrows, the bans of
 state, and the term-absence test (WFC-B1, WFC-B4, WFC-B5, WFC-B7, WFC-B8)
 |EPIC-1
 |—
-|the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis has come from CI
+|the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis of Java source has come from CI
 (xref:open-points.adoc[Open Points and Where to Continue], section 1)
 |open
 
