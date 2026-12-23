@@ -83,7 +83,7 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 - **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
   file. CI skips the build for a change of documentation only, and runs it, the Sonar analysis and on `main` the
   snapshot deployment for any other file, a comment in a POM included. A renamed page or identifier must not cause
-  that.
+  that. The two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
 - **One pattern for each kind of identifier.** A requirement is `<module>-<area><n>` (`WFC-`, `WFA-`, `UIB-`,
   `WFU-`; the boundary rules are `WFC-B1` to `WFC-B8`). A task is `<where>-<n>` (`CORE-`, `API-`, `UI-`, `REL-`, and
   `PM-`, `LIB-`, `AN-WF-` for a client's). What only building shows is `P<n>` in `doc/development/open-points.adoc`.
