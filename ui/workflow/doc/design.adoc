@@ -111,6 +111,9 @@ callbacks and holds only its own view state (what is expanded, what has focus).
 * *Order, not layout.* States stand in source order, joined by a quiet line without arrow heads. A route is text
 on its node; a route that leads back is as readable as one that leads on. Choosing a target moves the selection
 there (WFU-V3).
+* *A guarded route shows its guard.* Where an outcome has a pair of routes, each is written with the guard the unit
+gives it, between the outcome and the arrow: `+done (result.pushed) → review.cap-check+` and
+`+done (not result.pushed) → review.check+`. The outline writes its routes the same way.
 * *Selection is one value shared by all four.* The host holds `selected` (a state id) and passes it to each; a
 component reports a choice and never changes another. So a state chosen in the flow shows its lines in the text,
 and the cursor line in the text marks its node (`aria-current`).

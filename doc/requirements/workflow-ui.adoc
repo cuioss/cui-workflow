@@ -160,7 +160,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-E8
-|The editor ends in one act of the host: _use this text_. What that means (placing a unit at a level; saving and activating a category with step-up and a migration report) is the host's, with its own dialogs. The act is offered only for the explicit, current, valid text.
+|The editor ends in one act of the host: _use this text_. What that means (for pm: placing a unit at a level) is the host's, with its own dialogs. The act is offered only for the explicit, current, valid text. A host whose editor is read-only passes no act: in Audit Notary a definition changes through the form and is activated there with step-up and a migration report (Q5).
 |pm ("Placing"); A (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
 |P, A
 

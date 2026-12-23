@@ -138,7 +138,7 @@ record Frame(UnitRef unit, String entry, String callerState, Map<String, ArgValu
 (section 4.4). git-forms has none.
 * *`scope` and `type`* are strings, because the words are the dialect's (xref:design.adoc[Design of `workflow-core`], section 3.1). The dialect maps a scope word
 to the two traits the core reads.
-* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) has no field here yet: it is P1 (xref:design.adoc[Design of `workflow-core`], section 11).
+* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (T4, section 9). That pm's atom runs through it is P1 (xref:design.adoc[Design of `workflow-core`], section 11).
 
 == 4. `spi`: what a client implements
 
@@ -342,7 +342,7 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |a finding
 
 |verify (the generic rule "outcomes")
-|every outcome of `outcomes()` is routed exactly once, or by two routes of which one carries a guard and the other its negation
+|every outcome of `outcomes()` is routed exactly once by a route without a guard, or exactly twice by two routes of which one carries a guard and the other its negation. A single route with a guard is a finding
 |a finding
 
 |`advance`

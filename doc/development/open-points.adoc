@@ -98,9 +98,9 @@ These are not decisions. Each is named where it is decided what happens if it do
 
 * *P1 to P4* of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11: shown when pm
 moves onto the core. T3 to T5 are decided as starting positions and name the same four.
-* *That Maven Central accepts the attached file with the packages, and that `npm ci` accepts a host's lock file
-when the unpacked snapshot has changed:* shown with steps U3 and U4
-(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4).
+* *That Maven Central accepts the attached file with the packages:* shown by the first release, not by a snapshot,
+which is not validated. *That `npm ci` accepts a host's lock file when the unpacked snapshot has changed:* shown
+with step U4 (both: xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4).
 * *That a control's text follows a switch of language* when it is read through the message port (UB4): shown by
 the first control with a text of its own, in step U2.
 

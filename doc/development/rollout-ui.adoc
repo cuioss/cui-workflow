@@ -247,7 +247,10 @@ own.
 `jar` goal of `maven-jar-plugin`, so the module needs no further plugin. Maven Central asks Javadoc and sources
 JARs of "projects with packaging other than `pom`", and a checksum and a signature of every deployed file
 (https://central.sonatype.org/publish/requirements/, read 2026-12-23). That page does not speak of an attached file
-with a classifier: the first snapshot deployment of U3 shows that it is accepted.
+with a classifier, and a snapshot deployment proves nothing about it, because for a snapshot "no validation is
+performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read 2026-12-23). The first release
+(step 3 of xref:rollout.adoc[Rollout], section 4) shows that it is accepted; if it is not, the module takes the packaging `jar`
+with the placeholder JARs the requirements page allows.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
 publishing: its `package.json`, its `dist/` and the licence. The `version` of both packages is the Maven version
 without `-SNAPSHOT`.
