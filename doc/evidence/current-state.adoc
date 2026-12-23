@@ -4,19 +4,15 @@
 :toc-title: Table of Contents
 :source-highlighter: highlight.js
 
-xref:../README.adoc[cui-workflow documentation] » Concepts
+xref:../README.adoc[cui-workflow documentation] » Evidence
 
-The repositories as read on 2026-12-22 and checked again on 2026-12-23, at these commits:
+The repositories as read on 2026-12-23, at these commits:
 
 * Audit Notary `36e274fa` (`main`)
-* git-document-repository `a6b18dfca` (`main`). Since the first reading the library merged its PLAN-09, -11, -14 and
--19: the module `git-messaging` exists, the state sits under the reserved key `gdr`, a numbered entry is a
-directory, and the person directory is searched through `find(PersonQuery)`. `Workflow.java` is unchanged but for
-one Javadoc line
-* pm-mcp-core `341eb5d7a` (`main`), 32 commits after `c7ae01734`, at which the pages were first written. The
-packages `ast`, `dsl`, `verify` and `diagram`, the classes `WorkflowEngine` and `WorkflowValidator`, the DSL
-specification and the fixtures are unchanged since then. The package `engine` gained the re-planning classes,
-pm-workflow a package `start`, and `WorkflowStatus` three components.
+* git-document-repository `a6b18dfca` (`main`). The library has built its PLAN-09, -11, -14 and -19: the module
+`git-messaging` exists, the state sits under the reserved key `gdr`, a numbered entry is a directory, and the person
+directory is searched through `find(PersonQuery)`
+* pm-mcp-core `341eb5d7a` (`main`)
 
 Status marks:
 

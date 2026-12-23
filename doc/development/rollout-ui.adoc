@@ -6,8 +6,8 @@
 
 xref:../README.adoc[cui-workflow documentation] » Development
 
-Where `ui-base` (xref:../requirements/ui-base.adoc[Requirements of `ui-base`]) and `workflow-ui` (xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`]) live, in which order they are built, and what changes in the two web
-apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is xref:../concepts/current-state-ui.adoc[Current State of the User Interface].
+Where `ui-base` (xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`]) and `workflow-ui` (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]) live, in which order they are built, and what changes in the two web
+apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is xref:../evidence/current-state-ui.adoc[Current State of the User Interface].
 
 == 1. The repository gains three modules
 
@@ -86,7 +86,7 @@ differ, pm's newer range is taken.
 ....
 
 * *No build edge between the Java modules and the packages.* The contract is written twice, as the records of
-`workflow-api` and as TypeScript types. A Java test writes the recorded JSON of the neutral example (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 1) and a
+`workflow-api` and as TypeScript types. A Java test writes the recorded JSON of the neutral example (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 1) and a
 test of the package reads it, so the two cannot drift unnoticed.
 * *`workflow-api` brings one dependency,* the Jakarta REST API, and it brings it to this module only: the core
 stays without it (xref:rollout.adoc[Rollout], section 1).
@@ -113,45 +113,41 @@ for their own sake (section 3).
  U9  Audit Notary: the editor, read-only: a document type's unit is held to the profile (Q5)
 ....
 
-[cols="1,1,1",options="header"]
+What each step waits for is in xref:plan.adoc[Implementation Plan], sections 3 to 5, and only there. The measure
+of each step:
+
+[cols="1,3",options="header"]
 |===
-|Step |Waits for |Measure
+|Step |Measure
 
 |U1
-|step 1 of xref:rollout.adoc[Rollout], section 4 (the core exists)
 |the example's JSON is produced by the core's own tests
 
 |U2, U3
-|nothing but each other: they can be built against the example before the core is done
 |the package's tests and gates, in both token sets
 
 |U4
-|U3
 |pm's tests of `FlowRail`, `OutlineTree`, the plan view and the designer, assertions unchanged (WFU-Q1)
 
 |U5, U6
-|U4
 |the same, for `ProcessDesigner.test.ts` (4,648 lines)
 
 |U7
-|U6
 |pm's end-to-end suite
 
 |U8
-|U3; U4, because pm moves first (UW8); and xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary]'s requests for a category's unit
 |Audit Notary's sweeps
 
 |U9
-|U6; the catalogue and validate requests in Audit Notary's server (AN-WF-3)
 |—
 
 |===
 
-* *U2 and U3 need no server and no core.* The recorded example is their input, so the UI work starts with the
-core's (owner, 2026-12-22: no proof beforehand, xref:rollout.adoc[Rollout], section 4).
-* *pm moves first* (UW8, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7): it has the tests that say whether the cut lost anything. A dead end is reverted as
+* *U2 and U3 need no server and no core.* They can be built against the example before the core is done: it is
+their input, so the UI work starts with the core's (owner, 2026-12-22: no proof beforehand, xref:rollout.adoc[Rollout], section 4).
+* *pm moves first* (UW8, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7): it has the tests that say whether the cut lost anything. A dead end is reverted as
 in xref:rollout.adoc[Rollout], section 4: pm keeps its own components until it is green on the shared ones.
-* *Sizes*, from xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2: the base is about 4,630 lines of donor code (`shortcuts.ts` and `storage.ts`, 941 lines of it, stay each host's:
+* *Sizes*, from xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 2: the base is about 4,630 lines of donor code (`shortcuts.ts` and `storage.ts`, 941 lines of it, stay each host's:
 UIB-S1), of which 11 controls are rewritten to runes, a
 rewrite pm owes itself in any case; the viewer about 1,900; the editor about 3,000 moved and 1,700 that stay in pm's
 view. These are the donor's sizes, not an estimate of effort.
@@ -174,7 +170,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |imported from `workflow-ui/editor`
 
 |the plan view's rail
-|a `Structure` built from the process tree, with decoration (UW7, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7)
+|a `Structure` built from the process tree, with decoration (UW7, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7)
 
 |the 165 message keys under `designer.` in pm's catalogue, 142 of them used by the designer and its four components
 |the generic ones move to `workflow.` with the package's default texts; pm's catalogue keeps the ones of its own view. `process-designer-texts.adoc` is split with them
@@ -203,7 +199,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |unchanged by this page: the offered acts stay the host's (WFU-V10)
 
 |its token file
-|a test with `missingTokens`. It defines all 64 names the donor's controls read today (xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 3)
+|a test with `missingTokens`. It defines all 64 names the donor's controls read today (xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 3)
 
 |its own controls
 |stay (UIB-D1)
@@ -212,7 +208,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |the keys under `workflow.` and `base.`, with the package's defaults as the start
 
 |`doc/concepts/web-app.adoc`, _Open Questions_ 1 ("Which `pm-web-app` components move into a shared component package instead of being copied")
-|answered by this set: the base, as far as xref:../requirements/ui-base.adoc[Requirements of `ui-base`], section 1 goes
+|answered here: the base, as far as xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`], section 1 goes
 
 |`doc/concepts/visual-design.adoc`
 |how a control of the base takes "The Register": through the tokens
@@ -220,7 +216,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |===
 
 *Adoption beyond that is each host's own plan:* a host replaces one of its controls by the base's (UIB-D2).
-Nothing in this set schedules it for a control that is runes already.
+Nothing here schedules it for a control that is runes already.
 
 == 4. Publishing
 
@@ -290,7 +286,7 @@ for CI.
 |the recorded example is read by both sides' tests (section 1)
 
 |the UI grows a second parser to offer more comfort
-|WFU-C2 forbids it; highlighting and completion are out of scope (xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5)
+|WFU-C2 forbids it; highlighting and completion are out of scope (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5)
 
 |the base attracts everything "general" and becomes a third kit nobody owns
 |UIB-S1: it grows only by a control a second user needs; its scope is a requirement, not a habit

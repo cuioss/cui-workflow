@@ -4,9 +4,9 @@
 :toc-title: Table of Contents
 :source-highlighter: highlight.js
 
-xref:../README.adoc[cui-workflow documentation] » Concepts
+xref:../README.adoc[cui-workflow documentation] » Evidence
 
-How established products solve the three problems this set designs, and what follows for it: binding a name in a
+How established products solve three problems these pages design, and what follows for them: binding a name in a
 definition to code (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`]), changing a definition while instances run (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9), and review rules (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3 to
 section 6).
 
@@ -101,9 +101,9 @@ the child does not declare [W1]. Declared parameters checked at load (WFC-D3, xr
 Workflow's schemas are the positive model [SW2].
 * *A guard error must not read as "false".* SCXML does that [W1]. The core's third value, undecided, is the better
 answer (WFC-X3).
-* *Jira names the same three parts* as this set: a condition decides whether a transition is offered, a validator
+* *Jira names the same three parts* as these pages: a condition decides whether a transition is offered, a validator
 checks the input before it runs, a post function runs after it [J3]. Jira hides a transition whose condition
-fails; this set shows it with its reason (WFD-X4).
+fails; the document clients show it with its reason (WFD-X4).
 
 == 3. Changing a definition while instances run
 
@@ -189,7 +189,7 @@ and it is closed in xref:../clients/documents-design.adoc[Design of the Document
 
 [cols="1,1,1,1",options="header"]
 |===
-|Rule of this set |Gerrit |GitHub |GitLab
+|Rule here |Gerrit |GitHub |GitLab
 
 |The author cannot approve
 |a submit requirement can exclude the uploader of the latest patch set; author and committer predicates can be defeated by forge permissions [G2][G3]
@@ -245,7 +245,7 @@ GitLab show what a "trivial change keeps approvals" option costs: a precise pred
 * *"Content" needs a boundary.* The revision is a digest over the content paths (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). Whether a change of
 tags or of a title voids an approval follows from where those live; it is stated now (R8).
 * *The rule "an editor cannot approve" is stricter than every default looked at, and all three products ship a way
-out* [G2][H1][L2]. The owner has decided against one (xref:decisions.adoc[Decisions]). What the design lacks is not
+out* [G2][H1][L2]. The owner has decided against one (xref:../concepts/decisions.adoc[Decisions]). What the design lacks is not
 the override but the signal: a document that no one can approve any more looks like any other document in review.
 The owner has declined the signal as well (R9).
 * *Identity from the authenticated actor* is right: Gerrit warns that Git author and committer can be forged
@@ -349,9 +349,8 @@ definition.
 
 == 6. Candidates for decisions
 
-Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-R1, R2, R3, R6 and R7, each applied to the page it names. The others rest on the owner's judgement, or on research
-read through a summarising tool, and were put to the owner one at a time; each row carries the answer.
+R1, R2, R3, R6 and R7 are decided by the orchestrator (the confidence is in brackets), each applied to the page it
+names. The others are the owner's; each row carries the answer.
 
 [cols="1,1,1,1,1",options="header"]
 |===

@@ -4,13 +4,13 @@
 :toc-title: Table of Contents
 :source-highlighter: highlight.js
 
-xref:../README.adoc[cui-workflow documentation] » Concepts
+xref:../README.adoc[cui-workflow documentation] » Evidence
 
-The evidence for the three UI pages of each kind (xref:../requirements/ui-base.adoc[Requirements of `ui-base`], xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`] and their specification and design). What exists in the
+The evidence for the three UI pages of each kind (xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`], xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`] and their specification and design). What exists in the
 two web apps, measured, and what follows from it. xref:current-state.adoc[Current State of the Engine] is the same for the workflow engine.
 
-Read on 2026-12-22 and checked again on 2026-12-23 at `pm-mcp-clients` `cec6bcba` (B, the donor; `pm-web-app` is
-unchanged since the first reading), `Audit-Notary` `36e274fa` (A) and `pm-mcp-core` `341eb5d7`.
+Read on 2026-12-23 at `pm-mcp-clients` `cec6bcba` (B, the donor), `Audit-Notary` `36e274fa` (A) and `pm-mcp-core`
+`341eb5d7`.
 RESULT-INV-01 §C compared the two apps at an older commit of B (`acade92d`); where this page repeats one of its
 numbers it says so. Sizes are lines of the file. Nothing here was run: it is a reading of the sources.
 

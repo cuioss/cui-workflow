@@ -6,7 +6,7 @@
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 
-How the requirements of xref:../../../doc/requirements/ui-base.adoc[Requirements of `ui-base`] are met: what the base contains, where its boundary runs, and how two hosts with
+How the requirements of xref:requirements.adoc[Requirements of `ui-base`] are met: what the base contains, where its boundary runs, and how two hosts with
 different looks use the same controls. The types are xref:types.adoc[Types of `ui-base`].
 
 == 1. The one rule
@@ -41,14 +41,14 @@ Three layers. A layer uses the ones above it only.
 
 |*Contract* (no code that renders)
 |the token contract; the message keys of the base with their default texts; the three ports: messages, keys, icons
-|new, written from what both hosts already agree on (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 3)
+|new, written from what both hosts already agree on (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3)
 
 |*Mechanisms*
 |unique ids; the portal for overlays; the overlay rules (focus trap, return, Escape, outside click); the icon mask; stripping control sequences from a shown text
 |pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`) and the overlay code inside pm's `Dialog` and `ActMenu`, which `RowMenu` wraps
 
 |*Controls*
-|the 19 of xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2
+|the 19 of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2
 |per control: section 7
 
 |===
@@ -76,7 +76,7 @@ Three layers. A layer uses the ones above it only.
 
 |===
 
-*Deliberately not in it* (xref:../../../doc/requirements/ui-base.adoc[Requirements of `ui-base`], section 7): the shell, page templates, the column engine, schema-driven forms, a key
+*Deliberately not in it* (xref:requirements.adoc[Requirements of `ui-base`], section 7): the shell, page templates, the column engine, schema-driven forms, a key
 registry, a theme switch, and every control only one host has a use for.
 
 == 3. Look: the token contract
@@ -194,7 +194,7 @@ host that is nearer to it.
 
 |===
 
-* *This table is a proposal per control*, checked only as far as xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 3 goes: the interfaces of `Button` were read,
+* *This table is a proposal per control*, checked only as far as xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3 goes: the interfaces of `Button` were read,
 the others were compared by RESULT-INV-01 and not read again here.
 * *A host is not forced to adopt* (UIB-D1), *and pm has a reason to.* A control that pm still has in legacy
 syntax is replaced by the base's when the base's is ready: pm then has no second rewrite to do (xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 3). Audit

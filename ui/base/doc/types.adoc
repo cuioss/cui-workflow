@@ -7,13 +7,13 @@
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 
 How the specification of xref:design.adoc[Design of `ui-base`] becomes a Svelte package: its layout, its ports, and the interface of its controls.
-xref:../../../doc/requirements/ui-base.adoc[Requirements of `ui-base`] states what the base must do.
+xref:requirements.adoc[Requirements of `ui-base`] states what the base must do.
 
 *Status: a proposal.* Nothing here is built. section 7 lists the decisions still to take. Where this page and xref:design.adoc[Design of `ui-base`]
-disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 3 says; a control
+disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3 says; a control
 whose interface is given here without that reading is marked.
 
-*Conventions* (xref:../../../doc/requirements/ui-base.adoc[Requirements of `ui-base`], section 5):
+*Conventions* (xref:requirements.adoc[Requirements of `ui-base`], section 5):
 
 * Svelte 5, runes only. Props are one `interface Props`, read with `$props()`. Content is a `Snippet`.
 * TypeScript, strict. A closed choice is a union of string literals.
@@ -63,7 +63,7 @@ export const TOKEN_CONTRACT   = [...STRUCTURE_TOKENS, ...COLOUR_TOKENS, ...FONT_
 export function missingTokens(css: string, themes?: readonly string[]): Record<string, string[]>;
 ----
 
-* *The first list is the 64 names of xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 3*, sorted into the three groups. It grows with a control and never
+* *The first list is the 64 names of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3*, sorted into the three groups. It grows with a control and never
 silently: a test of the base fails when a control reads a token that is not in the list.
 * *`missingTokens`* reads a token file as text. A host calls it in the token test it already has.
 
@@ -249,10 +249,8 @@ are written from the role each has in the designer and are settled when the cont
 
 == 7. Decisions
 
-UB2, UB5 and UB7 are decided: on 2026-12-23 by the orchestrator under the handle-open rule (threshold 90; the
-confidence is in brackets), each after the requirement it rests on was read again. UB6 is decided by the owner.
-UB1, UB3 and UB4 were decided the same day in a second pass, at the owner's direction to decide from a confidence
-of 70. No point of the base is open.
+UB6 is decided by the owner, the others by the orchestrator; the confidence is in brackets. No point of the base is
+open.
 
 [cols="1,3,3",options="header"]
 |===

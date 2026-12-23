@@ -171,7 +171,7 @@ uses it.
 
 *Rights.* Built today: per repository, `read`, `edit`, `approve` and `administer-catalogs`. Per content element is
 Audit Notary ADR-0008, unbuilt; the form `+audit-notary:<element>:<action>+` is RESULT-INV-03's recommendation, with
-its owner decisions open. This set uses the three actions and no more:
+its owner decisions open. These pages use the three actions and no more:
 
 * *Acts:* the right of each act is xref:documents-design.adoc[Design of the Document Clients], section 3, and the reasoning xref:documents-design.adoc[Design of the Document Clients], section 5. The verdict's `approve` changes AUN-AUTH-2 and
 the Javadoc of `config/Action.java`.
@@ -278,15 +278,14 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
                                         Audit Notary's release waits for the library's (05C §4, steps 3 and 4)
 ....
 
-* *AN-WF-1 and AN-WF-2 wait for nothing.* They use no artifact of the core or of the library. No proof precedes the
+* *AN-WF-1 and AN-WF-2 use no artifact of the core or of the library.* No proof precedes the
 work (Q18), so a finding made while the core is built may change a page that is already written.
 * *Where they sit in the epic is the orchestrator's decision.* PLAN-22 is by its own definition the last plan of the
 epic `ui-extensibility`, so AN-WF-1 to -3 either run before it or belong to a successor epic. AN-WF-1 overlaps
 PLAN-22 (staged) on `doc/`; PLAN-08 and PLAN-40, which it overlapped as well, have shipped.
 * *AN-WF-2* overlaps RESULT-INV-01's F1 and F2 (the generic view, `StageActBar`), and it starts from the web app
 that PLAN-41 left (merged). F1 to F4 and RESULT-INV-03's PLAN-R1 to PLAN-R4 are held by the second orchestrator
-session and are not staged. RESULT-INV-02, which this set replaced and which is deleted there, proposed a follow-up
-plan W1: AN-WF-1 to -3 replace it.
+session and are not staged.
 * *AN-WF-3 depends on more than the library.* The server has no document service, no MCP package, no configuration
 area, no rights per content element and no `categories` module today. Those come first, through their own plans.
 * *Also touched by AN-WF-2 and -3:* the e2e specs (`documents`, `documents-release`, `incidents`,

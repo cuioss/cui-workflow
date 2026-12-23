@@ -4,22 +4,22 @@
 :toc-title: Table of Contents
 :source-highlighter: highlight.js
 
-xref:../README.adoc[cui-workflow documentation] » Requirements
+xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 
 What the new module must do and must never do, whoever uses it. "Must" throughout. This page says _what_; the
-contracts and packages are in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], the Java types in xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], and the home, licence and release order in xref:../development/rollout.adoc[Rollout].
+contracts and packages are in xref:design.adoc[Design of `workflow-core`], the Java types in xref:types.adoc[Types of `workflow-core`], and the home, licence and release order in xref:../../doc/development/rollout.adoc[Rollout].
 
-The core has two adapting clients, and each has its own requirements page: documents (xref:../clients/documents-requirements.adoc[Requirements of the Document Clients]: git-forms and Audit
-Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm-workflow]). A requirement is here only when it holds for both.
+The core has two adapting clients, and each has its own requirements page: documents (xref:../../doc/clients/documents-requirements.adoc[Requirements of the Document Clients]: git-forms and Audit
+Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirements of pm-workflow]). A requirement is here only when it holds for both.
 
 *Sources:*
 
-* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../concepts/decisions.adoc[Decisions]).
-* *pm*: pm-workflow as built, the donor of the code (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9).
+* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../../doc/concepts/decisions.adoc[Decisions]).
+* *pm*: pm-workflow as built, the donor of the code (xref:design.adoc[Design of `workflow-core`], section 9).
 * *GDR-…*: a rule of the library that the core has to satisfy to be used by git-forms.
 * *new*: introduced here.
 
-*Needed by* names the client whose requirement rests on the row: *D* (xref:../clients/documents-requirements.adoc[Requirements of the Document Clients]), *P* (xref:../clients/pm-requirements.adoc[Requirements of pm-workflow]), or both.
+*Needed by* names the client whose requirement rests on the row: *D* (xref:../../doc/clients/documents-requirements.adoc[Requirements of the Document Clients]), *P* (xref:../../doc/clients/pm-requirements.adoc[Requirements of pm-workflow]), or both.
 
 ....
                  02C  workflow-core
@@ -161,7 +161,7 @@ Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm
 
 |WFC-E1
 |There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
-|one surface: owner (A2); explicit and without global state: B4, and the dialects of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4 that coexist
+|one surface: owner (A2); explicit and without global state: B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
 |D, P
 
 |WFC-E2
@@ -204,7 +204,7 @@ Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm
 
 |WFC-L4
 |The core validates a text in one call and reports the stages, the findings and, where the text parses, the description of WFC-L2. It writes no JSON: the three descriptions are records.
-|pm (the validate request); xref:../development/rollout.adoc[Rollout], section 1 (the core has no Jackson)
+|pm (the validate request); xref:../../doc/development/rollout.adoc[Rollout], section 1 (the core has no Jackson)
 |D, P
 
 |===
@@ -212,7 +212,7 @@ Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm
 == 7. Boundary
 
 These are requirements, and each is to be checked by a build rule or a test. None of these checks exists yet: the
-module has no code, and each check is built with the first code it guards (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10). The other pages cite them by number.
+module has no code, and each check is built with the first code it guards (xref:design.adoc[Design of `workflow-core`], section 10). The other pages cite them by number.
 
 [cols="1,1,1",options="header"]
 |===
@@ -248,7 +248,7 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |B8
 |No client noun occurs in the core's code or in its public names
-|the library's `DomainTermAbsenceTest` pattern, extended (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10)
+|the library's `DomainTermAbsenceTest` pattern, extended (xref:design.adoc[Design of `workflow-core`], section 10)
 
 |===
 
@@ -292,7 +292,7 @@ module has no code, and each check is built with the first code it guards (xref:
 
 == 9. Out of scope
 
-What the core deliberately does not model, whose it is and what would change that, is xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 6. In short: persistence,
+What the core deliberately does not model, whose it is and what would change that, is xref:design.adoc[Design of `workflow-core`], section 6. In short: persistence,
 timers, actors and rights, reviews and tasks, jobs and models, the wire.
 
 == 10. Where each requirement is met
@@ -302,82 +302,54 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |Requirements |Met in
 
 |WFC-D1, -D4, -D6
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.5
+|xref:design.adoc[Design of `workflow-core`], section 3.5
 
 |WFC-D2, -D3
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 3.1, 3.4
+|xref:design.adoc[Design of `workflow-core`], sections 3.1, 3.4
 
 |WFC-D5
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1 (Migration), section 3.3 (`normalise`)
+|xref:design.adoc[Design of `workflow-core`], section 3.1 (Migration), section 3.3 (`normalise`)
 
 |WFC-D7
-|xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 1 (pm renames its unit files); xref:../clients/documents-design.adoc[Design of the Document Clients], section 3 (the unit of a document category)
+|xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 1 (pm renames its unit files); xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3 (the unit of a document category)
 
 |WFC-I1, -I2
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.2
+|xref:design.adoc[Design of `workflow-core`], section 3.2
 
 |WFC-X1 to -X7
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3
+|xref:design.adoc[Design of `workflow-core`], section 3.3
 
 |WFC-V1, -V2
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.4
+|xref:design.adoc[Design of `workflow-core`], section 3.4
 
 |WFC-E1 to -E3
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4; xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], sections 4, 5
+|xref:design.adoc[Design of `workflow-core`], section 4; xref:types.adoc[Types of `workflow-core`], sections 4, 5
 
 |WFC-E4
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 2 (what stays in pm-core), section 11 (A1)
+|xref:design.adoc[Design of `workflow-core`], section 2 (what stays in pm-core), section 11 (A1)
 
 |WFC-L1
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.5
+|xref:design.adoc[Design of `workflow-core`], section 3.5
 
 |WFC-L2 to -L4
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 7 (the package `describe`); xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 2 (the same as TypeScript types)
+|xref:design.adoc[Design of `workflow-core`], section 7 (the package `describe`); xref:types.adoc[Types of `workflow-core`], section 7; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2 (the same as TypeScript types)
 
 |B1 to B8
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10 (the checks), section 8 (the fit per client)
+|xref:design.adoc[Design of `workflow-core`], section 10 (the checks), section 8 (the fit per client)
 
 |WFC-Q1, -Q2
-|xref:../development/rollout.adoc[Rollout], sections 2, 3, 4
+|xref:../../doc/development/rollout.adoc[Rollout], sections 2, 3, 4
 
 |WFC-Q3
-|xref:../development/rollout.adoc[Rollout], section 1
+|xref:../../doc/development/rollout.adoc[Rollout], section 1
 
 |WFC-Q4
-|xref:../development/rollout.adoc[Rollout], section 2 (the module); xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 8
+|xref:../../doc/development/rollout.adoc[Rollout], section 2 (the module); xref:design.adoc[Design of `workflow-core`], section 8
 
 |WFC-Q5
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10
+|xref:design.adoc[Design of `workflow-core`], section 10
 
 |WFC-Q6
-|xref:../development/rollout.adoc[Rollout], section 4
-
-|===
-
-== 11. Earlier identifiers
-
-The requirements were one list (`+WF-*+`) before the split. The identifiers of that list map as follows:
-
-[cols="1,1",options="header"]
-|===
-|Earlier |Now
-
-|WF-D1 to WF-D5, WF-X2
-|WFC-D1 to WFC-D5, WFC-X2
-
-|WF-X1, WF-X3, WF-X4, WF-L1
-|split: the core's half is WFC-X1, WFC-X3, WFC-X4, WFC-L1; the documents' half keeps the number as WFD-X1, WFD-X3, WFD-X4, WFD-L1
-
-|WF-X7
-|split: WFC-X5 and WFD-X7
-
-|WF-L3
-|WFC-Q1
-
-|WF-L4
-|B1
-
-|every other `+WF-<n>+`
-|`+WFD-<n>+`, unchanged in number (xref:../clients/documents-requirements.adoc[Requirements of the Document Clients])
+|xref:../../doc/development/rollout.adoc[Rollout], section 4
 
 |===

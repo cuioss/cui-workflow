@@ -6,8 +6,8 @@
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 
-How the requirements of xref:../../../doc/requirements/workflow-ui.adoc[Requirements of `workflow-ui`] are met: what the viewer and the editor show, what they take from the core, and where
-the host begins. The types are xref:types.adoc[Types of `workflow-ui` and `workflow-api`]; the controls underneath are xref:../../base/doc/design.adoc[Design of `ui-base`].
+How the requirements of xref:requirements.adoc[Requirements of `workflow-ui`] are met: what the viewer and the editor show, what they take from the core, and where
+the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the controls underneath are xref:../../base/doc/design.adoc[Design of `ui-base`].
 
 == 1. The picture
 
@@ -33,8 +33,8 @@ the host begins. The types are xref:types.adoc[Types of `workflow-ui` and `workf
 * *One package, two entry points:* `workflow-ui/viewer` and `workflow-ui/editor`. The editor imports the viewer;
 the viewer never imports the editor, and a lint rule keeps it so (WFU-C7).
 * *The wire is one typed interface* (owner, 2026-12-22): the repository's module `workflow-api` holds a Jakarta
-REST interface and the records it sends and takes (xref:types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). A client's server implements the interface under its
-own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc[Types of `workflow-ui` and `workflow-api`], section 2).
+REST interface and the records it sends and takes (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]). A client's server implements the interface under its
+own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc[Types of `workflow-ui`], section 2).
 * *Only what the shared UI itself calls is in the interface:* the units, a unit's text and structure, the
 catalogue, validation. Offered acts, tasks, reviews, placing and activating stay each application's own API.
 

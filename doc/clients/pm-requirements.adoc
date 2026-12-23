@@ -8,7 +8,7 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 
 What must hold for pm-workflow (pm-mcp-core) when it runs on `workflow-core`. "Must" throughout. pm gains no feature
 by the move: its requirements say what stays as it is and under which conditions the move happens. How they are met
-is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself must do is xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`].
+is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself must do is xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`].
 
 *Sources:*
 

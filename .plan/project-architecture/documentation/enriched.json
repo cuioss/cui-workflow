@@ -2,7 +2,7 @@
   "best_practices": [],
   "generation": {
     "by": "architecture",
-    "tree_sha": "3e0a32438fac48b33436b308ca8ae1bbb9e384c5d4295c60a1d37f487f027d72"
+    "tree_sha": "4d3f2ee34ed42d231fae01ff46ae74bbc6b3eec5bfbdad60bb999e612486a19a"
   },
   "insights": [],
   "internal_dependencies": [],
@@ -13,18 +13,18 @@
       "description": "Requirements and design for the three clients."
     },
     "doc/concepts": {
-      "description": "Decisions, evidence and research; read decisions.adoc before changing the architecture."
+      "description": "The decisions; read decisions.adoc before changing the architecture."
     },
     "doc/development": {
-      "description": "Build notes and rollout order."
+      "description": "Build notes, open points, the implementation plan with each task's state, and the rollout order."
     },
-    "doc/requirements": {
-      "description": "What each module must do, including the core boundary rules B1 to B8."
+    "doc/evidence": {
+      "description": "Dated evidence the decisions rest on: the other repositories at a commit, and the research. Not kept current."
     }
   },
   "purpose": "",
   "purpose_reasoning": "",
-  "responsibility": "Concepts, requirements, client pages and rollout order that span the modules; each module keeps its own design under <module>/doc.",
+  "responsibility": "Decisions, evidence, client pages and rollout order that span the modules; each module keeps its own requirements and design under <module>/doc.",
   "responsibility_reasoning": "doc/README.adoc",
   "skills_by_profile": {
     "implementation": {

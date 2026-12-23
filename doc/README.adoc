@@ -5,11 +5,11 @@
 :source-highlighter: highlight.js
 
 `cui-workflow` holds one workflow engine for several clients, its REST API and the shared user interface for viewing
-and editing workflows. This directory holds what spans the modules: concepts, requirements, clients and the rollout.
-Each module holds its own design (see <<_layout>>).
+and editing workflows. This directory holds what spans the modules: the decisions, the evidence, the clients and the
+rollout. Each module holds its own requirements and design (see <<_layout>>); the requirement of `workflow-api` is
+`WFU-C3` of `workflow-ui`.
 
-Nothing is built yet. The pages state what is to be built and why; the types in the design pages are proposals. The
-pages were written as the result of an investigation in the Audit Notary project and moved here on 2026-12-22. "The
+Nothing is built yet. The pages state what is to be built and why; the types in the types pages are proposals. "The
 owner" in them is the owner of this repository, and `Q1` to `Q24` are the questions the owner answered in
 xref:concepts/decisions.adoc[Decisions].
 
@@ -24,13 +24,15 @@ its source.
 |Place |Holds
 
 |`doc/concepts/`
-|The decisions, the evidence they rest on, and the research
+|The decisions
 
-|`doc/requirements/`
-|What each module of this repository must do
+|`doc/evidence/`
+|What the decisions rest on: the state of the other repositories at a commit, and the research. A page here is
+dated and is not kept current
 
 |`<module>/doc/`
-|The design of a module (`design.adoc`) and its types (`types.adoc`)
+|What a module must do (`requirements.adoc`), its design (`design.adoc`) and its types (`types.adoc`). The four
+modules are `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow`; `workflow-api` has a design page only
 
 |`doc/clients/`
 |The three clients: their requirements, their design on the engine, and what changes in their repositories
@@ -42,12 +44,12 @@ its source.
 |Decision records. None is written yet and the directory does not exist: the decisions are in xref:concepts/decisions.adoc[Decisions]
 |===
 
-== Concepts
+== Decisions and Evidence
 
-* xref:concepts/decisions.adoc[Decisions]: the decision, the owner's answers, and what the planning set left unanswered
-* xref:concepts/current-state.adoc[Current State of the Engine]: what exists today in the three clients
-* xref:concepts/current-state-ui.adoc[Current State of the User Interface]: pm's designer and the two web apps, measured
-* xref:concepts/research-other-engines.adoc[Other Workflow Engines]: other engines and review systems, with sources
+* xref:concepts/decisions.adoc[Decisions]: the decision and the owner's answers
+* xref:evidence/current-state.adoc[Current State of the Engine]: what exists today in the three clients
+* xref:evidence/current-state-ui.adoc[Current State of the User Interface]: pm's designer and the two web apps, measured
+* xref:evidence/research-other-engines.adoc[Other Workflow Engines]: other engines and review systems, with sources
 
 == Modules
 
@@ -56,22 +58,22 @@ its source.
 |Module |Requirements |Design |Types
 
 |`workflow-core`
-|xref:requirements/workflow-core.adoc[`WFC-*`, `B1` to `B8`]
+|xref:../workflow-core/doc/requirements.adoc[`WFC-*`, `B1` to `B8`]
 |xref:../workflow-core/doc/design.adoc[Design]
 |xref:../workflow-core/doc/types.adoc[Types]
 
 |`workflow-api`
-|xref:requirements/workflow-ui.adoc[`WFU-C3`]
-|xref:../ui/workflow/doc/types.adoc[Types of `workflow-ui`, section 6]
-|the same
+|xref:../ui/workflow/doc/requirements.adoc[`WFU-C3`]
+|xref:../workflow-api/doc/design.adoc[Design]
+|in the design page
 
 |`ui-base`
-|xref:requirements/ui-base.adoc[`UIB-*`]
+|xref:../ui/base/doc/requirements.adoc[`UIB-*`]
 |xref:../ui/base/doc/design.adoc[Design]
 |xref:../ui/base/doc/types.adoc[Types]
 
 |`workflow-ui`
-|xref:requirements/workflow-ui.adoc[`WFU-*`]
+|xref:../ui/workflow/doc/requirements.adoc[`WFU-*`]
 |xref:../ui/workflow/doc/design.adoc[Design]
 |xref:../ui/workflow/doc/types.adoc[Types]
 |===
@@ -116,19 +118,19 @@ the code listings the codes remain, because neither can hold a link:
 |===
 |Code |Page |Code |Page
 
-|`01` |xref:concepts/current-state.adoc[Current State of the Engine]
-|`07` |xref:concepts/current-state-ui.adoc[Current State of the User Interface]
+|`01` |xref:evidence/current-state.adoc[Current State of the Engine]
+|`07` |xref:evidence/current-state-ui.adoc[Current State of the User Interface]
 
-|`06` |xref:concepts/research-other-engines.adoc[Other Workflow Engines]
+|`06` |xref:evidence/research-other-engines.adoc[Other Workflow Engines]
 |`05C` |xref:development/rollout.adoc[Rollout]
 
-|`02C` |xref:requirements/workflow-core.adoc[Requirements of `workflow-core`]
+|`02C` |xref:../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`]
 |`03C`, `04C` |xref:../workflow-core/doc/design.adoc[Design] and xref:../workflow-core/doc/types.adoc[Types] of `workflow-core`
 
-|`02B` |xref:requirements/ui-base.adoc[Requirements of `ui-base`]
+|`02B` |xref:../ui/base/doc/requirements.adoc[Requirements of `ui-base`]
 |`03B`, `04B` |xref:../ui/base/doc/design.adoc[Design] and xref:../ui/base/doc/types.adoc[Types] of `ui-base`
 
-|`02U` |xref:requirements/workflow-ui.adoc[Requirements of `workflow-ui`]
+|`02U` |xref:../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]
 |`03U`, `04U` |xref:../ui/workflow/doc/design.adoc[Design] and xref:../ui/workflow/doc/types.adoc[Types] of `workflow-ui`
 
 |`02D` |xref:clients/documents-requirements.adoc[Requirements of the Document Clients]

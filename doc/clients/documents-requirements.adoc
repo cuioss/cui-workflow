@@ -7,10 +7,10 @@
 xref:../README.adoc[cui-workflow documentation] » Clients
 
 What the workflow system must do for documents. "Must" throughout. This page says _what_; the argument values, file
-names and wire shapes are in xref:documents-design.adoc[Design of the Document Clients]. What the core must do for every client is xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`], and a requirement here that rests
+names and wire shapes are in xref:documents-design.adoc[Design of the Document Clients]. What the core must do for every client is xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], and a requirement here that rests
 on one names it. pm-workflow's requirements are xref:pm-requirements.adoc[Requirements of pm-workflow].
 
-The numbers are those of the undivided list: the gaps are the requirements that moved to xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`] (xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`], section 11).
+The numbers have gaps: a requirement that holds for every client is in xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`].
 
 *Sources:*
 
@@ -261,7 +261,7 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |a document type that needs it (Q16)
 
 |Step-up on a verdict (`approve`, `changes`): only the finalize asks it
-|an installation that must re-authenticate an approval (xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R11)
+|an installation that must re-authenticate an approval (xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R11)
 
 |A unit of a document category that departs from the document profile, and with it a text field for units in the category editor
 |a document category that needs another graph (Q5)

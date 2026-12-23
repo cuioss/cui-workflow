@@ -10,12 +10,13 @@ and editing workflows. A workflow is a state machine written as a text unit (suf
 dialect, and the engine knows no client.
 
 **Current state:** set up, nothing built. The modules are empty structures. Start at the documentation index
-[`doc/README.adoc`](doc/README.adoc): concepts and decisions in `doc/concepts/`, requirements in `doc/requirements/`,
-the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's design in `<module>/doc/`. Read the
-decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and where to continue is
-`doc/development/open-points.adoc`: read it first. Every open decision is stated there and nowhere else: a new open point is added there, and a decided
-one moves from there to the decisions of the page it belongs to. The tasks to implement, their order and what each
-one waits for are `doc/development/plan.adoc`: keep a task's state current there when it starts or lands.
+[`doc/README.adoc`](doc/README.adoc): the decisions in `doc/concepts/`, the evidence they rest on in `doc/evidence/`,
+the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
+`<module>/doc/`. Read the decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and
+where to continue is `doc/development/open-points.adoc`: read it first. Every open decision is stated there and
+nowhere else: a new open point is added there, and a decided one moves from there to the decisions of the page it
+belongs to. The tasks to implement, their order and what each one waits for are `doc/development/plan.adoc`: keep a
+task's state current there, in its State column, when it starts or lands.
 
 | Module | Purpose | Depends on |
 |---|---|---|
@@ -53,7 +54,7 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`, each with the
   decision it rests on. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
-- **The boundary rules of the core are requirements** (`doc/requirements/workflow-core.adoc`, B1 to B8):
+- **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, B1 to B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
 - **`ui-base` stays movable:** no import that leaves `ui/base`, and the word "workflow" nowhere in its sources
@@ -64,6 +65,24 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
   it. `inceptionYear` in the root pom must stay set, otherwise every run restamps all headers.
 - The conventions for code (null safety with JSpecify, results instead of exceptions, tests) are those of the cuioss
   libraries.
+
+## Documentation
+
+- **`doc/` holds what spans the modules.** What a module must do, its design and its types are in `<module>/doc/`
+  (`requirements.adoc`, `design.adoc`, `types.adoc`). `workflow-api` has a design page only: its requirement is
+  WFU-C3 of `ui/workflow/doc/requirements.adoc`.
+- **A page says what is.** Until 1.0 is released no page keeps history or provenance: not how a page came to be, not
+  what an identifier was called before, not an earlier answer. A change replaces the old text.
+- **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
+  built, a section of a types page gives way to a pointer to the Javadoc, and each statement that nothing is built
+  goes when it stops being true (`doc/development/plan.adoc`, _What every task leaves behind_).
+- **`doc/evidence/` is dated and not kept current.** A page there is deleted by the task the plan names for it, which
+  first rewrites every statement that cites the page. The plan names none for the research, which stays.
+- **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
+  there; nothing new about a client's own code is added here.
+- **What a task waits for, and its state, are in `doc/development/plan.adoc`.** The two rollout pages beside it give
+  the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own steps, which its
+  repository schedules.
 
 ## Git Workflow
 

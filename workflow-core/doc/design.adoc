@@ -6,7 +6,7 @@
 
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 
-How the requirements of xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`] are met: what the new module models, what it never models, and where its boundary to
+How the requirements of xref:requirements.adoc[Requirements of `workflow-core`] are met: what the new module models, what it never models, and where its boundary to
 each client runs. Where it lives and how it is released is xref:../../doc/development/rollout.adoc[Rollout]. What each client changes is xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], xref:../../doc/clients/rollout-git-document-repository.adoc[Rollout in git-document-repository] and xref:../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary].
 
 == 1. The one rule
@@ -60,7 +60,7 @@ What fails a test is a client's, and reaches the core through the dialect (secti
                                                               └──────────────────────────────┘
 ....
 
-*Boundary rules.* B1 to B8 are requirements of the core and are stated in xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
+*Boundary rules.* B1 to B8 are requirements of the core and are stated in xref:requirements.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
 test (section 10); none exists yet, because each is built with the first code it guards. In one line each:
 
 ....
@@ -446,7 +446,7 @@ document profile to it. Audit Notary writes no dialect of its own.
 * *`runtime` depends on `verify` in one direction*, for the verified-units type alone.
 * *`describe` is for a user interface* (WFC-L2 to -L4): the structure of a verified unit, the catalogue of a
 dialect's building blocks, and the validation of a text in one call. It derives all three from what the other
-packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../doc/requirements/workflow-ui.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 2).
+packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 2).
 * *Exported:* every package above. *Internal* sub-packages hold the lexer, the checks and the renderers.
 * *One artifact.* With B2 and B3 no provider and no foundation module sees the core, so a separate SPI artifact has
 no reader. The conformance kit (section 10) is its test jar, not a second module.

@@ -7,6 +7,6 @@ viewer (flow, outline, read-only text, findings) and the editor, which uses the 
 
 == Documentation
 
-* xref:../../doc/requirements/workflow-ui.adoc[Requirements]
+* xref:doc/requirements.adoc[Requirements]
 * xref:doc/design.adoc[Design]
 * xref:doc/types.adoc[Types]

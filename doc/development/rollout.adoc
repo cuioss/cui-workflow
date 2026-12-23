@@ -6,7 +6,7 @@
 
 xref:../README.adoc[cui-workflow documentation] » Development
 
-What the module must do is xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`], and what it contains and where its boundaries run is xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`]. This page says where it lives, what it depends on, under
+What the module must do is xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], and what it contains and where its boundaries run is xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`]. This page says where it lives, what it depends on, under
 which licence it is published and in which order the repositories move.
 
 == 1. Dependencies
@@ -119,7 +119,8 @@ are the generic half of pm-workflow, which pm's specification calls "the largest
  5  Audit Notary: the server on git-forms (05A §6, AN-WF-3); its release needs 3 and 4
 ....
 
-The same order by repository. A column is a step; `══` is work on snapshots, `R` a release to Maven Central:
+What each step waits for is in xref:plan.adoc[Implementation Plan], and only there; this section gives the order and
+its reasons. The same order by repository. A column is a step; `══` is work on snapshots, `R` a release to Maven Central:
 
 ....
                    1                   2                         3     4     5
@@ -135,10 +136,10 @@ The same order by repository. A column is a step; `══` is work on snapshots,
 * *No proof precedes the work (owner, 2026-12-22; Q18).* The core is built at once. What only building shows
 (P1 to P4, xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11) is fixed where it shows. If the move proves a dead end it is reverted: pm-workflow keeps its
 own code until it is green on the core (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and the decision "one core" returns to the owner.
-* *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6) wait for nothing: they use no
-artifact of the core or of the library.
+* *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6) use no
+artifact of the core or of the library, so they can start before the core exists.
 * *Snapshots carry steps 1, 2 and 5.* pm-mcp-core consumes `git-core` as `0.1.0-SNAPSHOT` today, and Audit Notary
-compiles against snapshots of `git-core` and `git-store` (xref:../concepts/current-state.adoc[Current State of the Engine], section 1), so no client waits for a release to build.
+compiles against snapshots of `git-core` and `git-store` (xref:../evidence/current-state.adoc[Current State of the Engine], section 1), so no client waits for a release to build.
 Audit Notary's own release to Maven Central does: it needs steps 3 and 4.
 * *Neither the library nor the core has a release yet* (the library: version `0.1.0-SNAPSHOT`, no tags). A release
 to Maven Central cannot be withdrawn; both first releases are deliberate dispatches.
@@ -147,8 +148,8 @@ a version; the conformance kit (xref:../../workflow-core/doc/design.adoc[Design 
 * *Running work in pm.* Epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; step 2a competes
 with them for the same files and is scheduled by pm's orchestrator.
 * *The new dependency edges:* pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms`
-and `workflow-core`. They are what the set exists for, so they are taken as approved with it: closed on 2026-12-23
-by the orchestrator (90) at the owner's direction to decide the open points, with no separate approval. Each
+and `workflow-core`. They are what the repository exists for, so they are taken as approved with it, with no separate approval
+(decided by the orchestrator, 90). Each
 repository records its edge under its own rule when its step declares it (the library: GDR-GEN-1), and that is
 where the owner confirms it.
 
@@ -157,6 +158,6 @@ where the owner confirms it.
 The repository holds two more modules beside the Java one: `ui-base`, the technical base of the user interface,
 and `workflow-ui`, the shared viewer and editor for workflows. The owner wants workflows to be set up and adapted in
 Audit Notary as well, not only in pm, and the technical base kept as a module of its own so that it can move out
-later (2026-12-22). Their evidence is xref:../concepts/current-state-ui.adoc[Current State of the User Interface], their requirements xref:../requirements/ui-base.adoc[Requirements of `ui-base`] and xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], and their rollout xref:rollout-ui.adoc[Rollout of the User Interface Modules].
+later (2026-12-22). Their evidence is xref:../evidence/current-state-ui.adoc[Current State of the User Interface], their requirements xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`] and xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], and their rollout xref:rollout-ui.adoc[Rollout of the User Interface Modules].
 
 The Java module gains one package for them, `describe` (WFC-L2 to -L4; xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7).
