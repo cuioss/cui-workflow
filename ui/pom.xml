@@ -14,13 +14,13 @@
     <description>The user interface modules of cui-workflow: one Node project, the npm workspace of this directory, with the packages ui-base and workflow-ui. Maven drives it in a full build; a developer works inside it with npm. It publishes nothing yet.</description>
     <properties>
         <!-- The module produces no artifact that a host could use yet. The packages will reach a host as a Maven
-             artifact that holds them built (doc/concepts/decisions.adoc, Q24; plan task UI-3). Until then it is kept
+             artifact that holds them built (doc/concepts/decisions.adoc, Q24; plan task U3). Until then it is kept
              out of every deployment.
              maven.deploy.skip is the skip of maven-deploy-plugin
              (https://maven.apache.org/plugins/maven-deploy-plugin/deploy-mojo.html#skip); the skip of
              central-publishing-maven-plugin, which deploys in this build, is set on the plugin below. -->
         <maven.deploy.skip>true</maven.deploy.skip>
-        <!-- No source yet, so nothing to analyse. Removed with the first source (plan task UI-1). -->
+        <!-- No source yet, so nothing to analyse. Removed with the first source (plan task U0). -->
         <sonar.skip>true</sonar.skip>
         <!-- One switch per npm script, as in the web apps of Audit Notary and pm. A value is required: the skip of
              the npm goal defaults to ${skip.npm}, the switch of npm ci (frontend-maven-plugin 2.0.2,
