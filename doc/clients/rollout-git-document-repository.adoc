@@ -209,7 +209,7 @@ library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the
 == Steps
 
 ....
- 0 the decisions of the section before this one are recorded: the requirements and the library's ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
+ 0 the decisions are recorded (Requirements, decisions and plans in the library): the requirements and the library's ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
    a new plan for the changes to what PLAN-09, -11, -14 and -19 built (ADR-0019). No code
  1 workflow-core is available as a snapshot (rollout, Order: CORE-7)
  2 the reserved directory (the entry directory exists); git-store: the step-only save and the trailers
