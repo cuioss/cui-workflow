@@ -10,7 +10,7 @@ How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Sve
 the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7 is the Java
 side of the contract.
 
-*Status: a proposal.* Nothing here is built. section 7 names the decisions taken and where the open ones are. Where this page and xref:design.adoc[Design of `workflow-ui`]
+*Status: a proposal.* Nothing here is built. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
 and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 
@@ -40,7 +40,7 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 ----
 
 A lint rule keeps the viewer free of the editor (WFU-C7): `+viewer/**+` may import `contract/` and `ui-base` only.
-The client for the REST interface is in `contract/` for the same reason: both parts use it (UW11, section 7).
+The client for the REST interface is in `contract/` for the same reason: both parts use it (ADR-0011).
 
 == 2. The contract types
 
@@ -98,7 +98,7 @@ export interface Instance { unit: UnitRef; state: string;
                             frames: { unit: UnitRef; entry: string; callerState: string }[]; }
 ----
 
-* *These mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 2) name by name, in camelCase (UW10, section 7). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+* *These mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 2) name by name, in camelCase (ADR-0011). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
 display strings) is served by its mock only (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
@@ -157,7 +157,10 @@ itself, where the donor takes ready-made `FlowRailNode`s. The node's fields `sta
 function stays in pm.
 * *`UnitOutline` is pm's `OutlineTree`* in the same way.
 * *`WorkflowIcon`* resolves an id through the icon port of the base, then through the package's own icons of the
-generic kinds, then shows none.
+generic kinds, then shows none. The package's own icons are seven: pm's two for entry and exit (`flow-entry`,
+`flow-exit`), which are original line art (pm's `workflow-visual-language.adoc`, "Licensing and Provenance"), and
+five new drawings in the same grammar for the state kinds. pm has no icon of a state kind: its three other `flow`
+icons are plan words.
 * *`Findings` is pm's `WorkflowValidationResults`* without "the composed process": that button becomes the snippet
 `extra`.
 
@@ -292,8 +295,7 @@ The REST API is the module `workflow-api`: one Jakarta REST interface and its re
 (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]).
 
 *The browser side* is the package's client for its five operations, one function per operation. It is part of the
-contract and not of the editor, so that a host that uses the viewer alone can load a unit's structure (UW11,
-section 7). The editor's `createHost` wraps it into an `EditorHost`.
+contract and not of the editor, so that a host that uses the viewer alone can load a unit's structure (ADR-0011). The editor's `createHost` wraps it into an `EditorHost`.
 
 [source,ts]
 ----
@@ -317,62 +319,3 @@ signal of `EditorHost.validate` to the client, and the client to `fetch`, so an 
 and not only ignored. The types of section 2 are
 written by hand beside the records; the recorded JSON of the neutral example is produced by a Java test of
 `workflow-api` and read by a test of the package, so the two cannot drift unnoticed.
-
-== 7. Decisions
-
-UW2 is decided by the owner and UW5 with WFU-E10, the others by the orchestrator; the confidence is in brackets. No
-point of the workflow UI is open.
-
-[cols="1,3,3",options="header"]
-|===
-|# |Question |Decision
-
-|UW2
-|The form of the API
-|*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]).
-
-|UW5
-|How fixed parts of a text are enforced: refused in the text pane, or reported as a finding
-|*decided, 2026-12-22, with WFU-E10:* a finding from the host's verifier (pm: `INV-GEN-1` today); the pane only shades the lines. A refusal in the pane needs the browser to understand the text, which WFU-C2 excludes
-
-|UW1
-|One package with two entry points, or two packages (`workflow-viewer`, `workflow-editor`)
-|*decided (91):* one package with the entry points of section 1. Viewer and editor share the contract types and change together; two packages would need a third for the contract. The lint rule of section 1 keeps the viewer free of the editor (WFU-C7)
-
-|UW3
-|Routes as data in the structure, which pm's wire does not have
-|*decided (96):* yes (section 2, `routes`). WFU-V3 requires that every route is readable with its target; pm's `WorkflowStructure` holds the transitions, and pm's wire exists in its mock only, so it is completed and not migrated
-
-|UW4
-|Where a block's summary comes from: a text in the catalogue, or a message key
-|*decided (95):* a message key (`+workflow.block.<kind>.<id>+`), with the id as the fallback. The core has no texts, so a block has none (xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7), and every text of the package has a key (WFU-C5)
-
-|UW6
-|Whether the icons the viewer ships (WFU-C6) are new drawings or pm's
-|*decided (80):* pm's two for entry and exit (`flow-entry`, `flow-exit`), which are original line art (pm's `workflow-visual-language.adoc`, "Licensing and Provenance"), and five new drawings in the same grammar for the state kinds. pm has no icon of a state kind: its three other `flow` icons are plan words. The two come here as the donor code does (xref:../../../doc/development/rollout.adoc[Rollout], section 2)
-
-|UW7
-|The viewer for a running pm plan: the plan view builds a `Structure` from its process tree, or keeps the donor's `FlowRail`
-|*decided (75):* it builds a `Structure` and passes the run as decoration (WFU-V6): two rails in one app is what the move is meant to end. It is done in pm, with its task PM-2
-
-|UW8
-|Which host moves first
-|*decided (92):* pm. It is the measure (WFU-Q1), and it has the designer and a mock that serves it. Audit Notary's first use, the viewer in the category editor, waits for requests its server does not have yet (xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 2)
-
-|UW9
-|Beside the decided UW2: whether pm implements the Jakarta REST interface of `workflow-api`, or serves the same shapes by its own means
-|*decided (92):* this repository does not prescribe it. It requires the paths and shapes, and the recorded example tests them either way (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 3). Which of the two pm does is decided in pm, with its task PM-3
-
-|UW10
-|The fields in which the browser types of section 2 and the records of `describe` differed
-|*decided (85):* the JSON of the records is the contract, and section 2 follows it. An enum travels by its name, as `OutcomeClass` does: a severity is `ERROR` or `WARNING`, a stage's status `PASSED`, `FAILED` or `NOT_RUN`. A finding of a validation is a record of `describe` with the verifier's finding and its `stage`, and `scope` where a host's stage has one; the browser type gains `resource`. `displayName` and `icon` of a structure and `notHere` of a block are nullable on the records: the core cannot fill them, a client's server does. `digest` of a validation is required on both sides. The recorded example of task API-1 holds every one of them
-
-|UW12
-|Where Audit Notary keeps the draft of a unit that is being edited: on its server, or in the browser's storage as pm does
-|*decided (85), 2026-12-23:* nowhere. The editor is read-only there (Q5), so Audit Notary passes no `DraftStore`, and the editor then keeps no draft and asks nothing on leaving (section 3). The question returns only with a decision that takes Q5 back
-
-|UW11
-|Where the package's client for the five operations lives
-|*decided (94):* in `contract/`, beside the types, exported as `./client` for both parts (sections 1 and 6). The package ships one client (WFU-C3), and a host that uses the viewer alone must get a unit's structure without loading the editor (WFU-C7). `createHost` of the editor wraps it
-
-|===

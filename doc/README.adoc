@@ -8,9 +8,9 @@
 and editing workflows. This directory holds what spans the modules: the decisions, the evidence, the clients and the
 rollout. Each module holds its own requirements and design (see <<_layout>>).
 
-Nothing is built yet. The pages state what is to be built and why; the types in the types pages are proposals. "The
-owner" in them is the owner of this repository, and `Q1` to `Q24` are the questions the owner answered in
-xref:concepts/decisions.adoc[Decisions].
+Nothing is built yet. The pages state what is to be built; the types in the types pages are proposals. Why something
+is as it is, is in a decision record: `ADR-0005` in a page is the record of that number (see <<_decisions>>). "The
+owner" in the pages is the owner of this repository.
 
 A statement about another repository cites the commit it was read at; a statement about an external product cites
 its source.
@@ -22,8 +22,8 @@ its source.
 |===
 |Place |Holds
 
-|`doc/concepts/`
-|The decisions
+|`doc/adr/`
+|The decision records, one for each topic. `doc/adr/clients/` holds those of the clients
 
 |`doc/evidence/`
 |What the decisions rest on: the state of the other repositories at a commit, and the research. A page here is
@@ -38,14 +38,109 @@ modules are `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow`; the ty
 
 |`doc/development/`
 |How to build, and the order in which the work lands
-
-|`doc/adr/`
-|Decision records. None is written yet and the directory does not exist: the decisions are in xref:concepts/decisions.adoc[Decisions]
 |===
 
-== Decisions and Evidence
+[[_decisions]]
+== Decisions
 
-* xref:concepts/decisions.adoc[Decisions]: the decision and the owner's answers
+....
+ Workflows run on ONE workflow core, built from pm-workflow's code.
+ Three clients use it: pm-workflow, git-document-repository (git-forms) and Audit Notary.
+ The core runs generic state machines. Document types use them in a constrained way, the document profile:
+ draft → in-review → released, where in-review calls the shipped unit document.review with a written-out argument.
+....
+
+A decision record says why; the pages say what is. Every record is accepted, and until 1.0 is released a record is
+rewritten in place when its decision changes.
+
+[cols="1,6",options="header"]
+|===
+|Record |Decision
+
+|xref:adr/0001-One_workflow_core_for_three_clients.adoc[ADR-0001]
+|One workflow core for three clients
+
+|xref:adr/0002-A_repository_of_its_own.adoc[ADR-0002]
+|A repository of its own
+
+|xref:adr/0003-Apache-20_on_Maven_Central.adoc[ADR-0003]
+|Apache-2.0 on Maven Central
+
+|xref:adr/0004-One_text_format_the_line_DSL.adoc[ADR-0004]
+|One text format, the line DSL
+
+|xref:adr/0005-The_dialect_is_the_one_extension_surface.adoc[ADR-0005]
+|The dialect is the one extension surface
+
+|xref:adr/0006-pm-workflow_adapts_to_the_core.adoc[ADR-0006]
+|pm-workflow adapts to the core
+
+|xref:adr/0007-The_runtime_offers_re-checks_and_migrates.adoc[ADR-0007]
+|The runtime offers, re-checks and migrates
+
+|xref:adr/0008-A_shared_viewer_and_editor_on_a_base_built_to_move_out.adoc[ADR-0008]
+|A shared viewer and editor on a base built to move out
+
+|xref:adr/0009-The_user_interface_is_a_Maven_module_holding_an_npm_workspace.adoc[ADR-0009]
+|The user interface is a Maven module holding an npm workspace
+
+|xref:adr/0010-The_packages_reach_a_host_as_a_Maven_artifact.adoc[ADR-0010]
+|The packages reach a host as a Maven artifact
+
+|xref:adr/0011-The_REST_contract_is_the_JSON_of_the_records.adoc[ADR-0011]
+|The REST contract is the JSON of the records
+
+|xref:adr/0012-The_dependencies_of_the_modules.adoc[ADR-0012]
+|The dependencies of the modules
+|===
+
+The records of the clients leave with the clients' pages:
+
+[cols="1,6",options="header"]
+|===
+|Record |Decision
+
+|xref:adr/clients/0013-The_document_profile_and_the_shipped_review_unit.adoc[ADR-0013]
+|The document profile and the shipped review unit
+
+|xref:adr/clients/0014-Review_variants_independence_and_verdicts.adoc[ADR-0014]
+|Review: variants, independence and verdicts
+
+|xref:adr/clients/0015-Tasks_for_someone.adoc[ADR-0015]
+|Tasks for someone
+
+|xref:adr/clients/0016-Stages_and_their_verification.adoc[ADR-0016]
+|Stages and their verification
+
+|xref:adr/clients/0017-The_instance_in_Git_and_one_act.adoc[ADR-0017]
+|The instance in Git and one act
+
+|xref:adr/clients/0018-Changing_a_definition_while_documents_run.adoc[ADR-0018]
+|Changing a definition while documents run
+
+|xref:adr/clients/0019-What_the_librarys_own_decisions_give_way_to.adoc[ADR-0019]
+|What the library's own decisions give way to
+|===
+
+The pictures:
+
+[cols="1,1",options="header"]
+|===
+|Drawn |Where
+
+|the core, its clients and what each supplies
+|xref:../workflow-core/doc/design.adoc[Design of `workflow-core`], section 2
+
+|one act, from the request to the commit
+|xref:clients/documents-design.adoc[Design of the Document Clients], section 4
+
+|the order in which the repositories move
+|xref:development/rollout.adoc[Rollout], section 4
+
+|===
+
+== Evidence
+
 * xref:evidence/current-state.adoc[Current State of the Engine]: what exists today in the three clients
 * xref:evidence/current-state-ui.adoc[Current State of the User Interface]: pm's designer and the two web apps, measured
 * xref:evidence/research-other-engines.adoc[Other Workflow Engines]: other engines and review systems, with sources

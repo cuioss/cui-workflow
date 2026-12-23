@@ -103,7 +103,7 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |any atom; `+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+` become pm's atoms
 
 |*Route*
-|outcome → state, with an optional guard; every outcome of an action is routed exactly once by a route without a guard, or twice by a pair of routes that carry a guard and its negation (T4)
+|outcome → state, with an optional guard; every outcome of an action is routed exactly once by a route without a guard, or twice by a pair of routes that carry a guard and its negation (ADR-0005)
 |step completion (`completes … as …`); the atom of a route's guard. pm's call sites route `done` twice, under `+guard result.<f>+` and `+guard not result.<f>+` (`01-grammar.adoc:220-225`). That guard changes routing, so it is no clause the core never reads: the core models it, and the atom and its rules are pm's (only on a call, only on `done`, always as a pair, the callee declares a result: pm's fixtures `verify/refused/result-guard-*.pmwf`)
 
 |*Outcome class*
@@ -583,33 +583,5 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 |Only `pm-workflow`, `git-forms` and `audit-notary` name the core in a POM
 |each repository's enforcer
 |WFC-B2
-
-|===
-
-== 11. What only building shows, and the decisions
-
-The architecture rests on four things that no reading of the code can show: P1 to P4 of
-xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2. No proof precedes the
-work (owner, 2026-12-22; Q18): each shows when pm-workflow is moved onto the core (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and each has its way out there.
-
-[cols="1,1,1",options="header"]
-|===
-|# |Decision |Decided (owner, 2026-12-22)
-
-|A1
-|WFC-B3: pm-core keeps its SPI and status, and pm-workflow adapts. The alternative moves the SPI types and the status's core part into the core; pm-core, the providers and the status codec then depend on it
-|accepted: pm-workflow adapts. One changed module in pm instead of four, and no plan concept in the core
-
-|A2
-|One extension surface with opaque clauses (section 4), which generalises pm's grammar without changing one pm unit
-|accepted
-
-|A3
-|The core gets `offer`, guard reasons, the re-check, unit and version in the status, and migration at run time: new behaviour that pm receives but need not use
-|accepted; pm's hypermedia may adopt `offer` when it starts rendering operator links
-
-|A4
-|Home, licence and artifact flow: no decision of its own, listed for completeness
-|Q2 and Q14: a repository of its own, Apache-2.0 on Maven Central (xref:../../doc/development/rollout.adoc[Rollout])
 
 |===

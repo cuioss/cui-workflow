@@ -26,62 +26,15 @@ through pm-core.
 * *Native images:* the core uses no reflection (WFC-B7), so it adds nothing to register. What a client's own records
 need stays the client's, and each client's native test covers the core inside its binary.
 
-== 2. Home (Q2)
+== 2. Home
+
+The core lives in a repository of its own, `cuioss/cui-workflow`. ADR-0002 says why, and compares it with a module of
+git-document-repository and with pm-mcp-core.
 
 ....
- today:  pm-mcp-core ──(pm-provider-git → git-core, 0.1.0-SNAPSHOT)──► git-document-repository
+ before:  pm-mcp-core ──(pm-provider-git → git-core, 0.1.0-SNAPSHOT)──► git-document-repository
+ after:   pm-mcp-core → core;  git-document-repository → core;  Audit Notary → core;  the edge above stays
 ....
-
-[cols="1,1,1",options="header"]
-|===
-|Home |Repository edges afterwards |What it costs
-
-|*H1 git-document-repository*, a new module
-|pm-mcp-core → library (as today); Audit Notary → library (as today)
-|no new edge. Against it: the library's written scope and five of its rules (below); the engine's release cadence becomes the library's
-
-|H2 pm-mcp-core
-|library → pm-mcp-core → library
-|*ruled out*: a cycle between repositories; the library's ADR-0004 rejects "the foundation inside the client's repository"
-
-|*H3 a repository of its own*
-|pm-mcp-core → core; library → core; Audit Notary → core
-|a third repository and release train. For it: its own cadence, its own name, no library rule to amend
-
-|===
-
-*What H1 would have had to change in the library:*
-
-[cols="1,1,1",options="header"]
-|===
-|Library rule |Says |Under H1
-
-|GDR-GEN-1
-|the build consists of the seven `+git-*+` modules, released together under one version
-|an eighth module; the core cannot be released without releasing every module
-
-|GDR-GEN-2
-|every module is the JPMS module `+de.cuioss.git.document.<suffix>+`
-|a Git-free module under a `git.document` name, or an exception
-
-|the enforcer rule `module-layering`
-|checks edges by the pattern `+de.cuioss:git-*+` (`pom.xml:111-119`)
-|an artifact `workflow-core` is outside the pattern, so edges onto it go unchecked until the rule changes
-
-|GDR-GEN-5
-|every module tests against the fixtures of `git-testing`
-|does not fit a Git-free module
-
-|the library's `doc/concepts/module-structure.adoc:84, 156-157`
-|the modules "extend JGit" or are "aspects of the document store"; the foundation "carries no client's domain term"
-|the scope statement changes
-
-|===
-
-*Decided: H3 (Q2).* The core is no part of a document store, and H1 bends five library rules to host it. pm and
-the library, the two clients that adapt it, move at different cadences: that is the case the library's ADR-0004 names
-for revisiting its one-repository decision ("when a module needs its own release cadence, or the contracts of a client
-and the store diverge"). H3's price is a third release train.
 
 *The module:*
 
@@ -89,24 +42,18 @@ and the store diverge"). H3's price is a third release train.
 (`.mvn/rrf/groupId-sonatype-snapshots.txt`).
 * *Package:* `de.cuioss.workflow`.
 * *One artifact* (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 7); the conformance kit is its test jar.
-* *The repository* is new: `cuioss/cui-workflow` (owner, 2026-12-22). The name is the whole's, as the unit
+* *The repository* is new: `cuioss/cui-workflow`. The name is the whole's, as the unit
 suffix `.cwf` is; `workflow-core` is the name of its Java module.
 * *Rules of the cuioss libraries apply:* results with a closed outcome list and a detail, no raw
 `RuntimeException`, `CuiLogger` with a `LogRecord` holder, `@NullMarked` per package, Javadoc on every public type,
 JUnit 5 with `cui-test-generator`, the module documents (`README.adoc`, design, usage, extending, log messages).
 
-== 3. Licence and artifact flow (Q14)
+== 3. Licence and artifact flow
 
-* *The donor code is proprietary.* pm-mcp-core is `LicenseRef-Proprietary`, on the header of every Java source file
-and in its `LICENSE.md`; that the repository is publicly visible grants no right. Its
-specification says every artifact goes to the `plan-marshall` GitHub Packages registry "and to no other place", and
-of pm-mcp-clients and pm-mcp-core that "neither repository is ever released"
-(`plan-marshall-documentation/doc/specification/module-structure.adoc:93, 97`, Artifact Flow).
-* *The core must be Apache-2.0 on Maven Central.* The library is Apache-2.0, and Audit Notary (FSL-1.1-ALv2)
-releases to Maven Central, so everything it depends on must be there.
-* *Decided (Q14): the extraction publishes* the DSL, the generic verifier and the interpreter as open source. They
-are the generic half of pm-workflow, which pm's specification calls "the largest body of logic" (the same page,
-`:789`). The moved files get the Apache-2.0 header, and pm's artifact-flow specification changes (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 1).
+The modules are published under Apache-2.0 on Maven Central (ADR-0003). The donor code is proprietary, so the
+extraction publishes the DSL, the generic verifier and the interpreter as open source: the moved files get the
+Apache-2.0 header, and pm's artifact-flow specification changes
+(xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 1).
 
 == 4. Order
 
@@ -126,14 +73,14 @@ its reasons. The same order by repository. `══` is work on snapshots, `R` a 
  pm-mcp-core                           ══ PM-1: on the core
  workflow-core     ══ the module, ══►  ══ fixes from PM-1, LIB-1 ═══════ R
                       kit, snapshots
- library           record Q13          ══ LIB-1: git-forms ═════════════════════ R
+ library           record ADR-0019     ══ LIB-1: git-forms ═════════════════════ R
                    (library rollout       (library rollout §5, steps 1–6)
                     §5, step 0)
  Audit Notary      ══ AN-WF-1 documentation; AN-WF-2 mock, web app ══ AN-WF-3 server ══► release
                    (Audit Notary rollout §6; they need no artifact)   (on snapshots)     (after REL-1, LIB-2)
 ....
 
-* *No proof precedes the work (owner, 2026-12-22; Q18).* The core is built at once. What only building shows
+* *No proof precedes the work (ADR-0001).* The core is built at once. What only building shows
 (P1 to P4, xref:open-points.adoc[Open Points and Where to Continue], section 3.2) is fixed where it shows. If the move proves a dead end it is reverted: pm-workflow keeps its
 own code until it is green on the core (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and the decision "one core" returns to the owner.
 * *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6) use no
@@ -143,21 +90,19 @@ compiles against snapshots of `git-core` and `git-store` (xref:../evidence/curre
 Audit Notary's own release to Maven Central does: it needs `REL-1` and `LIB-2`.
 * *Neither the library nor the core has a release yet* (the library: version `0.1.0-SNAPSHOT`, no tags). A release
 to Maven Central cannot be withdrawn; both first releases are deliberate dispatches.
-* *Breaking changes:* before 1.0 the core may break its API, as the library may (owner, 2026-12-08). The clients pin
+* *Breaking changes:* before 1.0 the core may break its API, as the library may. The clients pin
 a version; the conformance kit (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10) tells a client before it upgrades.
 * *Running work in pm.* Epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; `PM-1` competes
 with them for the same files and is scheduled by pm's orchestrator.
 * *The new dependency edges:* pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms`
-and `workflow-core`. They are what the repository exists for, so they are taken as approved with it, with no separate approval
-(decided by the orchestrator, 90). Each
+and `workflow-core`. They are what the repository exists for, so they are approved with it, with no separate approval (ADR-0012). Each
 repository records its edge under its own rule when its step declares it (the library: GDR-GEN-1), and that is
 where the owner confirms it.
 
 == 5. Further modules: the user interface
 
 The repository holds two more modules beside the Java one: `ui-base`, the technical base of the user interface,
-and `workflow-ui`, the shared viewer and editor for workflows. The owner wants workflows to be set up and adapted in
-Audit Notary as well, not only in pm, and the technical base kept as a module of its own so that it can move out
-later (2026-12-22). Their evidence is xref:../evidence/current-state-ui.adoc[Current State of the User Interface], their requirements xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`] and xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], and their rollout xref:rollout-ui.adoc[Rollout of the User Interface Modules].
+and `workflow-ui`, the shared viewer and editor for workflows. Workflows are to be set up and adapted in Audit Notary as
+well, not only in pm, and the technical base is a module of its own so that it can move out later (ADR-0008). Their evidence is xref:../evidence/current-state-ui.adoc[Current State of the User Interface], their requirements xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`] and xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], and their rollout xref:rollout-ui.adoc[Rollout of the User Interface Modules].
 
 The Java module gains one package for them, `describe` (WFC-L2 to -L4; xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7).

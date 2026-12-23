@@ -10,7 +10,7 @@ How the specification of xref:documents-design.adoc[Design of the Document Clien
 workflow on the core, and Audit Notary, which builds the units and maps the result to its wire. xref:documents-requirements.adoc[Requirements of the Document Clients] states what
 documents must do; xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`] is the core's own types, which this page uses and does not repeat.
 
-*Status: a proposal.* Nothing here is built. section 11 lists the decisions, taken and open. Where this page and xref:documents-design.adoc[Design of the Document Clients]
+*Status: a proposal.* Nothing here is built. Where this page and xref:documents-design.adoc[Design of the Document Clients]
 disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The types of the library named as existing were read at its commit `a6b18dfca`.
 
 *Conventions*, those of the library (`architecture-and-modules.adoc`, AGENTS.md of both repositories):
@@ -245,12 +245,12 @@ write and for the offer.
 |`doc.finalize`
 |`DocFinalize`
 |`tasks`
-|`finalized`; closes the open finalize request and cancels the open review tasks (D11). It leaves the editors as they are (D9)
+|`finalized`; closes the open finalize request and cancels the open review tasks (ADR-0015). It leaves the editors as they are (ADR-0014)
 
 |`doc.reopen`
 |`DocReopen`
 |`contentChanged`, `actor`, the review records
-|`saved`; effect `Editors` with the actor alone, or with no one when no content changed; deletes the review records of the finished version from the branch (D9, D12)
+|`saved`; effect `Editors` with the actor alone, or with no one when no content changed; deletes the review records of the finished version from the branch (ADR-0014)
 
 |`review.approve`
 |`ReviewApprove`
@@ -269,7 +269,7 @@ enum gains `+SAME_PERSON+`, `+REVIEW_MISSING+`, `+CHANGES_REQUESTED+`, `+STALE_S
 `+DOCUMENT_FROZEN+` and `+ACCESS_DENIED+`. A test of git-forms compares the reason keys of every atom with the enum.
 * *`DocSave` adds the actor to the editors only when content changed*, so a save that writes nothing new makes no
 one an editor. The first save after a finalize starts the list anew (xref:documents-design.adoc[Design of the Document Clients], section 5): it is the `save` of
-`released`, and it runs `DocReopen` and not `DocSave` (D9, section 11). A removal is a `Write` with the tree edit
+`released`, and it runs `DocReopen` and not `DocSave` (ADR-0014). A removal is a `Write` with the tree edit
 `GitTreeEdit.Delete` of git-core.
 * *`DocFinalize` does not finalize.* It returns the outcome; the writer finalizes after the save, because the act
 carries the attribute (section 6).
@@ -286,7 +286,7 @@ public final class ActIds {
 
 A ULID is 48 bits of time and 80 random bits in Crockford base 32. `draw` takes its ids from the library's
 generator, `Ulid` in git-store, with the act's instant. The overload for a given instant is package-private there
-today and becomes public (D5, section 11). The view of each attempt gets a fresh
+today and becomes public (ADR-0017). The view of each attempt gets a fresh
 cursor over the same drawn ids (xref:documents-design.adoc[Design of the Document Clients], section 4).
 
 == 6. One act, in types
@@ -583,81 +583,5 @@ type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reas
 
 |WFD-L1, -L2 (the diagram and the text of a unit)
 |`Diagrams` and `UnitPrinter` of the core, over `DocumentUnitBuilder`
-
-|===
-
-== 11. Decisions
-
-D1 is decided by the owner, the others by the orchestrator; the confidence is in brackets. No point of the document
-clients is open.
-
-[cols="1,1,1,1",options="header"]
-|===
-|# |Question |Proposal |State
-
-|D1
-|How a verdict names the review task it answers (WFD-T8). The sketch of xref:documents-design.adoc[Design of the Document Clients], section 3 has the parameter `note` only
-|a second optional parameter `task` on `approve` and `changes`. The alternative, closing every open review task the actor may answer, needs the directory inside the step and makes the action depend on more than the tip
-|decided by the owner, 2026-12-22: the parameter `task` (xref:documents-design.adoc[Design of the Document Clients], sections 3, 5)
-
-|D2
-|Whether a reason key is a `FormsOutcome` value, or a string beside the enum
-|an enum value: a result of git-forms already carries the enum (`FormsResult.Outcome`), and Audit Notary derives the message key from the name
-|decided (80)
-
-|D3
-|Whether `DocumentActs` replaces `DocumentTransitions` in one step, or the old class stays as a facade for a time
-|replace: no other module of the library names the class, and no Java source of Audit Notary names a type of git-forms
-|decided (88)
-
-|D4
-|The digest of the revision: SHA-256 over paths and blob ids, or the blob ids alone
-|with the paths: a rename of a content file is then a new revision
-|decided (85)
-
-|D5
-|Where the ids of one act are drawn (section 5.3). The first decision, a generator of its own in git-forms, rested on the claim that the library has none
-|`ActIds` draws through the library's `Ulid` in git-store (`Ulid.java:84`: a public `next()`; `:97`: a package-private `next(Instant)`), which git-forms already uses (`RunningNumbers`, `Attachments`). git-store makes the overload for a given instant public; git-forms holds no second generator
-|decided (93), 2026-12-23
-
-|D6
-|Whether the offer asks the access check at all, or leaves the right to the application to join
-|git-forms asks, as library PLAN-15 deliverable 3 already stages it ("`granted` from the callback"), so that the offer and `perform` cannot disagree; an installation without rights passes no `AccessCheck` and every act is granted
-|decided (85)
-
-|D7
-|The profile check as "build and compare"
-|as proposed; the cost is that a finding can only say "is not a unit of the profile", with the first differing line
-|decided (75)
-
-|D8
-|The name of the reserved directory
-|`gdr/`, beside the reserved key of the same name. A file at any depth below a document's directory belongs to the document (`DocumentPaths.java:63-90`), so the instance files are finalized, read and deleted with it; the fixed names there are `document.yaml`, `parts`, `narrative`, `files` and `report.adoc`, and a caller chooses names only inside them, so nothing collides. The library plan that moves the state there sets it; `InstancePaths` is the only type that names it
-|decided (75), 2026-12-23
-
-|D9
-|When the editors list is emptied: by `DocFinalize`, or by the first save of the next version
-|by the first save of the next version. For a MANY type `released` has one act, `save`, routed to `draft`; it runs an action of its own, `doc.reopen`, which replaces the list with the actor. The finalize leaves the list, so the status inside a version names that version's editors and the check against the commits has something to compare. A unit that forgot the action would gather editors, which refuses too much and never too little
-|decided (75), 2026-12-23
-
-|D10
-|Which commit a resumed finalize pins after a conflict in a numbered collection, when another entry has moved the shared branch in between
-|the moved tip, as the library does today (git-forms `design.adoc:1121-1123`). It finalizes nothing of the other entry: the store takes only the entry's own paths (`DocumentFinalization.java:92-93`). New: before it finalizes, the resume compares the entry's revision at that tip with the revision that was approved, and refuses with `+CHANGED_SINCE_REVIEW+` when they differ. The act's own commit would conflict again as soon as any entry has saved
-|decided (80), 2026-12-23
-
-|D11
-|What happens to a review task that is still open when the document is finalized
-|`doc.finalize` cancels it in the commit of the finalize, for ONCE and MANY alike; after a ONCE finalize a new review task is refused (xref:documents-design.adoc[Design of the Document Clients], section 6)
-|decided (80), 2026-12-23
-
-|D12
-|How the review records of an earlier version of a MANY type are told from those of the current one
-|`doc.reopen` deletes them from the branch when the next version begins; the finished version keeps them in its tree. A version number in the record is not possible: it is computed, never stored (WFD-I5). The revision alone would let an approval of an earlier version count again when the content returns to the same bytes
-|decided (75), 2026-12-23
-
-|D13
-|Whether a MANY type may be saved, and so reopened, while its finalize is incomplete
-|no: git-forms refuses the save in every attempt, on the tip the attempt runs on, and offers the finalize alone (xref:documents-design.adoc[Design of the Document Clients], section 4). The library allows such a save today and the resume finalizes it too (git-forms `design.adoc:1190-1194`); that changes with D10
-|decided (80), 2026-12-23
 
 |===

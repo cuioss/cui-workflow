@@ -21,7 +21,7 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
        └── workflow/     workflow-ui   Svelte          viewer and editor
 ....
 
-*The module `ui`* is built as the web apps of Audit Notary and pm are (Q20): a Node structure inside a Maven module.
+*The module `ui`* is built as the web apps of Audit Notary and pm are (ADR-0009): a Node structure inside a Maven module.
 
 ....
  ui/
@@ -44,15 +44,15 @@ The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as
 installs both from one lock file. `ui-base` stays a package of its own inside it: when it moves out
 (section 3), it takes its directory and gets a `pom.xml` and a lock file of its own.
 * *The module publishes nothing yet.* The packages reach a host as a Maven artifact that holds them built, which
-the host's Maven build unpacks (Q24). Until there is something to pack, the module is kept out of every deployment
+the host's Maven build unpacks (ADR-0010). Until there is something to pack, the module is kept out of every deployment
 (`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is in
 section 4.
 * *What is not there yet:* the packages have no source and no script, so the five scripts find nothing to run.
 The only packages installed today are `svelte`, the peer dependency of both packages, and what it depends on. The
-tools are approved (Q23) and are added by the task that brings the first source (`UI-1` of
+tools are approved (ADR-0009) and are added by the task that brings the first source (`UI-1` of
 xref:plan.adoc[Implementation Plan]).
 
-*The approved tools* (Q23) are the development dependencies both web apps use (their `package.json` at the commits
+*The approved tools* (ADR-0009) are the development dependencies both web apps use (their `package.json` at the commits
 of xref:open-points.adoc[Open Points and Where to Continue], section 4), in their version ranges; where the two
 differ, pm's newer range is taken.
 
@@ -112,7 +112,7 @@ for their own sake (section 3).
  PM-3     pm-web-app on the editor: its designer keeps projects, levels, placing and removing around it
  AN-WF-4  Audit Notary: the viewer in the category editor and on the document sheet
           (with AN-WF-2, Audit Notary rollout §6)
- AN-WF-5  Audit Notary: the editor, read-only: a document type's unit is held to the profile (Q5)
+ AN-WF-5  Audit Notary: the editor, read-only: a document type's unit is held to the profile (ADR-0013)
 ....
 
 What each task waits for is in xref:plan.adoc[Implementation Plan], sections 3 to 5, and only there. The measure
@@ -149,8 +149,8 @@ of each task:
 |===
 
 * *UI-2 and UI-3 need no server and no core.* They can be built against the example before the core is done: it is
-their input, so the UI work starts with the core's (owner, 2026-12-22: no proof beforehand, xref:rollout.adoc[Rollout], section 4).
-* *pm moves first* (UW8, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7): it has the tests that say whether the cut lost anything. A dead end is reverted as
+their input, so the UI work starts with the core's (no proof beforehand: ADR-0001).
+* *pm moves first* (ADR-0008): it has the tests that say whether the cut lost anything. A dead end is reverted as
 in xref:rollout.adoc[Rollout], section 4: pm keeps its own components until it is green on the shared ones.
 * *Sizes*, from xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 2: the base is about 4,630 lines of donor code (`shortcuts.ts` and `storage.ts`, 941 lines of it, stay each host's:
 UIB-S1), of which 11 controls are rewritten to runes, a
@@ -175,7 +175,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |imported from `workflow-ui/editor`
 
 |the plan view's rail
-|a `Structure` built from the process tree, with decoration (UW7, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7)
+|a `Structure` built from the process tree, with decoration (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 3)
 
 |the 165 message keys under `designer.` in pm's catalogue, 142 of them used by the designer and its four components
 |the generic ones move to `workflow.` with the package's default texts; pm's catalogue keeps the ones of its own view. `process-designer-texts.adoc` is split with them
@@ -229,17 +229,21 @@ Nothing here schedules it for a control that is runes already.
 |===
 | |Java module |The two packages
 
-|Decided
-|Apache-2.0 on Maven Central (Q14)
-|Apache-2.0: both donor repositories are the owner's own (owner, 2026-12-22). A Maven artifact with the built packages, and no npm registry (Q24). The names `@cuioss/ui-base` and `@cuioss/workflow-ui` (UB1)
+|Licence
+|Apache-2.0 (ADR-0003)
+|Apache-2.0: both donor repositories are the owner's own (ADR-0003)
 
-|Open
-|—
-|—
+|Channel
+|Maven Central
+|a Maven artifact with the built packages on Maven Central, and no npm registry (ADR-0010)
+
+|Names
+|`de.cuioss:workflow-core`, `de.cuioss:workflow-api`
+|`@cuioss/ui-base` and `@cuioss/workflow-ui`, inside `de.cuioss:cui-workflow-ui` (ADR-0010)
 
 |===
 
-*The form of the artifact* (decided 2026-12-23 by the orchestrator, 75; built with task UI-3):
+*The form of the artifact* (ADR-0010; built with task UI-3):
 
 * *One artifact for both packages,* under the coordinates of the module: `de.cuioss:cui-workflow-ui`. The two
 packages are built and versioned together for as long as the base lives here; when it moves out it publishes its
@@ -263,9 +267,8 @@ project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow
 runs the host's `./mvnw initialize` once before `npm install`.
 * *To be shown with task PM-2:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
 
-The packages reach a host as a Maven artifact that holds them built (Q24, section 1), under the names
-`@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0
-(xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7). Until task UI-3 has built the artifact, the two
+The packages reach a host as a Maven artifact that holds them built (ADR-0010, section 1), under the names
+`@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0 (ADR-0003). Until task UI-3 has built the artifact, the two
 hosts can consume the packages from a checkout of the repository, which is enough on a developer's machine and not
 for CI.
 
@@ -297,6 +300,6 @@ for CI.
 |UIB-S1: it grows only by a control a second user needs; its scope is a requirement, not a habit
 
 |a free editor in Audit Notary lets an administrator break the document profile
-|the editor is read-only or has fixed parts there for as long as Q5 holds (xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4)
+|the editor is read-only or has fixed parts there for as long as ADR-0013 holds (xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4)
 
 |===

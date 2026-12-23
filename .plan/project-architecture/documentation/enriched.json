@@ -9,11 +9,11 @@
   "key_dependencies": [],
   "key_dependencies_reasoning": "",
   "key_packages": {
+    "doc/adr": {
+      "description": "The decision records, one for each topic; read them before changing the architecture. doc/adr/clients holds the clients' records."
+    },
     "doc/clients": {
       "description": "Requirements and design for the three clients."
-    },
-    "doc/concepts": {
-      "description": "The decisions; read decisions.adoc before changing the architecture."
     },
     "doc/development": {
       "description": "Build notes, open points, the implementation plan with each task's state, and the rollout order."
@@ -24,7 +24,7 @@
   },
   "purpose": "",
   "purpose_reasoning": "",
-  "responsibility": "Decisions, evidence, client pages and rollout order that span the modules; each module keeps its own requirements and design under <module>/doc.",
+  "responsibility": "Decision records, evidence, client pages and rollout order that span the modules; each module keeps its own requirements and design under <module>/doc.",
   "responsibility_reasoning": "doc/README.adoc",
   "skills_by_profile": {
     "implementation": {

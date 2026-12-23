@@ -67,7 +67,7 @@ The unit, act and atom names are illustrative.
 
 == 2. The format
 
-*One text format for every client: the core's line DSL (Q1).* Its parser, its printer (a round trip) and its
+*One text format for every client: the core's line DSL (ADR-0004).* Its parser, its printer (a round trip) and its
 refusals with line and column exist in pm. The vocabulary of pm's grammar is closed today (unit types, scopes, link
 relations, frontmatter keys); xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4 says how a client brings its own.
 
@@ -94,7 +94,7 @@ state draft
      └────────── save (MANY only; the next finalize gives version n+1) ────────────┘
 ....
 
-*The library (git-forms) ships the unit `document.review` and its guard atoms (Q11).* Independence and the count of
+*The library (git-forms) ships the unit `document.review` and its guard atoms (ADR-0013).* Independence and the count of
 approvals must hold for every writer and be verifiable from the repository alone, which is the library's placement
 rule (`handover-audit-notary.md`, WS-06). The unit carries the library's words: it finalizes, it never releases.
 
@@ -141,18 +141,18 @@ every document type and no longer has to be declared. Approvals of an unchanged 
 new submit, because they belong to the revision.
 * *Finalize is no verdict, and it asks no independence.* With `four-eyes`, a non-editor who wants to release
 approves first and finalizes then. An editor who holds `approve` may finalize once the approvals of others are
-there. A releaser who must be neither editor nor reviewer is deferred (Q16).
-* *A `changes` verdict* keeps the document in review (Q8). `review.enough` fails while the current revision carries a
+there. A releaser who must be neither editor nor reviewer is deferred (ADR-0014).
+* *A `changes` verdict* keeps the document in review (ADR-0014). `review.enough` fails while the current revision carries a
 `changes`. Only a content save lifts it: it creates a new revision, and with it a new count. The reviewer who
-asked for changes need not be the one who approves the new revision (owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R10).
+asked for changes need not be the one who approves the new revision (ADR-0014).
 * *A reviewer who saves becomes an editor* of the version and can no longer approve it. An approval that person gave
 earlier stops counting as well, also when a later save restores the content the approval was given for:
 `review.enough` counts only approvals of persons who are not editors. A document needs as many
 persons with `approve` who have not saved as its variant asks approvals; with fewer it stays in review until the
-variant is changed. No way out is built, and no signal for this case either (owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R9): whether
+variant is changed. No way out is built, and no signal for this case either (ADR-0014): whether
 a document needs the approval of another person is decided by the setup, through the variant, and by nothing at
 run time. A team that cannot supply independent approvers sets `alone`.
-* *A verdict asks no step-up* (owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R11). Only `finalize` carries the attribute. The attribute
+* *A verdict asks no step-up* (ADR-0014). Only `finalize` carries the attribute. The attribute
 exists per act, so an installation that needs a re-authenticated approval can get it later as a further argument
 of the unit; none is built now.
 * *The rights are tokens.* The unit names `edit` and `approve` as each act's right. The library passes the token to
@@ -173,7 +173,7 @@ string only the application writes.
    state released terminal released success
 ....
 
-*The document profile* is a rule set that Audit Notary adds to the rules of git-forms (Q5). A document type's unit:
+*The document profile* is a rule set that Audit Notary adds to the rules of git-forms (ADR-0013). A document type's unit:
 
 * has the states `draft`, `in-review` and `released`, starting at `draft`;
 * offers `save` and `submit` in `draft`;
@@ -268,7 +268,7 @@ between two attempts another writer can bring the tip into `released` with an in
 status out of the state the resume needs, and the approved revision would never become a version. On a resume in a
 numbered collection the store's pin takes the tip of the shared branch, which another entry may have moved; that
 finalizes nothing of the other entry, because the store takes only the entry's own paths. Before it finalizes,
-git-forms compares the entry's revision at that tip with the revision that was approved (D10).
+git-forms compares the entry's revision at that tip with the revision that was approved (ADR-0017).
 * *When a version is complete* stays the library's rule per key: for a per-document key a version points at a commit
 with the branch tip in its history; for a numbered key the trailer `Source-Commit` decides. The rule has to ignore
 commits that touch instance files only (section 7).
@@ -370,20 +370,19 @@ same refusal.
 directory (section 7) and generated output such as `report.adoc`. Git has no tree id for such a subset. An act that changes
 only instance files leaves the revision as it is (WFD-I4). Everything in the content paths counts, with no exempt
 field: a changed title or a changed tag is a new revision, voids the approvals and makes the person an editor
-(owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R8). What is released under a version is exactly what was approved.
+(ADR-0014). What is released under a version is exactly what was approved.
 * *Editor:* a person whose save changed a content path since the last finalize. An agent's save counts as its
 user's. The step cannot read commits, so the status carries the list: the action `doc.save` adds the actor, and the
 first save after a finalize starts the list anew: the `save` of `released` runs `doc.reopen`, which replaces the
-list with the actor, or with no one when the save changed no content (D9). The finalize leaves the list as it is, so the status in a version names that version's
+list with the actor, or with no one when the save changed no content (ADR-0014). The finalize leaves the list as it is, so the status in a version names that version's
 editors. A ONCE type never reopens and keeps its list. The list stays checkable from the repository alone (WFD-R4): the
 check that library PLAN-16 runs in CI beside `VerifySignatures` compares it with the `Actor` trailers of the
 version's commits.
 * *Review record* (`+gdr/reviews/<ulid>.yaml+`, section 7): `+{ by, at, verdict: approve | changes, note, revision }+`. A verdict
-answering a review task names it in the parameter `task` and closes it in the same commit (WFD-T8; owner,
-2026-12-22). A verdict without the parameter is an unasked review and closes no task. Whether the actor may
+answering a review task names it in the parameter `task` and closes it in the same commit (WFD-T8). A verdict without the parameter is an unasked review and closes no task. Whether the actor may
 answer the named task is checked before the write, as for every task (section 6); the step checks that it is an open
 review task of this document. The records of a MANY type stay in the
-directory across its versions; `doc.reopen` deletes them from the branch when the next version begins, so the directory at the tip holds the records of the current version only, and each version keeps its own in its tree (decided 2026-12-23, xref:documents-types.adoc[Types of the Document Clients], section 11).
+directory across its versions; `doc.reopen` deletes them from the branch when the next version begins, so the directory at the tip holds the records of the current version only, and each version keeps its own in its tree (ADR-0014).
 * *Counted:* the `approve` records of the current revision, one per person.
 * *Who may review:* a holder of `approve` who is no editor. An editor is refused the verdict (`+SAME_PERSON+`), so every
 recorded verdict is independent, an asked-for one included (WFD-R2). A review task assigned to someone only narrows
@@ -397,7 +396,7 @@ reviewed is in the review records. All of them name a pseudonym. After an erasur
 former memberships, team and role, or to "former member" when it had none (the library's `data-protection.adoc`,
 "Erasing a Person"), and the version then shows that a person reviewed, when and
 with which verdict, without the name (WFD-T7). That is a known
-limit, not a defect (owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R12): an installation that must keep a signer's name readable does not
+limit, not a defect (ADR-0014): an installation that must keep a signer's name readable does not
 erase the signer before the record's retention ends.
 
 == 6. Tasks
@@ -412,7 +411,7 @@ subject:                              # empty: the whole document
 title: …
 assignee: { team: security, role: dpo }   # or { person: p-19c2 }
 due: 2026-12-23                       # optional
-issue: OPS-4711                       # optional; never synchronised (Q6)
+issue: OPS-4711                       # optional; never synchronised (ADR-0015)
 state: open                           # open | done | cancelled
 created: { by: p-7f3a, at: … }
 done:    { by: p-19c2, at: …, outcome: confirmed, note: … }
@@ -429,7 +428,7 @@ done:    { by: p-19c2, at: …, outcome: confirmed, note: … }
 |Type |Created by |Done |`outcome` |Right to do it
 
 |review
-|a person asking for one, or an agent in its user's name (`+request_review+`, Q10)
+|a person asking for one, or an agent in its user's name (`+request_review+`, ADR-0015)
 |by a verdict act (section 5)
 |`approve`, `changes`
 |`approve`
@@ -455,8 +454,7 @@ done:    { by: p-19c2, at: …, outcome: confirmed, note: … }
 |===
 
 * *Creating a task needs `edit`*; doing one needs the right in the table. An agent creates a task in its user's
-name, as it saves in its user's name (section 5): `created.by` is the user, who can therefore cancel it (owner,
-2026-12-22). That holds for a release request as for a review request.
+name, as it saves in its user's name (section 5): `created.by` is the user, who can therefore cancel it. That holds for a release request as for a review request.
 * *Task writes are not acts of the unit.* Creating, doing and cancelling a task are writes of git-forms, each one
 commit that touches instance files only. The three states are fixed in code. Two task types are closed by an act
 instead: a review task by its verdict, a finalize request by the finalize.
@@ -467,7 +465,7 @@ document is in review, because the verdict acts exist only there. One that is st
 is finalized is cancelled by `doc.finalize` in the commit of the finalize, for ONCE and MANY alike: its subject, the
 review of that version, is gone (WFD-T8). Left open it could never be answered for a ONCE type, and refusing the
 finalize would let any holder of `edit` block a release.
-* *The record belongs to the library (Q4).* git-forms owns it, so that `doc.stages-complete` can read verifications.
+* *The record belongs to the library (ADR-0015).* git-forms owns it, so that `doc.stages-complete` can read verifications.
 Audit Notary gives each type its meaning, its catalogue texts and its UI.
 * *A role alone names no one.* A membership is a team and a role, so an assignee is a person or that pair. The
 holders are found through the directory: `PersonDirectory.find(PersonQuery)` with the membership of team and role
@@ -481,7 +479,7 @@ and person data only. Audit Notary marks both fields as free text (AUN-DP-5).
 
 The instance files sit in one reserved directory of the document. The library already reserves the key `gdr` of
 `document.yaml` for its own data and stores a numbered entry as a directory (library PLAN-11, built); the working
-name of the reserved directory is `gdr/` (D8).
+name of the reserved directory is `gdr/` (ADR-0017).
 
 ....
  <collection>/<id>/                            a numbered entry (built, library PLAN-11):
@@ -515,7 +513,7 @@ editors: [p-7f3a]
 * *Finalized as evidence.* A finalize merges the whole tree of the branch into `main`, so the instance files as they
 stand at the finalize are part of the version.
 * *The next version number is derived* from the existing versions (WFD-I5).
-* *Frozen types and what comes after (Q7).* After a ONCE finalize the unit has ended and offers no act. A
+* *Frozen types and what comes after (ADR-0015).* After a ONCE finalize the unit has ended and offers no act. A
 verification or an action after it is a task write: a save on the document's branch that touches the instance
 directory only. As the store works, that has four consequences:
 ** Library PLAN-16 deliverable 1 refuses every save of a frozen document. It has to exempt the instance directory;
@@ -527,7 +525,7 @@ that is an amendment of the plan.
 touch instance files only; otherwise a frozen document looks "saved, not finalized" and could be given a second
 version.
 
-  Such writes are not finalized as a further version (Q7).
+  Such writes are not finalized as a further version (ADR-0015).
 
 ....
  ONCE type, after the finalize               C = a content commit, i = an instance-only commit (a task write)
@@ -541,9 +539,9 @@ version.
             the next finalize merges C and i alike into v2
 ....
 
-== 8. Stages and deadlines (Q3)
+== 8. Stages and deadlines
 
-* *They stay library concepts beside the state machine.* Stages run side by side and apply by condition, and the
+* *They stay library concepts beside the state machine (ADR-0016).* Stages run side by side and apply by condition, and the
 core has a call stack, not parallel regions. Completing and reopening a stage are writes of git-forms, not acts of
 the unit. They keep the `right` and the `verify-identity` that the stage operations `complete` and `reopen` declare
 (GDR-FORMS-7, library PLAN-15). The `verify-identity` is built (git-forms `design.adoc:1313-1314`); the `right`
@@ -561,7 +559,7 @@ change with it.
 creates a verification task. The completion counts once that task is done with `confirmed` by someone other than
 the person who completed the stage. `rejected` leaves the stage completed and unverified; the way on is to reopen
 the stage and complete it again, which creates a new task. Reopening a stage cancels its open verification task.
-Which stage is verified, and by whom, is Q17.
+Which stage is verified, and by whom, is a module setting (ADR-0016).
 
 ....
  a stage that declares verify
@@ -589,7 +587,7 @@ WFD-D8).
 * *No old version of a unit is ever loaded.* A unit keeps its `migrate` declarations for as long as an instance may
 still stand in the old state. pm's Rule 5 checks exactly that against a baseline of state names, for its default
 units only. For Audit Notary the baseline is the set of states the open documents stand in.
-* *A change that no map of state names can express gets a second unit* (owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R4). It is
+* *A change that no map of state names can express gets a second unit* (ADR-0018). It is
 published under a new unit id beside the old one. New documents start on the new unit; an open document finishes
 on the unit its status names, and the old unit is removed once no document stands in it. The rule above holds
 unchanged: of each unit there is still only one version. For a module's document type the builder produces both
@@ -601,7 +599,7 @@ means from the next act: an act that is running when the setting changes is orde
 * *A unit that changes without an activation* meets the same rule: a new version of `document.review` in a library
 release, or of the builder in an Audit Notary release, keeps its `migrate` declarations. An instance whose state has
 no target is refused with `+NO_MIGRATION+` (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3) and offers no act. Audit Notary checks for this at start
-(owner, 2026-12-22; xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R5): it runs `normalise` over every open document and reports each one without a target
+(ADR-0018): it runs `normalise` over every open document and reports each one without a target
 in the log and in the administration view. `GET /api/v1/status` carries none of it, because it is answered
 without a login (`rest-api.adoc:32`). It starts regardless, so that the other documents stay
 reachable. A release that cannot map a state ships the old unit beside the new one (the second-unit rule above),

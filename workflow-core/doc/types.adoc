@@ -9,8 +9,7 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
 name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
-*Status: a proposal.* Nothing here is built. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3) are marked, and section 9
-lists the decisions, taken and open. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
+*Status: a proposal.* Nothing here is built. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
@@ -116,7 +115,7 @@ sealed interface Guard {
 
 record ActionCall(String id, Map<String, ArgValue> args) { }
 record Route(String outcome, String target, @Nullable Guard guard,          // target: a state id, or an exit
-             List<Clause> clauses) { }                                       // guard: one of a pair, T4 (section 9)
+             List<Clause> clauses) { }                                       // guard: one of a pair (ADR-0005)
 record Migration(String from, String to) { }
 record Clause(String keyword, List<Token> tokens, Location location) { }    // opaque to the core (WFC-E2)
 record Location(String resource, int line, int column) { }
@@ -138,7 +137,7 @@ record Frame(UnitRef unit, String entry, String callerState, Map<String, ArgValu
 (section 4.4). git-forms has none.
 * *`scope` and `type`* are strings, because the words are the dialect's (xref:design.adoc[Design of `workflow-core`], section 3.1). The dialect maps a scope word
 to the two traits the core reads.
-* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (T4, section 9). That pm's atom runs through it is P1 (xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2).
+* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (ADR-0005). That pm's atom runs through it is P1 (xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2).
 
 == 4. `spi`: what a client implements
 
@@ -439,8 +438,7 @@ summary is a message key of the client.
 invariants, the composition against a project) appends its own stages to the record.
 ** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2 is the same contract as types of
 the browser. The listing above is abridged (`Entry`, `ActView`, `CallView`, `Group`, `FrontmatterField`, `Variant`
-and `Stage` are not shown). Where the two sides differed, the records are the contract (UW10,
-xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7).
+and `Stage` are not shown). Where the two sides differed, the records are the contract (ADR-0011).
 
 == 8. Where each requirement lands
 
@@ -486,52 +484,5 @@ xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7).
 
 |WFC-L2 to -L4
 |`Structures`, `Catalogues`, `Validations` and their records
-
-|===
-
-== 9. Decisions
-
-All seven are decided by the orchestrator; the confidence is in brackets. T3 to T5 are starting positions: each
-names what pm's move onto the core still has to show (P1 and P3 of xref:../../doc/development/open-points.adoc[Open Points and Where to Continue],
-section 3.2).
-
-[cols="1,1,1,1",options="header"]
-|===
-|# |Question |Proposal |State
-
-|T1
-|Typed arguments: by-name accessors on `Arguments` and `Parameters`, or a declared record per action
-|by-name accessors now. A record needs either reflection (WFC-B7) or generated code; an annotation processor can add it later without changing the interfaces
-|decided (82)
-
-|T2
-|A duplicate id in a dialect: a finding from `build()`, or an exception
-|a finding (WFC-B6), although it is a defect of the client's code and not of a unit
-|decided (85)
-
-|T6
-|Namespacing of ids, so that two clients' parts cannot clash in a composed dialect
-|a dotted prefix by convention (`doc.`, `review.`); the duplicate check of `build()` enforces it
-|decided (90)
-
-|T7
-|Whether a returned reason or outcome outside the declared set is `Unsettled` or a thrown fault
-|`Unsettled`, with the fault logged: the store's step must not fail on a client defect
-|decided (80)
-
-|T3
-|The shape of `StepKind`
-|the interface of section 4.4, as the starting shape. Whether it grows is what P1 shows, not a decision
-|decided (85), 2026-12-23
-
-|T4
-|A guarded route on a call: a field on `Route`, or a clause the core reads
-|a field: `Route` carries an optional `Guard`, in the grammar of an act's guard. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. A clause is out, because the core never reads one (A2). The atom is the dialect's; how pm's `+result.<f>+` becomes one, an atom per field or a family of ids, is what P1 shows
-|decided (78), 2026-12-23
-
-|T5
-|One opaque client value on `Frame`
-|none. A client keeps its data per frame beside the frames. P3 shows whether pm's status stays byte-identical that way; the value is its way out
-|decided (85), 2026-12-23
 
 |===

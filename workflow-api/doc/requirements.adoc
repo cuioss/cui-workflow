@@ -13,7 +13,7 @@ themselves and ship one client for this API (WFU-C3).
 
 *Sources:*
 
-* *owner*: the owner's decisions (xref:../../doc/concepts/decisions.adoc[Decisions]).
+* *owner*: a decision of the owner; where a decision record holds it, the record is named.
 * *WFC-…, WFU-…*: a requirement of `workflow-core` or of `workflow-ui` that this one follows from.
 
 *Needed by:* U = the package `workflow-ui`, P = pm, A = Audit Notary.
@@ -36,7 +36,7 @@ themselves and ship one client for this API (WFU-C3).
 
 |WFA-3
 |The module holds nothing that runs. A client's server implements the interface under its own path prefix, or serves the same paths and shapes by its own means.
-|UW9 (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7): the paths and shapes are required, how a host serves them is not
+|ADR-0011: the paths and shapes are required, how a host serves them is not
 |P, A
 
 |WFA-4

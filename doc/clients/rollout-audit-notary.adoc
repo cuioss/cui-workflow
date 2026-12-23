@@ -52,7 +52,7 @@ code. A document category writes both into its unit through the form.
 |`alone`
 
 |SAMM scope
-|*no workflow*: saved like a document, never frozen (`concepts/category-samm.adoc:296-298`, provisional). No unit, no variant (Q15)
+|*no workflow*: saved like a document, never frozen (`concepts/category-samm.adoc:296-298`, provisional). No unit, no variant (ADR-0013)
 |—
 
 |incident
@@ -81,16 +81,15 @@ code. A document category writes both into its unit through the form.
 
 |===
 
-* *Every type starts on `alone`* (decided 2026-12-23), which is what every type does today, so the review unit
-changes no behaviour by itself. An installation sets `four-eyes` per type in the module setting (Q12). The first
-proposal gave `four-eyes` to the incident, to policy, ISMS scope and audit report and to the risk; no page of Audit
-Notary asks for a second person on any of them, and an installation with one person could not release under it
+* *Every type starts on `alone`*, which is what every type does today, so the review unit
+changes no behaviour by itself. An installation sets `four-eyes` per type in the module setting (ADR-0013). No page
+of Audit Notary asks for a second person on any type, and an installation with one person could not release under
+`four-eyes`
 (xref:documents-design.adoc[Design of the Document Clients], section 3).
 * *Stage verification* is declared per stage with a team and a role (xref:documents-design.adoc[Design of the Document Clients], section 8). Roles are content of the installation:
 the mock's role catalog has no `dpo`, so no role is shipped as a default. Which stage is verified is a module setting
-as well (Q17): a second setting `verify` beside `review`, written in full as ADR-0007 asks, with one row for each
-stage of the type and `off: true` on a stage that is not verified, which is the default of every stage
-(decided 2026-12-23):
+as well (ADR-0016): a second setting `verify` beside `review`, written in full as Audit Notary's ADR-0007 asks, with one row for each
+stage of the type and `off: true` on a stage that is not verified, which is the default of every stage:
 +
 [source,yaml]
 ----
@@ -107,7 +106,7 @@ The team and the role in the example are an installation's; a module file ships 
 The stages file of a module's type is a resource without `verify`:
 Audit Notary adds the `verify` entries from the setting when it hands the definition to git-forms, as it builds
 the unit. `staged-documents.adoc:266-267` asks whether completing a stage needs a right of its own, for example that only the
-data protection officer completes the data protection assessment. It does not (decided 2026-12-23, 75): the stage
+data protection officer completes the data protection assessment. It does not: the stage
 operations `complete` and `reopen` of every type declare the token `edit`, as `save` does, through the `right` that
 library PLAN-15 gives a stage operation. The case of the question is a stage with `verify`: anyone who may edit
 completes it, and it counts once a holder of the role has confirmed. A stage that only one role may complete stays
@@ -165,7 +164,7 @@ uses it.
 |every new request has its MCP tool or a stated reason why not, with an AUN-GEN-2 equivalence test
 
 |MCP
-|`+list_tasks+`; `+request_review+`, which creates a review task for a person or a role under a fourth agent scope, `audit-notary:request-review` (Q10; decided 2026-12-23). AUN-MCP-4 fixes three today (`audit-notary:read`, `audit-notary:write`, `audit-notary:request-release`, `mcp-server.adoc:118`): it gains the fourth with the one tool `request_review`, `list_tasks` joins the tools of `audit-notary:read`, and `scopes_supported` gains the scope. No tool gives a verdict or completes a verification (WFD-T6)
+|`+list_tasks+`; `+request_review+`, which creates a review task for a person or a role under a fourth agent scope, `audit-notary:request-review` (ADR-0015). AUN-MCP-4 fixes three today (`audit-notary:read`, `audit-notary:write`, `audit-notary:request-release`, `mcp-server.adoc:118`): it gains the fourth with the one tool `request_review`, `list_tasks` joins the tools of `audit-notary:read`, and `scopes_supported` gains the scope. No tool gives a verdict or completes a verification (WFD-T6)
 
 |===
 
@@ -235,10 +234,10 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
 |where stages and deadlines are declared; stage verification
 
 |`doc/concepts/category-incident-reports.adoc`
-|the boundary "the live communication does not belong in Git": an action task is an accountability record for follow-ups, not live coordination (Q6)
+|the boundary "the live communication does not belong in Git": an action task is an accountability record for follow-ups, not live coordination (ADR-0015)
 
 |`doc/specification/architecture-and-modules.adoc`
-|AUN-GEN-1: the category files (unit, the stages-and-deadlines file), and that a document type may have no workflow (Q15); the new dependencies
+|AUN-GEN-1: the category files (unit, the stages-and-deadlines file), and that a document type may have no workflow (ADR-0013); the new dependencies
 
 |`doc/specification/configuration.adoc`, `doc/concepts/configurable-content.adoc`
 |the module setting `review`; the contract rows for a document category's workflow files
@@ -279,7 +278,7 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
 ....
 
 * *AN-WF-1 and AN-WF-2 use no artifact of the core or of the library.* No proof precedes the
-work (Q18), so a finding made while the core is built may change a page that is already written.
+work (ADR-0001), so a finding made while the core is built may change a page that is already written.
 * *Where they sit in the epic is the orchestrator's decision.* PLAN-22 is by its own definition the last plan of the
 epic `ui-extensibility`, so AN-WF-1 to -3 either run before it or belong to a successor epic. AN-WF-1 overlaps
 PLAN-22 (staged) on `doc/`; PLAN-08 and PLAN-40, which it overlapped as well, have shipped.

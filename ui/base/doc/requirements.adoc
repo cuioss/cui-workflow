@@ -8,7 +8,7 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 
 What the technical base of the user interface must do: the general controls and mechanisms that the workflow viewer
 and editor (xref:../../workflow/doc/requirements.adoc[Requirements of `workflow-ui`]) rest on. It is a module of the core's repository for now and is built so that it can move to a
-repository of its own later (owner, 2026-12-22). The evidence is xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface]; how the requirements are met is xref:design.adoc[Design of `ui-base`], and the
+repository of its own later (ADR-0008). The evidence is xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface]; how the requirements are met is xref:design.adoc[Design of `ui-base`], and the
 types are xref:types.adoc[Types of `ui-base`].
 
 *Vocabulary.* A _host_ is a web app that uses the base: pm-web-app and Audit Notary's web app today. A _control_ is

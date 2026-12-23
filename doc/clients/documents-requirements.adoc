@@ -14,7 +14,7 @@ The numbers have gaps: a requirement that holds for every client is in xref:../.
 
 *Sources:*
 
-* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../concepts/decisions.adoc[Decisions]).
+* *owner*: a decision of the owner; where a decision record holds it, the record is named.
 * *AUN-…, UC-…*: Audit Notary. *GDR-…*: the library. An ADR id names its repository, because the numbers overlap.
 * *new*: introduced here.
 
@@ -53,7 +53,7 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |WFD-D9
 |The unit text of a document category is a file with the suffix `.cwf` in the configuration area (WFC-D7). *[AN]*
-|owner, 2026-12-22
+|ADR-0004
 
 |===
 
@@ -214,7 +214,7 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |WFD-T6
 |An agent creates a release request under its scope `audit-notary:request-release`, and a review task under a fourth scope. It never gives a verdict and never completes a verification. *[AN]*
-|AUN-MCP-4, AUN-MCP-6; the review task: owner (Q10)
+|AUN-MCP-4, AUN-MCP-6; the review task: ADR-0015
 
 |WFD-T7
 |Erasing a person treats the pseudonyms in tasks and review records as those in documents: they stay, and no longer resolve to a person. *[AN]*
@@ -248,7 +248,7 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |===
 |Not done |Trigger that changes it
 
-|Review variants for configuration and category changes (W10, W11): they stay "step-up, no second approval" (Q9)
+|Review variants for configuration and category changes (W10, W11): they stay "step-up, no second approval" (ADR-0014)
 |an owner decision
 
 |Tasks for what is not a document: W10, W12, W13 stay unmodelled; a task always belongs to one document
@@ -258,13 +258,13 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |a state that must be left by time
 
 |A variant in which the releaser must be neither editor nor reviewer; a variant with approvals by named roles in order
-|a document type that needs it (Q16)
+|a document type that needs it (ADR-0014)
 
 |Step-up on a verdict (`approve`, `changes`): only the finalize asks it
-|an installation that must re-authenticate an approval (xref:../evidence/research-other-engines.adoc[Other Workflow Engines] R11)
+|an installation that must re-authenticate an approval (ADR-0014)
 
 |A unit of a document category that departs from the document profile, and with it a text field for units in the category editor
-|a document category that needs another graph (Q5)
+|a document category that needs another graph (ADR-0013)
 
 |An agent assigning a verification or an action task
 |a case that needs it

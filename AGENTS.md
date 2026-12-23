@@ -10,19 +10,19 @@ and editing workflows. A workflow is a state machine written as a text unit (suf
 dialect, and the engine knows no client.
 
 **Current state:** set up, nothing built. The modules are empty structures. Start at the documentation index
-[`doc/README.adoc`](doc/README.adoc): the decisions in `doc/concepts/`, the evidence they rest on in `doc/evidence/`,
+[`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
-`<module>/doc/`. Read the decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and
+`<module>/doc/`. Read the decision records (`doc/adr/`, listed in the index) before changing the architecture. What is open and
 where to continue is `doc/development/open-points.adoc`: read it first. Every open decision is stated there and
-nowhere else: a new open point is added there, and a decided one moves from there to the decisions of the page it
-belongs to. The tasks to implement, their order and what each one waits for are `doc/development/plan.adoc`: keep a
+nowhere else: a new open point is added there, and a decided one leaves it: an architecture decision becomes a
+record under `doc/adr/` or a part of one, anything else a statement of the page it belongs to. The tasks to implement, their order and what each one waits for are `doc/development/plan.adoc`: keep a
 task's state current there, in its State column, when it starts or lands.
 
 | Module | Purpose | Depends on |
 |---|---|---|
 | `workflow-core` | The engine: model, text format, verification, runtime, diagrams, descriptions for a user interface (package `de.cuioss.workflow`) | - |
 | `workflow-api` | The REST API of the shared user interface: a Jakarta REST interface and its records (package `de.cuioss.workflow.api`) | `workflow-core` |
-| `ui` (`cui-workflow-ui`) | The Maven module of the user interface: one Node project, the npm workspace with the two packages below. Publishes nothing yet; later a Maven artifact with the built packages (Q24) | - |
+| `ui` (`cui-workflow-ui`) | The Maven module of the user interface: one Node project, the npm workspace with the two packages below. Publishes nothing yet; later a Maven artifact with the built packages (ADR-0010) | - |
 | `ui/base` (`ui-base`, the package `@cuioss/ui-base`) | The technical base of the user interface. Imports nothing of this repository and names no workflow, so that it can move out | - |
 | `ui/workflow` (`workflow-ui`, the package `@cuioss/workflow-ui`) | The shared workflow viewer and editor | `ui-base` |
 
@@ -61,7 +61,7 @@ everything, so keep a change of documentation free of other files.
 ## Conventions
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
-  they rest on is Q22 of `doc/concepts/decisions.adoc`. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
+  they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
 - **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, WFC-B1 to WFC-B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
@@ -79,6 +79,11 @@ everything, so keep a change of documentation free of other files.
 - **`doc/` holds what spans the modules.** What a module must do, its design and its types are in `<module>/doc/`
   (`requirements.adoc`, `design.adoc`, `types.adoc`). `workflow-api` has no types page: its types are in its design
   page.
+- **`doc/adr/` holds the decision records,** one for each topic, written with `plan-marshall:manage-adr`. A record
+  says why, and which alternatives were rejected; the pages say what is. Every record is accepted. Until 1.0 is
+  released a record is rewritten in place or deleted, never superseded, and it carries no date and not who decided.
+  A page cites a record by its number alone (`ADR-0005`). A record of another repository is always named with its
+  repository (the library's ADR-0014).
 - **A page says what is.** Until 1.0 is released no page keeps history or provenance: not how a page came to be, not
   what an identifier was called before, not an earlier answer. A change replaces the old text.
 - **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
@@ -86,14 +91,14 @@ everything, so keep a change of documentation free of other files.
   goes when it stops being true (`doc/development/plan.adoc`, _What every task leaves behind_).
 - **`doc/evidence/` is dated and not kept current.** A page there is deleted by the task the plan names for it, which
   first rewrites every statement that cites the page. The plan names none for the research, which stays.
-- **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
-  there; nothing new about a client's own code is added here.
+- **The pages in `doc/clients/` leave,** and the records in `doc/adr/clients/` with them. A client's pages move to
+  its own repository when its first step is staged there; nothing new about a client's own code is added here.
 - **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
   file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). The
   two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
 - **One pattern for each kind of identifier.** A requirement is `<module>-<area><n>` (`WFC-`, `WFA-`, `UIB-`,
   `WFU-`; the boundary rules are `WFC-B1` to `WFC-B8`). A task is `<where>-<n>` (`CORE-`, `API-`, `UI-`, `REL-`, and
-  `PM-`, `LIB-`, `AN-WF-` for a client's). What only building shows is `P<n>` in `doc/development/open-points.adoc`.
+  `PM-`, `LIB-`, `AN-WF-` for a client's). A decision is `ADR-<nnnn>`. What only building shows is `P<n>` in `doc/development/open-points.adoc`.
 - **What a task waits for, and its state, are in `doc/development/plan.adoc`.** The two rollout pages beside it give
   the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own steps, which its
   repository schedules.

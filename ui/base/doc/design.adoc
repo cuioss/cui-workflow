@@ -91,7 +91,7 @@ tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode.
 
 |space, text, line, weight, radius, control, duration, ease, layer, focus
 |`+--space-2+`, `+--text-sm+`, `+--radius-md+`, `+--control-height+`
-|the host; the base ships the 44 values of these families that both hosts share today as a file a host _may_ import (UB3)
+|the host; the base ships the 44 values of these families that both hosts share today as a file a host _may_ import
 
 |color, shadow, state
 |`+--color-surface+`, `+--color-danger+`, `+--shadow-popup+`
