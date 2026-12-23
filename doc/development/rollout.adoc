@@ -136,8 +136,8 @@ its reasons. The same order by repository. A column is a step; `══` is work 
 * *No proof precedes the work (owner, 2026-12-22; Q18).* The core is built at once. What only building shows
 (P1 to P4, xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11) is fixed where it shows. If the move proves a dead end it is reverted: pm-workflow keeps its
 own code until it is green on the core (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and the decision "one core" returns to the owner.
-* *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6) wait for nothing: they use no
-artifact of the core or of the library.
+* *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6) use no
+artifact of the core or of the library, so they can start before the core exists.
 * *Snapshots carry steps 1, 2 and 5.* pm-mcp-core consumes `git-core` as `0.1.0-SNAPSHOT` today, and Audit Notary
 compiles against snapshots of `git-core` and `git-store` (xref:../evidence/current-state.adoc[Current State of the Engine], section 1), so no client waits for a release to build.
 Audit Notary's own release to Maven Central does: it needs steps 3 and 4.

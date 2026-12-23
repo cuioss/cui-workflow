@@ -44,7 +44,7 @@ work, and `U0` brings the tools of the packages under `ui/`, which no rollout st
  (ui/)
  the clients    2a pm-workflow (after 1.7)        U4 pm on the viewer (after U3)     U7 pm on the editor (after U6)
                 2b git-forms   (after 1.7)        U8 Audit Notary: viewer (after U3) U9 Audit Notary: editor (after U6)
-                AN-WF-1, AN-WF-2 (wait for nothing)   AN-WF-3 (after 2b)   4, 5 the releases (after 3)
+                AN-WF-1 ─► AN-WF-2 (need no artifact)   AN-WF-3 (after 2b)   4, 5 the releases (after 3)
 ....
 
 Three lines of work run side by side once their gates are closed: the Java modules (`1.1` to `1.7`, `U1`), the
@@ -277,11 +277,18 @@ record of the confirmed decisions, waits for nothing
 |what `ProcessDesigner.test.ts` and the end-to-end suite find in the editor
 |open
 
-|AN-WF-1, AN-WF-2
-|Audit Notary: the documentation, then the mock and the web app
+|AN-WF-1
+|Audit Notary: the documentation
 (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6)
 |`Audit-Notary`
 |nothing
+|a finding that changes a page here
+|open
+
+|AN-WF-2
+|Audit Notary: the mock, then the web app
+|`Audit-Notary`
+|AN-WF-1
 |a finding that changes a page here
 |open
 

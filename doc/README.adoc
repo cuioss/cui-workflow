@@ -6,7 +6,8 @@
 
 `cui-workflow` holds one workflow engine for several clients, its REST API and the shared user interface for viewing
 and editing workflows. This directory holds what spans the modules: the decisions, the evidence, the clients and the
-rollout. Each module holds its own requirements and design (see <<_layout>>).
+rollout. Each module holds its own requirements and design (see <<_layout>>); the requirement of `workflow-api` is
+`WFU-C3` of `workflow-ui`.
 
 Nothing is built yet. The pages state what is to be built and why; the types in the types pages are proposals. "The
 owner" in them is the owner of this repository, and `Q1` to `Q24` are the questions the owner answered in

@@ -69,7 +69,8 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 ## Documentation
 
 - **`doc/` holds what spans the modules.** What a module must do, its design and its types are in `<module>/doc/`
-  (`requirements.adoc`, `design.adoc`, `types.adoc`).
+  (`requirements.adoc`, `design.adoc`, `types.adoc`). `workflow-api` has a design page only: its requirement is
+  WFU-C3 of `ui/workflow/doc/requirements.adoc`.
 - **A page says what is.** Until 1.0 is released no page keeps history or provenance: not how a page came to be, not
   what an identifier was called before, not an earlier answer. A change replaces the old text.
 - **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
