@@ -1,0 +1,87 @@
+= ADR-0015: Tasks for someone
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: A task for a person or the holders of a role is a stored accountability record of the library, inside the document; it is closed or cancelled with the workflow and never synchronised with a ticket system
+// tags: documents, tasks, clients
+// affects: git-forms, audit-notary
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+A review that is asked for, a verification of a stage, an action that follows an incident and an agent's request to
+release all need the same thing: a record of who must do what about which document, by when, and what came of it.
+The library computes tasks today and stores none: its ADR-0014 rejects stored tasks because "a stored task can
+disagree with the workflow". Audit Notary has no task either; the nearest are rows with an issue id in two incident
+stages (xref:../../evidence/current-state.adoc[Current State of the Engine], section 4).
+
+Two repositories could own the record, and a ticket system exists beside both.
+
+== Decision
+
+A task for someone is built and persisted. It is a file in the document's instance directory (ADR-0017).
+
+* *The library owns the record,* so that the guard `doc.stages-complete` can read verifications. Audit Notary gives
+each type its meaning, its catalogue texts and its user interface.
+* *A task is an accountability record.* It may carry an issue id of the ticket system; nothing is synchronised, and
+it is not for live coordination.
+* *A task never disagrees with the workflow* (WFD-T8). A task that an act completes is closed by that act in the
+same commit: a review task by its verdict, a finalize request by the finalize. A review task that is still open when
+the document is finalized is cancelled by `doc.finalize` in the commit of the finalize, for ONCE and MANY alike.
+After a ONCE finalize a new review task is refused.
+* *After the release of a frozen type, a verification or an action is a task write* on the document's branch, which
+touches the instance directory only. It is exempt from the frozen rule and reaches neither `main` nor a version.
+There is no further "evidence version".
+* *An agent may ask for a review as well as for a release:* `+request_review+` beside `+request_release+`, under a
+fourth agent scope. An agent never gives a verdict and never completes a verification.
+
+== Consequences
+
+=== Positive
+
+* Who was asked, who answered and with which outcome is in the repository, with the document's access and
+retention.
+* Own tasks and role tasks appear in one Due list, computed from the files.
+
+=== Negative
+
+* The library's rule that a task is computed and never stored gives way (ADR-0019).
+* For a ONCE type a task write after the finalize is not visible to a reader of `main`: the task panel and the Due
+list read the branch.
+* The rule that tells a complete finalize must ignore commits that touch instance files only; otherwise a frozen
+document looks "saved, not finalized".
+
+=== Risks
+
+* A task left open could block or outlive its subject. The cancel in the commit of the finalize answers it for a
+review task: left open it could never be answered for a ONCE type, and refusing the finalize would let any holder of
+`edit` block a release.
+
+== Alternatives Considered
+
+* *Tasks stay computed,* as the library's ADR-0014 decides. Rejected: an assignment to a person and an outcome
+cannot be computed from the document, and WFD-T8 answers the reason for the rejection.
+* *Audit Notary owns the record.* Rejected: a guard of the library could then not read a verification.
+* *Synchronisation with a ticket system.* Rejected: a task is an accountability record and not for live
+coordination; the issue id is a reference.
+* *A further version as evidence* for what happens after the release of a frozen type. Rejected: a frozen type
+has one version, and a task write changes no content.
+* *An open review task refuses the finalize.* Rejected: any holder of `edit` could then block a release.
+
+== References
+
+* xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 6
+* xref:../../clients/documents-design.adoc[Design of the Document Clients], sections 6 and 7
+* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], sections 3 and 5
+* ADR-0014, ADR-0016, ADR-0017, ADR-0019

@@ -1,0 +1,70 @@
+= ADR-0004: One text format, the line DSL
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: Every client writes a workflow in the core's line DSL, in a unit file with the suffix .cwf
+// tags: format, dsl, suffix
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+Two text formats for a workflow exist. pm-workflow has a line DSL in `.pmwf` files, with a parser, a printer that
+gives a round trip, refusals with line and column, `call` and `migrate`. git-forms has a YAML file whose keys it
+checks (xref:../evidence/current-state.adoc[Current State of the Engine], section 6). One core (ADR-0001) needs one
+answer to what a client writes, and a person who reads a unit in pm and in Audit Notary should read the same
+language.
+
+The vocabulary of pm's grammar is closed today: unit types, scopes, link relations and frontmatter keys are plan
+words.
+
+== Decision
+
+One text format for every client: the core's line DSL.
+
+* *The vocabulary is opened by the dialect,* not by a second format: a client brings its words, clauses and step
+kinds (ADR-0005).
+* *A unit file has the suffix `.cwf`* (cui workflow), in every client. pm's `.pmwf` goes: its files are renamed, and
+their content stays byte-identical (WFC-D7, WFP-2, WFD-D9).
+
+== Consequences
+
+=== Positive
+
+* One parser, one printer and one set of refusals with line and column for every client.
+* A unit is readable and reviewable as text, and a user interface can show the same text in every host.
+
+=== Negative
+
+* The library's YAML workflow file gives way: its `states` and `transitions` are replaced by a unit, and its `stages`
+and `deadlines` move to a file of their own (ADR-0016).
+* pm renames every unit file.
+
+=== Risks
+
+* The grammar carries pm's words at every level. Whether they all leave it as dialect words, clauses and step kinds
+is P1 of xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2.
+
+== Alternatives Considered
+
+* *YAML.* The library's format is kept and extended. Rejected: it has no parser with a round trip, no `call` and no
+`migrate`, and pm's units would all have to be rewritten.
+* *One tree read from both.* The core defines a model, and a DSL reader and a YAML reader both produce it. Rejected:
+two grammars and two printers to keep equal for one model, and a unit would no longer have one text.
+
+== References
+
+* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 3.5 and 4
+* xref:../clients/documents-design.adoc[Design of the Document Clients], section 2
+* ADR-0001, ADR-0005

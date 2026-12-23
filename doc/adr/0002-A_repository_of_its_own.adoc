@@ -1,0 +1,97 @@
+= ADR-0002: A repository of its own
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The core lives in the repository cuioss/cui-workflow, not in git-document-repository and not in pm-mcp-core
+// tags: repository, release, clients
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The core (ADR-0001) is used by pm-workflow in pm-mcp-core, by git-forms in git-document-repository, and through
+git-forms by Audit Notary. pm-mcp-core already depends on the library: `pm-provider-git` uses `git-core`. The core
+needs a home, and the home decides which repository edges exist afterwards and whose release cadence the core
+follows.
+
+== Decision
+
+The core lives in a repository of its own, `cuioss/cui-workflow`.
+
+* *Edges afterwards:* pm-mcp-core → core, library → core, Audit Notary → core.
+* *The name is the whole's,* as the unit suffix `.cwf` is. `workflow-core` is the name of the Java module in it.
+* *The rules of the cuioss libraries apply* to the module
+(xref:../development/rollout.adoc[Rollout], section 2).
+
+The core is no part of a document store. pm and the library, the two clients that adapt it, move at different
+cadences, and that is the case the library's own ADR-0004 names for revisiting its one-repository decision ("when a
+module needs its own release cadence, or the contracts of a client and the store diverge").
+
+== Consequences
+
+=== Positive
+
+* The core has its own cadence and its own name, and no rule of the library has to be amended to host it.
+* No cycle between repositories.
+
+=== Negative
+
+* A third repository and a third release train: a client's release to Maven Central waits for the core's.
+
+=== Risks
+
+* Before 1.0 the core may break its API. The clients pin a version, and the conformance kit tells a client before it
+upgrades (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10).
+
+== Alternatives Considered
+
+* *A new module of git-document-repository.* It adds no edge: pm-mcp-core and Audit Notary depend on the library
+already. Rejected: it is against the library's written scope and bends five of its rules, and the engine's release
+cadence becomes the library's.
++
+[cols="1,1,1",options="header"]
+|===
+|Library rule |Says |With the core as its module
+
+|GDR-GEN-1
+|the build consists of the seven `+git-*+` modules, released together under one version
+|an eighth module; the core cannot be released without releasing every module
+
+|GDR-GEN-2
+|every module is the JPMS module `+de.cuioss.git.document.<suffix>+`
+|a Git-free module under a `git.document` name, or an exception
+
+|the enforcer rule `module-layering`
+|checks edges by the pattern `+de.cuioss:git-*+` (`pom.xml:111-119`)
+|an artifact `workflow-core` is outside the pattern, so edges onto it go unchecked until the rule changes
+
+|GDR-GEN-5
+|every module tests against the fixtures of `git-testing`
+|does not fit a Git-free module
+
+|the library's `doc/concepts/module-structure.adoc:84, 156-157`
+|the modules "extend JGit" or are "aspects of the document store"; the foundation "carries no client's domain term"
+|the scope statement changes
+
+|===
+
+* *pm-mcp-core.* Rejected: the edges become library → pm-mcp-core → library, a cycle between repositories, and the
+library's ADR-0004 rejects "the foundation inside the client's repository".
+
+== References
+
+* xref:../development/rollout.adoc[Rollout], sections 2 and 4
+* xref:../development/open-points.adoc[Open Points and Where to Continue], section 4, for the commits at which the
+statements about the other repositories hold
+* ADR-0001, ADR-0003

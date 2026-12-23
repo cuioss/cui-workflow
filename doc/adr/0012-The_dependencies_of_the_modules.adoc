@@ -1,0 +1,102 @@
+= ADR-0012: The dependencies of the modules
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The approved dependencies of the Java modules are a closed list, and the clients' edges onto the core are approved with the repository
+// tags: dependencies, approval, clients
+// affects: workflow-core, workflow-api
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+No dependency is added without the owner's approval. The core is held to depend on no client and on no Git, YAML,
+JSON, CDI or Quarkus library (WFC-B1), so every dependency it does take is a decision. The pages name libraries that
+no POM declares yet, and the repository exists to be depended on: each client gains an edge onto it.
+
+== Decision
+
+The dependencies below are approved, in the versions `cui-java-bom` manages. The modules declare JSpecify, Lombok,
+JUnit and, in `workflow-api`, the Jakarta REST API. The three others are declared in a module by the task that first
+uses them.
+
+[cols="1,1,2",options="header"]
+|===
+|Dependency |Scope |For
+
+|JSpecify
+|compile
+|the annotations of null safety, `@NullMarked` per package
+
+|Lombok
+|provided
+|as in the cuioss libraries
+
+|the Jakarta REST API
+|compile, in `workflow-api` only
+|the annotations of the interface (ADR-0011)
+
+|JUnit 5
+|test
+|the tests
+
+|`cui-java-tools`
+|compile; not declared yet
+|`CuiLogger`, which the library demands of every module that logs (GDR-GEN-4)
+
+|`cui-test-generator`
+|test; not declared yet
+|the tests, as the rules of the cuioss libraries ask (xref:../development/rollout.adoc[Rollout], section 2)
+
+|ArchUnit, as `archunit-junit5`
+|test; not declared yet
+|the package arrows and the boundary rules as tests (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10)
+
+|===
+
+* *The core takes no Jackson, no YAML, no JGit, no Quarkus and no CDI.* Persisting the status is the client's.
+* *The clients' new edges are approved with the repository:* pm-workflow → `workflow-core`; git-forms →
+`workflow-core`; Audit Notary → `git-forms` and `workflow-core`. They are what the repository exists for, so they
+need no separate approval here. Each repository records its edge under its own rule when its step declares it (the
+library: GDR-GEN-1), and that is where its owner confirms it.
+* *The development dependencies of the two packages* are the approved tools of ADR-0009.
+
+== Consequences
+
+=== Positive
+
+* A task that needs one of these libraries declares it without asking again.
+* A client brings no library into its build through the core beyond JSpecify and `cui-java-tools`.
+
+=== Negative
+
+* A library beyond the list needs a new approval, also a test library.
+
+=== Risks
+
+* A dependency of the core reaches every client's build and every client's native image. The core itself uses no
+reflection (WFC-B7), so it adds nothing to register.
+
+== Alternatives Considered
+
+* *Approval per dependency, when a task first needs it.* Rejected: the pages name the three libraries already, so
+the decision can be taken once.
+* *A separate approval of each client's edge in this repository.* Rejected: the edge is declared and confirmed in
+the client's repository, under that repository's rule.
+
+== References
+
+* The root `pom.xml`
+* xref:../development/rollout.adoc[Rollout], sections 1 and 4
+* xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7
+* ADR-0009, ADR-0011

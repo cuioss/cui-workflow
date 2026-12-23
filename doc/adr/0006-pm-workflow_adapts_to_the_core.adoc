@@ -1,0 +1,69 @@
+= ADR-0006: pm-workflow adapts to the core
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The core has minimal contracts of its own; pm-core keeps its SPI and its status, and pm-workflow alone adapts them
+// tags: pm, adapter, boundary
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+pm-workflow is built on contracts that live in pm-core: `Primitive`, `OutcomeClass`, `AwaitedEvent`,
+`PrimitiveRegistry`, `CommandSettlement`, `WorkflowExecutionContext`, `CommandId`, `CorrelationId`, and the status
+record `WorkflowStatus`, most of whose components are plan state. pm-core, the providers and the status codec all
+name them. When the core is cut out of pm-workflow (ADR-0001), those contracts end up on one side of the cut or the
+other.
+
+== Decision
+
+The core has minimal contracts of its own, and a client's contract is adapted (WFC-B3). pm-core keeps its SPI and
+its status, and pm-workflow adapts.
+
+* *pm-workflow is the only module of pm that changes.* pm-core, the providers' primitives and `status.json` are
+untouched by the extraction.
+* *An action of pm's dialect is an adapter over a registered pm `Primitive`.*
+* *`Frame` carries no client value.* What pm records per frame beyond the core's `Instance` (`commandId`,
+`correlationId`, `pushedAt`, `argSources`) it keeps beside the frames, aligned by depth.
+
+== Consequences
+
+=== Positive
+
+* One changed module in pm instead of four.
+* No plan concept in the core.
+
+=== Negative
+
+* pm-workflow carries an adapter in both directions: from the core's action to pm's primitive, and from the core's
+`Instance` to `WorkflowStatus`.
+
+=== Risks
+
+* That the adapter keeps `status.json` byte-identical with per-frame data beside the frames shows only when pm
+moves: P3 of xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. Its way out is
+one opaque client value on `Frame`; it gains nothing typed.
+
+== Alternatives Considered
+
+* *The SPI types and the core part of the status move into the core.* pm-core, the providers and the status codec
+then depend on the core. Rejected: four changed modules in pm instead of one, a plan concept in the core, and a
+dependency of pm-core on the core that WFC-B2 excludes.
+
+== References
+
+* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 2, 3.2 and 9
+* xref:../clients/pm-design.adoc[Design of the Move of pm-workflow]
+* xref:../clients/pm-requirements.adoc[Requirements of the Move of pm-workflow], section 2
+* ADR-0001, ADR-0005

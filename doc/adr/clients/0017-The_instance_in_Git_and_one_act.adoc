@@ -1,0 +1,94 @@
+= ADR-0017: The instance in Git and one act
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: A document's instance lives in one reserved directory of the document, and an act runs as a pure action inside the store's per-attempt step and ends in one commit
+// tags: documents, instance, git, runtime, clients
+// affects: git-forms, git-store
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+A workflow has a definition and an instance, and for a document both are persisted in Git (WFD-I1). The library
+writes through a store that re-applies a per-attempt step onto every new remote tip. That step runs under the
+save's locks, reads the store's view of the tip only, calls no remote service and sees files, not history
+(`TransitionStep.java:40-49`, `SaveStep.java:49-51`).
+
+An act of a unit must therefore give the same result on every attempt, and everything that may call out, or that
+needs history, has to happen outside the step. Where the instance files sit decides whether the store reads,
+finalizes and deletes them with the document.
+
+== Decision
+
+*The instance* sits in one reserved directory of the document, `gdr/`, beside the library's reserved key of the same
+name: the status, the stage completions, the review records and the tasks. `InstancePaths` is the only type that
+names it.
+
+*One act* runs inside the store's per-attempt step: git-forms reads the instance at the tip, the core re-checks the
+guard and runs the action, and git-forms writes content, status and records in one commit.
+
+* *A document action is pure in a strict sense.* Beyond the clock and the ids it reads no static field and no
+environment value, and its result never depends on the iteration order of an unordered collection. A test runs every
+act twice on the same tip and compares the results.
+* *The ids of one act are drawn before the first attempt,* through the library's `Ulid` in git-store, whose overload
+for a given instant becomes public. git-forms holds no second generator.
+* *The revision is a SHA-256 over paths and blob ids:* a rename of a content file is a new revision.
+* *A reason key is a value of the library's outcome enum,* and Audit Notary derives the message key from its name.
+* *`DocumentActs` replaces `DocumentTransitions` in one step.* No other module of the library names the class.
+* *The offer asks the access check,* so that the offer and the act cannot disagree. An installation without rights
+passes no check, and every act is granted.
+* *A resumed finalize in a numbered collection pins the moved tip* and, before it finalizes, compares the entry's
+revision at that tip with the revision that was approved. It refuses with `+CHANGED_SINCE_REVIEW+` when they differ.
+* *A MANY type is not saved while its finalize is incomplete.* git-forms refuses the save in every attempt, on the
+tip the attempt runs on, and offers the finalize alone.
+
+== Consequences
+
+=== Positive
+
+* The instance has the document's access and retention, and a finalize takes it into the version as evidence.
+* A re-run on the same tip gives the same result, so two acts at once are ordered by the store and never merged.
+* The store learns nothing about instance paths.
+
+=== Negative
+
+* A save and a finalize are two store operations. When the finalize fails after the save, the act is resumed
+outside the unit.
+* A stored document without a status file has no instance. The library may break the stored format before 1.0.
+
+=== Risks
+
+* A file at any depth below a document's directory belongs to the document (`DocumentPaths.java:63-90`). The fixed
+names there are `document.yaml`, `parts`, `narrative`, `files` and `report.adoc`, and a caller chooses names only
+inside them, so `gdr/` collides with nothing today. A new fixed name has to keep clear of it.
+
+== Alternatives Considered
+
+* *Sidecars beside an entry's directory.* Rejected: the store counts `+<collection>/R-043.status.yaml+` as part of
+the entry, and `+<collection>/R-043.reviews/x.yaml+` as part of no document.
+* *The revision over the blob ids alone.* Rejected: a rename would then be no new revision.
+* *A reason key as a string beside the enum.* Rejected: a result of git-forms already carries the enum.
+* *`DocumentTransitions` kept as a facade for a time.* Rejected: nothing would call it.
+* *An id generator of its own in git-forms.* Rejected: the library has one, which git-forms already uses.
+* *The right left to the application to join with the offer.* Rejected: the offer and the act could disagree.
+* *A save allowed while a finalize is incomplete,* as the library allows today. Rejected: it would take the status
+out of the state the resume needs, and the approved revision would never become a version.
+
+== References
+
+* xref:../../clients/documents-design.adoc[Design of the Document Clients], sections 4, 5 and 7
+* xref:../../clients/documents-types.adoc[Types of the Document Clients]
+* xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 2, 3 and 6
+* xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* ADR-0007, ADR-0014, ADR-0015, ADR-0016

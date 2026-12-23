@@ -1,0 +1,88 @@
+= ADR-0001: One workflow core for three clients
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: pm-workflow, git-document-repository and Audit Notary run their workflows on one generic core, built from pm-workflow's code without a proof beforehand
+// tags: core, clients, extraction
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+Three clients need workflows. pm-workflow runs plans on an engine of its own. git-document-repository (its module
+git-forms) carries a document through draft, review and release, and Audit Notary configures document types on that
+library. A workflow has two halves in each of them: a definition, which is structure, and an instance, which is
+state. Both are persisted.
+
+pm-workflow holds the only engine that has a text format with a round trip, a verifier, an interpreter and a diagram.
+Its generic half is not separable as it stands: plan types sit in its model, its validator is one class, and its
+engine evaluates no act guard and knows no unit version
+(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9). The library has a constrained
+document workflow of its own, in its own format.
+
+The choice is between one engine that all three use and an engine per client, and, for one engine, between proving
+that pm's code can be cut before anything moves and starting at once.
+
+== Decision
+
+Workflows run on one core. It holds the format, the parser, the verification, the runtime and the diagram, and it is
+built from pm-workflow's code.
+
+* *The core runs generic state machines.* It interprets a graph and gives meaning to nothing else
+(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 1).
+* *git-document-repository builds on the core as well.* There is no second workflow format. The library's current
+format and its decisions are input, not a constraint (ADR-0019).
+* *The constrained document workflow survives as a profile on the generic core:* `draft`, `in-review`, `released`,
+where `in-review` calls the shipped unit `document.review` with a written-out argument (ADR-0013).
+* *pm's code is the donor, and the cut is a redesign of its seams.* It is no move of files.
+* *No proof precedes the work.* The core is built at once. A problem is fixed where it shows, and a dead end is
+reverted: pm-workflow keeps its own code until it is green on the core
+(xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and this decision is then taken
+again.
+
+== Consequences
+
+=== Positive
+
+* One text format, one verifier and one runtime for plans and documents: a fix or a check reaches every client.
+* Audit Notary gets its workflows through the library and writes no engine and no dialect of its own.
+
+=== Negative
+
+* The extraction is a redesign with pm's code as the donor, and pm-workflow has to move onto the result.
+* It publishes code that is proprietary today as open source (ADR-0003).
+* The core is a third repository with a release train of its own (ADR-0002).
+
+=== Risks
+
+* Four things show only when pm-workflow is moved onto the core: P1 to P4 of
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. Each names its way out. If the
+core has to know jobs, the extraction is reconsidered.
+
+== Alternatives Considered
+
+* *An engine per client.* The library keeps and extends its own workflow format, and pm keeps its engine. Rejected:
+it keeps two formats, two verifiers and two runtimes for one concept, and a called unit, guards and migration would
+have to be built into the library's YAML format, which has none of them
+(xref:../evidence/current-state.adoc[Current State of the Engine], section 6).
+* *Prove the cut inside pm-mcp-core first.* pm-workflow is split into a generic and a plan half in its own
+repository, and the core is published only when the split holds. Rejected: what the proof would show, shows when
+pm-workflow moves, and pm-workflow keeps its own code until then.
+
+== References
+
+* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 1, 2 and 9
+* xref:../development/rollout.adoc[Rollout], section 4
+* xref:../evidence/current-state.adoc[Current State of the Engine]
+* ADR-0002, ADR-0003, ADR-0013, ADR-0019

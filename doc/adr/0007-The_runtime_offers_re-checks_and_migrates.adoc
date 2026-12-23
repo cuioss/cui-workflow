@@ -1,0 +1,82 @@
+= ADR-0007: The runtime offers, re-checks and migrates
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The core's runtime offers the acts of a state with grant and reason, re-checks a guard when the act is performed, and applies a unit's migrations at run time
+// tags: runtime, guard, migration
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The donor does less at run time than the document clients need. In pm-workflow no link guard is evaluated at run
+time, an act carries no actor, and a guard that is not held gives no reason. The status has no unit id of its own
+and no unit version, and no engine class reads a migration: pm has the syntax and the static rule only
+(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9).
+
+A document has to show a person which acts are open and why one is not, must refuse an act whose guard stopped
+holding between the offer and the request, and must survive a change of its definition while it is in review.
+
+== Decision
+
+The core's runtime has four functions: `start`, `advance`, `offer` and `normalise`
+(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3).
+
+* *`offer`* evaluates the guard of every act of the resting state and returns each with its grant, its reason and
+the act itself, clauses included. It changes nothing.
+* *A guard has a reason.* "Not held" carries a reason key that the atom declared.
+* *`advance` re-checks.* It evaluates the guard of the act again before it runs the action.
+* *The instance names its unit and version,* for the outermost unit and for every frame.
+* *`normalise` applies the migrations* of the current units to the state and to every frame. It follows a chain of
+migrations (`+a -> b+`, `+b -> c+`) to its end, so an instance read several versions later still arrives. A state
+without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that
+unit. `advance` and `offer` call it first.
+
+This is new behaviour for every client. pm receives it and need not use it.
+
+== Consequences
+
+=== Positive
+
+* A user interface shows the acts of a state, and for each one whether it is open and why not, from one call.
+* No old version of a unit is ever loaded: an instance moves to the current one when it is read.
+* The offer and the act cannot disagree for long: the act is checked again when it is performed.
+
+=== Negative
+
+* A unit keeps its `migrate` declarations for as long as an instance may still stand in the old state.
+* A guard is evaluated twice for one act, once for the offer and once for the act.
+
+=== Risks
+
+* A change that no map of state names can express cannot be migrated. The document clients answer it with a second
+unit beside the old one (ADR-0018).
+
+== Alternatives Considered
+
+* *The runtime stays as pm's is,* and each client checks guards and migrates on its own. Rejected: git-forms and
+Audit Notary would each build the offer, the reason and the migration, which are stated in terms of states, routes
+and guards alone and so belong in the core
+(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 1).
+* *An instance is pinned to the version of the unit it started on.* Every product read for
+xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3, pins by default. Rejected: it needs
+every old version of a unit loadable for as long as one instance stands on it, and a changed review rule would not
+hold for the documents already in review.
+
+== References
+
+* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 3.2 and 3.3
+* xref:../clients/documents-design.adoc[Design of the Document Clients], section 9
+* xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* ADR-0001, ADR-0018
