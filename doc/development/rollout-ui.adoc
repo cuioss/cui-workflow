@@ -35,6 +35,8 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
 
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
 `npm run check` there, or with `-w @cuioss/ui-base` and `-w @cuioss/workflow-ui` for one package. No Maven is needed.
+The scripts of the workspace skip a package that has no such script; a script called for one package must exist
+there, and until task U0 none does (npm 10.9.2 answers `Missing script`).
 * *From outside, in a full build:* `./mvnw clean verify` builds the Java modules and then `ui`. `-DskipTests` skips
 the package tests as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck` and `-Dskip.npm.build` skip one script each.
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
@@ -136,7 +138,7 @@ for their own sake (section 3).
 |pm's end-to-end suite
 
 |U8
-|U3, and xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary]'s requests for a category's unit
+|U3; U4, because pm moves first (UW8); and xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary]'s requests for a category's unit
 |Audit Notary's sweeps
 
 |U9
@@ -228,11 +230,11 @@ Nothing in this set schedules it for a control that is runes already.
 
 |Decided
 |Apache-2.0 on Maven Central (Q14)
-|the licence is no obstacle: both donor repositories are the owner's own (owner, 2026-12-22)
+|Apache-2.0: both donor repositories are the owner's own (owner, 2026-12-22). A Maven artifact with the built packages, and no npm registry (Q24). The names `@cuioss/ui-base` and `@cuioss/workflow-ui` (UB1)
 
 |Open
 |—
-|the registry, and the names
+|the form of the artifact (xref:open-points.adoc[Open Points and Where to Continue], section 3.2)
 
 |===
 

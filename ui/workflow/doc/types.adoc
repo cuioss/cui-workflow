@@ -54,7 +54,7 @@ export type OutcomeClass = 'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'U
 
 export interface Structure {
   unit: UnitRef; type: string; scope: string;
-  displayName?: string; icon?: string;
+  displayName?: string | null; icon?: string | null;
   entries: { name: string; state: string; line: number; description?: string }[];
   exits:   { name: string; description?: string }[];
   states:  StructureState[];
@@ -69,12 +69,12 @@ export interface StructureState {
 }
 
 export interface Finding { stage: string; rule: string; severity: 'ERROR' | 'WARNING'; resource: string;
-                           line: number; column: number; message: string; scope?: string; }
+                           line: number; column: number; message: string; scope?: string | null; }
 export interface Validation {
   valid: boolean;
   stages: { name: string; status: 'PASSED' | 'FAILED' | 'NOT_RUN' }[];
   findings: Finding[];
-  structure?: Structure;
+  structure?: Structure | null;
   digest: string;                          // of the validated text, so the host can prove what it then uses
 }
 
@@ -91,14 +91,14 @@ export interface Block {
   usedIn: string[];                                           // the clauses and unit types that take it
   template: string;                                           // the text Insert puts at the cursor
   variants?: { label: string; template: string }[];           // a callable unit with several entries
-  notHere?: string;                                           // a reason key: it cannot be inserted in this unit
+  notHere?: string | null;                                    // a reason key: it cannot be inserted in this unit
 }
 
 export interface Instance { unit: UnitRef; state: string;
                             frames: { unit: UnitRef; entry: string; callerState: string }[]; }
 ----
 
-* *These mirror the records of `workflow-api`* (section 6) name by name, in camelCase (UW10, section 7). The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+* *These mirror the records of `workflow-api`* (section 6) name by name, in camelCase (UW10, section 7). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
 display strings) is served by its mock only (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
@@ -343,7 +343,7 @@ export interface WorkflowClient {
   unit(id: string): Promise<{ unit: UnitRef; text: string; readonly: boolean; digest: string }>;
   structure(id: string): Promise<Structure>;
   catalogue(): Promise<Catalogue>;
-  validate(text: string, unit?: string): Promise<Validation>;
+  validate(text: string, unit?: string, signal?: AbortSignal): Promise<Validation>;
 }
 export function createClient(options: { base: string; scope?: string; fetch?: typeof fetch }): WorkflowClient;
 
@@ -352,7 +352,9 @@ export function createHost(options: { base: string; scope?: string; fetch?: type
                                       drafts?: DraftStore; onFirstChange?: (text: string) => string }): EditorHost;
 ----
 
-A host passes its prefix and its own `fetch` (which carries its session and CSRF handling). The types of section 2 are
+A host passes its prefix and its own `fetch` (which carries its session and CSRF handling). `createHost` hands the
+signal of `EditorHost.validate` to the client, and the client to `fetch`, so an older validation request is aborted
+and not only ignored. The types of section 2 are
 written by hand beside the records; the recorded JSON of the neutral example is produced by a Java test of
 `workflow-api` and read by a test of the package, so the two cannot drift unnoticed.
 

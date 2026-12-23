@@ -651,7 +651,7 @@ as not designed. No point of the document clients is open.
 
 |D11
 |What happens to a review task that is still open when the document is finalized
-|`doc.finalize` cancels it in the commit of the finalize, for ONCE and MANY alike (xref:documents-design.adoc[Design of the Document Clients], section 6)
+|`doc.finalize` cancels it in the commit of the finalize, for ONCE and MANY alike; after a ONCE finalize a new review task is refused (xref:documents-design.adoc[Design of the Document Clients], section 6)
 |decided (80), 2026-12-23
 
 |D12
@@ -661,7 +661,7 @@ as not designed. No point of the document clients is open.
 
 |D13
 |Whether a MANY type may be saved, and so reopened, while its finalize is incomplete
-|no: git-forms refuses the save before it writes and offers the finalize alone (xref:documents-design.adoc[Design of the Document Clients], section 4). The library allows such a save today and the resume finalizes it too (git-forms `design.adoc:1190-1194`); that changes with D10
+|no: git-forms refuses the save in every attempt, on the tip the attempt runs on, and offers the finalize alone (xref:documents-design.adoc[Design of the Document Clients], section 4). The library allows such a save today and the resume finalizes it too (git-forms `design.adoc:1190-1194`); that changes with D10
 |decided (80), 2026-12-23
 
 |===

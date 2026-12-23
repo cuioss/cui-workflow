@@ -263,7 +263,8 @@ resume is an operation of git-forms outside the unit (git-forms `design.adoc`, "
 the status is in the state the act's route leads to, the version is not complete, so git-forms runs the access check
 and the identity verification again and finalizes the saved state, with no `advance`. The offer shows the act for as
 long as its finalize is incomplete, and it shows no other: a MANY type is not saved, and so not reopened, in that
-interval. git-forms refuses the save before it writes, where it decides the resume. A save there would take the
+interval. git-forms refuses the save in every attempt, on the tip the attempt runs on, and not once before the first one:
+between two attempts another writer can bring the tip into `released` with an incomplete version. A save there would take the
 status out of the state the resume needs, and the approved revision would never become a version. On a resume in a
 numbered collection the store's pin takes the tip of the shared branch, which another entry may have moved; that
 finalizes nothing of the other entry, because the store takes only the entry's own paths. Before it finalizes,
@@ -373,7 +374,7 @@ field: a changed title or a changed tag is a new revision, voids the approvals a
 * *Editor:* a person whose save changed a content path since the last finalize. An agent's save counts as its
 user's. The step cannot read commits, so the status carries the list: the action `doc.save` adds the actor, and the
 first save after a finalize starts the list anew: the `save` of `released` runs `doc.reopen`, which replaces the
-list with the actor (D9). The finalize leaves the list as it is, so the status in a version names that version's
+list with the actor, or with no one when the save changed no content (D9). The finalize leaves the list as it is, so the status in a version names that version's
 editors. A ONCE type never reopens and keeps its list. The list stays checkable from the repository alone (WFD-R4): the
 check that library PLAN-16 runs in CI beside `VerifySignatures` compares it with the `Actor` trailers of the
 version's commits.
@@ -459,8 +460,10 @@ name, as it saves in its user's name (section 5): `created.by` is the user, who 
 * *Task writes are not acts of the unit.* Creating, doing and cancelling a task are writes of git-forms, each one
 commit that touches instance files only. The three states are fixed in code. Two task types are closed by an act
 instead: a review task by its verdict, a finalize request by the finalize.
-* *A review task waits for the review.* It can be created in any state. It can be answered only while the document
-is in review, because the verdict acts exist only there. One that is still open when the document
+* *A review task waits for the review.* It can be created in any state of a unit that has not ended. Once the unit
+has ended (a finalized ONCE type) git-forms refuses a new one with `+DOCUMENT_FROZEN+`: no verdict act will exist
+again, so it could never be answered. Other task types are still created there. It can be answered only while the
+document is in review, because the verdict acts exist only there. One that is still open when the document
 is finalized is cancelled by `doc.finalize` in the commit of the finalize, for ONCE and MANY alike: its subject, the
 review of that version, is gone (WFD-T8). Left open it could never be answered for a ONCE type, and refusing the
 finalize would let any holder of `edit` block a release.
