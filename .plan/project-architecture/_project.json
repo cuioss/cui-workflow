@@ -7,10 +7,24 @@
   ],
   "modules": {
     "cui-workflow": {
-      "description": "Aggregator POM for the Java modules; also holds the two Svelte packages under ui/, which are not yet part of the Maven build.",
+      "description": "Aggregator POM of the Java modules and of the Maven module ui, which holds the two Svelte packages as one npm workspace.",
       "generation": {
         "by": "architecture",
         "tree_sha": "3e0a32438fac48b33436b308ca8ae1bbb9e384c5d4295c60a1d37f487f027d72"
+      }
+    },
+    "cui-workflow-ui-maven": {
+      "description": "The Maven side of ui/: packaging pom, frontend-maven-plugin installs Node and npm into ui/target and runs npm ci and the scripts build, test:ci, lint and check. Publishes nothing.",
+      "generation": {
+        "by": "architecture",
+        "tree_sha": "8b8936483cd74fdcdcf9742078c96612a0d136bb4a3998a1082ca59092aac180"
+      }
+    },
+    "cui-workflow-ui-npm": {
+      "description": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). No source, no script and no development dependency yet.",
+      "generation": {
+        "by": "architecture",
+        "tree_sha": "8b8936483cd74fdcdcf9742078c96612a0d136bb4a3998a1082ca59092aac180"
       }
     },
     "documentation": {

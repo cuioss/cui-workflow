@@ -18,7 +18,7 @@
   },
   "purpose": "parent",
   "purpose_reasoning": "packaging=pom at root",
-  "responsibility": "Aggregator POM for the Java modules; also holds the two Svelte packages under ui/, which are not yet part of the Maven build.",
+  "responsibility": "Aggregator POM of the Java modules and of the Maven module ui, which holds the two Svelte packages as one npm workspace.",
   "responsibility_reasoning": "pom.xml, README.adoc",
   "skills_by_profile": {
     "implementation": {

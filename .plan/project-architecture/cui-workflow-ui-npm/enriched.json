@@ -1,0 +1,20 @@
+{
+  "best_practices": [],
+  "generation": {
+    "by": "architecture",
+    "tree_sha": "8b8936483cd74fdcdcf9742078c96612a0d136bb4a3998a1082ca59092aac180"
+  },
+  "insights": [],
+  "internal_dependencies": [],
+  "key_dependencies": [],
+  "key_dependencies_reasoning": "",
+  "key_packages": {},
+  "purpose": "library",
+  "purpose_reasoning": "ui/package.json, doc/development/rollout-ui.adoc section 1",
+  "responsibility": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). No source, no script and no development dependency yet.",
+  "responsibility_reasoning": "ui/package.json, doc/development/rollout-ui.adoc section 1",
+  "skills_by_profile": {},
+  "skills_by_profile_reasoning": "",
+  "tips": [],
+  "type": "module"
+}

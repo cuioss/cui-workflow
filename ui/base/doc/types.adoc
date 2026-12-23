@@ -22,7 +22,7 @@ whose interface is given here without that reading is marked.
 == 1. The package
 
 ....
- ui/base/                           the package ui-base
+ ui/base/                           the package @cuioss/ui-base, in the workspace and Maven module ui/
  ├── package.json                   peer: svelte ^5; no dependency
  ├── src/lib/
  │   ├── contract/   tokens.ts · messages.ts · keys.ts · icons.ts · messages/en.json · messages/de.json
@@ -44,10 +44,10 @@ whose interface is given here without that reading is marked.
 }
 ----
 
-* *`./structure.css`* holds the 55 token values both hosts share today. Importing it is the host's choice; a host
+* *`./structure.css`* holds the 44 structure values both hosts share today (UB3, section 7). Importing it is the host's choice; a host
 that sets every token itself imports nothing.
-* *Built with the Svelte packaging tool* (`@sveltejs/package`), a development dependency that needs the owner's
-approval like every dependency.
+* *Built with the Svelte packaging tool* (`@sveltejs/package`), one of the approved tools
+(xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1).
 
 == 2. The token contract
 
@@ -80,8 +80,11 @@ export const BASE_KEYS: readonly string[];                 // every key under `b
 ----
 
 * *Svelte context carries it*, so two roots on one page (a host and the catalogue) do not share one.
-* *A host with a store* passes a function that reads it: `+setMessages((k, p) => get(t)(k, p))+`. Reactivity to a
-change of language is the host's: both hosts re-render from their root when the locale changes.
+* *A host with a store* passes a function that reads it as a reactive value:
+`+const text = fromStore(t); setMessages((k, p) => text.current(k, p))+` (`fromStore` of `svelte/store`, read in
+Svelte 5.63.0). Both hosts have such a store (`t`, a derived store), and neither re-renders from its root when the
+locale changes: only what reads the store follows. So a control calls `messages()` in its markup or in a derived
+value, and its texts follow a switch (UB4, section 7).
 * *The fallback* is the shipped English JSON, then the key itself.
 
 == 4. The key port and the icon port
@@ -244,7 +247,43 @@ are written from the role each has in the designer and are settled when the cont
 
 |===
 
-== 7. Decisions still to take
+== 7. Decisions
 
-UB1 to UB7 are open. They are stated, each with its proposal, in
-xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.1.
+UB2, UB5 and UB7 are decided: on 2026-12-23 by the orchestrator under the handle-open rule (threshold 90; the
+confidence is in brackets), each after the requirement it rests on was read again. UB6 is decided by the owner.
+UB1, UB3 and UB4 were decided the same day in a second pass, at the owner's direction to decide from a confidence
+of 70. No point of the base is open.
+
+[cols="1,3,3",options="header"]
+|===
+|# |Question |Decision
+
+|UB1
+|The package's name and scope: `ui-base` was a working name
+|*decided (80):* `@cuioss/ui-base`, and `@cuioss/workflow-ui` for the workflow UI. Both unscoped names are taken on the public npm registry by unrelated packages (read 2026-12-23), so a host that named one by version would install a stranger's package. The scope is the organisation's, not this repository's, so the base keeps its name when it moves out. The modules are still called `ui-base` and `workflow-ui` in these pages. The licence of both packages is Apache-2.0, as the repository's (85)
+
+|UB2
+|The interface of each control: decided in one pass before any is built, or control by control as it is ported
+|*decided (92):* control by control, each reviewed in the catalogue with both hosts' token sets; the first ones ported are the ones the viewer needs (xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 2). Three of the interfaces written beforehand in section 6 already differ from the donor's
+
+|UB3
+|Whether the base ships `structure.css` with the shared values, or names only
+|*decided (80):* it ships the file, optional to import, with the 44 structure values both hosts share in every theme (space 10, text 8, line height 8, layer 5, radius 4, weight 3, control 2, duration 2, ease 1, focus 1; measured 2026-12-23). No colour, font or breakpoint value is in it (UIB-L1), although eleven more values are equal in both hosts today
+
+|UB4
+|Reacting to a change of language
+|*decided (85):* the port stays a plain function, because a store in an interface is against UIB-X1, and the host passes one that reads a reactive value (section 3). Neither host re-renders from its root on a switch, so a control calls the function in its markup or in a derived value, never once in its script. The first control with a text of its own shows it in a test
+
+|UB5
+|Whether `shortcuts.ts` of one host becomes the base's registry after all
+|*decided (97):* no. UIB-A4 and UIB-S1 already say it: the base ships no key registry, each host keeps its own, and a control registers a key through the port (section 4). The two implementations differ in about 1,380 lines
+
+|UB6
+|How the package reaches a host: a public npm registry, the organisation's package registry, or a Maven artifact the host's build unpacks
+|*decided by the owner, 2026-12-23 (Q24):* a Maven artifact that holds the built packages, the same for `workflow-ui`
+
+|UB7
+|Whether Audit Notary's generic controls that pm lacks (`Tooltip`, `Combobox`, `Disclosure`) join the base now
+|*decided (96):* no. The base grows only by a control that a second user needs (UIB-S1); they join when the workflow UI or pm needs one
+
+|===

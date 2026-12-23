@@ -51,7 +51,9 @@ to move to a repository of its own later
 ./mvnw clean verify
 ----
 
-The two Svelte packages are not part of the Maven build yet; see link:doc/development/README.adoc[Development].
+The command builds the user interface as well: `ui/` is a Maven module that holds one Node project, and the build
+installs Node into `ui/target` and runs the scripts of the two packages. To work on the packages, use npm inside
+`ui/`; see link:doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1.
 
 == Releasing
 

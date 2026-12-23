@@ -10,7 +10,7 @@ Each module holds its own design (see <<_layout>>).
 
 Nothing is built yet. The pages state what is to be built and why; the types in the design pages are proposals. The
 pages were written as the result of an investigation in the Audit Notary project and moved here on 2026-12-22. "The
-owner" in them is the owner of this repository, and `Q1` to `Q19` are the questions the owner answered in
+owner" in them is the owner of this repository, and `Q1` to `Q24` are the questions the owner answered in
 xref:concepts/decisions.adoc[Decisions].
 
 A statement about another repository cites the commit it was read at; a statement about an external product cites

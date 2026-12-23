@@ -146,8 +146,11 @@ to Maven Central cannot be withdrawn; both first releases are deliberate dispatc
 a version; the conformance kit (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10) tells a client before it upgrades.
 * *Running work in pm.* Epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; step 2a competes
 with them for the same files and is scheduled by pm's orchestrator.
-* *Owner approval:* every new dependency edge needs it, and none is given yet (xref:open-points.adoc[Open Points and Where to Continue], section 3.6): pm-workflow →
-`workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms` and `workflow-core`.
+* *The new dependency edges:* pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms`
+and `workflow-core`. They are what the set exists for, so they are taken as approved with it: closed on 2026-12-23
+by the orchestrator (90) at the owner's direction to decide the open points, with no separate approval. Each
+repository records its edge under its own rule when its step declares it (the library: GDR-GEN-1), and that is
+where the owner confirms it.
 
 == 5. Further modules: the user interface
 

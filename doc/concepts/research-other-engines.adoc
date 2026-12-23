@@ -384,7 +384,7 @@ read through a summarising tool, and were put to the owner one at a time; each r
 |R5
 |A check of the open documents before a library or an Audit Notary release that changes a shipped or built unit
 |Camunda's validation per instance [C4][C6]; already listed as not designed
-|xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, and the list of what is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7), which it leaves
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, and the list of what was not designed then (decided since: xref:../clients/documents-types.adoc[Types of the Document Clients], section 11), which it leaves
 |decided by the owner, 2026-12-22: Audit Notary checks at start, reports in the log and the administration view, and does not block (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3)
 
 |R6

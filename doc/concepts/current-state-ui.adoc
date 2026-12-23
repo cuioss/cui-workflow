@@ -249,7 +249,9 @@ holds, and it can be defined anew (owner, 2026-12-22: the pm version is incomple
 ....
 
 RESULT-INV-01 found 55 of the shared tokens identical in value in every theme (spacing, type scale, radii, durations,
-the focus ring, layers), and every brand and semantic colour different.
+the focus ring, layers), and every brand and semantic colour different. The count holds at the commits above. 44 of
+the 55 are structure values; the others are six colours no theme changes (one of a diff, five of the mascot), two
+fonts, two breakpoints and one state value.
 
 *The 19 base controls, in A:*
 

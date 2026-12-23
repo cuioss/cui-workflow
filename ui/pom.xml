@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.cuioss</groupId>
+        <artifactId>cui-workflow</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>cui-workflow-ui</artifactId>
+    <packaging>pom</packaging>
+    <name>cui-workflow-ui</name>
+    <description>The user interface modules of cui-workflow: one Node project, the npm workspace of this directory, with the packages ui-base and workflow-ui. Maven drives it in a full build; a developer works inside it with npm. It publishes nothing yet.</description>
+    <properties>
+        <!-- The module produces no artifact that a host could use yet. The packages will reach a host as a Maven
+             artifact that holds them built (doc/concepts/decisions.adoc, Q24; plan task U3). Until then it is kept
+             out of every deployment.
+             maven.deploy.skip is the skip of maven-deploy-plugin
+             (https://maven.apache.org/plugins/maven-deploy-plugin/deploy-mojo.html#skip); the skip of
+             central-publishing-maven-plugin, which deploys in this build, is set on the plugin below. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- No source yet, so nothing to analyse. Removed with the first source (plan task U0). -->
+        <sonar.skip>true</sonar.skip>
+        <!-- One switch per npm script, as in the web apps of Audit Notary and pm. A value is required: the skip of
+             the npm goal defaults to ${skip.npm}, the switch of npm ci (frontend-maven-plugin 2.0.2,
+             https://github.com/eirslett/frontend-maven-plugin/blob/frontend-plugins-2.0.2/frontend-maven-plugin/src/main/java/com/github/eirslett/maven/plugins/frontend/mojo/NpmMojo.java). -->
+        <skip.npm.build>false</skip.npm.build>
+        <!-- -DskipTests on the command line overrides the default and skips the package tests as it skips JUnit. -->
+        <skipTests>false</skipTests>
+        <skip.npm.test>${skipTests}</skip.npm.test>
+        <skip.lint>false</skip.lint>
+        <skip.typecheck>false</skip.typecheck>
+    </properties>
+    <build>
+        <plugins>
+            <!-- Node.js and npm through frontend-maven-plugin. Its version and the versions of Node and npm come
+                 from cui-parent-pom, so that the organisation runs one toolchain. Node is installed into target,
+                 never into the developer's system. -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <configuration>
+                    <nodeVersion>${frontend.node.version}</nodeVersion>
+                    <npmVersion>${frontend.npm.version}</npmVersion>
+                    <installDirectory>target</installDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>initialize</phase>
+                    </execution>
+                    <!-- 'ci', not 'install': the build installs exactly the committed package-lock.json and fails
+                         when package.json and the lock file disagree
+                         (https://docs.npmjs.com/cli/v10/commands/npm-ci). -->
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>initialize</phase>
+                        <configuration>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>compile</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <skip>${skip.npm.build}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-test</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run test:ci</arguments>
+                            <skip>${skip.npm.test}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-lint</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>verify</phase>
+                        <configuration>
+                            <arguments>run lint</arguments>
+                            <skip>${skip.lint}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-typecheck</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>verify</phase>
+                        <configuration>
+                            <arguments>run check</arguments>
+                            <skip>${skip.typecheck}</skip>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- skipPublishing "excludes the module's artifacts from publishing" and is "applied to each module
+                 independently (since 0.9.0)" (https://central.sonatype.org/publish/publish-portal-maven/,
+                 read 2026-12-23). -->
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <configuration>
+                    <skipPublishing>true</skipPublishing>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
