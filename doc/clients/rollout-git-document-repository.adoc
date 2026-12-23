@@ -196,7 +196,7 @@ step 0).
 |amended in one point: its link grammar for "a thing inside a document" must know the reserved directory's name. Where the state lives does not touch it
 
 |`handover-audit-notary.md` (ledger of the library's epic)
-|its workflow rows are replaced by this set. Its other items stay: two repositories per installation, the `find` queries, tags and display attributes, deadline messages, the renames
+|its workflow rows are replaced by these pages. Its other items stay: two repositories per installation, the `find` queries, tags and display attributes, deadline messages, the renames
 
 |===
 

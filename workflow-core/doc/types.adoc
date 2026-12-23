@@ -7,12 +7,12 @@
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
-name in a unit text is bound to a client's code. xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
+name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
 *Status: a proposal.* Nothing here is built. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3) are marked, and section 9
 lists the decisions, taken and open. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
-*Conventions*, from xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`] (B4 to B7, WFC-Q4):
+*Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (B4 to B7, WFC-Q4):
 
 * Data is a `record`; a closed choice is a `sealed interface` of records.
 * An expected refusal is a value. No method declares a checked exception, and none throws for a bad unit or a bad
@@ -437,16 +437,16 @@ callable unit of the dialect, with the template that inserts it. What it cannot 
 summary is a message key of the client.
 ** `Validations` runs parse and verify and reports them as two stages. A client that checks more (pm: its
 invariants, the composition against a project) appends its own stages to the record.
-** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 2 is the same contract as types of
+** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2 is the same contract as types of
 the browser. The listing above is abridged (`Entry`, `ActView`, `CallView`, `Group`, `FrontmatterField`, `Variant`
 and `Stage` are not shown). Where the two sides differed, the records are the contract (UW10,
-xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7).
+xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7).
 
 == 8. Where each requirement lands
 
 [cols="1,1",options="header"]
 |===
-|Requirement (xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`]) |Type
+|Requirement (xref:requirements.adoc[Requirements of `workflow-core`]) |Type
 
 |WFC-D1 to -D4, -D6, -D7
 |`UnitParser`, `UnitPrinter`, `Finding`, `Verifier`
@@ -491,11 +491,9 @@ xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`]
 
 == 9. Decisions
 
-Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-T1, T2, T6 and T7 as proposed. T3 to T5 were left to pm's move onto the core; on 2026-12-23 the orchestrator
-decided them, at the owner's direction to decide everything that can be decided now, after pm's grammar and its
-fixtures were read at `341eb5d7`. Each names what the move still has to show (P1 and P3 of
-xref:design.adoc[Design of `workflow-core`], section 11).
+All seven are decided by the orchestrator; the confidence is in brackets. T3 to T5 are starting positions: each
+names what pm's move onto the core still has to show (P1 and P3 of xref:design.adoc[Design of `workflow-core`],
+section 11).
 
 [cols="1,1,1,1",options="header"]
 |===

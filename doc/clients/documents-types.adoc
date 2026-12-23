@@ -11,7 +11,7 @@ workflow on the core, and Audit Notary, which builds the units and maps the resu
 documents must do; xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`] is the core's own types, which this page uses and does not repeat.
 
 *Status: a proposal.* Nothing here is built. section 11 lists the decisions, taken and open. Where this page and xref:documents-design.adoc[Design of the Document Clients]
-disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The types of the library named as existing were read at its commit `782a800` and checked again at `a6b18dfca`.
+disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The types of the library named as existing were read at its commit `a6b18dfca`.
 
 *Conventions*, those of the library (`architecture-and-modules.adoc`, AGENTS.md of both repositories):
 
@@ -588,12 +588,8 @@ type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reas
 
 == 11. Decisions
 
-Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-D2 to D4, D6 and D7 as proposed, each after its claim was read again in the library at `782a800`. D1 is decided by
-the owner. D5 was decided the same way on a claim that does not hold, and was decided anew on 2026-12-23 (threshold
-90), after the generator was read in the library at `a6b18dfca`. D8 to D13 were decided the same day in a second
-pass, at the owner's direction to decide from a confidence of 70; D11 to D13 had no number before and were listed
-as not designed. No point of the document clients is open.
+D1 is decided by the owner, the others by the orchestrator; the confidence is in brackets. No point of the document
+clients is open.
 
 [cols="1,1,1,1",options="header"]
 |===

@@ -8,6 +8,6 @@ repository and names no workflow, so that it can move to a repository of its own
 
 == Documentation
 
-* xref:../../doc/requirements/ui-base.adoc[Requirements]
+* xref:doc/requirements.adoc[Requirements]
 * xref:doc/design.adoc[Design]
 * xref:doc/types.adoc[Types]

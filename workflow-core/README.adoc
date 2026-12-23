@@ -8,6 +8,6 @@ dialect and a validation as records for a user interface. It knows no client: a 
 
 == Documentation
 
-* xref:../doc/requirements/workflow-core.adoc[Requirements]
+* xref:doc/requirements.adoc[Requirements]
 * xref:doc/design.adoc[Design]
 * xref:doc/types.adoc[Types]

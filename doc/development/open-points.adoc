@@ -31,10 +31,7 @@ module, and the snapshot deployment of `main` skips it (seen on 2026-12-23, afte
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
 * *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
-* *The pages are a conversion* of the planning set written in Audit Notary's orchestrator ledger, not a rewrite, and
-no architecture decision record exists. The decisions are in xref:../concepts/decisions.adoc[Decisions]. On
-2026-12-23 the pages were reviewed as a whole and their statements about the other repositories were checked again
-at the commits of section 4.
+* *No architecture decision record is written.* The decisions are in xref:../concepts/decisions.adoc[Decisions].
 
 == 2. Where to continue
 
@@ -51,11 +48,8 @@ No decision is open (2026-12-23). An open decision of the repository is stated h
 added to this section, the page it affects names it by its number and links here, and when it is decided its row
 moves to the decisions of the page it belongs to.
 
-On 2026-12-23 the open points were walked under the handle-open rule of the orchestrator: first with the threshold
-90, then, at the owner's direction, deciding every point from a confidence of 70, and at last everything that can
-be decided before code exists. Five are the owner's own decisions (Q20 to Q24 of
-xref:../concepts/decisions.adoc[Decisions]). A decision the orchestrator took carries its confidence in brackets
-where it is recorded, and the owner can take each one back.
+A decision the orchestrator took carries its confidence in brackets where it is recorded, and the owner can take
+each one back.
 
 === 3.1 Where the decided points are
 
@@ -63,11 +57,11 @@ where it is recorded, and the owner can take each one back.
 |===
 |Points |Decided in
 
-|UB1 to UB7 (the base; numbered B1 to B7 until 2026-12-23)
+|UB1 to UB7 (the base)
 |xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7
 
-|UW1 to UW12 (the workflow UI; numbered U1 to U8 until 2026-12-23)
-|xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7
+|UW1 to UW12 (the workflow UI)
+|xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7
 
 |T1 to T7 (the core)
 |xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9
@@ -88,7 +82,7 @@ where it is recorded, and the owner can take each one back.
 |xref:rollout.adoc[Rollout], section 4
 
 |whether a document type's unit may be edited freely in Audit Notary
-|not open: Q5 holds it to the profile, and a free unit is out of scope (xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5)
+|not open: Q5 holds it to the profile, and a free unit is out of scope (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5)
 
 |===
 
@@ -104,19 +98,12 @@ with step U4 (both: xref:rollout-ui.adoc[Rollout of the User Interface Modules],
 * *That a control's text follows a switch of language* when it is read through the message port (UB4): shown by
 the first control with a text of its own, in step U2.
 
-The review of the pull request that set the repository up changed design content on four points; they are decided
-in the pages and listed here so that they are not taken for older decisions: an approval of a person who is among
-the editors does not count (`review.enough`), an action receives the invocation's time, the describing records
-have the shape of the browser types, and WFU-E10 leaves the refusal of a change to a fixed part to the host's
-verifier.
-
 == 4. Sources outside this repository
 
 The pages cite two kinds of sources that are not here.
 
-* *Other repositories*, each at the tip of its `main` on 2026-12-23, at which every statement about it was checked
-again: `pm-mcp-clients` `cec6bcba` (the donor of the user interface), `pm-mcp-core` `341eb5d7`, `Audit-Notary`
-`36e274fa`, the library `git-document-repository` `a6b18dfc`, `plan-marshall-documentation` `8e18e3b` and
+* *Other repositories*, each at the commit at which the statements about it hold: `pm-mcp-clients` `cec6bcba` (the
+donor of the user interface), `pm-mcp-core` `341eb5d7`, `Audit-Notary` `36e274fa`, the library `git-document-repository` `a6b18dfc`, `plan-marshall-documentation` `8e18e3b` and
 `plan-marshall-mcp` `3fd928b`. All of them keep moving: a statement about one of them is checked again at its
 current commit before it is built on.
 * *RESULT-INV-01*, the investigation "UI reuse, view contribution, and a shared UI library". It is in the
@@ -124,20 +111,7 @@ repository `cuioss/Audit-Notary`, file
 `.plan/orchestrator/ui-extensibility/investigations/results/RESULT-INV-01.md` (with a short version beside it,
 `RESULT-INV-01-hr.md`). What this repository uses of it:
 ** its section C, the comparison of the two web apps, whose figures
-xref:../concepts/current-state-ui.adoc[Current State of the User Interface] repeats where it needs them;
+xref:../evidence/current-state-ui.adoc[Current State of the User Interface] repeats where it needs them;
 ** its questions C and E, which the owner decided on 2026-12-22: the technical base is extracted in two steps, first
 as the module `ui-base` here and later into a repository of its own, owned by `cuioss`. No licence stands in the
 way, because both donor repositories are the owner's own.
-
-+
-Its questions A, B and D and its follow-up plans F1 to F4 concern Audit Notary's own web app (stages in the generic
-documents view, a presentation selector, module reports, the registry). They are open, they are not staged as plans,
-and they stay in Audit Notary. F1 and F2 overlap step AN-WF-2
-(xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6).
-
-== 5. Where the planning was done
-
-The planning set was written in the orchestrator ledger of Audit Notary, epic `ui-extensibility`, and moved here.
-The ledger keeps a pointer page with the mapping from the old file names to these pages; the history of the old
-files is in `cuioss/Audit-Notary` up to its merge commit `67ff31ee`. The epic and its queue stay there, and it closes as planned. The work on this
-repository is planned in an epic of its own here (Q21), which is still to be set up.

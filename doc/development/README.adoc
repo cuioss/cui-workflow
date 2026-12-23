@@ -10,7 +10,7 @@ xref:../README.adoc[cui-workflow documentation] » Development
 
 [source,bash]
 ----
-./mvnw clean verify                          # build and test the Java modules
+./mvnw clean verify                          # build and test everything: the Java modules, then ui/ through npm
 ./mvnw -Ppre-commit clean verify -DskipTests # license headers and OpenRewrite recipes; review and commit the diff
 ----
 

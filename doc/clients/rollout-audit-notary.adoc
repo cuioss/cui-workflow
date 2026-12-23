@@ -285,8 +285,7 @@ epic `ui-extensibility`, so AN-WF-1 to -3 either run before it or belong to a su
 PLAN-22 (staged) on `doc/`; PLAN-08 and PLAN-40, which it overlapped as well, have shipped.
 * *AN-WF-2* overlaps RESULT-INV-01's F1 and F2 (the generic view, `StageActBar`), and it starts from the web app
 that PLAN-41 left (merged). F1 to F4 and RESULT-INV-03's PLAN-R1 to PLAN-R4 are held by the second orchestrator
-session and are not staged. RESULT-INV-02, which this set replaced and which is deleted there, proposed a follow-up
-plan W1: AN-WF-1 to -3 replace it.
+session and are not staged.
 * *AN-WF-3 depends on more than the library.* The server has no document service, no MCP package, no configuration
 area, no rights per content element and no `categories` module today. Those come first, through their own plans.
 * *Also touched by AN-WF-2 and -3:* the e2e specs (`documents`, `documents-release`, `incidents`,

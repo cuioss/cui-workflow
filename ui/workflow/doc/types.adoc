@@ -1,4 +1,4 @@
-= Types of workflow-ui and workflow-api
+= Types of workflow-ui
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
@@ -7,7 +7,7 @@
 xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 
 How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Svelte package: the contract types, the viewer's components, the editor and
-the ports a host implements. xref:../../../doc/requirements/workflow-ui.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7 is the Java
+the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7 is the Java
 side of the contract.
 
 *Status: a proposal.* Nothing here is built. section 7 names the decisions taken and where the open ones are. Where this page and xref:design.adoc[Design of `workflow-ui`]
@@ -98,8 +98,8 @@ export interface Instance { unit: UnitRef; state: string;
                             frames: { unit: UnitRef; entry: string; callerState: string }[]; }
 ----
 
-* *These mirror the records of `workflow-api`* (section 6) name by name, in camelCase (UW10, section 7). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
-display strings) is served by its mock only (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
+* *These mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 2) name by name, in camelCase (UW10, section 7). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+display strings) is served by its mock only (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
 (`+outcomes: string[]+`). Routes as data are what makes a target a link (WFU-V3).
@@ -217,7 +217,7 @@ code.
 with their descriptions; `icon` shows the resolved icon beside the id.
 * *`TextDiff`* is the diff table of pm's placing dialog as a component: `before`, `after`, the two labels.
 
-*What pm's view keeps* (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2), now around `UnitEditor`:
+*What pm's view keeps* (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2), now around `UnitEditor`:
 
 [source,svelte]
 ----
@@ -272,66 +272,26 @@ with their descriptions; `icon` shows the resolved icon beside the id.
 |`editor/`
 |fields from the catalogue; `touchFrontmatter` stays in pm
 
-|the rest of the editing in `ProcessDesigner.svelte` (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2, rows 1 to 7)
+|the rest of the editing in `ProcessDesigner.svelte` (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, rows 1 to 7)
 |about 1,900
 |`editor/UnitEditor` and its parts
 |cut along the host port
 
-|projects, levels, placing, removing, author (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2, rows 8 to 10)
+|projects, levels, placing, removing, author (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, rows 8 to 10)
 |about 1,700
 |stays in pm's view
 |—
 
 |===
 
-The split of the 4,017 lines is an estimate from the function ranges of xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2, not a measurement.
+The split of the 4,017 lines is an estimate from the function ranges of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, not a measurement.
 
-== 6. The REST API: the module `workflow-api`
+== 6. The client of the REST API
 
-The wire is defined once, as Java types (owner, 2026-12-22: a Jakarta REST API, not an OpenAPI document). The module
-depends on `workflow-core` and on the Jakarta REST API (`jakarta.ws.rs:jakarta.ws.rs-api`, the annotations only). It
-holds the interface, the records it sends and takes, and nothing that runs.
+The REST API is the module `workflow-api`: one Jakarta REST interface and its records
+(xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]).
 
-[source,java]
-----
-@Path("workflows")
-@Produces(MediaType.APPLICATION_JSON)
-public interface WorkflowResource {
-
-    @GET @Path("units")                       List<UnitGroup> units(@QueryParam("scope") @Nullable String scope);
-    @GET @Path("units/{id}")                  UnitText        unit(@PathParam("id") String id,
-                                                                   @QueryParam("scope") @Nullable String scope);
-    @GET @Path("units/{id}/structure")        Structure       structure(@PathParam("id") String id,
-                                                                        @QueryParam("scope") @Nullable String scope);
-    @GET @Path("catalogue")                   Catalogue       catalogue(@QueryParam("scope") @Nullable String scope);
-    @POST @Path("validate")
-    @Consumes(MediaType.APPLICATION_JSON)     Validation      validate(ValidationRequest request);
-}
-
-record ValidationRequest(String text, @Nullable String unit, @Nullable String scope) { }
-record UnitText(UnitRef unit, String text, boolean readonly, String digest) { }
-record UnitGroup(String id, String label, List<UnitEntry> entries) { }
-record UnitEntry(String id, String label, @Nullable String secondary, @Nullable String icon) { }
-----
-
-* *`Structure`, `Catalogue`, `Validation`* and their parts are the records of the core's package `describe`
-(xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
-record carries an annotation of a JSON library.
-* *`scope`* is the host's word for where a unit lives and what it is checked against (pm: a level and a project;
-Audit Notary: a repository and a document category). The interface passes it through and gives it no meaning.
-* *The prefix is the host's.* Audit Notary serves the interface under `/api/v1`, and each operation is a row of
-its `rest-api.adoc` as its rule asks. A refusal is the host's usual error answer; a text that does not validate
-is a `200` with `valid: false`.
-* *Audit Notary implements the interface directly:* its server is Quarkus REST with Jackson, which writes records
-by their component names.
-* *pm has no Jakarta REST server today* (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2): only its mock serves the designer, and `pm-api` is held to
-`jackson-core`. pm either implements the interface in the server it still has to build, or serves the same paths
-and shapes by its own means; the recorded example (xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1) is the test of that either way. Which one is pm's
-decision.
-* *Not in the interface:* an instance (a document's state comes with the document, a plan's with the plan), the
-offered acts, and every write. The host's act of the editor (WFU-E8) calls the host's own API.
-
-*The browser side* is the package's client for these operations, one function per operation. It is part of the
+*The browser side* is the package's client for its five operations, one function per operation. It is part of the
 contract and not of the editor, so that a host that uses the viewer alone can load a unit's structure (UW11,
 section 7). The editor's `createHost` wraps it into an `EditorHost`.
 
@@ -360,10 +320,8 @@ written by hand beside the records; the recorded JSON of the neutral example is 
 
 == 7. Decisions
 
-UW2 and UW5 were decided on 2026-12-22. UW1, UW3, UW4, UW8, UW9 and UW11 were decided on 2026-12-23 by the
-orchestrator under the handle-open rule (threshold 90; the confidence is in brackets), each after the requirement
-it rests on was read again. UW6, UW7 and UW10 were decided the same day in a second pass, at the owner's direction
-to decide from a confidence of 70. No point of the workflow UI is open.
+UW2 is decided by the owner and UW5 with WFU-E10, the others by the orchestrator; the confidence is in brackets. No
+point of the workflow UI is open.
 
 [cols="1,3,3",options="header"]
 |===
@@ -371,7 +329,7 @@ to decide from a confidence of 70. No point of the workflow UI is open.
 
 |UW2
 |The form of the API
-|*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (section 6).
+|*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]).
 
 |UW5
 |How fixed parts of a text are enforced: refused in the text pane, or reported as a finding
@@ -403,7 +361,7 @@ to decide from a confidence of 70. No point of the workflow UI is open.
 
 |UW9
 |Beside the decided UW2: whether pm implements the Jakarta REST interface of `workflow-api`, or serves the same shapes by its own means
-|*decided (92):* this repository does not prescribe it. It requires the paths and shapes, and the recorded example tests them either way (section 6). Which of the two pm does is decided in pm, with its step U7
+|*decided (92):* this repository does not prescribe it. It requires the paths and shapes, and the recorded example tests them either way (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 3). Which of the two pm does is decided in pm, with its step U7
 
 |UW10
 |The fields in which the browser types of section 2 and the records of `describe` differed

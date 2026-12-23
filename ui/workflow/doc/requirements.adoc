@@ -4,15 +4,15 @@
 :toc-title: Table of Contents
 :source-highlighter: highlight.js
 
-xref:../README.adoc[cui-workflow documentation] » Requirements
+xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 
 What the shared user interface for workflows must do. It has two parts: the *viewer*, which shows a unit and where
 an instance stands in it, and the *editor*, which changes a unit's text. Both are for every client of the core:
 pm-web-app, where the editor exists today as the process designer, and Audit Notary, where workflows are to be set
-up and adapted as well (owner, 2026-12-22). The evidence is xref:../concepts/current-state-ui.adoc[Current State of the User Interface]; the specification is xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`] and the types are xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`].
+up and adapted as well (owner, 2026-12-22). The evidence is xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface]; the specification is xref:design.adoc[Design of `workflow-ui`] and the types are xref:types.adoc[Types of `workflow-ui`].
 
 *Vocabulary.* A _host_ is a web app that embeds the viewer or the editor. The _contract_ is the three payloads the
-core derives (xref:workflow-core.adoc[Requirements of `workflow-core`], section 6): the structure of a unit, the catalogue of building blocks, and the validation result. A
+core derives (xref:../../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 6): the structure of a unit, the catalogue of building blocks, and the validation result. A
 _finding_ is one refusal of the verifier, with rule, line and column.
 
 *Needed by:* P = pm-web-app, A = Audit Notary.
@@ -39,13 +39,13 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-C4
-|Both rest on `ui-base` for every general control and obey its rules for look, texts and accessibility (xref:ui-base.adoc[Requirements of `ui-base`]).
+|Both rest on `ui-base` for every general control and obey its rules for look, texts and accessibility (xref:../../base/doc/requirements.adoc[Requirements of `ui-base`]).
 |owner (the technical base)
 |P, A
 
 |WFU-C5
 |Every text has a message key in the namespace `workflow.`, with default texts in English and German that the host may replace. A name a dialect brings (a state, an act, a block) is shown as the host resolves it, or as its id.
-|xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2 (141 keys, 132 under `designer.`); A's rule against literals
+|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2 (141 keys, 132 under `designer.`); A's rule against literals
 |P, A
 
 |WFU-C6
@@ -103,7 +103,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-V8
 |A unit's text is shown read-only with line numbers and finding marks; choosing a state shows its lines, and choosing a line selects its state.
-|A (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4: "the unit text read-only"); pm (the read-only compiled units)
+|A (xref:../../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4: "the unit text read-only"); pm (the read-only compiled units)
 |A, P
 
 |WFU-V9
@@ -146,7 +146,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-E5
 |The unit's frontmatter is edited in a panel kept in step with the text both ways. The text stays the source: an unknown field and a comment survive an edit. Which fields the panel shows is the dialect's.
-|pm (`frontmatter.ts`); xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4 (the frontmatter's keys are dialect words)
+|pm (`frontmatter.ts`); xref:../../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4 (the frontmatter's keys are dialect words)
 |P, A
 
 |WFU-E6
@@ -161,7 +161,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-E8
 |The editor ends in one act of the host: _use this text_. What that means (for pm: placing a unit at a level) is the host's, with its own dialogs. The act is offered only for the explicit, current, valid text. A host whose editor is read-only passes no act: in Audit Notary a definition changes through the form and is activated there with step-up and a migration report (Q5).
-|pm ("Placing"); A (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
+|pm ("Placing"); A (xref:../../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
 |P, A
 
 |WFU-E9
@@ -189,7 +189,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-Q1
 |pm-web-app shows no difference after it moves onto the shared parts: its designer's tests (4,648 lines) and its end-to-end suite stay green with their assertions unchanged, but for imports and message keys.
-|owner (pm must not lose); xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 1
+|owner (pm must not lose); xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 1
 |P
 
 |WFU-Q2
@@ -198,12 +198,12 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-Q3
-|No word of a host appears in the package: a test searches for the terms, as the core's does (B8 in xref:workflow-core.adoc[Requirements of `workflow-core`], section 7).
+|No word of a host appears in the package: a test searches for the terms, as the core's does (B8 in xref:../../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7).
 |WFU-C1
 |P, A
 
 |WFU-Q4
-|The package passes the gates of xref:ui-base.adoc[Requirements of `ui-base`] (UIB-A2) in both hosts' token sets.
+|The package passes the gates of xref:../../base/doc/requirements.adoc[Requirements of `ui-base`] (UIB-A2) in both hosts' token sets.
 |UIB-A2
 |P, A
 
@@ -230,7 +230,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |The acts of a running instance, tasks, review records
 |each host (WFU-V10)
 
-|Editing a document type's unit freely in Audit Notary: the editor is built for it, and Q5 holds every unit of a document type to the profile, so there it is read-only or has fixed parts (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3)
+|Editing a document type's unit freely in Audit Notary: the editor is built for it, and Q5 holds every unit of a document type to the profile, so there it is read-only or has fixed parts (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3)
 |a new decision of the owner that takes Q5 back or widens the profile
 
 |===
@@ -242,15 +242,15 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |Requirement |Met in
 
 |WFU-C1 to -C7
-|xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], sections 1, 2; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], sections 1, 2
+|xref:design.adoc[Design of `workflow-ui`], sections 1, 2; xref:types.adoc[Types of `workflow-ui`], sections 1, 2
 
 |WFU-V1 to -V10
-|xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 3; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 3
+|xref:design.adoc[Design of `workflow-ui`], section 3; xref:types.adoc[Types of `workflow-ui`], section 3
 
 |WFU-E1 to -E11
-|xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 4
+|xref:design.adoc[Design of `workflow-ui`], section 4; xref:types.adoc[Types of `workflow-ui`], section 4
 
 |WFU-Q1 to -Q4
-|xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 6; xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 2
+|xref:design.adoc[Design of `workflow-ui`], section 6; xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 2
 
 |===
