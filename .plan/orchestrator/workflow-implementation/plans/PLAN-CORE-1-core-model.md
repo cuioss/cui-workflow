@@ -14,9 +14,9 @@ Build the package `de.cuioss.workflow.model`: the records of the definition and 
 Read before starting, all in this repository unless said otherwise:
 
 - `workflow-core/doc/types.adoc`, _`model`: the definition and the instance_ (`#model`) and _`runtime`: the results_ (`#runtime`, for `Event`)
-- `workflow-core/doc/design.adoc`, _The definition_ (`#definition`), _The instance_ (`#instance`), _Packages_ (`#packages`), _How the boundary is kept_ (`#boundary`)
-- Requirements WFC-D2, WFC-I1, WFC-I2, WFC-B1, WFC-B4, WFC-B5, WFC-B7, WFC-B8, WFC-Q3, WFC-Q4
-- ADR-0005, ADR-0006, ADR-0012
+- `workflow-core/doc/design.adoc`, _The definition_ (`#definition`), _The instance_ (`#instance`), _Packages_ (`#packages`), _How the boundary is kept_ (`#boundary`), _The one rule_ (`#rule`), _Context_ (`#context`)
+- Requirements WFC-D2, WFC-I1, WFC-I2, WFC-B1, WFC-B3, WFC-B4, WFC-B5, WFC-B7, WFC-B8, WFC-Q3, WFC-Q4
+- ADR-0001, ADR-0005, ADR-0006, ADR-0012
 
 ## Deliverables
 
@@ -47,6 +47,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - `workflow-core/doc/design.adoc`
 - `workflow-core/doc/types.adoc`
 - `workflow-core/README.adoc`
+- `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - `README.adoc`
 - `AGENTS.md`
 - `doc/README.adoc`
@@ -54,7 +55,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - `doc/development/open-points.adoc`
 - `doc/development/plan.adoc`
 
-In `open-points.adoc` the statements on Sonar without Java source, on "no type and no test", and on the build command `module-tests` (run `architecture discover --force` once the first test exists and check that it resolves). In `AGENTS.md` and `plan.adoc` the statement that the root POM still cites the documentation. In `requirements.adoc#boundary` and `design.adoc#boundary` the statement that no check exists.
+In `open-points.adoc` the statements on Sonar without Java source, on "no type and no test", and on the build command `module-tests` (run `architecture discover --force` once the first test exists and check that it resolves). In `AGENTS.md` and `plan.adoc` the statement that the root POM still cites the documentation. In `requirements.adoc#boundary` and `design.adoc#context` the statement that no check exists yet: they say which checks exist and which come with a later package. In ADR-0012 that ArchUnit is not declared yet.
 
 ### Done when
 
@@ -66,8 +67,14 @@ In `open-points.adoc` the statements on Sonar without Java source, on "no type a
 
 ## Standing Constraints
 
+- The core's contracts are its own (WFC-B3): no type of a client is imported, which the closed dependency list catches, and none is copied in under its name, which the term-absence test catches.
 - No donor code is copied: `CORE-3` is the first task that does, and it is blocked until pm's Artifact Flow specification is rewritten (WFP-13). The records are written from the types page.
 - `model` holds records only and names no other package of the core.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
@@ -99,6 +106,7 @@ In `open-points.adoc` the statements on Sonar without Java source, on "no type a
 - OBSERVED: `workflow-core/doc/design.adoc`
 - OBSERVED: `workflow-core/doc/types.adoc`
 - OBSERVED: `workflow-core/README.adoc`
+- OBSERVED: `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - OBSERVED: `README.adoc`
 - OBSERVED: `AGENTS.md`
 - OBSERVED: `doc/README.adoc`

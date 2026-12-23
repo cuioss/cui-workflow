@@ -56,6 +56,11 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 - The plan-instance forms, the grouping by phase, the State Catalogue's columns and the layout as JSON stay in pm.
 - `diagram` names `model` and `spi` only.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.

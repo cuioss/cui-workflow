@@ -13,9 +13,9 @@ Publish the conformance kit as the test jar of `workflow-core`: with it a client
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/design.adoc`, _How the boundary is kept_ (`#boundary`), _Packages_ (`#packages`)
-- `doc/development/rollout.adoc`, _Home_ (`#home`)
-- Requirements WFC-Q4, WFC-Q5
+- `workflow-core/doc/design.adoc`, _How the boundary is kept_ (`#boundary`), _Packages_ (`#packages`), _What each client supplies_ (`#clients`), _Fit, client by client_ (`#fit`)
+- `doc/development/rollout.adoc`, _Home_ (`#home`), _Dependencies_ (`#dependencies`)
+- Requirements WFC-B2, WFC-Q2, WFC-Q4, WFC-Q5; ADR-0002
 
 ## Deliverables
 
@@ -60,8 +60,14 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Standing Constraints
 
-- The kit is a test jar, not a second module.
+- The core stays one artifact (WFC-Q2): the kit is its test jar, not a second module.
+- That one module per repository uses the core (WFC-B2) is checked by each client's own build. Nothing here can check it; the page on extending states it for a client.
 - The usage page states what a user of the kit declares at test scope, as the test that uses the kit alone shows it.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.

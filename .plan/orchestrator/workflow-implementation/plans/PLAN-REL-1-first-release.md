@@ -16,7 +16,8 @@ Read before starting, all in this repository unless said otherwise:
 - `.claude/skills/release/SKILL.md`, whole: it is the procedure, and this spec restates none of its steps
 - `AGENTS.md`, _Releases_
 - `doc/development/plan.adoc`, _The releases_ (`#releases`)
-- Requirements WFC-Q1, WFC-Q6; ADR-0003, ADR-0010
+- `doc/development/rollout.adoc`, _Licence and artifact flow_ (`#licence`), _Order_ (`#order`)
+- Requirements WFC-Q1, WFC-Q2, WFC-Q6; ADR-0002, ADR-0003, ADR-0010
 
 ## Deliverables
 

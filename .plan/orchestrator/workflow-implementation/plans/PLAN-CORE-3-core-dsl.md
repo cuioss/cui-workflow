@@ -13,7 +13,7 @@ Build the package `dsl` from pm's donor code: lexer, parser, printer and finding
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/design.adoc`, _Text and diagram_ (`#text-diagram`), _The donor_ (`#donor`)
+- `workflow-core/doc/design.adoc`, _Text and diagram_ (`#text-diagram`), _The donor_ (`#donor`), _The dialect: the one extension surface_ (`#dialect`: words, clauses, size bounds)
 - `workflow-core/doc/types.adoc`, _From text to a running act_ (`#flow`), _`dsl`, `verify`, `diagram`, `describe`_ (`#describe`)
 - Requirements WFC-D1, WFC-D4, WFC-D6, WFC-D7, WFC-E2, WFC-B6; ADR-0003, ADR-0004
 - `doc/clients/pm-design.adoc`, _What changes_ (`#changes`) and _Steps_ (`#steps`)
@@ -50,7 +50,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ### Done when
 
 - `print(parse(text)) = text` for every fixture of the test dialect
-- every malformed fixture ends in findings
+- every malformed fixture ends in findings, and so does every malformed text of the fuzzer, never in an exception (WFC-B6)
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
 
@@ -59,6 +59,11 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - *Blocked:* no work starts, and no donor code is pushed to any branch of this public repository, before pm's Artifact Flow specification is rewritten (WFP-13, ADR-0003).
 - Every moved file gets the Apache-2.0 header, and pm's nouns leave it: the term-absence test covers the moved code.
 - The donor is read again at its current commit before anything is built on it.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
