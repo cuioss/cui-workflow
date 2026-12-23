@@ -32,7 +32,7 @@ every new client.
 
 A client hands the core one object, its dialect, and that is the only way in. Parser, printer, verifier, runtime and
 diagram all take it. Its parts are words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and
-options (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4).
+options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
 
 * *Clauses are opaque.* The core parses a clause into a keyword, its tokens and a location, lets the dialect check
 it, keeps it in the model, prints it back and never reads it. That generalises pm's grammar without changing one pm
@@ -64,7 +64,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 |a client's defect must not fail the step of the client's store
 
 |the shape of a step kind
-|the interface `StepKind` of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4.4
+|the interface `StepKind` of xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind]
 |one seam for parser, printer, verifier, runtime and diagram. Whether it grows shows when pm moves (P1)
 
 |a guarded route on a call
@@ -85,8 +85,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 
 |===
 
-The sources of the three last rows are in xref:../evidence/research-other-engines.adoc[Other Workflow Engines],
-sections 2 and 5.
+The sources of the three last rows are in xref:../evidence/research-other-engines.adoc#binding[Other Workflow Engines: Binding a name to code] and xref:../evidence/research-other-engines.adoc#sources[Sources].
 
 == Consequences
 
@@ -104,7 +103,7 @@ sections 2 and 5.
 
 * That pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit
 unchanged, shows only when pm moves: P1 of
-xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. This includes pm's result
+xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]. This includes pm's result
 guard as an atom on a guarded route.
 
 == Alternatives Considered
@@ -118,7 +117,7 @@ code.
 
 == References
 
-* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 1 and 4
-* xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4
-* xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7
+* xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule] and xref:../../workflow-core/doc/design.adoc#dialect[The dialect]
+* xref:../../workflow-core/doc/types.adoc#spi[Types of `workflow-core`: `spi`]
+* xref:../../workflow-core/doc/requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]
 * ADR-0001, ADR-0004, ADR-0006

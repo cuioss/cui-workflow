@@ -2,20 +2,21 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Implementation Plan
 
 The tasks that turn the documentation into code, in the order they can be done. The plan is high-level: a task is
 one piece of work that is planned, built and landed on its own. It states no design. What is built is in the
-requirement and design pages a task names; why the order is as it is, is in xref:rollout.adoc[Rollout], section 4,
-and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. What a task waits for is stated here; the
+requirement and design pages a task names; why the order is as it is, is in xref:rollout.adoc#order[Rollout: Order],
+and xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order]. What a task waits for is stated here; the
 two rollout pages give the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own
-steps, which its repository schedules (section 5).
+steps, which its repository schedules (<<clients,The clients>>).
 
 *How to read a task.* _Waits for_ names the tasks that must have landed. _Settles_ names what the task settles or shows
 by building. No open decision has to be closed before a task starts
-(xref:open-points.adoc[Open Points and Where to Continue], section 3). _Done when_ is the measure. _State_ is `open`,
+(xref:open-points.adoc#open[Open Points and Where to Continue: Open decisions]). _Done when_ is the measure. _State_ is `open`,
 `started` with the spec of the epic that carries the task, or `landed` with its pull request. It is written when the
 task starts and when it lands; the spec and the detail of the run are the epic's.
 
@@ -23,7 +24,7 @@ task starts and when it lands; the spec and the detail of the run are the epic's
 sections of the requirements and the design it touches, replaces a section of a types page by a pointer to the
 Javadoc of the package it built, and removes each statement that nothing is built which it makes untrue (the
 READMEs, xref:../README.adoc[the index], xref:README.adoc[Development],
-xref:open-points.adoc[Open Points and Where to Continue], section 1, and `AGENTS.md`).
+xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository], and `AGENTS.md`).
 
 *Build files.* A build file cites nothing of the documentation (`AGENTS.md`, _Documentation_). The comments of
 `pom.xml` and `ui/pom.xml` still do, with names of decisions and tasks that no page uses any more. They are not
@@ -39,7 +40,8 @@ built here: no task deletes it, and it stays.
 *Identifiers.* A task is named `<where>-<n>`: `EPIC`, `CORE`, `API`, `UI` and `REL` for the work of this repository,
 `PM`, `LIB` and `AN-WF` for the work in a client's repository. Both rollout pages use the same names.
 
-== 1. The tasks at a glance
+[[glance]]
+== The tasks at a glance
 
 ....
  this           EPIC-1 the epic
@@ -63,7 +65,8 @@ Three lines of work run side by side once the epic exists: the Java modules (`CO
 packages under `ui/` (`UI-1` to `UI-5`), and the clients' own repositories. Only the first two are work
 of this repository.
 
-== 2. Before code
+[[before-code]]
+== Before code
 
 [cols="1,4,2,3,1",options="header"]
 |===
@@ -87,24 +90,25 @@ Nothing else has to be decided or approved before a task starts:
 task that first uses it: `CORE-1` declares ArchUnit, `CORE-2` the test generator, and the first class that logs
 `cui-java-tools`.
 * *The tools of the two packages under `ui/`* are approved (ADR-0009): the list in
-xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1. `UI-1` adds them. That Maven drives npm, and
+xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. `UI-1` adds them. That Maven drives npm, and
 with which plugin, is decided and built (ADR-0009).
 * *The new dependency edges of the clients* are approved with the repository
-(xref:rollout.adoc[Rollout], section 4): pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
+(xref:rollout.adoc#order[Rollout: Order]): pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
 `git-forms` and `workflow-core`. Each repository records its edge under its own rule, with its own step.
 
 A precondition in another repository: pm's Artifact Flow specification is rewritten before donor code of pm-workflow
 is published here (WFP-13, ADR-0003). It blocks the first task that copies donor code, `CORE-3`.
 
-== 3. The engine: `workflow-core` and `workflow-api`
+[[engine]]
+== The engine: `workflow-core` and `workflow-api`
 
-`CORE-1` to `CORE-7` of xref:rollout.adoc[Rollout], section 4, and `API-1` of
-xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. The tasks follow the package arrows of
-xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 7: a package is built after the ones it
+`CORE-1` to `CORE-7` of xref:rollout.adoc#order[Rollout: Order], and `API-1` of
+xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order]. The tasks follow the package arrows of
+xref:../../workflow-core/doc/design.adoc#packages[Design of `workflow-core`: Packages]: a package is built after the ones it
 depends on. Every task brings the boundary checks of the code it adds
-(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10), exports its package in the module
+(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]), exports its package in the module
 descriptor, and has Javadoc and tests; the donor is pm-workflow, checked again at its current commit before it is
-built on (xref:open-points.adoc[Open Points and Where to Continue], section 4).
+built on (xref:open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]).
 
 [cols="1,4,2,2,3,1",options="header"]
 |===
@@ -112,21 +116,21 @@ built on (xref:open-points.adoc[Open Points and Where to Continue], section 4).
 
 |CORE-1
 |`model`: the records of the definition and of the instance, and the event, which `spi` names
-(xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], sections 3 and 6). With it the frame of the boundary
+(xref:../../workflow-core/doc/types.adoc#model[Types of `workflow-core`: `model`] and xref:../../workflow-core/doc/types.adoc#runtime[`runtime`]). With it the frame of the boundary
 checks: the closed dependency list in the build, the package arrows, the bans of reflection, clock and static
 state, and the term-absence test (WFC-B1, WFC-B4, WFC-B5, WFC-B7, WFC-B8)
 |EPIC-1
 |—
 |the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis of Java source has come from CI
-(xref:open-points.adoc[Open Points and Where to Continue], section 1)
+(xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository])
 |open
 
 |CORE-2
 |`spi`: the dialect and its builder, guard atom, action, clause, check, words, options, input resolver, and the step
-kind as proposed (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4). With it the neutral
+kind as proposed (xref:../../workflow-core/doc/types.adoc#spi[Types of `workflow-core`: `spi`]). With it the neutral
 test dialect, which uses every extension point (WFC-Q5)
 |CORE-1
-|the step kind in the shape of section 4.4 (ADR-0005); `PM-1` shows whether it grows (P1)
+|the step kind in the shape of xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind] (ADR-0005); `PM-1` shows whether it grows (P1)
 |a dialect is built, composed (`toBuilder`) and refused for a duplicate id, in tests
 |open
 
@@ -140,7 +144,7 @@ back unread (WFC-D1, -D4, -D6, -E2)
 
 |CORE-4
 |`verify`: the verifier, the generic checks as one class per rule id, rule sets of a client, verified units
-(WFC-V1, -V2, -X6; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.4)
+(WFC-V1, -V2, -X6; xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification])
 |CORE-3
 |settles P2 as far as the core's own fixtures go; pm's fixtures decide it in `PM-1`
 |every refused fixture names its rule, resource, line and column; a client's rule runs in the same pass
@@ -148,7 +152,7 @@ back unread (WFC-D1, -D4, -D6, -E2)
 
 |CORE-5
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time
-(WFC-X1 to -X7, -D5, -I1; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3)
+(WFC-X1 to -X7, -D5, -I1; xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime])
 |CORE-4
 |settles P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
@@ -165,7 +169,7 @@ is a value (WFC-B6)
 |CORE-7
 |The conformance kit as the test jar, the module documents the cuioss rules ask for (usage, extending, log
 messages), and the check that snapshots of both Java modules are deployed (WFC-Q5;
-xref:rollout.adoc[Rollout], section 2)
+xref:rollout.adoc#home[Rollout: Home])
 |CORE-5, CORE-6
 |—
 |a client's test can run its own units through parser, printer, verifier and runtime with the kit alone
@@ -185,9 +189,10 @@ xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`])
 `CORE-6` and `API-1` do not wait for `CORE-5`, and `CORE-5` does not wait for them: after `CORE-4` three tasks can run side by
 side.
 
-== 4. The user interface: `ui-base` and `workflow-ui`
+[[ui]]
+== The user interface: `ui-base` and `workflow-ui`
 
-`UI-1` to `UI-5` of xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.
+`UI-1` to `UI-5` of xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order].
 
 [cols="1,4,2,2,3,1",options="header"]
 |===
@@ -196,7 +201,7 @@ side.
 |UI-1
 |The tools of `ui/`: the development dependencies of both packages and their scripts for build, test, lint and
 check. The Maven module that runs them exists
-(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1); the analysis of the sources by Sonar is
+(xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]); the analysis of the sources by Sonar is
 switched on with it
 |EPIC-1
 |—
@@ -215,7 +220,7 @@ no "workflow"
 
 |UI-3
 |`workflow-ui/viewer`: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText`, `Findings`, the contract types and the
-neutral example (WFU-C*, WFU-V*; xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 3)
+neutral example (WFU-C*, WFU-V*; xref:../../ui/workflow/doc/design.adoc#viewer[Design of `workflow-ui`: The viewer])
 |UI-2; the example: hand-written at first, the recorded one of `API-1` when it exists
 |draws the five icons of the state kinds
 |the package's tests and gates pass on the example; the word test finds no host word; loading the viewer loads no
@@ -231,7 +236,7 @@ editor; a snapshot of the artifact with both packages is deployed
 
 |UI-5
 |`workflow-ui/editor`: `UnitEditor` and its parts, cut out of pm's designer, and the client for `workflow-api`
-(WFU-E*; xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4)
+(WFU-E*; xref:../../ui/workflow/doc/design.adoc#editor[Design of `workflow-ui`: The editor])
 |UI-3, PM-2, UI-4; `API-1` for the client
 |—
 |the package's tests pass; pm's measure is `PM-3`.
@@ -243,9 +248,10 @@ for what this task finishes
 
 *Publishing* is part of `UI-3`: the module `ui` attaches the built packages to a Maven artifact that a host's Maven
 build unpacks (ADR-0010), and from then on its snapshots are deployed. The form of the artifact is decided
-(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4). `PM-2` and `AN-WF-4` wait for the artifact, and through `PM-2` it holds back `UI-4` and `UI-5`.
+(xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]). `PM-2` and `AN-WF-4` wait for the artifact, and through `PM-2` it holds back `UI-4` and `UI-5`.
 
-== 5. The clients: work in other repositories
+[[clients]]
+== The clients: work in other repositories
 
 These tasks are specified and scheduled in the clients' own repositories, by their own orchestrators. They are
 listed here because the tasks of this repository exist for them, and because each one can send work back: a problem
@@ -257,7 +263,7 @@ is fixed where it shows (ADR-0001).
 
 |PM-1
 |pm-workflow on the core: the plan dialect, the adapters for primitives and status, then the deletion of the moved
-code (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
+code (xref:../clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps])
 |`pm-mcp-core`
 |CORE-7
 |shows P1 to P4: whether the step-kind contract grows, pm's result guard as an atom on a guarded route, the data per frame beside the frames (ADR-0005, ADR-0006)
@@ -265,7 +271,7 @@ code (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section
 
 |LIB-1
 |git-forms on the core: steps 0 to 6 of
-xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 5. Step 0, the
+xref:../clients/rollout-git-document-repository.adoc#steps[Rollout in git-document-repository: Steps]. Step 0, the
 record of the confirmed decisions, waits for nothing
 |`git-document-repository`
 |CORE-7
@@ -288,7 +294,7 @@ record of the confirmed decisions, waits for nothing
 
 |AN-WF-1
 |Audit Notary: the documentation
-(xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6)
+(xref:../clients/rollout-audit-notary.adoc#plans[Rollout in Audit Notary: Plans])
 |`Audit-Notary`
 |nothing
 |a finding that changes a page here
@@ -312,7 +318,7 @@ record of the confirmed decisions, waits for nothing
 |Audit Notary: the viewer in the category editor and on the document sheet
 |`Audit-Notary`
 |UI-3 with its artifact; AN-WF-2; `PM-2`, because pm moves first (ADR-0008); the requests for a category's unit in Audit
-Notary's server (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3)
+Notary's server (xref:../clients/rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP])
 |what Audit Notary's sweeps find in the viewer
 |open
 
@@ -326,7 +332,8 @@ profile (ADR-0013)
 
 |===
 
-== 6. The releases
+[[releases]]
+== The releases
 
 [cols="1,4,3,1",options="header"]
 |===
@@ -355,15 +362,15 @@ core
 A release to Maven Central cannot be withdrawn. Before 1.0 the core may break its API (WFC-Q6), so `REL-1` fixes
 no interface for good.
 
-== 7. What the plan leaves out
+[[left-out]]
+== What the plan leaves out
 
 * *Sizes.* No task is estimated. The donor's line counts are in
-xref:../evidence/current-state.adoc[Current State of the Engine], section 6, and
-xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 2; they are sizes of what
+xref:../evidence/current-state.adoc#engines[Current State of the Engine: The two engines that exist], and
+xref:../evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]; they are sizes of what
 exists, not of the work.
 * *The move of `ui-base` to a repository of its own.* It follows when a host adopts controls for their own sake
-(xref:../../ui/base/doc/design.adoc[Design of `ui-base`], section 8).
-* *Everything the pages put out of scope:* xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`],
-section 9, xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`], section 7,
-xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5, and
-xref:../clients/documents-requirements.adoc[Requirements of the Document Clients], section 8.
+(xref:../../ui/base/doc/design.adoc#moving-out[Design of `ui-base`: Moving out later]).
+* *Everything the pages put out of scope:* xref:../../workflow-core/doc/requirements.adoc#out-of-scope[Requirements of `workflow-core`: Out of scope], xref:../../ui/base/doc/requirements.adoc#out-of-scope[Requirements of `ui-base`: Out of scope],
+xref:../../ui/workflow/doc/requirements.adoc#out-of-scope[Requirements of `workflow-ui`: Out of scope], and
+xref:../clients/documents-requirements.adoc#out-of-scope[Requirements of the Document Clients: Out of scope].

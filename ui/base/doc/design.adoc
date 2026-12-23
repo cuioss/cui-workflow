@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
@@ -9,7 +10,8 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 How the requirements of xref:requirements.adoc[Requirements of `ui-base`] are met: what the base contains, where its boundary runs, and how two hosts with
 different looks use the same controls. The types are xref:types.adoc[Types of `ui-base`].
 
-== 1. The one rule
+[[rule]]
+== The one rule
 
 *The base knows how a control behaves and is built. The host knows how it looks and what it says.*
 
@@ -31,7 +33,8 @@ different looks use the same controls. The types are xref:types.adoc[Types of `u
 The base imports nothing but `svelte`. Nothing in the repository it lives in is imported by it, and nothing in it
 names a workflow (UIB-S2, UIB-X3).
 
-== 2. What is in it
+[[contents]]
+== What is in it
 
 Three layers. A layer uses the ones above it only.
 
@@ -41,15 +44,15 @@ Three layers. A layer uses the ones above it only.
 
 |*Contract* (no code that renders)
 |the token contract; the message keys of the base with their default texts; the three ports: messages, keys, icons
-|new, written from what both hosts already agree on (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3)
+|new, written from what both hosts already agree on (xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side])
 
 |*Mechanisms*
 |unique ids; the portal for overlays; the overlay rules (focus trap, return, Escape, outside click); the icon mask; stripping control sequences from a shown text
 |pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`) and the overlay code inside pm's `Dialog` and `ActMenu`, which `RowMenu` wraps
 
 |*Controls*
-|the 19 of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2
-|per control: section 7
+|the 19 of xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]
+|per control: <<controls,Where each control comes from>>
 
 |===
 
@@ -76,10 +79,11 @@ Three layers. A layer uses the ones above it only.
 
 |===
 
-*Deliberately not in it* (xref:requirements.adoc[Requirements of `ui-base`], section 7): the shell, page templates, the column engine, schema-driven forms, a key
+*Deliberately not in it* (xref:requirements.adoc#out-of-scope[Requirements of `ui-base`: Out of scope]): the shell, page templates, the column engine, schema-driven forms, a key
 registry, a theme switch, and every control only one host has a use for.
 
-== 3. Look: the token contract
+[[tokens]]
+== Look: the token contract
 
 * *A control's style reads tokens and nothing else* (UIB-L1). A value that is not a token is a relation between
 tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode.
@@ -111,9 +115,10 @@ token file defines every name in every theme. Both hosts have such a token test 
 snippet.
 * *What the base cannot make equal:* a control's _shape_ is the base's (where the reason of a disabled button
 stands, how a tab is underlined). Two hosts with the same control and different tokens look related, not
-identical to their own older kit. That is the price of UIB-D1, and the catalogue (section 6) is where it is seen.
+identical to their own older kit. That is the price of UIB-D1, and the catalogue (<<technology,Technology and the catalogue>>) is where it is seen.
 
-== 4. Texts
+[[texts]]
+== Texts
 
 * *Props first.* A label, a help text, a reason and an error come in as props, already resolved by the host.
 * *The message port for the rest* (UIB-T2): the host calls `setMessages(t)` once at its root. A control asks the
@@ -124,7 +129,8 @@ merges them into its catalogue or answers the keys itself.
 * *Without a host* (a test, the catalogue) the port falls back to the shipped English texts, so a control is never
 empty.
 
-== 5. Accessibility and interaction
+[[accessibility]]
+== Accessibility and interaction
 
 * *One implementation of the overlay rules* (UIB-A5) is used by `Dialog`, `ConfirmDialog`, `RowMenu` and
 `ActMenu`: focus moves in, is trapped, returns to the opener; Escape and a click outside close; the layer
@@ -137,13 +143,14 @@ as both hosts' design rules ask.
 switch the flow and the outline) is registered through the key port; the host's registry decides about conflicts
 and shows the shortcut in its own help. Without a host registry the port binds the key to the control's root.
 * *Never colour alone:* a state has a glyph or a word beside its colour (`StatusLabel`, the error of a field).
-* *The gates* (UIB-A2) run in the base's own build, twice: once per host token set (section 6).
+* *The gates* (UIB-A2) run in the base's own build, twice: once per host token set (<<technology,Technology and the catalogue>>).
 
-== 6. Technology and the catalogue
+[[technology]]
+== Technology and the catalogue
 
 * *Runes only* (UIB-X1). The 11 controls that are legacy syntax in pm are rewritten on the way in. That is an
 improvement pm needs anyway, done once instead of in two places, and it is the moment a control's interface is
-decided with both hosts' needs on the table (section 7).
+decided with both hosts' needs on the table (<<controls,Where each control comes from>>).
 * *Snippets, not slots.* A control that takes content takes a snippet (`children`, `icon`, `actions`).
 * *A package* `ui-base`, built with the Svelte packaging tool, with `svelte` as its only peer (UIB-X2). Subpath
 exports per control, so a host loads what it uses.
@@ -153,7 +160,8 @@ against it. It is also where a control's interface is reviewed before a host ado
 * *The two token sets are test data.* The base keeps a copy of each host's token file with its source and commit
 (UIB-D3). They are not exported.
 
-== 7. Where each control comes from
+[[controls]]
+== Where each control comes from
 
 The rule: *the interface is decided once, runes only, taking from both hosts* (UIB-D2). The code is taken from the
 host that is nearer to it.
@@ -180,7 +188,7 @@ host that is nearer to it.
 |`Dialog`
 |A
 |runes already
-|pm's overlay rules are the same; merged into the mechanism of section 5
+|pm's overlay rules are the same; merged into the mechanism of <<accessibility,Accessibility and interaction>>
 
 |`TextField`, `TextArea`, `Field`, `FieldError`, `SelectField`, `RadioGroup`
 |pm
@@ -194,13 +202,14 @@ host that is nearer to it.
 
 |===
 
-* *This table is a proposal per control*, checked only as far as xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3 goes: the interfaces of `Button` were read,
+* *This table is a proposal per control*, checked only as far as xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] goes: the interfaces of `Button` were read,
 the others were compared by RESULT-INV-01 and not read again here.
 * *A host is not forced to adopt* (UIB-D1), *and pm has a reason to.* A control that pm still has in legacy
-syntax is replaced by the base's when the base's is ready: pm then has no second rewrite to do (xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 3). Audit
+syntax is replaced by the base's when the base's is ready: pm then has no second rewrite to do (xref:../../../doc/development/rollout-ui.adoc#web-apps[Rollout of the User Interface Modules: What changes in each web app]). Audit
 Notary, whose controls are runes already, adopts one where the shared interface serves it.
 
-== 8. Moving out later
+[[moving-out]]
+== Moving out later
 
 The base is built to leave the repository without a change to its code (UIB-X3):
 

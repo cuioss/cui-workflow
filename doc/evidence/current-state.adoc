@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Evidence
@@ -22,7 +23,8 @@ Status marks:
 * *STAGED*: scoped by a staged plan of the library, not built.
 * *OPEN*: an open question.
 
-== 1. At a glance
+[[glance]]
+== At a glance
 
 ....
  git-document-repository        Audit Notary server         web-mock                   web-app
@@ -46,7 +48,8 @@ login. It has no document service, no MCP package, no configuration area and no 
 The count of 14 texts leaves out three scenario variants of `test-note`, which repeat its file (one with another
 text): with them the mock holds 17 texts in 11 files.
 
-== 2. The one lifecycle in use
+[[lifecycle]]
+== The one lifecycle in use
 
 The lifecycle below is Audit Notary's. The library's built-in default workflow is another one: the states `draft`,
 `review`, `approved`, `superseded` with the transitions `edit`, `submit`, `approve`, `rework`, `revise`, `supersede`
@@ -111,7 +114,8 @@ release page.
 
 |===
 
-== 3. Every workflow found
+[[workflows]]
+== Every workflow found
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -120,7 +124,7 @@ release page.
 |W1
 |Document lifecycle
 |MOCK
-|section 2
+|<<lifecycle,The one lifecycle in use>>
 
 |W2
 |Released once, then frozen
@@ -212,7 +216,8 @@ release page.
 *Task-shaped and not modelled as tasks:* W5 (a request to a person), W10 (a Due item for the holders of
 `administer-categories`), W12 (a periodic task to oneself), W13 (a hand-over).
 
-== 4. What the five names are today
+[[names]]
+== What the five names are today
 
 [cols="1,1",options="header"]
 |===
@@ -235,7 +240,8 @@ release page.
 
 |===
 
-== 5. Defects found on the way
+[[defects]]
+== Defects found on the way
 
 [cols="1,1",options="header"]
 |===
@@ -258,7 +264,8 @@ release page.
 
 |===
 
-== 6. The two engines that exist
+[[engines]]
+== The two engines that exist
 
 [cols="1,1,1",options="header"]
 |===
@@ -266,7 +273,7 @@ release page.
 
 |Size
 |`Workflow` 698 lines, `DocumentTransitions` 871, `Stages` + `StageChecks` 609, `Deadlines` 540; the transition machinery behind them (`TransitionStep` 795, `TransitionRunner`, `TransitionContext`, `TransitionSave`, `TransitionOutcomes`, `DraftStaging`, `UnchangedSave`, `StateMerge`, `CloneReader`) ≈ 3,700 lines
-|99,388 lines in 29 packages; `ast`, `dsl`, `verify`, `engine`, `diagram` = 29,305, of which a large part is plan-specific (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9)
+|99,388 lines in 29 packages; `ast`, `dsl`, `verify`, `engine`, `diagram` = 29,305, of which a large part is plan-specific (xref:../../workflow-core/doc/design.adoc#donor[Design of `workflow-core`: The donor])
 
 |Format
 |YAML, keys checked

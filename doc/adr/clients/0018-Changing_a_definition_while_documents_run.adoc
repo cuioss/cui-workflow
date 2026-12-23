@@ -22,7 +22,7 @@ Accepted
 
 The definition of a document's workflow changes while the document is in review: a person edits a document category's
 unit, a release of the library brings a new `document.review`, a release of Audit Notary a new builder. Every
-product read for xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3, pins a running
+product read for xref:../../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run], pins a running
 instance to the version it started on by default.
 
 The core applies a unit's migrations when an instance is read (ADR-0007), and a state without a target is the
@@ -72,8 +72,8 @@ login (`rest-api.adoc:32`).
 
 == References
 
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 9
-* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
-* xref:../../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3
-* xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* xref:../../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]
+* xref:../../clients/rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]
+* xref:../../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]
+* xref:../../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
 * ADR-0007, ADR-0013, ADR-0014

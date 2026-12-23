@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -9,7 +10,8 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 How the requirements of xref:pm-requirements.adoc[Requirements of pm-workflow] are met. *Goal:* pm-workflow keeps its behaviour and the content of its units, and
 runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WFC-B3).
 
-== 1. What changes
+[[changes]]
+== What changes
 
 ....
  before                                  after
@@ -23,16 +25,16 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
 |Area |Change
 
 |`ast`, `dsl`
-|the graph model, the lexer, the parser and the printer come from the core. pm keeps, as the *plan dialect*, its words and its clauses (both listed in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4), and with them `UnitFrontmatterReader`'s key checks, `InstanceHeaderReader` and `UnitLimits`
+|the graph model, the lexer, the parser and the printer come from the core. pm keeps, as the *plan dialect*, its words and its clauses (both listed in xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]), and with them `UnitFrontmatterReader`'s key checks, `InstanceHeaderReader` and `UnitLimits`
 
 |state kinds
-|the three plan state bodies (`JobStep`, `ModelJob`, `QuestionWait`) become step kinds under their four keywords `job`, `job llm` (with `consult` as its clause), `+composite_job+` and `question`; their events are in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4
+|the three plan state bodies (`JobStep`, `ModelJob`, `QuestionWait`) become step kinds under their four keywords `job`, `job llm` (with `consult` as its clause), `+composite_job+` and `question`; their events are in xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]
 
 |guards
 |`+in_worktree+`, `+has_open_findings+` and `+all_tasks_completed+` are grammar keywords today (`01-grammar.adoc:213-216`). They become pm's guard atoms with a keyword alias, so no unit changes; `predicate:` stays the core's
 
 |`verify`
-|the generic checks come from the core (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.4). pm keeps, as its rule set: Rules 4, 8, 10, 13 and 14, the step-completion part of Rule 9, the plan checks inside Rules 1, 2, 3, 6, 11 and 12, and the compiled invariants (`InvariantId`: INV-GEN, -INIT, -REFINE, -OUTLINE, -PLAN, -EXEC, -FIN, -ADJ, -REPLAN, -AXIS, -GIT, -REM)
+|the generic checks come from the core (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm keeps, as its rule set: Rules 4, 8, 10, 13 and 14, the step-completion part of Rule 9, the plan checks inside Rules 1, 2, 3, 6, 11 and 12, and the compiled invariants (`InvariantId`: INV-GEN, -INIT, -REFINE, -OUTLINE, -PLAN, -EXEC, -FIN, -ADJ, -REPLAN, -AXIS, -GIT, -REM)
 
 |`engine`
 |the interpreter, the call stack and the guard evaluation come from the core. pm keeps: `LoopBackBudget`, `+Remediation*+`, `ModelWait`, `WaitSelection`, `WaitSlices`, the re-planning classes (`+Replan*+`, `RevisionGuards`, `PrerequisiteCycle` and their ports), the merge section, pause and phase derivation, the plan composition, the entity addressing, the pending condition, its ids and its clock
@@ -63,9 +65,10 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
 
 |===
 
-== 2. What must not change
+[[unchanged]]
+== What must not change
 
-The requirements are xref:pm-requirements.adoc[Requirements of pm-workflow], sections 1, 2. This section gives their measure.
+The requirements are xref:pm-requirements.adoc#behaviour[Requirements of pm-workflow: Behaviour that stays], xref:pm-requirements.adoc#modules[Modules and dependencies]. This section gives their measure.
 
 * *Every unit parses, verifies, prints and runs the same (WFP-1).* The file names change to `.cwf` and the content
 does not (WFP-2). The measure is what exists at HEAD: the 18 plan units
@@ -78,10 +81,11 @@ join the measure.
 root POM and the documentation only.
 * *The banned dependencies* of pm-workflow stay banned by the enforcer rules of the root POM (WFP-7).
 
-== 3. Steps
+[[steps]]
+== Steps
 
 ....
- 1 workflow-core in its own repository (rollout §2): the generic half of pm-workflow moves there along the seams of the core design
+ 1 workflow-core in its own repository (rollout, Home): the generic half of pm-workflow moves there along the seams of the core design
    (dialect, step kinds, clauses, checks, the interpreter), under the Apache-2.0 header, with a neutral test
    dialect and the conformance kit. Before it: pm's Artifact Flow specification is rewritten (ADR-0003)
  2 pm-workflow depends on the core through its adapter; every test green; only then is the moved code deleted
@@ -124,14 +128,15 @@ and the decision "one core" then returns to the owner.
 
 |===
 
-== 4. Risks
+[[risks]]
+== Risks
 
 [cols="1,1",options="header"]
 |===
 |Risk |Handling
 
 |a step kind cannot carry pm's states without the core learning what a job is
-|P1 (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (ADR-0001)
+|P1 (xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (ADR-0001)
 
 |the split of the validator changes a verdict
 |P2: the fixtures are the measure
@@ -149,6 +154,6 @@ and the decision "one core" then returns to the owner.
 |the core has no reflection, so it adds nothing to register; what pm's own records need stays pm's
 
 |publishing the engine as open source reverses pm's artifact flow
-|decided (ADR-0003); the Artifact Flow specification is rewritten before step 1 (section 3)
+|decided (ADR-0003); the Artifact Flow specification is rewritten before step 1 (<<steps,Steps>>)
 
 |===

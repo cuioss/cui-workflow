@@ -39,7 +39,7 @@ installs exactly the lock file and runs the scripts `build`, `test:ci`, `lint` a
 taken. Three differences follow from building libraries and not an app: no SvelteKit, the Svelte packaging tool
 `@sveltejs/package`, and `eslint-plugin-svelte`, with which the two import rules are ESLint rules.
 * *The list is the approved set.* It is in
-xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1. A tool beyond it needs a new
+xref:../development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. A tool beyond it needs a new
 approval.
 
 == Consequences
@@ -69,6 +69,6 @@ everything, as in both web apps.
 
 == References
 
-* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1
+* xref:../development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]
 * `ui/pom.xml`, `ui/package.json`
 * ADR-0008, ADR-0010, ADR-0012

@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
@@ -9,7 +10,8 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 How the requirements of xref:requirements.adoc[Requirements of `workflow-ui`] are met: what the viewer and the editor show, what they take from the core, and where
 the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the controls underneath are xref:../../base/doc/design.adoc[Design of `ui-base`].
 
-== 1. The picture
+[[picture]]
+== The picture
 
 ....
  server (each client's)                              browser
@@ -34,11 +36,12 @@ the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the cont
 the viewer never imports the editor, and a lint rule keeps it so (WFU-C7).
 * *The wire is one typed interface* (ADR-0011): the repository's module `workflow-api` holds a Jakarta
 REST interface and the records it sends and takes (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]). A client's server implements the interface under its
-own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc[Types of `workflow-ui`], section 2).
+own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc#contract[Types of `workflow-ui`: The contract types]).
 * *Only what the shared UI itself calls is in the interface:* the units, a unit's text and structure, the
 catalogue, validation. Offered acts, tasks, reviews, placing and activating stay each application's own API.
 
-== 2. The contract, as the UI reads it
+[[contract]]
+== The contract, as the UI reads it
 
 [cols="1,1,1",options="header"]
 |===
@@ -57,7 +60,7 @@ catalogue, validation. Offered acts, tasks, reviews, placing and activating stay
 |the gutter, the findings list, the marks on states
 
 |*Instance* (optional)
-|unit, state, frames (the core's instance, xref:../../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.2)
+|unit, state, frames (the core's instance, xref:../../../workflow-core/doc/design.adoc#instance[Design of `workflow-core`: The instance])
 |the active state and the path
 
 |===
@@ -70,7 +73,8 @@ invariants and the composition) and names them through the message port. pm's st
 * *The catalogue's summaries are texts.* The core derives ids, parameters, outcomes and templates from the dialect;
 the words come from the host's catalogue by key (`+workflow.block.<kind>.<id>+`), with the id as the fallback.
 
-== 3. The viewer
+[[viewer]]
+== The viewer
 
 Four components, and `UnitView`, which pairs the first two with the switch between them. Each takes data and
 callbacks and holds only its own view state (what is expanded, what has focus).
@@ -132,7 +136,8 @@ renders its own control next to the viewer.
 * *Mermaid stays the core's* (WFC-L1) for documentation and the terminal. The web drawing and the Mermaid text
 come from the same structure and need not look alike.
 
-== 4. The editor
+[[editor]]
+== The editor
 
 `UnitEditor` is the workspace: a left panel with three tabs, the text, and the viewer, over a band of findings.
 
@@ -202,9 +207,10 @@ come from the same structure and need not look alike.
 * It does not know levels, projects, an author or a signature. pm keeps them in its head snippet, its rows' acts
 and its placing dialog, and sets "modified" and "release" through a hook the editor calls on the first change.
 * It does not decide what may be edited. In Audit Notary a document type's unit is held to the document profile
-(xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3): the host opens the editor `readonly`, or with the profile's parts `fixed`, for as long as ADR-0013 holds.
+(xref:../../../doc/clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]): the host opens the editor `readonly`, or with the profile's parts `fixed`, for as long as ADR-0013 holds.
 
-== 5. The two hosts
+[[hosts]]
+== The two hosts
 
 [cols="1,1,1",options="header"]
 |===
@@ -220,7 +226,7 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |`validate`
 |`POST /api/v1/workflows/validate` (exists; served by pm's mock only)
-|a new request of the category editor (xref:../../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3), on git-forms and the core
+|a new request of the category editor (xref:../../../doc/clients/rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]), on git-forms and the core
 
 |`catalogue`
 |`GET …/workflows/catalogue` (exists; served by pm's mock only)
@@ -228,7 +234,7 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |the host's act
 |_Place…_ with comparing and conflicts
-|none in the editor. A definition changes through the form and is activated there, with step-up and the migration report (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 9)
+|none in the editor. A definition changes through the form and is activated there, with step-up and the migration report (xref:../../../doc/clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition])
 
 |drafts
 |the browser's storage, as today
@@ -240,7 +246,8 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |===
 
-== 6. How it is checked
+[[checked]]
+== How it is checked
 
 * *The neutral example* (WFU-Q2): a small dialect and three units that are neither plans nor documents, with a
 structure, a catalogue and validations recorded as JSON. Every test of the package runs on them.

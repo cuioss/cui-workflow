@@ -2,19 +2,21 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 
 How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Svelte package: the contract types, the viewer's components, the editor and
-the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7 is the Java
+the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`] is the Java
 side of the contract.
 
 *Status: a proposal.* Nothing here is built. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
 and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 
-== 1. The package
+[[package]]
+== The package
 
 ....
  ui/workflow/                       the package @cuioss/workflow-ui, in the workspace and Maven module ui/
@@ -42,7 +44,8 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 A lint rule keeps the viewer free of the editor (WFU-C7): `+viewer/**+` may import `contract/` and `ui-base` only.
 The client for the REST interface is in `contract/` for the same reason: both parts use it (ADR-0011).
 
-== 2. The contract types
+[[contract]]
+== The contract types
 
 [source,ts]
 ----
@@ -98,14 +101,15 @@ export interface Instance { unit: UnitRef; state: string;
                             frames: { unit: UnitRef; entry: string; callerState: string }[]; }
 ----
 
-* *These mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 2) name by name, in camelCase (ADR-0011). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
-display strings) is served by its mock only (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
+* *These mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc#interface[Design of `workflow-api`: The interface and its records]) name by name, in camelCase (ADR-0011). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package ships a client for the interface (`createClient`, <<client,The client of the REST API>>), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+display strings) is served by its mock only (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
 (`+outcomes: string[]+`). Routes as data are what makes a target a link (WFU-V3).
 * *`lastLine`* lets the text pane show a state's lines and the cursor find its state without a parse (WFU-V8).
 
-== 3. The viewer
+[[viewer]]
+== The viewer
 
 [source,ts]
 ----
@@ -164,7 +168,8 @@ icons are plan words.
 * *`Findings` is pm's `WorkflowValidationResults`* without "the composed process": that button becomes the snippet
 `extra`.
 
-== 4. The editor
+[[editor]]
+== The editor
 
 [source,ts]
 ----
@@ -220,7 +225,7 @@ code.
 with their descriptions; `icon` shows the resolved icon beside the id.
 * *`TextDiff`* is the diff table of pm's placing dialog as a component: `before`, `after`, the two labels.
 
-*What pm's view keeps* (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2), now around `UnitEditor`:
+*What pm's view keeps* (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]), now around `UnitEditor`:
 
 [source,svelte]
 ----
@@ -234,7 +239,8 @@ with their descriptions; `icon` shows the resolved icon beside the id.
 <!-- pm's own: the placing dialog with TextDiff, the conflict view, the removal dialog -->
 ----
 
-== 5. Where the donor's code goes
+[[donor]]
+== Where the donor's code goes
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -275,21 +281,22 @@ with their descriptions; `icon` shows the resolved icon beside the id.
 |`editor/`
 |fields from the catalogue; `touchFrontmatter` stays in pm
 
-|the rest of the editing in `ProcessDesigner.svelte` (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, rows 1 to 7)
+|the rest of the editing in `ProcessDesigner.svelte` (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on], rows 1 to 7)
 |about 1,900
 |`editor/UnitEditor` and its parts
 |cut along the host port
 
-|projects, levels, placing, removing, author (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, rows 8 to 10)
+|projects, levels, placing, removing, author (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on], rows 8 to 10)
 |about 1,700
 |stays in pm's view
 |—
 
 |===
 
-The split of the 4,017 lines is an estimate from the function ranges of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, not a measurement.
+The split of the 4,017 lines is an estimate from the function ranges of xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on], not a measurement.
 
-== 6. The client of the REST API
+[[client]]
+== The client of the REST API
 
 The REST API is the module `workflow-api`: one Jakarta REST interface and its records
 (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]).
@@ -316,6 +323,6 @@ export function createHost(options: { base: string; scope?: string; fetch?: type
 
 A host passes its prefix and its own `fetch` (which carries its session and CSRF handling). `createHost` hands the
 signal of `EditorHost.validate` to the client, and the client to `fetch`, so an older validation request is aborted
-and not only ignored. The types of section 2 are
+and not only ignored. The types of <<contract,The contract types>> are
 written by hand beside the records; the recorded JSON of the neutral example is produced by a Java test of
 `workflow-api` and read by a test of the package, so the two cannot drift unnoticed.

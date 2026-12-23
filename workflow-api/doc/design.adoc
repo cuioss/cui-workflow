@@ -2,24 +2,27 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-api`
 
 The REST API between the shared workflow user interface and a server: one Jakarta REST interface and the records it
 sends and takes. What it must do is xref:requirements.adoc[Requirements of `workflow-api`]. The browser side, the types and the client of
-the package `@cuioss/workflow-ui`, is xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], sections 2 and 6.
+the package `@cuioss/workflow-ui`, is xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] and xref:../../ui/workflow/doc/types.adoc#client[The client of the REST API].
 
 *Status: a proposal.* Nothing here is built.
 
-== 1. The module
+[[module]]
+== The module
 
 The wire is defined once, as Java types (ADR-0011: a Jakarta REST API, not an OpenAPI document). The module
 depends on `workflow-core`, on the Jakarta REST API (`jakarta.ws.rs:jakarta.ws.rs-api`, the annotations only) and on
 JSpecify (`org.jspecify:jspecify`, the annotations of null safety). It holds the interface, the records it sends and
 takes, and nothing that runs.
 
-== 2. The interface and its records
+[[interface]]
+== The interface and its records
 
 [source,java]
 ----
@@ -44,28 +47,30 @@ record UnitEntry(String id, String label, @Nullable String secondary, @Nullable 
 ----
 
 * *`Structure`, `Catalogue`, `Validation`* and their parts are the records of the core's package `describe`
-(xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
+(xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
 record carries an annotation of a JSON library.
 * *`scope`* is the host's word for where a unit lives and what it is checked against (pm: a level and a project;
 Audit Notary: a repository and a document category). The interface passes it through and gives it no meaning.
 * *Not in the interface:* an instance (a document's state comes with the document, a plan's with the plan), the
 offered acts, and every write. The host's act of the editor (WFU-E8) calls the host's own API.
 
-== 3. What a host does
+[[host]]
+== What a host does
 
 * *The prefix is the host's.* Audit Notary serves the interface under `/api/v1`, and each operation is a row of
 its `rest-api.adoc` as its rule asks. A refusal is the host's usual error answer; a text that does not validate
 is a `200` with `valid: false`.
 * *Audit Notary implements the interface directly:* its server is Quarkus REST with Jackson, which writes records
 by their component names.
-* *pm has no Jakarta REST server today* (xref:../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): only its mock serves the designer, and `pm-api` is held to
+* *pm has no Jakarta REST server today* (xref:../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]): only its mock serves the designer, and `pm-api` is held to
 `jackson-core`. pm either implements the interface in the server it still has to build, or serves the same paths
-and shapes by its own means; either way the recorded example (section 4) is what it compares its answers with. Which one is pm's
+and shapes by its own means; either way the recorded example (<<equal,How the two sides are kept equal>>) is what it compares its answers with. Which one is pm's
 decision (ADR-0011).
 
-== 4. How the two sides are kept equal
+[[equal]]
+== How the two sides are kept equal
 
 The JSON of the records is the contract, and the browser types follow it (ADR-0011). The browser types are written by hand
 beside the records. A Java test of this module writes the recorded JSON of the neutral example, and a test of the
 package reads it, so the two cannot drift unnoticed
-(xref:../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1).
+(xref:../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]).

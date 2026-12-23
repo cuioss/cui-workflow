@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
@@ -15,7 +16,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 *Sources:*
 
 * *owner*: a decision of the owner; where a decision record holds it, the record is named.
-* *pm*: pm-workflow as built, the donor of the code (xref:design.adoc[Design of `workflow-core`], section 9).
+* *pm*: pm-workflow as built, the donor of the code (xref:design.adoc#donor[Design of `workflow-core`: The donor]).
 * *GDR-…*: a rule of the library that the core has to satisfy to be used by git-forms.
 * *new*: introduced here.
 
@@ -31,7 +32,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
      review, tasks, the instance in Git         every unit and status.json unchanged
 ....
 
-== 1. Definition
+[[definition]]
+== Definition
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -74,7 +76,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |===
 
-== 2. Instance
+[[instance]]
+== Instance
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -92,7 +95,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |===
 
-== 3. Runtime
+[[runtime]]
+== Runtime
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -135,7 +139,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |===
 
-== 4. Verification
+[[verification]]
+== Verification
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -153,7 +158,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |===
 
-== 5. Extension
+[[extension]]
+== Extension
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -161,7 +167,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-E1
 |There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
-|one surface: ADR-0005; explicit and without global state: WFC-B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
+|one surface: ADR-0005; explicit and without global state: WFC-B4, and the dialects of xref:design.adoc#dialect[Design of `workflow-core`: The dialect] that coexist
 |D, P
 
 |WFC-E2
@@ -181,7 +187,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |===
 
-== 6. Diagram and description
+[[diagram]]
+== Diagram and description
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -204,15 +211,16 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-L4
 |The core validates a text in one call and reports the stages, the findings and, where the text parses, the description of WFC-L2. It writes no JSON: the three descriptions are records.
-|pm (the validate request); xref:../../doc/development/rollout.adoc[Rollout], section 1 (the core has no Jackson)
+|pm (the validate request); xref:../../doc/development/rollout.adoc#dependencies[Rollout: Dependencies] (the core has no Jackson)
 |D, P
 
 |===
 
-== 7. Boundary
+[[boundary]]
+== Boundary
 
 These are requirements, and each is to be checked by a build rule or a test. None of these checks exists yet: the
-module has no code, and each check is built with the first code it guards (xref:design.adoc[Design of `workflow-core`], section 10). The other pages cite them by number.
+module has no code, and each check is built with the first code it guards (xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The other pages cite them by number.
 
 [cols="1,1,1",options="header"]
 |===
@@ -248,11 +256,12 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |WFC-B8
 |No client noun occurs in the core's code or in its public names
-|the library's `DomainTermAbsenceTest` pattern, extended (xref:design.adoc[Design of `workflow-core`], section 10)
+|the library's `DomainTermAbsenceTest` pattern, extended (xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept])
 
 |===
 
-== 8. Build, quality and release
+[[build]]
+== Build, quality and release
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -290,66 +299,68 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |===
 
-== 9. Out of scope
+[[out-of-scope]]
+== Out of scope
 
-What the core deliberately does not model, whose it is and what would change that, is xref:design.adoc[Design of `workflow-core`], section 6. In short: persistence,
+What the core deliberately does not model, whose it is and what would change that, is xref:design.adoc#not-in-core[Design of `workflow-core`: What is deliberately not in the core]. In short: persistence,
 timers, actors and rights, reviews and tasks, jobs and models, the wire.
 
-== 10. Where each requirement is met
+[[met]]
+== Where each requirement is met
 
 [cols="1,1",options="header"]
 |===
 |Requirements |Met in
 
 |WFC-D1, -D4, -D6
-|xref:design.adoc[Design of `workflow-core`], section 3.5
+|xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]
 
 |WFC-D2, -D3
-|xref:design.adoc[Design of `workflow-core`], sections 3.1, 3.4
+|xref:design.adoc#definition[Design of `workflow-core`: The definition], xref:design.adoc#verification[Verification]
 
 |WFC-D5
-|xref:design.adoc[Design of `workflow-core`], section 3.1 (Migration), section 3.3 (`normalise`)
+|xref:design.adoc#definition[Design of `workflow-core`: The definition] (Migration), xref:design.adoc#runtime[The runtime] (`normalise`)
 
 |WFC-D7
-|xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 1 (pm renames its unit files); xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3 (the unit of a document category)
+|xref:../../doc/clients/pm-design.adoc#changes[Design of the Move of pm-workflow: What changes] (pm renames its unit files); xref:../../doc/clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile] (the unit of a document category)
 
 |WFC-I1, -I2
-|xref:design.adoc[Design of `workflow-core`], section 3.2
+|xref:design.adoc#instance[Design of `workflow-core`: The instance]
 
 |WFC-X1 to -X7
-|xref:design.adoc[Design of `workflow-core`], section 3.3
+|xref:design.adoc#runtime[Design of `workflow-core`: The runtime]
 
 |WFC-V1, -V2
-|xref:design.adoc[Design of `workflow-core`], section 3.4
+|xref:design.adoc#verification[Design of `workflow-core`: Verification]
 
 |WFC-E1 to -E3
-|xref:design.adoc[Design of `workflow-core`], section 4; xref:types.adoc[Types of `workflow-core`], sections 4, 5
+|xref:design.adoc#dialect[Design of `workflow-core`: The dialect]; xref:types.adoc#spi[Types of `workflow-core`: `spi`], xref:types.adoc#binding[Binding]
 
 |WFC-E4
-|xref:design.adoc[Design of `workflow-core`], section 2 (what stays in pm-core); ADR-0006
+|xref:design.adoc#context[Design of `workflow-core`: Context] (what stays in pm-core); ADR-0006
 
 |WFC-L1
-|xref:design.adoc[Design of `workflow-core`], section 3.5
+|xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]
 
 |WFC-L2 to -L4
-|xref:design.adoc[Design of `workflow-core`], section 7 (the package `describe`); xref:types.adoc[Types of `workflow-core`], section 7; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2 (the same as TypeScript types)
+|xref:design.adoc#packages[Design of `workflow-core`: Packages] (the package `describe`); xref:types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]; xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] (the same as TypeScript types)
 
 |WFC-B1 to WFC-B8
-|xref:design.adoc[Design of `workflow-core`], section 10 (the checks), section 8 (the fit per client)
+|xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept] (the checks), xref:design.adoc#fit[Fit, client by client] (the fit per client)
 
 |WFC-Q1, -Q2
-|xref:../../doc/development/rollout.adoc[Rollout], sections 2, 3, 4
+|xref:../../doc/development/rollout.adoc#home[Rollout: Home], xref:../../doc/development/rollout.adoc#licence[Licence and artifact flow], xref:../../doc/development/rollout.adoc#order[Order]
 
 |WFC-Q3
-|xref:../../doc/development/rollout.adoc[Rollout], section 1
+|xref:../../doc/development/rollout.adoc#dependencies[Rollout: Dependencies]
 
 |WFC-Q4
-|xref:../../doc/development/rollout.adoc[Rollout], section 2 (the module); xref:design.adoc[Design of `workflow-core`], section 8
+|xref:../../doc/development/rollout.adoc#home[Rollout: Home] (the module); xref:design.adoc#fit[Design of `workflow-core`: Fit, client by client]
 
 |WFC-Q5
-|xref:design.adoc[Design of `workflow-core`], section 10
+|xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]
 
 |WFC-Q6
-|xref:../../doc/development/rollout.adoc[Rollout], section 4
+|xref:../../doc/development/rollout.adoc#order[Rollout: Order]
 
 |===

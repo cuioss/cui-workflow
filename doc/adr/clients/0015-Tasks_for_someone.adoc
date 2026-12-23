@@ -24,7 +24,7 @@ A review that is asked for, a verification of a stage, an action that follows an
 release all need the same thing: a record of who must do what about which document, by when, and what came of it.
 The library computes tasks today and stores none: its ADR-0014 rejects stored tasks because "a stored task can
 disagree with the workflow". Audit Notary has no task either; the nearest are rows with an issue id in two incident
-stages (xref:../../evidence/current-state.adoc[Current State of the Engine], section 4).
+stages (xref:../../evidence/current-state.adoc#names[Current State of the Engine: What the five names are today]).
 
 Two repositories could own the record, and a ticket system exists beside both.
 
@@ -81,7 +81,7 @@ has one version, and a task write changes no content.
 
 == References
 
-* xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 6
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], sections 6 and 7
-* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], sections 3 and 5
+* xref:../../clients/documents-requirements.adoc#tasks[Requirements of the Document Clients: Tasks]
+* xref:../../clients/documents-design.adoc#tasks[Design of the Document Clients: Tasks] and xref:../../clients/documents-design.adoc#instance[The instance in Git]
+* xref:../../clients/rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP] and xref:../../clients/rollout-audit-notary.adoc#documentation[Documentation]
 * ADR-0014, ADR-0016, ADR-0017, ADR-0019

@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -16,7 +17,8 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 * *pm*: pm-mcp-core as built, and its specification in `plan-marshall-documentation`.
 * *new*: introduced here.
 
-== 1. Behaviour that stays
+[[behaviour]]
+== Behaviour that stays
 
 [cols="1,1,1",options="header"]
 |===
@@ -40,7 +42,8 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 
 |===
 
-== 2. Modules and dependencies
+[[modules]]
+== Modules and dependencies
 
 [cols="1,1,1",options="header"]
 |===
@@ -51,7 +54,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |ADR-0006
 
 |WFP-6
-|pm-core keeps its SPI (`Primitive`, `PrimitiveRegistry` and the other types named in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 2) and `WorkflowStatus`. pm-workflow adapts them to the core's contracts (WFC-E4).
+|pm-core keeps its SPI (`Primitive`, `PrimitiveRegistry` and the other types named in xref:../../workflow-core/doc/design.adoc#context[Design of `workflow-core`: Context]) and `WorkflowStatus`. pm-workflow adapts them to the core's contracts (WFC-E4).
 |ADR-0006
 
 |WFP-7
@@ -64,7 +67,8 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 
 |===
 
-== 3. The dialect
+[[dialect]]
+== The dialect
 
 [cols="1,1,1",options="header"]
 |===
@@ -84,7 +88,8 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 
 |===
 
-== 4. Conditions of the move
+[[conditions]]
+== Conditions of the move
 
 [cols="1,1,1",options="header"]
 |===
@@ -104,37 +109,38 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 
 |===
 
-== 5. Where each requirement is met
+[[met]]
+== Where each requirement is met
 
 [cols="1,1",options="header"]
 |===
 |Requirements |Met in
 
 |WFP-1, -3, -4
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 2 (the measure); xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10
+|xref:pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change] (the measure); xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]
 
 |WFP-2
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 1
+|xref:pm-design.adoc#changes[Design of the Move of pm-workflow: What changes]
 
 |WFP-5, -6
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 1; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 2
+|xref:pm-design.adoc#changes[Design of the Move of pm-workflow: What changes]; xref:../../workflow-core/doc/design.adoc#context[Design of `workflow-core`: Context]
 
 |WFP-7, -8
-|xref:pm-design.adoc[Design of the Move of pm-workflow], sections 2, 4; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 8
+|xref:pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change], xref:pm-design.adoc#risks[Risks]; xref:../../workflow-core/doc/design.adoc#fit[Design of `workflow-core`: Fit, client by client]
 
 |WFP-9, -10
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 1; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4
+|xref:pm-design.adoc#changes[Design of the Move of pm-workflow: What changes]; xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]
 
 |WFP-11
 |ADR-0007
 
 |WFP-12
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 3; xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2
+|xref:pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]; xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]
 
 |WFP-13
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 3; xref:../development/rollout.adoc[Rollout], section 3
+|xref:pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]; xref:../development/rollout.adoc#licence[Rollout: Licence and artifact flow]
 
 |WFP-14
-|xref:pm-design.adoc[Design of the Move of pm-workflow], section 4; xref:../development/rollout.adoc[Rollout], section 4
+|xref:pm-design.adoc#risks[Design of the Move of pm-workflow: Risks]; xref:../development/rollout.adoc#order[Rollout: Order]
 
 |===

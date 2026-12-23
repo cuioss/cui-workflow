@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -11,7 +12,8 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 * Every document type that has a workflow runs on git-forms and `document.review`.
 * Review variants, verification and tasks reach the REST API, the MCP server and the web app.
 
-== 1. What changes, by layer
+[[layers]]
+== What changes, by layer
 
 ....
  doc/            a new ADR, a concept, specs, use cases, terms          ◄── first: no code needed
@@ -20,13 +22,14 @@ xref:../README.adoc[cui-workflow documentation] » Clients
  audit-notary/   package service: the unit builder and the document profile (code); offer, acts, tasks;
                  the access-check callback. New dependencies: git-forms, workflow-core (owner approval)
  categories/     the planned resources-only module (AUN-GEN-1): no unit file of a module's type is needed,
-                 because Audit Notary builds those units (documents design §3)
+                 because Audit Notary builds those units (documents design, The units and the document profile)
 ....
 
 The document profile is code, so it cannot live in `categories` ("resources only",
 `architecture-and-modules.adoc:58-62`), and only `service` may depend on a library package (`:221`).
 
-== 2. The document types
+[[types]]
+== The document types
 
 *The review variant of a module's document type is a module setting* (WFD-D6; Audit Notary ADR-0007: no hidden
 default). It is written in full under `settings:`, the only place a module file admits it (the top-level keys are
@@ -85,8 +88,8 @@ code. A document category writes both into its unit through the form.
 changes no behaviour by itself. An installation sets `four-eyes` per type in the module setting (ADR-0013). No page
 of Audit Notary asks for a second person on any type, and an installation with one person could not release under
 `four-eyes`
-(xref:documents-design.adoc[Design of the Document Clients], section 3).
-* *Stage verification* is declared per stage with a team and a role (xref:documents-design.adoc[Design of the Document Clients], section 8). Roles are content of the installation:
+(xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]).
+* *Stage verification* is declared per stage with a team and a role (xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines]). Roles are content of the installation:
 the mock's role catalog has no `dpo`, so no role is shipped as a default. Which stage is verified is a module setting
 as well (ADR-0016): a second setting `verify` beside `review`, written in full as Audit Notary's ADR-0007 asks, with one row for each
 stage of the type and `off: true` on a stage that is not verified, which is the default of every stage:
@@ -112,7 +115,8 @@ library PLAN-15 gives a stage operation. The case of the question is a stage wit
 completes it, and it counts once a holder of the role has confirmed. A stage that only one role may complete stays
 possible later through the same key, with no change to the library.
 
-== 3. REST API and MCP
+[[api]]
+== REST API and MCP
 
 Every new request gets its row in `rest-api.adoc`, marked `SPECIFIED` or `PROVISIONAL`, before the mock or a screen
 uses it.
@@ -122,13 +126,13 @@ uses it.
 |Request |Change
 
 |document read, `+transitions[]+`
-|each act gains `granted` (`yes` / `no` / `unknown`) and `reason`; the verdict acts appear as acts (`+<prefix>.approve+`, `+<prefix>.changes+`), and so does `+<prefix>.withdraw+`. The ids keep today's prefixes (xref:documents-design.adoc[Design of the Document Clients], section 4)
+|each act gains `granted` (`yes` / `no` / `unknown`) and `reason`; the verdict acts appear as acts (`+<prefix>.approve+`, `+<prefix>.changes+`), and so does `+<prefix>.withdraw+`. The ids keep today's prefixes (xref:documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |`+POST /api/v1/documents/{repository}/{id}/transitions/{act}+`
-|carries the document state the act was offered in and `params` (the note, and for a verdict the review task it answers); a verdict also carries the revision shown (xref:documents-design.adoc[Design of the Document Clients], section 4). New refusals: `+SAME_PERSON+`, `+REVIEW_MISSING+`, `+CHANGES_REQUESTED+`, `+CHANGED_SINCE_REVIEW+` and `+STALE_STATE+`
+|carries the document state the act was offered in and `params` (the note, and for a verdict the review task it answers); a verdict also carries the revision shown (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]). New refusals: `+SAME_PERSON+`, `+REVIEW_MISSING+`, `+CHANGES_REQUESTED+`, `+CHANGED_SINCE_REVIEW+` and `+STALE_STATE+`
 
 |`+POST /api/v1/releases/{repository}/{id}+`
-|*stays the release request.* It performs the act `finalize` of the review unit and gains `+REVIEW_MISSING+` and `+CHANGES_REQUESTED+`. New: its body carries the revision the releaser saw; the document state it was offered in is always `in-review`. Today it names none and the mock answers `+CHANGED_SINCE_REVIEW+` by its state (`rest-api.adoc:666`, Decided Lifecycle 14); this is the field the change entry `change-reviewed-revision` of the use cases waits for (`use-cases/02-documents.adoc:543`). Repeated after a failed finalize, it resumes it (xref:documents-design.adoc[Design of the Document Clients], section 4)
+|*stays the release request.* It performs the act `finalize` of the review unit and gains `+REVIEW_MISSING+` and `+CHANGES_REQUESTED+`. New: its body carries the revision the releaser saw; the document state it was offered in is always `in-review`. Today it names none and the mock answers `+CHANGED_SINCE_REVIEW+` by its state (`rest-api.adoc:666`, Decided Lifecycle 14); this is the field the change entry `change-reviewed-revision` of the use cases waits for (`use-cases/02-documents.adoc:543`). Repeated after a failed finalize, it resumes it (xref:documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |`+GET …/{document}/reviews+`
 |new: the review records of the current version
@@ -140,7 +144,7 @@ uses it.
 |new; a review task is done through its verdict act, not here
 
 |`+POST …/stages/{stage}/complete+`, `…/reopen`
-|where the stage declares `verify`: complete creates the verification task, reopen cancels the open one (xref:documents-design.adoc[Design of the Document Clients], section 8)
+|where the stage declares `verify`: complete creates the verification task, reopen cancels the open one (xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines])
 
 |`GET /api/v1/due`
 |gains the kind `task`: own tasks and role tasks, overdue first. `DueItem.lens` is a closed set and grows with it. The kind `review` keeps its two meanings today (in review; periodic review due)
@@ -152,10 +156,10 @@ uses it.
 |already returns the definition files; the workflow text becomes the unit text, and the generated diagram joins it
 
 |`+GET /api/v1/admin/categories/{category}/compatibility+`
-|gains the migration report of a draft (xref:documents-design.adoc[Design of the Document Clients], section 9)
+|gains the migration report of a draft (xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition])
 
 |the administration view (a new request under `/api/v1/admin`)
-|the report of the start-up check: the open documents whose state has no target in the unit of the running release (xref:documents-design.adoc[Design of the Document Clients], section 9). The check blocks nothing. `GET /api/v1/status` stays as it is: it needs no login
+|the report of the start-up check: the open documents whose state has no target in the unit of the running release (xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition]). The check blocks nothing. `GET /api/v1/status` stays as it is: it needs no login
 
 |history and events
 |`HistoryLine.kind` is a closed set (`create`, `save`, `submit`, `release`, `complete`, `reopen`) and gains the verdicts, withdraw and task writes; the event `document-transitioned` covers a submit and a release today (`types.ts:470`) and is widened
@@ -172,13 +176,14 @@ uses it.
 Audit Notary ADR-0008, unbuilt; the form `+audit-notary:<element>:<action>+` is RESULT-INV-03's recommendation, with
 its owner decisions open. These pages use the three actions and no more:
 
-* *Acts:* the right of each act is xref:documents-design.adoc[Design of the Document Clients], section 3, and the reasoning xref:documents-design.adoc[Design of the Document Clients], section 5. The verdict's `approve` changes AUN-AUTH-2 and
+* *Acts:* the right of each act is xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile], and the reasoning xref:documents-design.adoc#review[Design of the Document Clients: Review semantics]. The verdict's `approve` changes AUN-AUTH-2 and
 the Javadoc of `config/Action.java`.
-* *Creating a task* needs `edit`; an agent needs its scope and its user's `edit`. Doing one: xref:documents-design.adoc[Design of the Document Clients], section 6.
+* *Creating a task* needs `edit`; an agent needs its scope and its user's `edit`. Doing one: xref:documents-design.adoc#tasks[Design of the Document Clients: Tasks].
 * *Step-up* stays Token Sheriff's (Audit Notary ADR-0004, `AGENTS.md`): the act attribute says _whether_ an act
 needs it; nothing here gives the session store, the login service or the request gate a new capability.
 
-== 4. Web app (through `/audit-notary-design`)
+[[web-app]]
+== Web app (through `/audit-notary-design`)
 
 [cols="1,1",options="header"]
 |===
@@ -216,7 +221,8 @@ needs it; nothing here gives the session store, the login service or the request
 
 |===
 
-== 5. Documentation
+[[documentation]]
+== Documentation
 
 Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every page: no change-history prose.
 
@@ -243,7 +249,7 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
 |the module setting `review`; the contract rows for a document category's workflow files
 
 |`doc/specification/rest-api.adoc`
-|the requests of section 3; Decided Lifecycle 6, 13 and 14
+|the requests of <<api,REST API and MCP>>; Decided Lifecycle 6, 13 and 14
 
 |`doc/specification/authentication.adoc`
 |AUN-AUTH-2 (a verdict needs `approve`); AUN-AUTH-4 (step-up comes from the act attribute)
@@ -261,20 +267,21 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
 |verify a stage or a claim; follow-ups after the release; UC-KND-4 with the migration check
 
 |`doc/specification/data-protection.adoc`, `testing.adoc`, `web-app.adoc`
-|pseudonyms in tasks and review records (AUN-DP-3), with the known limit that a finalized version loses a reviewer's name with the erasure (xref:documents-design.adoc[Design of the Document Clients], section 5); the free-text hint on `title` and `note` (AUN-DP-5); the new tests; the new views
+|pseudonyms in tasks and review records (AUN-DP-3), with the known limit that a finalized version loses a reviewer's name with the erasure (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics]); the free-text hint on `title` and `note` (AUN-DP-5); the new tests; the new views
 
 |`doc/concepts/terms.adoc`, `doc/README.adoc`
 |unit, act, verdict, review record, task, task type; the index
 
 |===
 
-== 6. Plans (Audit Notary side)
+[[plans]]
+== Plans (Audit Notary side)
 
 ....
- AN-WF-1 documentation (§5)             docs only
- AN-WF-2 mock, then web app (§3, §4)    after AN-WF-1; two pull requests
- AN-WF-3 server (§3)                    after the library's steps 1–6 (library rollout §5), on its snapshots;
-                                        Audit Notary's release waits for the library's (rollout §4, REL-1 and LIB-2)
+ AN-WF-1 documentation (Documentation)                    docs only
+ AN-WF-2 mock, then web app (REST API and MCP; Web app)   after AN-WF-1; two pull requests
+ AN-WF-3 server (REST API and MCP)                        after the library's steps 1–6 (library rollout, Steps), on its snapshots;
+                                                          Audit Notary's release waits for the library's (rollout, Order: REL-1 and LIB-2)
 ....
 
 * *AN-WF-1 and AN-WF-2 use no artifact of the core or of the library.* No proof precedes the

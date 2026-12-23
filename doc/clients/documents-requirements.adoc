@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -31,7 +32,8 @@ word _author_ is not used: in the library it is the Git author of any commit, a 
 (WFC-X3), and `yes`, `no` or `unknown` on the wire.
 * A task has a *type*. The word _kind_ stays the library's word for document kinds.
 
-== 1. Definition: the structure
+[[definition]]
+== Definition: the structure
 
 The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
@@ -44,7 +46,7 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |Audit Notary ADR-0007, AUN-CONF-5, owner
 
 |WFD-D7
-|Several document types may share one unit. Audit Notary does not use this: it builds one unit per document type (xref:documents-design.adoc[Design of the Document Clients], section 3). *[forms]*
+|Several document types may share one unit. Audit Notary does not use this: it builds one unit per document type (xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]). *[forms]*
 |library design
 
 |WFD-D8
@@ -57,7 +59,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 2. Instance: the state
+[[instance]]
+== Instance: the state
 
 [cols="1,1,1",options="header"]
 |===
@@ -80,12 +83,13 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |new
 
 |WFD-I5
-|Whatever can be derived is computed, never stored: deadlines, overdue status, Due items, who may act now, the next version number. The one exception is the list of a version's editors, which the status carries and a check compares with the commits (xref:documents-design.adoc[Design of the Document Clients], section 5). *[forms][AN]*
+|Whatever can be derived is computed, never stored: deadlines, overdue status, Due items, who may act now, the next version number. The one exception is the list of a version's editors, which the status carries and a check compares with the commits (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics]). *[forms][AN]*
 |UC-DOC-9, AUN-GEN-3, GDR-FORMS-6
 
 |===
 
-== 3. Runtime and acts
+[[runtime]]
+== Runtime and acts
 
 [cols="1,1,1",options="header"]
 |===
@@ -117,7 +121,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 4. Review
+[[review]]
+== Review
 
 [cols="1,1,1",options="header"]
 |===
@@ -166,7 +171,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 5. Verification (incidents first)
+[[verification]]
+== Verification (incidents first)
 
 [cols="1,1,1",options="header"]
 |===
@@ -186,7 +192,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 6. Tasks
+[[tasks]]
+== Tasks
 
 [cols="1,1,1",options="header"]
 |===
@@ -226,7 +233,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 7. Tooling
+[[tooling]]
+== Tooling
 
 [cols="1,1,1",options="header"]
 |===
@@ -242,7 +250,8 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 8. Out of scope (now)
+[[out-of-scope]]
+== Out of scope (now)
 
 [cols="1,1",options="header"]
 |===
@@ -274,79 +283,80 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 
 |===
 
-== 9. Where each requirement is met
+[[met]]
+== Where each requirement is met
 
 [cols="1,1",options="header"]
 |===
 |Requirements |Met in
 
 |WFD-D6
-|xref:documents-design.adoc[Design of the Document Clients], section 3; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+|xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]; xref:rollout-audit-notary.adoc#types[Rollout in Audit Notary: The document types]
 
 |WFD-D7
-|xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 5 (the unit source)
+|xref:../../workflow-core/doc/design.adoc#clients[Design of `workflow-core`: What each client supplies] (the unit source)
 
 |WFD-D8
-|xref:documents-design.adoc[Design of the Document Clients], section 9; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+|xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition]; xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]
 
 |WFD-D9
-|xref:documents-design.adoc[Design of the Document Clients], section 3
+|xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]
 
 |WFD-I1, -I3
-|xref:documents-design.adoc[Design of the Document Clients], section 7
+|xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]
 
 |WFD-I2
-|xref:documents-design.adoc[Design of the Document Clients], section 4; xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3
+|xref:documents-design.adoc#act[Design of the Document Clients: The runtime]; xref:rollout-git-document-repository.adoc#git-store[Rollout in git-document-repository: What changes in `git-store`]
 
 |WFD-I4
-|xref:documents-design.adoc[Design of the Document Clients], sections 5, 8
+|xref:documents-design.adoc#review[Design of the Document Clients: Review semantics], xref:documents-design.adoc#stages[Stages and deadlines]
 
 |WFD-I5
-|xref:documents-design.adoc[Design of the Document Clients], section 5 (the exception), section 6, section 7, section 8
+|xref:documents-design.adoc#review[Design of the Document Clients: Review semantics] (the exception), xref:documents-design.adoc#tasks[Tasks], xref:documents-design.adoc#instance[The instance in Git], xref:documents-design.adoc#stages[Stages and deadlines]
 
 |WFD-X1
-|xref:documents-design.adoc[Design of the Document Clients], section 4
+|xref:documents-design.adoc#act[Design of the Document Clients: The runtime]
 
 |WFD-X3, -X4, -X6
-|xref:documents-design.adoc[Design of the Document Clients], section 4; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], sections 3, 4
+|xref:documents-design.adoc#act[Design of the Document Clients: The runtime]; xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP], xref:rollout-audit-notary.adoc#web-app[Web app]
 
 |WFD-X5
-|xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+|xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]
 
 |WFD-X7
-|xref:documents-design.adoc[Design of the Document Clients], section 4
+|xref:documents-design.adoc#act[Design of the Document Clients: The runtime]
 
 |WFD-R1
-|xref:documents-design.adoc[Design of the Document Clients], section 3; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+|xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]; xref:rollout-audit-notary.adoc#types[Rollout in Audit Notary: The document types]
 
 |WFD-R2 to -R6
-|xref:documents-design.adoc[Design of the Document Clients], sections 4, 5
+|xref:documents-design.adoc#act[Design of the Document Clients: The runtime], xref:documents-design.adoc#review[Review semantics]
 
 |WFD-V1
-|xref:documents-design.adoc[Design of the Document Clients], section 8
+|xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines]
 
 |WFD-V2
-|xref:documents-design.adoc[Design of the Document Clients], sections 6, 8
+|xref:documents-design.adoc#tasks[Design of the Document Clients: Tasks], xref:documents-design.adoc#stages[Stages and deadlines]
 
 |WFD-V3
-|xref:documents-design.adoc[Design of the Document Clients], section 7
+|xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]
 
 |WFD-T1 to -T4, -T8
-|xref:documents-design.adoc[Design of the Document Clients], section 6
+|xref:documents-design.adoc#tasks[Design of the Document Clients: Tasks]
 
 |WFD-T5
-|xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+|xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]
 
 |WFD-T6
-|xref:documents-design.adoc[Design of the Document Clients], section 6; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+|xref:documents-design.adoc#tasks[Design of the Document Clients: Tasks]; xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP]
 
 |WFD-T7
-|xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 6; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 5
+|xref:rollout-git-document-repository.adoc#risks[Rollout in git-document-repository: Risks]; xref:rollout-audit-notary.adoc#documentation[Rollout in Audit Notary: Documentation]
 
 |WFD-L1
-|xref:rollout-audit-notary.adoc[Rollout in Audit Notary], sections 3, 4
+|xref:rollout-audit-notary.adoc#api[Rollout in Audit Notary: REST API and MCP], xref:rollout-audit-notary.adoc#web-app[Web app]
 
 |WFD-L2
-|xref:documents-design.adoc[Design of the Document Clients], section 3; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 4
+|xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]; xref:rollout-audit-notary.adoc#web-app[Rollout in Audit Notary: Web app]
 
 |===

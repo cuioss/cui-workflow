@@ -76,14 +76,14 @@ documents are in review (ADR-0018).
 
 * *A free unit per document category,* written as text in the category editor. Rejected: out of scope until a
 document category needs another graph
-(xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 8).
+(xref:../../clients/documents-requirements.adoc#out-of-scope[Requirements of the Document Clients: Out of scope]).
 * *Audit Notary ships the review unit and its atoms.* Rejected: independence and the count would then hold for one
 writer only, and could not be verified from the repository by the library.
 * *The variant in code.* Rejected: an installation sets it per type.
 
 == References
 
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 3
+* xref:../../clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile]
 * xref:../../clients/documents-types.adoc[Types of the Document Clients]
-* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+* xref:../../clients/rollout-audit-notary.adoc#types[Rollout in Audit Notary: The document types]
 * ADR-0001, ADR-0005, ADR-0014, ADR-0018

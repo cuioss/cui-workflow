@@ -34,7 +34,7 @@ descriptions. The module descriptor exports nothing yet: a package is exported w
 |A Maven module that holds one Node project: the npm workspace `ui/` with a `package.json` for each package. The
 full build installs Node and runs the scripts of both packages; a developer works inside `ui/` with npm. No source,
 no script and no development dependency yet
-(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1)
+(xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules])
 |===
 
 == Not Done Yet
@@ -42,8 +42,8 @@ no script and no development dependency yet
 * *The tasks to implement*, their order and what each one waits for are in
   xref:plan.adoc[Implementation Plan].
 * *Everything that is open* is in xref:open-points.adoc[Open Points and Where to Continue].
-* *Why the work has this order* is in xref:rollout.adoc[Rollout], section 4, and
-  xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.
+* *Why the work has this order* is in xref:rollout.adoc#order[Rollout: Order], and
+  xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order].
 
 == Releasing
 

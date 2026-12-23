@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -11,13 +12,14 @@ How the requirements of xref:documents-requirements.adoc[Requirements of the Doc
 The sketches follow pm's grammar (`pm-mcp-core/doc/specification/workflow-dsl/01-grammar.adoc`) and are abridged:
 
 * the mandatory frontmatter is left out;
-* a line marked `+` uses an addition of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4;
-* they assume the document dialect (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4): the scope `document`, a unit type of its own, and no `+stepped_out+` route,
+* a line marked `+` uses an addition of xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect];
+* they assume the document dialect (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]): the scope `document`, a unit type of its own, and no `+stepped_out+` route,
 which pm's Rule 6 demands of every call site today.
 
 The unit, act and atom names are illustrative.
 
-== 1. Vocabulary
+[[vocabulary]]
+== Vocabulary
 
 [cols="1,1,1",options="header"]
 |===
@@ -52,7 +54,7 @@ The unit, act and atom names are illustrative.
 |—
 
 |*revision*
-|a digest of a document's content (section 5)
+|a digest of a document's content (<<review,Review semantics>>)
 |— (new)
 
 |*review record*
@@ -65,11 +67,12 @@ The unit, act and atom names are illustrative.
 
 |===
 
-== 2. The format
+[[format]]
+== The format
 
 *One text format for every client: the core's line DSL (ADR-0004).* Its parser, its printer (a round trip) and its
 refusals with line and column exist in pm. The vocabulary of pm's grammar is closed today (unit types, scopes, link
-relations, frontmatter keys); xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4 says how a client brings its own.
+relations, frontmatter keys); xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect] says how a client brings its own.
 
 An act of a document type:
 
@@ -82,7 +85,8 @@ state draft
         submitted -> in-review
 ....
 
-== 3. The units and the document profile
+[[profile]]
+== The units and the document profile
 
 ....
  a document type's unit (the document profile)
@@ -113,7 +117,7 @@ rule (`handover-audit-notary.md`, WS-06). The unit carries the library's words: 
 
 [cols="1,1",options="header"]
 |===
-|Variant (xref:documents-requirements.adoc[Requirements of the Document Clients], section 4) |Argument
+|Variant (xref:documents-requirements.adoc#review[Requirements of the Document Clients: Review]) |Argument
 
 |`alone`
 |`approvals=0`
@@ -135,7 +139,7 @@ rule (`handover-audit-notary.md`, WS-06). The unit carries the library's words: 
 *Consequences worth stating:*
 
 * *Saves are acts.* `save` is offered in `draft`, in `asked` and, for a MANY type, in `released`. A save during review
-changes the revision, so earlier approvals no longer count (section 5).
+changes the revision, so earlier approvals no longer count (<<review,Review semantics>>).
 * *Every type can go back to draft.* `withdraw` is part of the review unit, so W4 ("back to editing") exists for
 every document type and no longer has to be declared. Approvals of an unchanged revision survive a withdraw and a
 new submit, because they belong to the revision.
@@ -156,7 +160,7 @@ run time. A team that cannot supply independent approvers sets `alone`.
 exists per act, so an installation that needs a re-authenticated approval can get it later as a further argument
 of the unit; none is built now.
 * *The rights are tokens.* The unit names `edit` and `approve` as each act's right. The library passes the token to
-the application's access check and never interprets it (section 4). This amends library PLAN-15, in which a right is a
+the application's access check and never interprets it (<<act,The runtime>>). This amends library PLAN-15, in which a right is a
 string only the application writes.
 
 ....
@@ -165,7 +169,7 @@ string only the application writes.
  + scope document
    start draft
    state draft
-       …                                           (submit as in §2; save alike)
+       …                                           (submit as in The format; save alike)
    state in-review
        call document.review (approvals=1)
            finalized -> released
@@ -179,7 +183,7 @@ string only the application writes.
 * offers `save` and `submit` in `draft`;
 * calls `document.review` in `in-review`, and only there, routing `+finalized -> released+` and `+withdrawn -> draft+`;
 * makes `released` terminal (ONCE), or a state whose only act is `save`, routed to `draft` (MANY). That `save` runs
-the action `doc.reopen`, which begins the next version (section 5).
+the action `doc.reopen`, which begins the next version (<<review,Review semantics>>).
 
 A unit of the profile is determined by three values: the type id, ONCE or MANY, and the variant. *Audit Notary builds
 every unit from those three values* with one builder and the core's printer:
@@ -190,7 +194,7 @@ every unit from those three values* with one builder and the core's printer:
 
 |a module's document type
 |code
-|the module setting (xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 2)
+|the module setting (xref:rollout-audit-notary.adoc#types[Rollout in Audit Notary: The document types])
 |built when it is read; never stored
 
 |a document category's type
@@ -202,9 +206,10 @@ every unit from those three values* with one builder and the core's printer:
 
 * *The profile rule set* is the check that a unit read from the configuration area is one the builder produces.
 * *The version of a built unit* is the builder's: a constant in code that changes when the profile's graph changes.
-A changed variant changes an argument, not the version (section 9).
+A changed variant changes an argument, not the version (<<changing,Changing a definition>>).
 
-== 4. The runtime: one act
+[[act]]
+== The runtime: one act
 
 *The act runs inside the store's per-attempt step.* The library re-applies that step onto every new remote tip
 (`TransitionStep.java:40-49`, GDR-STORE-3). The step runs under the save's locks, is expected to return within
@@ -227,7 +232,7 @@ files, not history. Everything that may call out, or that needs history, therefo
             refuse: another document state (STALE_STATE); another revision (CHANGED_SINCE_REVIEW)     │
    ▼                                                                                                  │
  core: advance(status, Act(state, act, params), invocation)                                           │
-   ├─ applies the unit's migrations to the status (§9)                                                │
+   ├─ applies the unit's migrations to the status (Changing a definition)                             │
    ├─ re-checks the guard → refused with a reason                                                     │
    └─ runs the pure action → outcome + files to write → new status                                    │
    ▼                                                                                                  │
@@ -237,17 +242,17 @@ files, not history. Everything that may call out, or that needs history, therefo
 ....
 
 * *Creating a document is `start`.* The first save writes the status at the unit's start state. A stored document
-without a status file has no instance; the library may break the stored format before 1.0 (xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 6).
+without a status file has no instance; the library may break the stored format before 1.0 (xref:rollout-git-document-repository.adoc#risks[Rollout in git-document-repository: Risks]).
 * *The status is re-derived on every attempt, never merged.* Two approvals at once: the second attempt re-runs on
 the tip that already holds the first, so it counts both. The attempts are bounded (`save.max-attempts`); after the
 last one the act ends `REJECTED`.
 * *The same clock value and the same ids for every attempt of one act.* The invocation carries the instant
-(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3). The id of a review record or of a task the act creates is fixed before the first attempt as well, and
+(xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). The id of a review record or of a task the act creates is fixed before the first attempt as well, and
 reaches the action with the request: a ULID has a random part, and drawn inside the step it would name the file
-differently on every re-run. So a re-run on the same tip gives the same result (xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3).
+differently on every re-run. So a re-run on the same tip gives the same result (xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]).
 * *A document action is pure in a strict sense.* Beyond the clock and the ids it reads no static field and no
 environment value, and its result never depends on the iteration order of an unordered collection. A test of
-git-forms runs every act twice on the same tip and compares the results (xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3).
+git-forms runs every act twice on the same tip and compares the results (xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]).
 * *The state on the wire is the document state.* git-forms compares the named document state with the one at the
 tip, and hands the core the instance's own resting state. `document.review` has one resting state, so the document
 state identifies it. A called unit with several resting states would have to put its state on the wire.
@@ -271,13 +276,13 @@ finalizes nothing of the other entry, because the store takes only the entry's o
 git-forms compares the entry's revision at that tip with the revision that was approved (ADR-0017).
 * *When a version is complete* stays the library's rule per key: for a per-document key a version points at a commit
 with the branch tip in its history; for a numbered key the trailer `Source-Commit` decides. The rule has to ignore
-commits that touch instance files only (section 7).
+commits that touch instance files only (<<instance,The instance in Git>>).
 * *A numbered collection shares one branch.* A save of another entry between an act's save and its finalize moves
 the tip, and the pin refuses (`CONFLICT`). That case ends in the resume as well.
 * *A collection of the kind `MAIN` has no versions*, so a document type in one cannot have a unit of the profile:
 it has no unit and no workflow.
 * *An act that changes no content* (a verdict, a withdraw) writes instance files only, and none of the actor's
-unsaved content draft. Today a save without a draft change calls no step (`SaveStep.java:45-46`): xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3.
+unsaved content draft. Today a save without a draft change calls no step (`SaveStep.java:45-46`): xref:rollout-git-document-repository.adoc#git-store[Rollout in git-document-repository: What changes in `git-store`].
 * *The only event is the act.* No document state waits for time: deadlines stay computed.
 
 *Guard atoms* are registered by git-forms. Each reads only the files the step holds in memory, so each can always
@@ -296,7 +301,7 @@ tell:
 |`+STAGES_OPEN+` (built)
 
 |`review.independent`
-|the actor is not among the editors in the status (section 5) and has given no verdict on this revision
+|the actor is not among the editors in the status (<<review,Review semantics>>) and has given no verdict on this revision
 |`+SAME_PERSON+` (library PLAN-16)
 
 |`review.enough`
@@ -322,21 +327,21 @@ tell:
 |the access check cannot tell; the act was offered as `unknown`
 
 |`+STALE_STATE+`
-|the document state at the tip is not the one the request names (WFD-X7). git-forms checks it and hands the core the resting state, so the core's own `+STALE_STATE+` (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3) cannot occur for a unit of the profile
+|the document state at the tip is not the one the request names (WFD-X7). git-forms checks it and hands the core the resting state, so the core's own `+STALE_STATE+` (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]) cannot occur for a unit of the profile
 
 |`+CHANGED_SINCE_REVIEW+`
 |the revision at the tip is not the one the request names (library PLAN-16, re-based on the digest)
 
 |`+DOCUMENT_FROZEN+`
-|a content write to a ONCE document after its finalize (library PLAN-16 deliverable 1; section 7)
+|a content write to a ONCE document after its finalize (library PLAN-16 deliverable 1; <<instance,The instance in Git>>)
 
 |`REJECTED`
 |the last attempt of the save was rejected by the remote (`save.max-attempts`)
 
 |===
 
-The core's remaining refusals (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3) reach the caller as they are: `+UNKNOWN_ACT+`, `PARAMETERS` and `+NO_MIGRATION+`
-(section 9). `+GUARD_NOT_HELD+` arrives as the atom's refusal of the table above.
+The core's remaining refusals (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]) reach the caller as they are: `+UNKNOWN_ACT+`, `PARAMETERS` and `+NO_MIGRATION+`
+(<<changing,Changing a definition>>). `+GUARD_NOT_HELD+` arrives as the atom's refusal of the table above.
 
 "Cannot tell" has one source for documents: the access check answering UNAVAILABLE. The act is offered as `unknown`
 and is refused if picked.
@@ -359,7 +364,8 @@ verdict. An act of the profile has one.
 case>`), or the key of a denied right. It is empty for `yes` and for `unknown`. A refused request answers with the
 same refusal.
 
-== 5. Review semantics
+[[review]]
+== Review semantics
 
 ....
  save ─► revision r1 ─► A approves r1 ✔ ─► save ─► revision r2: A's approval no longer counts
@@ -367,7 +373,7 @@ same refusal.
 ....
 
 * *Revision:* a digest computed over the blob ids of the document's content paths: every path except the instance
-directory (section 7) and generated output such as `report.adoc`. Git has no tree id for such a subset. An act that changes
+directory (<<instance,The instance in Git>>) and generated output such as `report.adoc`. Git has no tree id for such a subset. An act that changes
 only instance files leaves the revision as it is (WFD-I4). Everything in the content paths counts, with no exempt
 field: a changed title or a changed tag is a new revision, voids the approvals and makes the person an editor
 (ADR-0014). What is released under a version is exactly what was approved.
@@ -378,9 +384,9 @@ list with the actor, or with no one when the save changed no content (ADR-0014).
 editors. A ONCE type never reopens and keeps its list. The list stays checkable from the repository alone (WFD-R4): the
 check that library PLAN-16 runs in CI beside `VerifySignatures` compares it with the `Actor` trailers of the
 version's commits.
-* *Review record* (`+gdr/reviews/<ulid>.yaml+`, section 7): `+{ by, at, verdict: approve | changes, note, revision }+`. A verdict
+* *Review record* (`+gdr/reviews/<ulid>.yaml+`, <<instance,The instance in Git>>): `+{ by, at, verdict: approve | changes, note, revision }+`. A verdict
 answering a review task names it in the parameter `task` and closes it in the same commit (WFD-T8). A verdict without the parameter is an unasked review and closes no task. Whether the actor may
-answer the named task is checked before the write, as for every task (section 6); the step checks that it is an open
+answer the named task is checked before the write, as for every task (<<tasks,Tasks>>); the step checks that it is an open
 review task of this document. The records of a MANY type stay in the
 directory across its versions; `doc.reopen` deletes them from the branch when the next version begins, so the directory at the tip holds the records of the current version only, and each version keeps its own in its tree (ADR-0014).
 * *Counted:* the `approve` records of the current revision, one per person.
@@ -399,11 +405,12 @@ with which verdict, without the name (WFD-T7). That is a known
 limit, not a defect (ADR-0014): an installation that must keep a signer's name readable does not
 erase the signer before the record's retention ends.
 
-== 6. Tasks
+[[tasks]]
+== Tasks
 
 [source,yaml]
 ----
-# gdr/tasks/<task-ulid>.yaml (§7)
+# gdr/tasks/<task-ulid>.yaml (The instance in Git)
 type: verification                    # review | verification | action | finalize-request
 subject:                              # empty: the whole document
   stage: response                     # optional
@@ -429,7 +436,7 @@ done:    { by: p-19c2, at: …, outcome: confirmed, note: … }
 
 |review
 |a person asking for one, or an agent in its user's name (`+request_review+`, ADR-0015)
-|by a verdict act (section 5)
+|by a verdict act (<<review,Review semantics>>)
 |`approve`, `changes`
 |`approve`
 
@@ -454,7 +461,7 @@ done:    { by: p-19c2, at: …, outcome: confirmed, note: … }
 |===
 
 * *Creating a task needs `edit`*; doing one needs the right in the table. An agent creates a task in its user's
-name, as it saves in its user's name (section 5): `created.by` is the user, who can therefore cancel it. That holds for a release request as for a review request.
+name, as it saves in its user's name (<<review,Review semantics>>): `created.by` is the user, who can therefore cancel it. That holds for a release request as for a review request.
 * *Task writes are not acts of the unit.* Creating, doing and cancelling a task are writes of git-forms, each one
 commit that touches instance files only. The three states are fixed in code. Two task types are closed by an act
 instead: a review task by its verdict, a finalize request by the finalize.
@@ -475,7 +482,8 @@ holders are found through the directory: `PersonDirectory.find(PersonQuery)` wit
 that a detail never names a data value (the class documentation of `DocumentTransitions`); GDR-NFR-3 covers secrets
 and person data only. Audit Notary marks both fields as free text (AUN-DP-5).
 
-== 7. The instance in Git
+[[instance]]
+== The instance in Git
 
 The instance files sit in one reserved directory of the document. The library already reserves the key `gdr` of
 `document.yaml` for its own data and stores a numbered entry as a directory (library PLAN-11, built); the working
@@ -489,7 +497,7 @@ name of the reserved directory is `gdr/` (ADR-0017).
    files/<ulid>.<ext>     content (attached files)
    narrative/*.adoc       content
    gdr/status.yaml        instance
-   gdr/stages.yaml        instance: who completed which stage, and when (§8)
+   gdr/stages.yaml        instance: who completed which stage, and when (Stages and deadlines)
    gdr/reviews/<ulid>.yaml
    gdr/tasks/<ulid>.yaml
 ....
@@ -521,7 +529,7 @@ that is an amendment of the plan.
 ** For a ONCE type the write never reaches `main` or a version. A reader of `main` does not see it; the index lists
 `main` and the branch as separate sources, and the task panel and the Due list read the branch.
 ** For a MANY type the next finalize merges the write into version n+1.
-** The write moves the branch past the version. The rule that tells a complete finalize (section 4) must ignore commits that
+** The write moves the branch past the version. The rule that tells a complete finalize (<<act,The runtime>>) must ignore commits that
 touch instance files only; otherwise a frozen document looks "saved, not finalized" and could be given a second
 version.
 
@@ -539,7 +547,8 @@ version.
             the next finalize merges C and i alike into v2
 ....
 
-== 8. Stages and deadlines
+[[stages]]
+== Stages and deadlines
 
 * *They stay library concepts beside the state machine (ADR-0016).* Stages run side by side and apply by condition, and the
 core has a call stack, not parallel regions. Completing and reopening a stage are writes of git-forms, not acts of
@@ -553,7 +562,7 @@ they are checked inside one file today. GDR-FORMS-5 and GDR-FORMS-6 change with 
 * *The completion marker moves to the instance directory.* Today completing a stage writes `gdr.completion` into
 the stage's part (`Stages.java:59`), which is a content file. Left there, completing or reopening a stage would
 change the revision, void every approval and make the person an editor, against WFD-I4. It moves to `gdr/stages.yaml`
-(section 7); `Stages`, `StageChecks`, GDR-FORMS-3, GDR-FORMS-5 and the reserved key that library PLAN-11 built
+(<<instance,The instance in Git>>); `Stages`, `StageChecks`, GDR-FORMS-3, GDR-FORMS-5 and the reserved key that library PLAN-11 built
 change with it.
 * *Stage verification (WFD-V1):* a stage may declare `+verify: { team: <id>, role: <id> }+`. Completing the stage
 creates a verification task. The completion counts once that task is done with `confirmed` by someone other than
@@ -573,7 +582,8 @@ Which stage is verified, and by whom, is a module setting (ADR-0016).
 was entered" reads the history of the status file, as it reads the history of the document file today; that read
 happens outside the step.
 
-== 9. Changing a definition
+[[changing]]
+== Changing a definition
 
 ....
  edit (the form) ─► core rules + git-forms rules + the document profile ─► migration check over every open document
@@ -595,10 +605,10 @@ graphs for that time.
 * *Literal arguments are re-read from the call site.* A frame's `args` in the status are evidence. A changed variant
 therefore holds at once for the documents already in review, and a module setting needs no unit version. "At once"
 means from the next act: an act that is running when the setting changes is ordered before the change
-(xref:documents-types.adoc[Types of the Document Clients], section 9).
+(xref:documents-types.adoc#audit-notary[Types of the Document Clients: Audit Notary]).
 * *A unit that changes without an activation* meets the same rule: a new version of `document.review` in a library
 release, or of the builder in an Audit Notary release, keeps its `migrate` declarations. An instance whose state has
-no target is refused with `+NO_MIGRATION+` (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3) and offers no act. Audit Notary checks for this at start
+no target is refused with `+NO_MIGRATION+` (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]) and offers no act. Audit Notary checks for this at start
 (ADR-0018): it runs `normalise` over every open document and reports each one without a target
 in the log and in the administration view. `GET /api/v1/status` carries none of it, because it is answered
 without a login (`rest-api.adoc:32`). It starts regardless, so that the other documents stay

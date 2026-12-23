@@ -36,7 +36,7 @@ The modules of this repository are published under Apache-2.0 on Maven Central.
 * *The extraction publishes* the DSL, the generic verifier and the interpreter as open source. They are the generic
 half of pm-workflow, which pm's specification calls "the largest body of logic" (the same page, `:789`).
 * *The moved files get the Apache-2.0 header,* and pm's artifact-flow specification changes
-(xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 1).
+(xref:../clients/pm-design.adoc#changes[Design of the Move of pm-workflow: What changes]).
 * *The two packages of the user interface are Apache-2.0 as well.* Both of their donor repositories are the owner's
 own.
 
@@ -55,7 +55,7 @@ own.
 === Risks
 
 * A release to Maven Central cannot be withdrawn. Each first release is a deliberate dispatch
-(xref:../development/rollout.adoc[Rollout], section 4).
+(xref:../development/rollout.adoc#order[Rollout: Order]).
 
 == Alternatives Considered
 
@@ -64,6 +64,6 @@ release to Maven Central, so the core would have one client (ADR-0001).
 
 == References
 
-* xref:../development/rollout.adoc[Rollout], section 3
-* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4
+* xref:../development/rollout.adoc#licence[Rollout: Licence and artifact flow]
+* xref:../development/rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]
 * ADR-0001, ADR-0002, ADR-0010
