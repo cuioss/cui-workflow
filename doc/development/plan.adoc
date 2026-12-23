@@ -9,8 +9,9 @@ xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development]
 The tasks that turn the documentation into code, in the order they can be done. The plan is high-level: a task is
 one piece of work that is planned, built and landed on its own. It states no design. What is built is in the
 requirement and design pages a task names; why the order is as it is, is in xref:rollout.adoc[Rollout], section 4,
-and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. What a task waits for is stated here and
-on no other page.
+and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. What a task waits for is stated here; the
+two rollout pages give the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own
+steps, which its repository schedules (section 5).
 
 *How to read a task.* _Waits for_ names the tasks that must have landed. _Settles_ names what the task settles or shows
 by building. No open decision has to be closed before a task starts
@@ -26,8 +27,8 @@ xref:open-points.adoc[Open Points and Where to Continue], section 1, and `AGENTS
 
 *The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `U6` deletes
 xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and release `3` deletes
-xref:../evidence/current-state.adoc[Current State of the Engine]. Other pages cite both. Before it deletes the page, the task rewrites each statement that cites it, so that the statement stands
-without it or goes. xref:../evidence/research-other-engines.adoc[Other Workflow Engines] measures nothing that is
+xref:../evidence/current-state.adoc[Current State of the Engine]. Other pages cite both. Before it deletes the page,
+the task rewrites each statement that cites it, so that the statement stands without it or goes. xref:../evidence/research-other-engines.adoc[Other Workflow Engines] measures nothing that is
 built here: no task deletes it, and it stays.
 
 *Identifiers.* A task keeps the step number of the rollout page it comes from: `1` to `5`, `2a` and `2b` of

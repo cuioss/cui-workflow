@@ -80,7 +80,9 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
   first rewrites every statement that cites the page. The plan names none for the research, which stays.
 - **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
   there; nothing new about a client's own code is added here.
-- **What a task waits for, and its state, are in `doc/development/plan.adoc` and on no other page.**
+- **What a task waits for, and its state, are in `doc/development/plan.adoc`.** The two rollout pages beside it give
+  the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own steps, which its
+  repository schedules.
 
 ## Git Workflow
 
