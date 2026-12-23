@@ -47,7 +47,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |ID |Requirement |Source
 
 |WFP-5
-|pm-workflow is the only module of pm that changes. pm-core, pm-runtime and the providers change no line and never see the core (B2).
+|pm-workflow is the only module of pm that changes. pm-core, pm-runtime and the providers change no line and never see the core (WFC-B2).
 |owner (A1)
 
 |WFP-6
@@ -55,11 +55,11 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |owner (A1)
 
 |WFP-7
-|pm-workflow still depends on none of these: Quarkus, CDI, MCP libraries, JGit, a provider module. The core adds no such dependency (B1).
+|pm-workflow still depends on none of these: Quarkus, CDI, MCP libraries, JGit, a provider module. The core adds no such dependency (WFC-B1).
 |pm (the enforcer rules of the root `pom.xml`)
 
 |WFP-8
-|The native image of `pm-mcpd` needs no registration for the core (B7). What pm's own records need stays pm's.
+|The native image of `pm-mcpd` needs no registration for the core (WFC-B7). What pm's own records need stays pm's.
 |pm
 
 |===
@@ -76,7 +76,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 
 |WFP-10
 |Everything plan-specific stays in pm: the plan rules and compiled invariants, budgets, remediation, model waits, the pending condition, pause, phase, ids and the clock.
-|B8
+|WFC-B8
 
 |WFP-11
 |pm receives the core's new behaviour (`offer`, guard reasons, the re-check, unit and version in the instance, migration at run time) and need not use it.

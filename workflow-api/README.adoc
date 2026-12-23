@@ -8,5 +8,5 @@ runs. A client's server implements the interface under its own path prefix.
 
 == Documentation
 
-* xref:../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 1 (WFU-C3)
+* xref:doc/requirements.adoc[Requirements]
 * xref:doc/design.adoc[Design]

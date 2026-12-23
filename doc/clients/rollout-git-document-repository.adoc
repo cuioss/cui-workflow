@@ -11,7 +11,7 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 * `git-forms` runs every document workflow on the core and ships the unit `document.review` with its guard atoms (Q11).
 * The instance files (status, stage completions, review records, tasks) sit in a reserved directory of the document
 (xref:documents-design.adoc[Design of the Document Clients], section 7).
-* `git-core` and `git-store` do not depend on the core (B2). The library does not host the core (Q2).
+* `git-core` and `git-store` do not depend on the core (WFC-B2). The library does not host the core (Q2).
 
 Everything git-forms ships carries the library's words (xref:documents-requirements.adoc[Requirements of the Document Clients], Vocabulary): the exit `finalized`, the act attribute
 `finalize`, the task type `finalize-request`.
@@ -205,7 +205,7 @@ step 0).
 ....
  0 the decisions of §4 are recorded: the requirements and ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
    a new plan for the changes to what PLAN-09, -11, -14 and -19 built (Q13). No code
- 1 workflow-core is available as a snapshot (05C §4, step 1)
+ 1 workflow-core is available as a snapshot (rollout §4, CORE-7)
  2 the reserved directory (the entry directory exists); git-store: the step-only save and the trailers
  3 git-forms: the document dialect, the status file and advance in the step, for the shipped default unit,
    behaviour unchanged

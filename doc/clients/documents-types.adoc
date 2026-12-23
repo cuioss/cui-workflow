@@ -33,7 +33,7 @@ disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The 
                                           ReviewRecords, Tasks, StageCompletions
                                                   │
                                                   ▼
-                                          git-store: StoreWriter.save, finalizeVersion   (knows no workflow, B2)
+                                          git-store: StoreWriter.save, finalizeVersion   (knows no workflow, WFC-B2)
 ....
 
 [cols="1,1,1",options="header"]
@@ -46,7 +46,7 @@ disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The 
 
 |`git-store`, `git-core`
 |—
-|no (B2)
+|no (WFC-B2)
 
 |Audit Notary `service`
 |`de.cuioss.notary.audit.service.workflow`

@@ -50,11 +50,19 @@ Always build and test through Maven and JUnit; do not call `javac` directly and 
 verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
 (`maven-build.java-versions` in `.github/project.yml`).
 
+**A change of documentation only needs no build.** Do not run one for it, neither the full build nor the
+pre-commit profile: check the links of the changed pages instead. CI does the same: when every changed file is
+documentation, the job `check-changes` skips the build, the Sonar analysis and the snapshot deployment, and the
+pull request passes on the remaining checks. Documentation is, for that job, `**/*.adoc`, `**/*.md`, `doc/**`,
+`.plan/**`, `.claude/**`, `.agents/**`, `.github/project.yml`, `.github/dependabot.yml`, `.gitignore`, `LICENSE` and
+`NOTICE` (the list is printed in the log of the job). One other file in the change, a comment in a POM included, runs
+everything, so keep a change of documentation free of other files.
+
 ## Conventions
 
-- **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`, each with the
-  decision it rests on. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
-- **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, B1 to B8):
+- **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
+  they rest on is Q22 of `doc/concepts/decisions.adoc`. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
+- **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, WFC-B1 to WFC-B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
 - **`ui-base` stays movable:** no import that leaves `ui/base`, and the word "workflow" nowhere in its sources
@@ -69,8 +77,8 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 ## Documentation
 
 - **`doc/` holds what spans the modules.** What a module must do, its design and its types are in `<module>/doc/`
-  (`requirements.adoc`, `design.adoc`, `types.adoc`). `workflow-api` has a design page only: its requirement is
-  WFU-C3 of `ui/workflow/doc/requirements.adoc`.
+  (`requirements.adoc`, `design.adoc`, `types.adoc`). `workflow-api` has no types page: its types are in its design
+  page.
 - **A page says what is.** Until 1.0 is released no page keeps history or provenance: not how a page came to be, not
   what an identifier was called before, not an earlier answer. A change replaces the old text.
 - **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
@@ -80,6 +88,12 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
   first rewrites every statement that cites the page. The plan names none for the research, which stays.
 - **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
   there; nothing new about a client's own code is added here.
+- **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
+  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). The
+  two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
+- **One pattern for each kind of identifier.** A requirement is `<module>-<area><n>` (`WFC-`, `WFA-`, `UIB-`,
+  `WFU-`; the boundary rules are `WFC-B1` to `WFC-B8`). A task is `<where>-<n>` (`CORE-`, `API-`, `UI-`, `REL-`, and
+  `PM-`, `LIB-`, `AN-WF-` for a client's). What only building shows is `P<n>` in `doc/development/open-points.adoc`.
 - **What a task waits for, and its state, are in `doc/development/plan.adoc`.** The two rollout pages beside it give
   the order and its reasons only. A page in `doc/clients/` keeps the order of that client's own steps, which its
   repository schedules.

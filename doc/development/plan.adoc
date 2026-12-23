@@ -25,77 +25,77 @@ Javadoc of the package it built, and removes each statement that nothing is buil
 READMEs, xref:../README.adoc[the index], xref:README.adoc[Development],
 xref:open-points.adoc[Open Points and Where to Continue], section 1, and `AGENTS.md`).
 
-*The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `U6` deletes
-xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and release `3` deletes
+*Build files.* A build file cites nothing of the documentation (`AGENTS.md`, _Documentation_). The comments of
+`pom.xml` and `ui/pom.xml` still do, with names of decisions and tasks that no page uses any more. They are not
+corrected on their own, because any change of a POM runs the full build: `CORE-1` takes them out of `pom.xml` and
+`UI-1` out of `ui/pom.xml`, the first tasks that change those files.
+
+*The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `UI-5` deletes
+xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and `REL-1` deletes
 xref:../evidence/current-state.adoc[Current State of the Engine]. Other pages cite both. Before it deletes the page,
 the task rewrites each statement that cites it, so that the statement stands without it or goes. xref:../evidence/research-other-engines.adoc[Other Workflow Engines] measures nothing that is
 built here: no task deletes it, and it stays.
 
-*Identifiers.* A task keeps the step number of the rollout page it comes from: `1` to `5`, `2a` and `2b` of
-xref:rollout.adoc[Rollout], `U1` to `U9` of xref:rollout-ui.adoc[Rollout of the User Interface Modules]. Step 1 is
-too large for one task and is cut into `1.1` to `1.7`; `G1` to `G4` are the decisions and approvals that gate the
-work, and `U0` brings the tools of the packages under `ui/`, which no rollout step names.
+*Identifiers.* A task is named `<where>-<n>`: `EPIC`, `CORE`, `API`, `UI` and `REL` for the work of this repository,
+`PM`, `LIB` and `AN-WF` for the work in a client's repository. Both rollout pages use the same names.
 
 == 1. The tasks at a glance
 
 ....
- owner          G1 where planned   G2 dependencies   G3 ui/ package tools G4 the clients' new edges
-                      │                  │                   │                       │
- this           1.1 model ─► 1.2 spi ─► 1.3 dsl ─► 1.4 verify ─► 1.5 runtime ─► 1.7 kit, snapshots ─► 3 release
- repository                    │           └────► 1.6 diagram        │
- (Java)                        │                       U1 describe, workflow-api ◄──┘ (after 1.4)
-                               │                             │ the recorded example
- this           U0 tools of ui/ ─► U2 base, viewer controls ─► U3 viewer ─► U5 base, the rest ─► U6 editor
- repository                        (U2 and U3 start against a hand-written example and need no core;
-                                    U5 and U6 start when U4 has shown the viewer in pm)
- (ui/)
- the clients    2a pm-workflow (after 1.7)        U4 pm on the viewer (after U3)     U7 pm on the editor (after U6)
-                2b git-forms   (after 1.7)        U8 Audit Notary: viewer (after U3) U9 Audit Notary: editor (after U6)
-                AN-WF-1 ─► AN-WF-2 (need no artifact)   AN-WF-3 (after 2b)   4, 5 the releases (after 3)
+ this           EPIC-1 the epic
+ repository        │
+ (Java)         CORE-1 model ─► CORE-2 spi ─► CORE-3 dsl ─► CORE-4 verify ─► CORE-5 runtime ─► CORE-7 kit, snapshots ─► REL-1
+                                    │             └────► CORE-6 diagram            │
+                                    │                    API-1 describe, workflow-api ◄──┘ (after CORE-4)
+                                    │                          │ the recorded example
+ this           UI-1 tools of ui/ ─► UI-2 base, viewer controls ─► UI-3 viewer ─► UI-4 base, the rest ─► UI-5 editor
+ repository                        (UI-2 and UI-3 start against a hand-written example and need no core;
+ (ui/)                              UI-4 and UI-5 start when PM-2 has shown the viewer in pm)
+
+ the clients    PM-1 pm-workflow (after CORE-7)   PM-2 pm on the viewer (after UI-3)     PM-3 pm on the editor (after UI-5)
+                LIB-1 git-forms  (after CORE-7)   AN-WF-4 Audit Notary: viewer (after UI-3)
+                                                  AN-WF-5 Audit Notary: editor (after UI-5)
+                AN-WF-1 ─► AN-WF-2 (need no artifact)   AN-WF-3 (after LIB-1)
+                LIB-2, AN-WF-6 the releases (after REL-1)
 ....
 
-Three lines of work run side by side once their gates are closed: the Java modules (`1.1` to `1.7`, `U1`), the
-packages under `ui/` (`U0`, `U2`, `U3`, `U5`, `U6`), and the clients' own repositories. Only the first two are work
+Three lines of work run side by side once the epic exists: the Java modules (`CORE-1` to `CORE-7`, `API-1`), the
+packages under `ui/` (`UI-1` to `UI-5`), and the clients' own repositories. Only the first two are work
 of this repository.
 
-== 2. Before code: the owner's decisions and approvals
+== 2. Before code
 
-[cols="1,4,3",options="header"]
+[cols="1,4,2,3,1",options="header"]
 |===
-|# |Decision or approval |Blocks
+|# |Task |Waits for |Done when |State
 
-|G1
-|Where the work is planned. Decided (Q21): an orchestrator epic of its own in this repository. The epic is still to
-be set up
-|every task: its spec is staged in that epic
-
-|G2
-|The dependencies the pages name and no POM declares. Approved (Q22): `cui-java-tools`, and as test dependencies
-`cui-test-generator` and ArchUnit (`archunit-junit5`), in the versions `cui-java-bom` manages. Each is declared by
-the task that first uses it
-|nothing any more: `1.1` declares ArchUnit, `1.2` the test generator, and the first class that logs `cui-java-tools`
-
-|G3
-|The tools of the two packages under `ui/`. Approved (Q23): the list in
-xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1. That Maven drives npm, and with which
-plugin, is decided and built (Q20)
-|nothing any more: `U0` adds them
-
-|G4
-|The new dependency edges of the clients: pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
-`git-forms` and `workflow-core`. Taken as approved with the repository (xref:rollout.adoc[Rollout], section 4); each repository
-records its edge under its own rule, with its own step
-|nothing here
+|EPIC-1
+|The orchestrator epic of this repository (Q21). Every task below is staged in it as a spec
+|nothing
+|the epic exists and holds the spec of the first task
+|open
 
 |===
 
-Not a decision of the owner, but a precondition in another repository: pm's Artifact Flow specification is rewritten
-before donor code of pm-workflow is published here (WFP-13, Q14). It blocks the first task that copies donor code,
-`1.3`.
+Nothing else has to be decided or approved before a task starts:
+
+* *The dependencies* the pages name are approved (Q22): `cui-java-tools`, and as test dependencies
+`cui-test-generator` and ArchUnit (`archunit-junit5`), in the versions `cui-java-bom` manages. Each is declared by the
+task that first uses it: `CORE-1` declares ArchUnit, `CORE-2` the test generator, and the first class that logs
+`cui-java-tools`.
+* *The tools of the two packages under `ui/`* are approved (Q23): the list in
+xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1. `UI-1` adds them. That Maven drives npm, and
+with which plugin, is decided and built (Q20).
+* *The new dependency edges of the clients* are approved with the repository
+(xref:rollout.adoc[Rollout], section 4): pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
+`git-forms` and `workflow-core`. Each repository records its edge under its own rule, with its own step.
+
+A precondition in another repository: pm's Artifact Flow specification is rewritten before donor code of pm-workflow
+is published here (WFP-13, Q14). It blocks the first task that copies donor code, `CORE-3`.
 
 == 3. The engine: `workflow-core` and `workflow-api`
 
-Step 1 of xref:rollout.adoc[Rollout], section 4, and step U1 of
+`CORE-1` to `CORE-7` of xref:rollout.adoc[Rollout], section 4, and `API-1` of
 xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. The tasks follow the package arrows of
 xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 7: a package is built after the ones it
 depends on. Every task brings the boundary checks of the code it adds
@@ -107,141 +107,140 @@ built on (xref:open-points.adoc[Open Points and Where to Continue], section 4).
 |===
 |# |Task |Waits for |Settles |Done when |State
 
-|1.1
+|CORE-1
 |`model`: the records of the definition and of the instance, and the event, which `spi` names
 (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], sections 3 and 6). With it the frame of the boundary
 checks: the closed dependency list in the build, the package arrows, the bans of reflection, clock and static
-state, and the term-absence test (B1, B4, B5, B7, B8)
-|G1
+state, and the term-absence test (WFC-B1, WFC-B4, WFC-B5, WFC-B7, WFC-B8)
+|EPIC-1
 |—
-|the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis has come from CI
+|the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis of Java source has come from CI
 (xref:open-points.adoc[Open Points and Where to Continue], section 1)
 |open
 
-|1.2
+|CORE-2
 |`spi`: the dialect and its builder, guard atom, action, clause, check, words, options, input resolver, and the step
 kind as proposed (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4). With it the neutral
 test dialect, which uses every extension point (WFC-Q5)
-|1.1
-|the step kind in the shape of section 4.4 (T3); `2a` shows whether it grows (P1)
+|CORE-1
+|the step kind in the shape of section 4.4 (T3); `PM-1` shows whether it grows (P1)
 |a dialect is built, composed (`toBuilder`) and refused for a duplicate id, in tests
 |open
 
-|1.3
+|CORE-3
 |`dsl`: lexer, parser, printer and findings, from pm's donor code; clauses and step-kind bodies are kept and printed
 back unread (WFC-D1, -D4, -D6, -E2)
-|1.2; the rewritten Artifact Flow specification of pm
+|CORE-2; the rewritten Artifact Flow specification of pm
 |—
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
 |open
 
-|1.4
+|CORE-4
 |`verify`: the verifier, the generic checks as one class per rule id, rule sets of a client, verified units
 (WFC-V1, -V2, -X6; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.4)
-|1.3
-|settles P2 as far as the core's own fixtures go; pm's fixtures decide it in `2a`
+|CORE-3
+|settles P2 as far as the core's own fixtures go; pm's fixtures decide it in `PM-1`
 |every refused fixture names its rule, resource, line and column; a client's rule runs in the same pass
 |open
 
-|1.5
+|CORE-5
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time
 (WFC-X1 to -X7, -D5, -I1; xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3)
-|1.4
+|CORE-4
 |settles P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
-is a value (B6)
+is a value (WFC-B6)
 |open
 
-|1.6
+|CORE-6
 |`diagram`: the Mermaid and terminal renderings with an optional active state, and the neutral layout graph (WFC-L1)
-|1.3
+|CORE-3
 |—
 |golden files of the test dialect's units
 |open
 
-|1.7
+|CORE-7
 |The conformance kit as the test jar, the module documents the cuioss rules ask for (usage, extending, log
 messages), and the check that snapshots of both Java modules are deployed (WFC-Q5;
 xref:rollout.adoc[Rollout], section 2)
-|1.5, 1.6
+|CORE-5, CORE-6
 |—
 |a client's test can run its own units through parser, printer, verifier and runtime with the kit alone
 |open
 
-|U1
+|API-1
 |`describe` in the core (`Structures`, `Catalogues`, `Validations`) and the module `workflow-api`: the interface,
-its four records, and the Java test that writes the recorded JSON of the neutral example (WFC-L2 to -L4, WFU-C3;
+its four records, and the Java test that writes the recorded JSON of the neutral example (WFC-L2 to -L4, WFA-1 to -4;
 xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`])
-|1.4
+|CORE-4
 |shows UW10 in the recorded example
-|the recorded example is produced by the core's own tests and is the file the packages under `ui/` read
+|the recorded example is written by a Java test of `workflow-api` (WFA-4) and is the file the packages under `ui/` read
 |open
 
 |===
 
-`1.6` and `U1` do not wait for `1.5`, and `1.5` does not wait for them: after `1.4` three tasks can run side by
+`CORE-6` and `API-1` do not wait for `CORE-5`, and `CORE-5` does not wait for them: after `CORE-4` three tasks can run side by
 side.
 
 == 4. The user interface: `ui-base` and `workflow-ui`
 
-Steps U2, U3, U5 and U6 of xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2, preceded by the
-build that page says is missing.
+`UI-1` to `UI-5` of xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2.
 
 [cols="1,4,2,2,3,1",options="header"]
 |===
 |# |Task |Waits for |Settles |Done when |State
 
-|U0
+|UI-1
 |The tools of `ui/`: the development dependencies of both packages and their scripts for build, test, lint and
 check. The Maven module that runs them exists
 (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1); the analysis of the sources by Sonar is
 switched on with it
-|G1
+|EPIC-1
 |—
 |`./mvnw clean verify` builds and tests the two packages, a failing package test fails the build, and CI runs it
 |open
 
-|U2
+|UI-2
 |`ui-base`: the contract (tokens, messages, the three ports), the mechanisms, the catalogue with both hosts' token
 sets as test data, and the eight controls the viewer needs (UIB-*;
 xref:../../ui/base/doc/design.adoc[Design of `ui-base`], xref:../../ui/base/doc/types.adoc[Types of `ui-base`])
-|U0
+|UI-1
 |settles each control's interface as it is ported (UB2); shows UB4 with the first control that has a text
 |the package's tests and gates pass in both token sets; the boundary test finds no import that leaves `ui/base` and
 no "workflow"
 |open
 
-|U3
+|UI-3
 |`workflow-ui/viewer`: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText`, `Findings`, the contract types and the
 neutral example (WFU-C*, WFU-V*; xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 3)
-|U2; the example: hand-written at first, the recorded one of `U1` when it exists
+|UI-2; the example: hand-written at first, the recorded one of `API-1` when it exists
 |draws the five icons of the state kinds (UW6)
 |the package's tests and gates pass on the example; the word test finds no host word; loading the viewer loads no
 editor; a snapshot of the artifact with both packages is deployed
 |open
 
-|U5
+|UI-4
 |`ui-base`: the remaining eleven controls
-|U2, U4
+|UI-2, PM-2
 |settles their interfaces (UB2)
-|as `U2`
+|as `UI-2`
 |open
 
-|U6
+|UI-5
 |`workflow-ui/editor`: `UnitEditor` and its parts, cut out of pm's designer, and the client for `workflow-api`
 (WFU-E*; xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4)
-|U3, U4, U5; `U1` for the client
+|UI-3, PM-2, UI-4; `API-1` for the client
 |—
-|the package's tests pass; pm's measure is `U7`.
+|the package's tests pass; pm's measure is `PM-3`.
 xref:../evidence/current-state-ui.adoc[Current State of the User Interface] is deleted with it: the page is evidence
 for what this task finishes
 |open
 
 |===
 
-*Publishing* is part of `U3`: the module `ui` attaches the built packages to a Maven artifact that a host's Maven
+*Publishing* is part of `UI-3`: the module `ui` attaches the built packages to a Maven artifact that a host's Maven
 build unpacks (Q24), and from then on its snapshots are deployed. The form of the artifact is decided
-(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4). `U4` and `U8` wait for the artifact, and through `U4` it holds back `U5` and `U6`.
+(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4). `PM-2` and `AN-WF-4` wait for the artifact, and through `PM-2` it holds back `UI-4` and `UI-5`.
 
 == 5. The clients: work in other repositories
 
@@ -253,34 +252,34 @@ is fixed where it shows (Q18).
 |===
 |# |Task |Where |Waits for |Sends back |State
 
-|2a
+|PM-1
 |pm-workflow on the core: the plan dialect, the adapters for primitives and status, then the deletion of the moved
 code (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
 |`pm-mcp-core`
-|1.7
+|CORE-7
 |shows P1 to P4: whether the step-kind contract grows, pm's result guard as an atom on a guarded route, the data per frame beside the frames (T3 to T5)
 |open
 
-|2b
+|LIB-1
 |git-forms on the core: steps 0 to 6 of
 xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 5. Step 0, the
 record of the confirmed decisions, waits for nothing
 |`git-document-repository`
-|1.7
+|CORE-7
 |fixes to the core that the document dialect shows
 |open
 
-|U4
+|PM-2
 |pm-web-app on the viewer: the designer's structure pane and the plan view
 |`pm-mcp-clients`
-|U3 with its artifact
+|UI-3 with its artifact
 |what pm's tests find in the viewer (WFU-Q1)
 |open
 
-|U7
+|PM-3
 |pm-web-app on the editor
 |`pm-mcp-clients`
-|U6, U4; pm's choice how it serves the five operations (UW9)
+|UI-5, PM-2; pm's choice how it serves the five operations (UW9)
 |what `ProcessDesigner.test.ts` and the end-to-end suite find in the editor
 |open
 
@@ -302,22 +301,22 @@ record of the confirmed decisions, waits for nothing
 |AN-WF-3
 |Audit Notary: the server on git-forms
 |`Audit-Notary`
-|2b and the server's own preconditions
+|LIB-1 and the server's own preconditions
 |—
 |open
 
-|U8
+|AN-WF-4
 |Audit Notary: the viewer in the category editor and on the document sheet
 |`Audit-Notary`
-|U3 with its artifact; AN-WF-2; `U4`, because pm moves first (UW8); the requests for a category's unit in Audit
+|UI-3 with its artifact; AN-WF-2; `PM-2`, because pm moves first (UW8); the requests for a category's unit in Audit
 Notary's server (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3)
 |what Audit Notary's sweeps find in the viewer
 |open
 
-|U9
+|AN-WF-5
 |Audit Notary: the editor, read-only
 |`Audit-Notary`
-|U6; AN-WF-3 for the catalogue and validate requests. It stays read-only: a document type's unit is held to the
+|UI-5; AN-WF-3 for the catalogue and validate requests. It stays read-only: a document type's unit is held to the
 profile (Q5)
 |—
 |open
@@ -330,27 +329,27 @@ profile (Q5)
 |===
 |# |Release |Waits for |State
 
-|3
+|REL-1
 |The first release of `workflow-core` and `workflow-api` to Maven Central, `0.1.0`: a deliberate dispatch from
 `main` through the runbook `.claude/skills/release/SKILL.md`, and nothing else
-|1.7 and U1; `2a` and `2b` green on snapshots, so that the fixes they send back are in it.
+|CORE-7 and API-1; `PM-1` and `LIB-1` green on snapshots, so that the fixes they send back are in it.
 xref:../evidence/current-state.adoc[Current State of the Engine] is deleted with it: both clients then run on the
 core
 |open
 
-|4
+|LIB-2
 |The first release of the library to Maven Central
-|3
+|REL-1
 |open
 
-|5
+|AN-WF-6
 |Audit Notary's release
-|3, 4, AN-WF-3
+|REL-1, LIB-2, AN-WF-3
 |open
 
 |===
 
-A release to Maven Central cannot be withdrawn. Before 1.0 the core may break its API (WFC-Q6), so release `3` fixes
+A release to Maven Central cannot be withdrawn. Before 1.0 the core may break its API (WFC-Q6), so `REL-1` fixes
 no interface for good.
 
 == 7. What the plan leaves out

@@ -22,12 +22,12 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 *Needed by* names the client whose requirement rests on the row: *D* (xref:../../doc/clients/documents-requirements.adoc[Requirements of the Document Clients]), *P* (xref:../../doc/clients/pm-requirements.adoc[Requirements of pm-workflow]), or both.
 
 ....
-                 02C  workflow-core
+                 workflow-core
                  definition · instance · runtime · verification · extension · boundary
                     ▲                                   ▲
         uses, and adds its dialect            uses, and adds its dialect
                     │                                   │
-     02D  documents (git-forms, Audit Notary)   02P  pm-workflow
+     documents (git-forms, Audit Notary)        pm-workflow
      review, tasks, the instance in Git         every unit and status.json unchanged
 ....
 
@@ -161,7 +161,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-E1
 |There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
-|one surface: owner (A2); explicit and without global state: B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
+|one surface: owner (A2); explicit and without global state: WFC-B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
 |D, P
 
 |WFC-E2
@@ -218,35 +218,35 @@ module has no code, and each check is built with the first code it guards (xref:
 |===
 |# |Rule |Why
 
-|B1
+|WFC-B1
 |The core depends on no client and on no Git, YAML, JSON, CDI or Quarkus library
 |owner; pm's enforcer bans JGit for pm-workflow, so the core must not carry it transitively
 
-|B2
+|WFC-B2
 |*One module per repository uses the core.* `pm-workflow` and `git-forms` adapt it with a dialect. Audit Notary's `audit-notary` (package `service`) uses its printer, its diagram and its check contract, and git-forms' dialect. No foundation module of a client depends on it
 |pm: "dependencies flow toward `pm-core`", "no provider module depends on `pm-workflow`", `pm-runtime` never (`plan-marshall-documentation/doc/specification/module-structure.adoc:665-669`). Library: "the store must not know the forms" (the library's `doc/concepts/module-structure.adoc:20`)
 
-|B3
+|WFC-B3
 |The core defines its own minimal contracts. A client's existing contract is adapted, not moved (WFC-E4)
 |pm's `Primitive` carries plan concepts in its signature (`producedArtifacts`, `waivableGates`, `enqueuesJob`, `cycleMeasure`); moving it would move them
 
-|B4
+|WFC-B4
 |The core holds no state between calls and performs no effect. It returns values
 |WFC-X1: an act is re-run on every attempt
 
-|B5
+|WFC-B5
 |The core draws no time and no id. What it needs comes in with the call
 |the same
 
-|B6
+|WFC-B6
 |An expected refusal is a value with a closed outcome and a detail, never an exception
 |library GDR-GEN-3 and the rules of 2026-12-07; pm's engine throws today (`WorkflowEngine.java:617-620`, `:1115-1128`, `:643`)
 
-|B7
+|WFC-B7
 |The core uses no reflection
 |the clients' native images; nothing to register
 
-|B8
+|WFC-B8
 |No client noun occurs in the core's code or in its public names
 |the library's `DomainTermAbsenceTest` pattern, extended (xref:design.adoc[Design of `workflow-core`], section 10)
 
@@ -270,7 +270,7 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |WFC-Q3
 |Its dependencies are a closed list: the JDK (Java 25), jspecify, cui-java-tools; lombok provided.
-|B1; GDR-GEN-4 (`CuiLogger`)
+|WFC-B1; GDR-GEN-4 (`CuiLogger`)
 |D, P
 
 |WFC-Q4
@@ -334,7 +334,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |WFC-L2 to -L4
 |xref:design.adoc[Design of `workflow-core`], section 7 (the package `describe`); xref:types.adoc[Types of `workflow-core`], section 7; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2 (the same as TypeScript types)
 
-|B1 to B8
+|WFC-B1 to WFC-B8
 |xref:design.adoc[Design of `workflow-core`], section 10 (the checks), section 8 (the fit per client)
 
 |WFC-Q1, -Q2

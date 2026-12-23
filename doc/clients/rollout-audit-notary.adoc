@@ -20,7 +20,7 @@ xref:../README.adoc[cui-workflow documentation] » Clients
  audit-notary/   package service: the unit builder and the document profile (code); offer, acts, tasks;
                  the access-check callback. New dependencies: git-forms, workflow-core (owner approval)
  categories/     the planned resources-only module (AUN-GEN-1): no unit file of a module's type is needed,
-                 because Audit Notary builds those units (03D §3)
+                 because Audit Notary builds those units (documents design §3)
 ....
 
 The document profile is code, so it cannot live in `categories` ("resources only",
@@ -274,8 +274,8 @@ Loads the documentation skills first (`AGENTS.md`). PLAN-22's rule binds every p
 ....
  AN-WF-1 documentation (§5)             docs only
  AN-WF-2 mock, then web app (§3, §4)    after AN-WF-1; two pull requests
- AN-WF-3 server (§3)                    after the library's steps 1–6 (05G §5), on its snapshots;
-                                        Audit Notary's release waits for the library's (05C §4, steps 3 and 4)
+ AN-WF-3 server (§3)                    after the library's steps 1–6 (library rollout §5), on its snapshots;
+                                        Audit Notary's release waits for the library's (rollout §4, REL-1 and LIB-2)
 ....
 
 * *AN-WF-1 and AN-WF-2 use no artifact of the core or of the library.* No proof precedes the
