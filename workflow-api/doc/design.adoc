@@ -15,8 +15,9 @@ the package `@cuioss/workflow-ui`, is xref:../../ui/workflow/doc/types.adoc[Type
 == 1. The module
 
 The wire is defined once, as Java types (owner, 2026-12-22: a Jakarta REST API, not an OpenAPI document). The module
-depends on `workflow-core` and on the Jakarta REST API (`jakarta.ws.rs:jakarta.ws.rs-api`, the annotations only). It
-holds the interface, the records it sends and takes, and nothing that runs.
+depends on `workflow-core`, on the Jakarta REST API (`jakarta.ws.rs:jakarta.ws.rs-api`, the annotations only) and on
+JSpecify (`org.jspecify:jspecify`, the annotations of null safety). It holds the interface, the records it sends and
+takes, and nothing that runs.
 
 == 2. The interface and its records
 

@@ -30,7 +30,7 @@ themselves and ship one client for this API (WFU-C3).
 |U, P, A
 
 |WFA-2
-|The module depends on `workflow-core` and on the Jakarta REST API, of which it uses the annotations only, and on nothing else. No record carries an annotation of a JSON library.
+|The module depends on `workflow-core`, on the Jakarta REST API, of which it uses the annotations only, and on JSpecify for the annotations of null safety. It has no other dependency outside its tests. No record carries an annotation of a JSON library.
 |WFC-B1: the core itself stays without the Jakarta REST API
 |P, A
 

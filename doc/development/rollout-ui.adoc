@@ -123,7 +123,7 @@ of each task:
 |Task |Measure
 
 |API-1
-|the example's JSON is produced by the core's own tests
+|the example's JSON is written by a Java test of `workflow-api` (WFA-4)
 
 |UI-1
 |`./mvnw clean verify` builds and tests the two packages

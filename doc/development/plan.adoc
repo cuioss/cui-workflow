@@ -174,7 +174,7 @@ its four records, and the Java test that writes the recorded JSON of the neutral
 xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`])
 |CORE-4
 |shows UW10 in the recorded example
-|the recorded example is produced by the core's own tests and is the file the packages under `ui/` read
+|the recorded example is written by a Java test of `workflow-api` (WFA-4) and is the file the packages under `ui/` read
 |open
 
 |===

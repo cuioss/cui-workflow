@@ -24,9 +24,10 @@ Claude Code specifics, in addition to the shared guidance above.
   (rewrites sources: review the diff)
 - Full verify: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "verify" --canonical verify`
 - Coverage: `python3 .plan/execute-script.py plan-marshall:build-maven:maven run --command-args "verify -Pcoverage" --canonical coverage`
-- A change of documentation only needs no build (`AGENTS.md`, _Build_). Verify its links instead, for `doc` and for
-  each `<module>/doc`:
-  `python3 .plan/execute-script.py pm-documents:ref-asciidoc:asciidoc verify-links --directory doc --recursive --report .plan/temp/links.md`
+- A change of documentation only needs no build (`AGENTS.md`, _Build_). Verify its links instead, once for each of
+  `doc`, `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow` (a module's directory holds its README and its
+  `doc/`), and with `--file README.adoc` in place of `--directory <dir> --recursive` for the root README:
+  `python3 .plan/execute-script.py pm-documents:ref-asciidoc:asciidoc verify-links --directory <dir> --recursive --report .plan/temp/links.md`
 - Run builds with a Bash timeout of 600000 ms.
 - Read each build's TOON result (`status`, `errors[N]{file,line,message,category}`, `log_file`).
 
