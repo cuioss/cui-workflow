@@ -13,19 +13,22 @@ on one names it. pm-workflow's requirements are xref:pm-requirements.adoc[Requir
 The numbers are those of the undivided list: the gaps are the requirements that moved to xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`] (xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`], section 11).
 
 *Sources:*
-* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (README).
+
+* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../concepts/decisions.adoc[Decisions]).
 * *AUN-…, UC-…*: Audit Notary. *GDR-…*: the library. An ADR id names its repository, because the numbers overlap.
 * *new*: introduced here.
 
 The module a requirement lands in is in brackets: *[forms]* (git-forms), *[AN]* (Audit Notary).
 
 *Vocabulary:*
+
 * Audit Notary says _release_; the library says _finalize_ and _version_, and never _release_ or _tag_ for a version
 (GDR-GEN-6, library ADR-0011). Whatever git-forms ships carries the library's words; Audit Notary maps them at its
 REST boundary.
 * An *editor* of a version is a person who saved content since the last finalize (library PLAN-16's `editors`). The
 word _author_ is not used: in the library it is the Git author of any commit, a reviewer's included.
-* A *verdict* is a reviewer's answer. The answer of a guard is a *grant* (`yes`, `no`, `unknown`).
+* A *verdict* is a reviewer's answer. The answer of a guard is a *grant*: held, not held or undecided in the core
+(WFC-X3), and `yes`, `no` or `unknown` on the wire.
 * A task has a *type*. The word _kind_ stays the library's word for document kinds.
 
 == 1. Definition: the structure
@@ -277,14 +280,14 @@ The format, its parser and its generic rules are the core's (WFC-D1 to WFC-D7).
 |===
 |Requirements |Met in
 
-|WFD-D8
-|xref:documents-design.adoc[Design of the Document Clients], section 9; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
-
 |WFD-D6
 |xref:documents-design.adoc[Design of the Document Clients], section 3; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
 
 |WFD-D7
 |xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 5 (the unit source)
+
+|WFD-D8
+|xref:documents-design.adoc[Design of the Document Clients], section 9; xref:rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
 
 |WFD-D9
 |xref:documents-design.adoc[Design of the Document Clients], section 3

@@ -14,7 +14,8 @@ dialect, and the engine knows no client.
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's design in `<module>/doc/`. Read the
 decisions (`doc/concepts/decisions.adoc`) before changing the architecture. What is open and where to continue is
 `doc/development/open-points.adoc`: read it first. Every open decision is stated there and nowhere else: a new open point is added there, and a decided
-one moves from there to the decisions of the page it belongs to.
+one moves from there to the decisions of the page it belongs to. The tasks to implement, their order and what each
+one waits for are `doc/development/plan.adoc`: keep a task's state current there when it starts or lands.
 
 | Module | Purpose | Depends on |
 |---|---|---|

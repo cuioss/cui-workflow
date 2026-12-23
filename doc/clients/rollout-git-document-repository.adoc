@@ -7,6 +7,7 @@
 xref:../README.adoc[cui-workflow documentation] » Clients
 
 *Goal:*
+
 * `git-forms` runs every document workflow on the core and ships the unit `document.review` with its guard atoms (Q11).
 * The instance files (status, stage completions, review records, tasks) sit in a reserved directory of the document
 (xref:documents-design.adoc[Design of the Document Clients], section 7).
@@ -25,12 +26,13 @@ Everything git-forms ships carries the library's words (xref:documents-requireme
  ├── git-forms       ──► git-store, workflow-core     the client
  ├── git-timestamp   ──► git-store
  ├── git-directory   ──► git-forms                    receives workflow-core transitively
- └── planned: git-messaging ──► git-store;  git-messaging-inbox ──► git-messaging, git-forms
+ ├── git-messaging   ──► git-store
+ └── planned: git-messaging-inbox ──► git-messaging, git-forms
 ....
 
 == 2. What changes in `git-forms`
 
-A row with `—` under _Today_ is new. The four tables follow the reading order of 03D: section 2 and section 3, section 4, section 5 to section 8.
+A row with `—` under _Today_ is new. The four tables follow the reading order of xref:documents-design.adoc[Design of the Document Clients]: sections 2 and 3, section 4, sections 5 to 8, and the public API.
 
 *The definition: what a workflow is written in.*
 
@@ -64,7 +66,7 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |===
 |Today |Afterwards
 
-|`DocumentTransitions` (870) and the machinery behind it: `TransitionRunner`, `TransitionContext`, `TransitionCall`, `TransitionSave`, `TransitionOutcomes`, `TransitionStep` (692), `StateMerge`
+|`DocumentTransitions` (871) and the machinery behind it: `TransitionRunner`, `TransitionContext`, `TransitionCall`, `TransitionSave`, `TransitionOutcomes`, `TransitionStep` (795), `StateMerge`
 |one act = one `advance` inside the per-attempt step (xref:documents-design.adoc[Design of the Document Clients], section 4). What `TransitionStep` does besides the state change stays: validation, links, person fields, stage checks, generated output, the running number
 
 |—
@@ -84,8 +86,8 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |===
 |Today |Afterwards
 
-|the field `state` of `document.yaml`, or of the entry file of a numbered kind
-|the status file in the reserved directory. The content files hold no state; `document.yaml` keeps the library's reserved key `gdr` for what is not state (`kind`, `files`: library PLAN-14, PLAN-11)
+|`gdr.state` in `document.yaml`, in the directory of the document or of the numbered entry
+|the status file in the reserved directory. The content files hold no state; `document.yaml` keeps the library's reserved key `gdr` for what is not state (`kind`, `files`: built, GDR-FORMS-15 and GDR-FORMS-3)
 
 |—
 |review records and tasks: the records, their writers and their finders (xref:documents-design.adoc[Design of the Document Clients], sections 5, 6). A finder is `+find(<query record>)+` of a `+Finder<T, Q>+` (ADR-0010)
@@ -94,7 +96,7 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |the editors of a version in the status, written by `doc.save`, because the step sees no history (xref:documents-design.adoc[Design of the Document Clients], section 5)
 
 |`Stages`, `StageChecks`, `Deadlines`
-|stay; the completion marker moves from the stage's part (`Stages.COMPLETION`) to the instance directory, and stage `verify` is added (xref:documents-design.adoc[Design of the Document Clients], section 8); "since the state was entered" reads the history of the status file
+|stay; the completion marker moves from the stage's part (`gdr.completion`, `Stages.COMPLETION`) to the instance directory, and stage `verify` is added (xref:documents-design.adoc[Design of the Document Clients], section 8); "since the state was entered" reads the history of the status file
 
 |the index (`Stages.contributor()`, `Deadlines.contributor()`; GDR-FORMS-11, to be built by PLAN-20)
 |the entry carries the document state (xref:documents-design.adoc[Design of the Document Clients], section 7), not the state of a called unit; open tasks with assignee and due date join it. GDR-NFR-1 bounds the index: 500 documents with 90 fields each in less than 16 MB of heap
@@ -122,7 +124,7 @@ document (xref:documents-design.adoc[Design of the Document Clients], sections 4
 |Change |Why
 
 |a save whose edits come from the per-attempt step alone, without a draft change, and that leaves the actor's draft untouched
-|today a draft without changes calls no step (`SaveStep.java:43-44`), and a save applies the actor's whole draft. A verdict or a task write changes instance files only. Changes GDR-STORE-3
+|today a draft without changes calls no step (`SaveStep.java:45-46`), and a save applies the actor's whole draft. A verdict or a task write changes instance files only. Changes GDR-STORE-3
 
 |the trailer `+Transition: <id>+` (and `+Stage: <stage> complete\|reopen+`), reserved like `Actor`
 |library PLAN-15 deliverable 4; WFD-I2, WFD-R6. Changes GDR-STORE-13, which reserves `Actor`, `Identity-Verification` and `Source-Commit`
@@ -137,15 +139,15 @@ stays a commit id: the commit the act's save made), the entry's path set (one di
 == 4. Requirements, decisions and plans in the library
 
 The owner has confirmed every row (Q13) but the first: the new dependency of GDR-GEN-1 still needs the owner's
-approval (xref:../development/rollout.adoc[Rollout], section 4). None is recorded in the library yet: ADR-0014 is `Accepted`, and its latest owner record is the
-confirmation of D17 to D24 on 2026-12-16. The library's orchestrator records them before the work starts (section 5,
+approval (xref:../development/rollout.adoc[Rollout], section 4). None is recorded in the library yet: ADR-0014 is `Accepted`, and its latest owner record is D25 to D29 of
+2026-12-22, the decisions of the module `git-messaging`. The library's orchestrator records them before the work starts (section 5,
 step 0).
 
 [cols="1,1",options="header"]
 |===
 |Item |Change
 
-|GDR-GEN-1 (its closing rule: a third-party dependency is declared in the module's design and approved by the owner; its list of six modules stays, xref:../development/rollout.adoc[Rollout], section 2)
+|GDR-GEN-1 (its closing rule: a third-party dependency is declared in the module's design and approved by the owner; its list of seven modules stays, xref:../development/rollout.adoc[Rollout], section 2)
 |`git-forms` declares `de.cuioss:workflow-core`; `git-directory` receives it transitively. `git-core` and `git-store` stay without it
 
 |GDR-STORE-3 ("an explicit save must apply the draft's changes"), GDR-STORE-13 (the reserved trailers)
@@ -154,8 +156,8 @@ step 0).
 |GDR-FORMS-5 (workflow, stages), -6 (deadlines), -7 (`verify-identity`)
 |rewritten: the format is the core's; stages and deadlines have a file of their own; a stage's completion is no longer "derived from the data"; step-up is an act attribute
 
-|GDR-FORMS-11 (the index entry), GDR-FORMS-3 and -9 with ADR-0008 (the layout, the entry file)
-|amended: the entry's state is the document state and it gains tasks; the reserved directory
+|GDR-FORMS-11 (the index entry), GDR-FORMS-3 and -9 with ADR-0008 (the layout, the entry directory, the reserved key), GDR-FORMS-16 (the listing prints the state)
+|amended: the entry's state is the document state and it gains tasks; the reserved directory; the listing reads the state from the status file
 
 |GDR-FORMS-2 (the gate "transition leaving the workflow's first state, and every finalize")
 |restated on acts
@@ -167,25 +169,28 @@ step 0).
 |superseded. The ADR also lists "Stored tasks" as a rejected alternative ("a stored task can disagree with the workflow"), the consequence "tasks and due notifications never disagree with the workflow" and the revisit trigger "when an application needs … assignment to a person": all rewritten. WFD-T8 answers the rejection
 
 |ADR-0014 D15 (an agent's finalize request is a message to the `notify:` holders)
-|superseded: it is a task of the type `finalize-request`; creating a task may send one inbox message (the planned `git-messaging`, library PLAN-09)
+|superseded: it is a task of the type `finalize-request`; creating a task may send one inbox message (`git-messaging`, built by library PLAN-09; its inbox channel belongs to the planned `git-messaging-inbox`, PLAN-10)
 
 |ADR-0014 D16 (assignment to a person deferred)
 |superseded: a task names a person, or a team and a role
 
-|`messaging.adoc` (Tasks from Workflows; Requests to Finalize), `schema-driven-documents.adoc`, `storage-engine.adoc:143-144` ("the library enforces no four-eyes rule")
+|`messaging.adoc` (Tasks from Workflows; Requests to Finalize), `schema-driven-documents.adoc`, `storage-engine.adoc:144-145` ("the library enforces no four-eyes rule")
 |rewritten
 
-|PLAN-11 (layout: `parts/`, the reserved key `+gdr: {state, completion}+`, a numbered entry as a directory)
-|re-scoped: the state leaves `document.yaml` for the reserved directory; deliverable 4 (the entry directory) is a precondition of xref:documents-design.adoc[Design of the Document Clients], section 7
+|The layout that PLAN-11 built: `parts/`, `files/`, the reserved key `+gdr: {kind, state, files}+` with `gdr.completion` in a stage's part, a numbered entry as a directory
+|changed by a new plan: `gdr.state` and `gdr.completion` leave the content files for the reserved directory. The entry directory, the precondition of xref:documents-design.adoc[Design of the Document Clients], section 7, exists
 
 |PLAN-15 (format with `notify:` parsing, `x-` keys and the reserved id prefix `gdr-`; `right` and `AccessCheck`; the query of transitions; the trailers; an ADR "Workflow features are defined by the application")
-|re-scoped onto the core: the format deliverable goes, and `notify:` with it; `right` is an act attribute, kept on stage operations and dropped at state level; the query is the offer; the trailers stay; the ADR is written against the core. Staged, position 5
+|re-scoped onto the core: the format deliverable goes, and `notify:` with it; `right` is an act attribute, kept on stage operations and dropped at state level; the query is the offer; the trailers stay; the ADR is written against the core. Staged
 
 |PLAN-16 (frozen, reopen on save, the reviewed revision, `distinct-from`, deadline `offset` and `met-by` with OPEN, MET, MISSED)
-|re-scoped as section 2 says. Deliverable 1 gains the exemption of the instance directory; deliverable 3 compares the content digest; the deadline deliverable is unchanged. Staged, position 6
+|re-scoped as section 2 says. Deliverable 1 gains the exemption of the instance directory; deliverable 3 compares the content digest; the deadline deliverable is unchanged. Staged
 
-|PLAN-09 (`git-messaging`), PLAN-10 (deliverable 2: the inbox store; deliverable 3: workflow tasks computed in the inbox from `notify`), PLAN-20 (the index entry and `DocumentQuery`), PLAN-19 (`PersonQuery` for role holders), PLAN-14 (the inspection listing prints the state)
-|re-scoped or amended where they read the state, compute tasks or carry a task's message
+|PLAN-10 (deliverable 2: the inbox store; deliverable 3: workflow tasks computed in the inbox from `notify`), PLAN-20 (the index entry and `DocumentQuery`)
+|re-scoped where they read the state or compute tasks. Both are staged
+
+|What PLAN-09, PLAN-14 and PLAN-19 built: `git-messaging`, the inspection listing (`ListDocuments`), `PersonDirectory.find(PersonQuery)`
+|`git-messaging` carries a task's message; the listing reads the state from the status file (a new plan); the person search is used as it is
 
 |PLAN-24 (logical aliases and path links)
 |amended in one point: its link grammar for "a thing inside a document" must know the reserved directory's name. Where the state lives does not touch it
@@ -198,10 +203,10 @@ step 0).
 == 5. Steps
 
 ....
- 0 the decisions of §4 are recorded: the requirements and ADR-0014 amended; PLAN-09, -10, -11, -14, -15, -16, -19,
-   -20, -24 re-scoped (Q13). No code
+ 0 the decisions of §4 are recorded: the requirements and ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
+   a new plan for the changes to what PLAN-09, -11, -14 and -19 built (Q13). No code
  1 workflow-core is available as a snapshot (05C §4, step 1)
- 2 PLAN-11 deliverable 4 and the reserved directory; git-store: the step-only save and the trailers
+ 2 the reserved directory (the entry directory exists); git-store: the step-only save and the trailers
  3 git-forms: the document dialect, the status file and advance in the step, for the shipped default unit,
    behaviour unchanged
  4 the act attributes, the access check before the write, the offer
@@ -237,7 +242,7 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |a reviewer who saves becomes an editor; a small team runs out of independent approvers
 |the document stays in review until the variant is changed (xref:documents-design.adoc[Design of the Document Clients], section 3)
 
-|the first save of a numbered entry moves the file to its running number inside the step (GDR-FORMS-9)
+|the first save of a numbered entry moves the entry's directory from its ULID to its running number inside the step (GDR-FORMS-9)
 |the instance directory moves with it
 
 |the store "suits documents maintained by few people over days, not a stream of transactions" (`storage-engine.adoc`); every verdict and every task write is a fetch, a signed commit and a push; a numbered collection shares one branch

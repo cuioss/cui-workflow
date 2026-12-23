@@ -1,4 +1,4 @@
-= Decisions and Open Points
+= Decisions
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
@@ -6,7 +6,8 @@
 
 xref:../README.adoc[cui-workflow documentation] » Concepts
 
-The decisions this repository rests on, who took each, and what is left open. Written 2026-12-22 as the result of
+The decisions this repository rests on and who took each. What is open is in
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3. Written 2026-12-22 as the result of
 the investigation into one workflow engine for pm-workflow, git-document-repository and Audit Notary. Every statement
 about another repository was checked against its source at the commits
 xref:current-state.adoc[Current State of the Engine] names.
@@ -155,7 +156,7 @@ Decided on 2026-12-22. The pages cite a decision by its number.
 
 |Q13
 |The library decisions this set supersedes or amends: ADR-0014 D13, D15, D16 and its rejected alternative "stored tasks"; GDR-INBOX-6; GDR-STORE-3, -13; GDR-FORMS-2, -3, -5, -6, -7, -9, -11; PLAN-09, -10, -11, -14, -15, -16, -19, -20, -24 re-scoped
-|confirmed. Nothing is recorded in the library yet: its orchestrator records them when the library's work starts
+|confirmed. Nothing is recorded in the library yet: its orchestrator records them when the library's work starts. Since the confirmation the library has built PLAN-09, -11, -14 and -19: what they built is changed by new work, not by a re-scope
 |xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 4, 5
 
 |Q14
@@ -193,8 +194,8 @@ Decided on 2026-12-22. The pages cite a decision by its number.
 == Left open
 
 Every open decision and every point that is not designed yet is stated in one place:
-xref:../development/open-points.adoc[Open Points and Where to Continue], section 3. This section keeps what is not a
-question.
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3. This section says where the
+points that came up on the way got their answer.
 
 * *Shown only by building:* P1 to P4 of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11. No reading of the code can show them; pm's move onto the core
 does, and each has its way out there.
@@ -202,12 +203,17 @@ does, and each has its way out there.
 base of the user interface as a module of its own, built to move out later. The REST API between them and a server
 is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). What is open there is in
 xref:../development/open-points.adoc[Open Points and Where to Continue], sections 3.1 to 3.3.
-* *Raised by the research and the technical design:* R1 to R3, R6 and R7 (xref:research-other-engines.adoc[Other Workflow Engines], section 6) and T1, T2, T6 and T7 (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9)
-are decided by the orchestrator under the handle-open rule. R4 is decided by the owner (a second unit id, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R9 is declined by the owner (the setup decides, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R10 is decided by the owner (unchanged, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R11 is decided by the owner (no step-up on a verdict, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3). R8 is decided by the owner (no exempt field, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). R5 is decided by the owner (a start-up check that reports, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9). R12 is decided by the owner (a known limit, xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). No candidate is open for the owner. Settled while pm
-moves onto the core: T3 to T5. In the technical design for documents (xref:../clients/documents-types.adoc[Types of the Document Clients], section 11), D2 to D7 are
-decided by the orchestrator; D1 is decided by the owner (the parameter `task`), and D8 to D10 are open.
-* *Not verified at a remote tip:* the line references into `plan-marshall-documentation` and `plan-marshall-mcp` were
-read at the local checkouts (`0914074`, `87d378c`).
+* *Raised by the research and the technical design:* each point carries its answer, and who gave it, in the table
+that lists it: R1 to R12 in xref:research-other-engines.adoc[Other Workflow Engines], section 6, T1 to T7 in
+xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9, and D1 to D10 in
+xref:../clients/documents-types.adoc[Types of the Document Clients], section 11. The orchestrator decided R1 to R3,
+R6, R7, T1, T2, T6, T7, D2 to D4, D6 and D7 under the handle-open rule; the owner decided R4, R5, R8, R10 to R12 and
+D1, and declined R9. Open are T3 to T5, which pm's move onto the core settles, D5, which was reopened on 2026-12-23,
+and D8 to D10
+(xref:../development/open-points.adoc[Open Points and Where to Continue], sections 3.4, 3.5).
+* *The specification of pm:* the line references into `plan-marshall-documentation` were read at `0914074` and
+resolve unchanged at `8e18e3b`, the tip of its `main` on 2026-12-23. Of `plan-marshall-mcp` the pages state one
+thing, that the default units and the drift tests are not present yet; it holds at `3fd928b`.
 
 == What of the INV-02 brief this set does not answer
 

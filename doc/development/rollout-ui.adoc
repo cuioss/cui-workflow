@@ -50,10 +50,11 @@ for their own sake (section 3).
  U1  workflow-core: the package describe (Structures, Catalogues, Validations); workflow-api: the interface,
      its records and the recorded neutral example
  U2  ui-base: the contract and the mechanisms; then the controls the viewer needs
-     (Icon, Button, IconButton, StatusLabel, CountBadge, Marker, SegmentedControl, EmptyState)
+     (Icon, Button, StatusLabel, CountBadge, SegmentedControl, and TextArea with Field and FieldError)
  U3  workflow-ui/viewer: UnitFlow, UnitOutline, UnitView, UnitText, Findings
  U4  pm-web-app on the viewer: the designer's structure pane and the plan view
- U5  ui-base: the remaining controls (Dialog, ConfirmDialog, Tabs, the fields, RowMenu, ActMenu)
+ U5  ui-base: the remaining controls (Dialog, ConfirmDialog, Tabs, the other fields, IconButton, RowMenu,
+     ActMenu, Marker, EmptyState)
  U6  workflow-ui/editor: UnitEditor and its parts, cut out of pm's designer
  U7  pm-web-app on the editor: its designer keeps projects, levels, placing and removing around it
  U8  Audit Notary: the viewer in the category editor and on the document sheet (with AN-WF-2, 05A §6)
@@ -96,10 +97,11 @@ for their own sake (section 3).
 
 * *U2 and U3 need no server and no core.* The recorded example is their input, so the UI work starts with the
 core's (owner, 2026-12-22: no proof beforehand, xref:rollout.adoc[Rollout], section 4).
-* *pm moves first* (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], U8): it has the tests that say whether the cut lost anything. A dead end is reverted as
+* *pm moves first* (proposed: UW8 in xref:open-points.adoc[Open Points and Where to Continue], section 3.2): it has the tests that say whether the cut lost anything. A dead end is reverted as
 in xref:rollout.adoc[Rollout], section 4: pm keeps its own components until it is green on the shared ones.
-* *Sizes*, from xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2: the base is about 4,630 lines of donor code, of which 11 controls are rewritten to runes, a
-rewrite pm owes itself in any case; the viewer about 1,900; the editor about 2,900 moved and 1,700 that stay in pm's
+* *Sizes*, from xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2: the base is about 4,630 lines of donor code (`shortcuts.ts` and `storage.ts`, 941 lines of it, stay each host's:
+UIB-S1), of which 11 controls are rewritten to runes, a
+rewrite pm owes itself in any case; the viewer about 1,900; the editor about 3,000 moved and 1,700 that stay in pm's
 view. These are the donor's sizes, not an estimate of effort.
 
 == 3. What changes in each web app
@@ -111,7 +113,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |Today |Afterwards
 
 |`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
-|imported from `workflow-ui/viewer`; pm keeps its 37 unit and phase icons and resolves them through the icon port
+|imported from `workflow-ui/viewer`; pm keeps its other 40 icons (units, phases, axes, remediation and more) and resolves them through the icon port
 
 |`views/ProcessDesigner.svelte` (4,017)
 |pm's designer view around `UnitEditor`: the head, the project select, levels, the placing and removal dialogs
@@ -120,9 +122,9 @@ view. These are the donor's sizes, not an estimate of effort.
 |imported from `workflow-ui/editor`
 
 |the plan view's rail
-|a `Structure` built from the process tree, with decoration (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], U7)
+|a `Structure` built from the process tree, with decoration (proposed: UW7 in xref:open-points.adoc[Open Points and Where to Continue], section 3.2)
 
-|the 131 message keys under `designer.`
+|the 165 message keys under `designer.` in pm's catalogue, 142 of them used by the designer and its four components
 |the generic ones move to `workflow.` with the package's default texts; pm's catalogue keeps the ones of its own view. `process-designer-texts.adoc` is split with them
 
 |its 11 base controls in legacy syntax
@@ -157,7 +159,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |`+messages_*.properties+`
 |the keys under `workflow.` and `base.`, with the package's defaults as the start
 
-|`doc/concepts/web-app.adoc`, _Open Questions_ 1 ("which components move into a shared component package")
+|`doc/concepts/web-app.adoc`, _Open Questions_ 1 ("Which `pm-web-app` components move into a shared component package instead of being copied")
 |answered by this set: the base, as far as xref:../requirements/ui-base.adoc[Requirements of `ui-base`], section 1 goes
 
 |`doc/concepts/visual-design.adoc`

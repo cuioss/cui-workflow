@@ -35,7 +35,7 @@ runs on `workflow-core`. It is the only module of pm that changes (B2 and B3).
 |the generic checks come from the core (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.4). pm keeps, as its rule set: Rules 4, 8, 10, 13 and 14, the step-completion part of Rule 9, the plan checks inside Rules 1, 2, 3, 6, 11 and 12, and the compiled invariants (`InvariantId`: INV-GEN, -INIT, -REFINE, -OUTLINE, -PLAN, -EXEC, -FIN, -ADJ, -REPLAN, -AXIS, -GIT, -REM)
 
 |`engine`
-|the interpreter, the call stack and the guard evaluation come from the core. pm keeps: `LoopBackBudget`, `+Remediation*+`, `ModelWait`, `WaitSelection`, `WaitSlices`, the merge section, pause and phase derivation, the plan composition, the entity addressing, the pending condition, its ids and its clock
+|the interpreter, the call stack and the guard evaluation come from the core. pm keeps: `LoopBackBudget`, `+Remediation*+`, `ModelWait`, `WaitSelection`, `WaitSlices`, the re-planning classes (`+Replan*+`, `RevisionGuards`, `PrerequisiteCycle` and their ports), the merge section, pause and phase derivation, the plan composition, the entity addressing, the pending condition, its ids and its clock
 
 |primitives
 |each registered pm `Primitive` is wrapped as a core action by an adapter in pm-workflow. `Primitive`, `PrimitiveRegistry` and the other SPI types stay in pm-core, with their reflection
@@ -59,7 +59,7 @@ runs on `workflow-core`. It is the only module of pm that changes (B2 and B3).
 |a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (Q14). Lines 292, 665, 668 and 669 stay true under B3
 
 |pm-mcp-core
-|`CLAUDE.md:152-178` (dependency rules), the enforcer messages of the root `pom.xml:259-303` with their fixtures under `src/guard-controls`, `BuildGuardsIT`; the specification `doc/specification/workflow-dsl/` and the developer guides split along the core's boundary
+|`CLAUDE.md:148-174` (dependency rules), the enforcer messages of the root `pom.xml:263-307` with their fixtures under `src/guard-controls`, `BuildGuardsIT`; the specification `doc/specification/workflow-dsl/` and the developer guides split along the core's boundary
 
 |===
 
@@ -104,16 +104,16 @@ and the decision "one core" then returns to the owner.
 |`WorkflowValidator`: one class of 3,248 lines behind one `verify` entry point, with 48 `check…` methods
 |split into checks first
 
-|`WorkflowEngine`: 2,423 lines; it alone imports 6 types of `workflow.plan`, `InternalFaultException`, `ProgressAwakeClock` and `InputValidator`
+|`WorkflowEngine`: 2,423 lines; it imports 6 types of `workflow.plan` and is the only engine class that imports `InternalFaultException`, `ProgressAwakeClock` and `InputValidator`; three re-planning classes import one more type of `workflow.plan` each
 |the interpreter is separated first
 
-|the engine package imports 25 types of pm-core's store (12 of its 26 files) and 18 of its SPI (8 files; 15 top-level types)
+|the engine package imports 74 types of pm-core's store (44 top-level types; 23 of its 38 files) and 19 of its SPI (9 files; 16 top-level types)
 |they end behind the adapter
 
-|`ast` imports `CommandId`, `CorrelationId`, `OutcomeClass`; `dsl` imports `LimitProperties`, `EffectiveConfigKey`, `QuestionRecord`, `InputValidator`, Jackson
+|`ast` imports `CommandId`, `CorrelationId`, `OutcomeClass`; `dsl` imports `OutcomeClass`, `LimitProperties`, `EffectiveConfigKey`, `QuestionRecord`, `InputValidator`, Jackson
 |the model gets its own outcome class; the rest becomes dialect
 
-|four package cycles: `verify` ⇄ `engine`, `verify` ⇄ `plan`, `diagram` ⇄ `plan`, `engine` ⇄ `plan`; further edges out of the donor packages: `verify` → `finalize`, `verify` → `setup`, `dsl` → `input`
+|four package cycles: `verify` ⇄ `engine`, `verify` ⇄ `plan`, `diagram` ⇄ `plan`, `engine` ⇄ `plan`; further edges out of the donor packages: `verify` → `finalize`, `verify` → `setup`, `dsl` → `input`, `engine` → `input`; inside them `engine` → `dsl`, because re-planning parses a unit
 |removed
 
 |reflection in the donor: the generic parts of Rules 1 and 2 read record components and enum constants (`WorkflowValidator.java:1056`, `:987`), and so does `WorkflowParser.java:936`
@@ -139,14 +139,14 @@ and the decision "one core" then returns to the owner.
 |the status adapter cannot keep `status.json` byte-identical
 |P3
 
-|running epics of pm (`pm-mcp-core-architecture`, `pm-mcp-core-closure`) write into `pm-workflow` and `core/store`
+|running epics of pm write into `pm-workflow` and `core/store`: `pm-mcp-core-closure` above all, `pm-mcp-core-kit` and `pm-mcp-core-architecture` less
 |step 2 is scheduled by pm's orchestrator, in slices that declare their surface per class (its standing rule R19)
 
 |pm's needs move a core that others depend on
 |the core changes only through its releases; the clients pin a version and run the conformance kit
 
 |the native image of `pm-mcpd`
-|the core has no reflection; pm keeps registering its own records
+|the core has no reflection, so it adds nothing to register; what pm's own records need stays pm's
 
 |publishing the engine as open source reverses pm's artifact flow
 |decided (Q14); the Artifact Flow specification is rewritten before step 1 (section 3)

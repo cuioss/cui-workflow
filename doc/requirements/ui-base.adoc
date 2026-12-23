@@ -24,7 +24,7 @@ is in the base only because the workflow UI must not carry general controls of i
 |ID |Requirement |Source |Needed by
 
 |UIB-S1
-|The base holds what the workflow UI needs and what is general: the 19 controls and the helpers of xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2. It grows only by a control that a second user needs.
+|The base holds what the workflow UI needs and what is general: the 19 controls of xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2, and of its helpers the mechanisms the controls need (ids, the portal, safe text, the icon mask). The key registry and the storage helper stay each host's (UIB-A4). It grows only by a control that a second user needs.
 |owner; xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2
 |U
 
@@ -165,7 +165,7 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |UIB-D1
 |A host need not replace its own controls to use the workflow UI. Its kit and the base live side by side.
-|xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 5.5: neither kit can be the base as it is
+|xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 5, point 5: neither kit can be the base as it is
 |P, A
 
 |UIB-D2
@@ -189,7 +189,7 @@ is in the base only because the workflow UI must not carry general controls of i
 |The shell: app frame, navigation rail, top bar, command palette
 |a third host, or one host adopting the other's shell
 
-|Page templates and the column engine (`columnWindow.ts`, identical in both hosts today)
+|Page templates and the column engine (`columnWindow.ts`, the same engine in both hosts today, in two versions: A's takes the option `objectMin`)
 |the first shared page
 
 |Form generation from a schema (A's `forms/`)

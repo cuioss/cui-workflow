@@ -6,7 +6,7 @@
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
-stated. State: 2026-12-22.
+stated. State: 2026-12-23.
 
 == 1. State of the repository
 
@@ -29,24 +29,18 @@ that needs the owner's approval.
 * *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
 * *The pages are a conversion* of the planning set written in Audit Notary's orchestrator ledger, not a rewrite, and
-no architecture decision record exists. The decisions are in xref:../concepts/decisions.adoc[Decisions].
+no architecture decision record exists. The decisions are in xref:../concepts/decisions.adoc[Decisions]. On
+2026-12-23 the pages were reviewed as a whole and their statements about the other repositories were checked again
+at the commits of section 4.
 
 == 2. Where to continue
 
-The order of the work is xref:rollout.adoc[Rollout], section 4, and
-xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. In short:
+The tasks, their order and what each one waits for are in xref:plan.adoc[Implementation Plan]. It is derived from
+xref:rollout.adoc[Rollout], section 4, and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2,
+and it names for each task the open points of section 3 that must be closed before it starts.
 
-. Decide where the work is planned: an epic of its own here, or further in Audit Notary's epic `ui-extensibility`
-(section 5).
-. Build `workflow-core` with its tests and its conformance kit (step 1 of the rollout). The boundary checks B1 to B8
-are built with the first code each guards (xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`],
-section 7).
-. The package `describe` and `workflow-api` (step U1); the base and the viewer can start against the recorded
-example before the core is complete (steps U2, U3).
-
-Two approvals are the owner's. The build tools of `ui/` are needed before the first line of U2 and U3 can be built
-or tested, so that approval comes before those steps, not after them. The new dependency edges of the clients
-(xref:rollout.adoc[Rollout], section 4, last bullet) block the steps in which a client moves onto the core.
+Three things are the owner's before code is written: where the work is planned, the dependencies that no POM
+declares yet, and the build tools of `ui/` (section 3.6).
 
 == 3. Open decisions
 
@@ -56,35 +50,38 @@ and it leaves this page.
 
 === 3.1 The base (`ui-base`)
 
+The points were numbered B1 to B7 until 2026-12-23. They are UB1 to UB7 now, because B1 to B8 are the boundary rules
+of the core (xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`], section 7).
+
 [cols="1,3,3",options="header"]
 |===
 |# |Question |Proposal
 
-|B1
+|UB1
 |The package's name and scope: `ui-base` here is a working name
 |a neutral scoped name under the owner's organisation. The repository's name is decided (`cui-workflow`, xref:rollout.adoc[Rollout], section 2) and is not the base's: the base must be able to leave it
 
-|B2
+|UB2
 |The interface of each control: decided in one pass before any is built, or control by control as it is ported
 |control by control, each reviewed in the catalogue with both hosts' token sets; the first ones ported are the ones the viewer needs (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2)
 
-|B3
+|UB3
 |Whether the base ships `structure.css` with the 55 shared values, or names only
 |ship it as an optional file: a third host then starts with a working scale, and the two hosts need not import it
 
-|B4
+|UB4
 |Reacting to a change of language: the host re-renders, or the port is a store
 |the host re-renders (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 3); a store in the interface is against UIB-X1
 
-|B5
+|UB5
 |Whether `shortcuts.ts` of one host becomes the base's registry after all
-|no: two implementations that differ in 1,370 lines are a project of their own; the port keeps both
+|no: two implementations that differ in about 1,380 lines are a project of their own; the port keeps both
 
-|B6
+|UB6
 |How the package reaches a host: a public npm registry, the organisation's package registry, or a Maven artifact the host's build unpacks
 |not proposed: it is the same decision for `workflow-ui`, section 3.3 below
 
-|B7
+|UB7
 |Whether Audit Notary's generic controls that pm lacks (`Tooltip`, `Combobox`, `Disclosure`) join the base now
 |no (UIB-S1): they join when the workflow UI or pm needs one
 
@@ -92,40 +89,50 @@ and it leaves this page.
 
 === 3.2 The workflow UI (`workflow-ui`, `workflow-api`)
 
-U2 (the form of the API) and U5 (how fixed parts are enforced) are decided
-(xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7).
+The points were numbered U1 to U8 until 2026-12-23. They are UW1 to UW11 now, because U1 to U9 are the steps of
+xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. UW2 (the form of the API) and UW5 (how fixed
+parts are enforced) are decided (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`],
+section 7).
 
 [cols="1,3,3",options="header"]
 |===
 |# |Question |Proposal
 
-|U1
+|UW1
 |One package with two entry points, or two packages (`workflow-viewer`, `workflow-editor`)
 |one package: one version and one release for two parts that change together; the lint rule keeps the viewer free of the editor
 
-|U3
+|UW3
 |Routes as data in the structure, which pm's wire does not have
 |yes; pm's Java structure holds them, and pm's wire exists in its mock only (xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2), so it is completed and not migrated
 
-|U4
+|UW4
 |Where a block's summary comes from: a text in the catalogue, or a message key
 |a key (`+workflow.block.<kind>.<id>+`): the core has no texts, and a host translates
 
-|U6
-|Whether the generic kind icons are new drawings or pm's `+flow-*+` set
-|pm's five, which are original line art (`workflow-visual-language.adoc`, "Licensing and Provenance"); a shape for `terminal`, `wait` and `auto` is drawn in the same grammar
+|UW6
+|Whether the icons the viewer ships (WFU-C6) are new drawings or pm's
+|pm's two for entry and exit (`flow-entry`, `flow-exit`), which are original line art (`workflow-visual-language.adoc`, "Licensing and Provenance"). pm has no icon of a state kind: its three other `flow` icons are plan words (`flow.land`, `flow.replan`, `flow.adjudicate`). The five kinds are drawn in the same grammar
 
-|U7
+|UW7
 |The viewer for a running pm plan: the plan view builds a `Structure` from its process tree, or keeps the donor's `FlowRail`
 |builds one: two rails in one app is what the move is meant to end
 
-|U8
+|UW8
 |Which host moves first
 |pm, because it is the measure (WFU-Q1); Audit Notary's first use is the viewer in the category editor
 
-|U2b
-|Beside the decided U2: whether pm implements the Jakarta REST interface of `workflow-api`, or serves the same shapes by its own means
-|not proposed
+|UW9
+|Beside the decided UW2: whether pm implements the Jakarta REST interface of `workflow-api`, or serves the same shapes by its own means
+|not proposed: it is pm's decision, and the recorded example tests either way (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6)
+
+|UW10
+|The fields in which the browser types and the records of `describe` differ: `displayName` and `icon` on the structure, `stage` and `scope` on a finding (the record has `resource`), `notHere` on a block, an optional `digest` on a validation, and the spelling of a severity and of a stage's status (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 2, against xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7)
+|the records gain what the browser types have, nullable where the core cannot fill a field and a client's server does; an enum travels by its name, as `OutcomeClass` does. Settled with the recorded example of step U1
+
+|UW11
+|Where the package's client for the five operations lives. `createHost` is exported by the editor and returns an `EditorHost`, which has no operation for a unit's structure; a host that uses the viewer alone cannot load it without loading the editor (WFU-C7)
+|a client of its own beside the contract types, exported for both parts; `createHost` wraps it
 
 |===
 
@@ -168,7 +175,7 @@ Apache-2.0; which licence the packages carry is the owner's to state when they a
 
 |T4
 |A guarded route on a call
-|settled while pm moves onto the core (P1); it needs a field on `Route` or a clause the core reads
+|settled while pm moves onto the core (P1); it needs a field on `Route` or a clause the core reads (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1)
 
 |T5
 |One opaque client value on `Frame`
@@ -185,9 +192,13 @@ xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11.
 |===
 |# |Question |Proposal
 
+|D5
+|Where the ids of one act are drawn (xref:../clients/documents-types.adoc[Types of the Document Clients], section 5.3). It was decided on 2026-12-22 that git-forms holds a generator of its own, on the claim that the library has none. The library has one: `Ulid` in git-store, with a public `next()` and a package-private `next(Instant)`, and git-forms already uses it
+|git-store opens the overload that takes the instant, and `ActIds` draws through it; git-forms holds no second generator
+
 |D8
 |The name of the reserved directory (`gdr/`)
-|set with library PLAN-11 (xref:../clients/documents-design.adoc[Design of the Document Clients], section 7); `InstancePaths` is the only type that changes
+|`gdr/`, beside the reserved key of the same name that the library has built; set by the library plan that moves the state there (xref:../clients/documents-design.adoc[Design of the Document Clients], section 7). `InstancePaths` is the only type that changes
 
 |D9
 |When the editors list is emptied: by `DocFinalize`, in the commit that is finalized, or by the first save of the next version
@@ -204,16 +215,23 @@ xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11.
 * the initial review variant of each document type, which xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2 proposes;
 * the owner's approval of the new dependency edges, `workflow-core` in git-forms included. Q13 does not cover it
 (xref:rollout.adoc[Rollout], section 4, xref:../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4).
+* the owner's approval of the dependencies that the pages name and no POM of this repository declares yet:
+`cui-java-tools` for `CuiLogger` (WFC-Q3), and as test dependencies `cui-test-generator`
+(xref:rollout.adoc[Rollout], section 2) and ArchUnit (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10).
+* the owner's approval of the build tools of `ui/`. Every one is a development dependency (the Svelte packaging
+tool, a test runner, a linter, and the plugin with which Maven drives npm), and none is chosen. They are needed
+before the first line of steps U2 and U3 can be built or tested
+(xref:rollout-ui.adoc[Rollout of the User Interface Modules], sections 1, 2).
 * Whether a document type's unit may be edited freely in Audit Notary. It turns the document profile from an exact
 shape into a minimum rule set, against the decided Q5 (xref:../concepts/decisions.adoc[Decisions]): the editor is built for it, the rule that
 allows it is not decided (xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`], section 5).
-* Whether the work on this repository gets an orchestrator epic of its own (section 5).
+* Where the work on this repository is planned: in an orchestrator epic of its own here, or further in Audit
+Notary's epic `ui-extensibility` (section 5).
 
 === 3.7 Not designed
 
 * the shape of the module setting for stage verification (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2);
 * the name of the fourth agent scope and the wording of AUN-MCP-4 with it (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
-* where the result guard on a call's routes lives (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1, P1);
 * what happens to an open review task when the document is finalized without its verdict (xref:../clients/documents-design.adoc[Design of the Document Clients], section 6);
 * how the review records of an earlier version of a MANY type are told from those of the current one (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5,
 xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3);
@@ -229,9 +247,11 @@ verifier.
 
 The pages cite two kinds of sources that are not here.
 
-* *Other repositories*, each at the commit it was read at: `pm-mcp-clients` `23666a1d` (the donor of the user
-interface), `pm-mcp-core` `55bea7334`, `Audit-Notary` `c9c5e0c5`, and the library `git-document-repository`
-`782a800`. A statement about one of them is checked again at its current commit before it is built on.
+* *Other repositories*, each at the tip of its `main` on 2026-12-23, at which every statement about it was checked
+again: `pm-mcp-clients` `cec6bcba` (the donor of the user interface), `pm-mcp-core` `341eb5d7`, `Audit-Notary`
+`36e274fa`, the library `git-document-repository` `a6b18dfc`, `plan-marshall-documentation` `8e18e3b` and
+`plan-marshall-mcp` `3fd928b`. All of them keep moving: a statement about one of them is checked again at its
+current commit before it is built on.
 * *RESULT-INV-01*, the investigation "UI reuse, view contribution, and a shared UI library". It is in the
 repository `cuioss/Audit-Notary`, file
 `.plan/orchestrator/ui-extensibility/investigations/results/RESULT-INV-01.md` (with a short version beside it,
@@ -252,5 +272,5 @@ and they stay in Audit Notary. F1 and F2 overlap step AN-WF-2
 
 The planning set was written in the orchestrator ledger of Audit Notary, epic `ui-extensibility`, and moved here.
 The ledger keeps a pointer page with the mapping from the old file names to these pages; the history of the old
-files is in `cuioss/Audit-Notary` up to its merge commit `67ff31ee`. The epic and its queue stay there. Whether
-the work on this repository gets an epic of its own here is not decided.
+files is in `cuioss/Audit-Notary` up to its merge commit `67ff31ee`. The epic and its queue stay there. Where the
+work on this repository is planned is open (section 3.6).

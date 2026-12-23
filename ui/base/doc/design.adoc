@@ -45,7 +45,7 @@ Three layers. A layer uses the ones above it only.
 
 |*Mechanisms*
 |unique ids; the portal for overlays; the overlay rules (focus trap, return, Escape, outside click); the icon mask; stripping control sequences from a shown text
-|pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`) and the overlay code inside pm's `Dialog` and `RowMenu`
+|pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`) and the overlay code inside pm's `Dialog` and `ActMenu`, which `RowMenu` wraps
 
 |*Controls*
 |the 19 of xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2
@@ -126,8 +126,8 @@ empty.
 
 == 5. Accessibility and interaction
 
-* *One implementation of the overlay rules* (UIB-A5) is used by `Dialog`, `ConfirmDialog`, `RowMenu`, `ActMenu`
-and `SelectField`: focus moves in, is trapped, returns to the opener; Escape and a click outside close; the layer
+* *One implementation of the overlay rules* (UIB-A5) is used by `Dialog`, `ConfirmDialog`, `RowMenu` and
+`ActMenu`: focus moves in, is trapped, returns to the opener; Escape and a click outside close; the layer
 comes from the layer tokens.
 * *Lists and groups are one Tab stop* with arrow keys inside (`Tabs`, `SegmentedControl`, `RadioGroup`, the menus),
 as both hosts' design rules ask.
@@ -136,8 +136,7 @@ as both hosts' design rules ask.
 * *Keys* (UIB-A4): a control handles the keys of its own widget. A shortcut that belongs to a view (`Alt`+`O` to
 switch the flow and the outline) is registered through the key port; the host's registry decides about conflicts
 and shows the shortcut in its own help. Without a host registry the port binds the key to the control's root.
-* *Never colour alone:* a state has a glyph or a word beside its colour (`StatusLabel`, `Marker`, the error of a
-field).
+* *Never colour alone:* a state has a glyph or a word beside its colour (`StatusLabel`, the error of a field).
 * *The gates* (UIB-A2) run in the base's own build, twice: once per host token set (section 6).
 
 == 6. Technology and the catalogue
@@ -171,7 +170,7 @@ host that is nearer to it.
 |`ConfirmDialog`, `RowMenu`, `ActMenu`, `CountBadge`, `Marker`
 |pm
 |A has none
-|rewritten to runes
+|rewritten to runes, but for `Marker`, which is runes already
 
 |`Button`, `IconButton`
 |A

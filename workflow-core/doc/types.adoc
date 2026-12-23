@@ -13,6 +13,7 @@ name in a unit text is bound to a client's code. xref:../../doc/requirements/wor
 lists the decisions, taken and open. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`] (B4 to B7, WFC-Q4):
+
 * Data is a `record`; a closed choice is a `sealed interface` of records.
 * An expected refusal is a value. No method declares a checked exception, and none throws for a bad unit or a bad
 act.
@@ -218,6 +219,10 @@ public interface StepKind<S, E> {
 }
 ----
 
+The interface names `Event` and `DiagramShape`. Under the package arrows `spi` may name types of `model` and its
+own only (xref:design.adoc[Design of `workflow-core`], section 7), so `Event` is a record of `model`, although
+section 6 shows it beside the operation that takes it, and `DiagramShape` is a type of `spi`.
+
 This is the least certain interface of the page. Whether pm's three plan state bodies fit it is what its
 move onto the core shows.
 
@@ -278,7 +283,8 @@ final class ReviewIndependent implements GuardAtom<DocumentView> {
     public Set<String> reasonKeys() { return Set.of("SAME_PERSON"); }
 
     public Grant evaluate(DocumentView document, Arguments args, Instance instance) {
-        return document.editors().contains(document.actor()) || document.hasVerdictOnRevisionBy(document.actor())
+        return document.status().editors().contains(document.actor())
+                || document.hasVerdictOnRevisionBy(document.actor())
                 ? new Grant.NotHeld("SAME_PERSON")
                 : new Grant.Held();
     }
@@ -289,8 +295,10 @@ final class ReviewApprove implements Action<DocumentView, DocumentEffect> {
     public List<ParameterDeclaration> parameters() { return List.of(ParameterDeclaration.optionalText("note")); }
     public Map<String, OutcomeClass> outcomes() { return Map.of("recorded", OutcomeClass.SUCCESS); }
 
-    public ActionResult<DocumentEffect> run(DocumentView document, Arguments args, Parameters params, Instance instance) {
-        return new ActionResult.Outcome<>("recorded", List.of(ReviewRecords.approve(document, params.text("note"))));
+    public ActionResult<DocumentEffect> run(DocumentView document, Arguments args, Parameters params, Instance instance,
+                                            Instant now) {
+        return new ActionResult.Outcome<>("recorded",
+                List.of(ReviewRecords.approve(document, params.text("note"), now)));
     }
 }
 ----
@@ -361,7 +369,7 @@ public interface Runtime<S, E> {
 
 record Invocation<S>(S subject, Instant now) { }
 
-sealed interface Event permits Event.Act, Event.OfStepKind {
+sealed interface Event permits Event.Act, Event.OfStepKind {         // in `model`: `spi` names it (section 4.4)
     record Act(String state, String act, Map<String, ParamValue> params) implements Event { }
     record OfStepKind(String kind, String name, Map<String, ParamValue> data) implements Event { }
 }
@@ -426,7 +434,9 @@ summary is a message key of the client.
 ** `Validations` runs parse and verify and reports them as two stages. A client that checks more (pm: its
 invariants, the composition against a project) appends its own stages to the record.
 ** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 2 is the same contract as types of
-the browser.
+the browser. The listing above is abridged (`Entry`, `ActView`, `CallView`, `Group`, `FrontmatterField`, `Variant`
+and `Stage` are not shown), and the two sides still differ in a few fields: UW10 in
+xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2.
 
 == 8. Where each requirement lands
 

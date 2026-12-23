@@ -14,6 +14,7 @@ disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's an
 whose interface is given here without that reading is marked.
 
 *Conventions* (xref:../../../doc/requirements/ui-base.adoc[Requirements of `ui-base`], section 5):
+
 * Svelte 5, runes only. Props are one `interface Props`, read with `$props()`. Content is a `Snippet`.
 * TypeScript, strict. A closed choice is a union of string literals.
 * No default export of a value with state: a module that is imported runs nothing.
@@ -118,7 +119,8 @@ export function overlay(node: HTMLElement, options: OverlayOptions): { destroy()
 ----
 
 One implementation of: move focus in, trap it when modal, return it to the opener, Escape, outside click, the
-portal and the layer token. `Dialog`, `ConfirmDialog`, `RowMenu`, `ActMenu` and the popup of `SelectField` use it.
+portal and the layer token. `Dialog`, `ConfirmDialog`, `RowMenu` and `ActMenu` use it. `SelectField` has no popup of its own: pm's is a native
+`+<select>+`.
 
 *The interfaces.* Each control is one `interface Props`. The ones that carry a decision:
 
@@ -193,7 +195,7 @@ interface Props { items: RowMenuItem[]; label: string; }
 |`count`, `label` (for assistive technology)
 
 |`Marker`
-|`+kind: 'error' \| 'warning' \| 'info'+`, `label`
+|`+kind: 'recommended' \| 'default' \| 'this_one'+`, `label?`: the mark of one option among several, as in pm, where `RadioGroup` uses it
 
 |`EmptyState`
 |`title`, `text?`, `figure?: Snippet`, `actions?: Snippet`
@@ -203,9 +205,12 @@ interface Props { items: RowMenuItem[]; label: string; }
 
 |===
 
-Read against the sources: `Button` (the four variants are the same in both hosts), `Icon`, `StatusLabel`'s tones
-and `Tabs`' items (pm). The others
-are written from the role each has in the designer and are settled when the control is ported (section 7, B2).
+Read against the sources: `Button` (the four variants are the same in both hosts), `StatusLabel`'s tones, `Marker`
+(pm) and of `Tabs` the item's `id`, `label`, `count` and `countLabel` (pm). Three interfaces differ from the donor's
+on purpose or by oversight, which UB2 settles: the prop of `Icon` is `name` in both hosts and `id` here; pm's tab
+item has `attention`, `panelId` and `tabId` and no `disabledReason`, and its props are `tabs` and `active`; pm's
+`StatusLabel` has `fixed` and no `glyph`. The others
+are written from the role each has in the designer and are settled when the control is ported (UB2, section 7).
 
 == 6. Tests and gates
 
@@ -241,5 +246,5 @@ are written from the role each has in the designer and are settled when the cont
 
 == 7. Decisions still to take
 
-B1 to B7 are open. They are stated, each with its proposal, in
+UB1 to UB7 are open. They are stated, each with its proposal, in
 xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.1.
