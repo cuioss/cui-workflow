@@ -61,7 +61,7 @@ everything, so keep a change of documentation free of other files.
 ## Conventions
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
-  they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, _The repository gains three modules_; none is installed yet.
+  they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in [`doc/development/rollout-ui.adoc`, _The repository gains three modules_](doc/development/rollout-ui.adoc#modules); none is installed yet.
 - **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, WFC-B1 to WFC-B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
@@ -99,8 +99,11 @@ everything, so keep a change of documentation free of other files.
 - **A section is cited by its anchor, never by a number.** A heading carries no typed number: `:sectnums:` numbers
   the rendered page. A heading that is cited carries an anchor on the line above it, a short lower-case name taken
   from its title and unique on its page (`[[runtime]]`). Another page cites it as
-  `xref:<page>.adoc#runtime[<page title>: <section title>]`, the same page as `<<runtime,The runtime>>`. A diagram
-  and a code comment name the section by its title.
+  `xref:<page>.adoc#runtime[<page title>: <section title>]`, the same page as `<<runtime,The runtime>>`. The link
+  text is the title as the heading has it; a title may end before its colon or its closing parenthesis (`The runtime`
+  for _The runtime: one act_). Where one sentence or one table cell cites several sections of a page, the first link
+  carries the page title and the others the section title alone. A diagram and a code comment name the section by
+  its title.
 - **One pattern for each kind of identifier.** A requirement is `<module>-<area><n>` (`WFC-`, `WFA-`, `UIB-`,
   `WFU-`; the boundary rules are `WFC-B1` to `WFC-B8`). A task is `<where>-<n>` (`CORE-`, `API-`, `UI-`, `REL-`, and
   `PM-`, `LIB-`, `AN-WF-` for a client's). A decision is `ADR-<nnnn>`. An open decision is `O<n>` and what only building shows is `P<n>`, both in `doc/development/open-points.adoc`.

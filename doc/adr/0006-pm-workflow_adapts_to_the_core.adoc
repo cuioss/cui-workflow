@@ -65,5 +65,5 @@ dependency of pm-core on the core that WFC-B2 excludes.
 
 * xref:../../workflow-core/doc/design.adoc#context[Design of `workflow-core`: Context], xref:../../workflow-core/doc/design.adoc#instance[The instance] and xref:../../workflow-core/doc/design.adoc#donor[The donor]
 * xref:../clients/pm-design.adoc[Design of the Move of pm-workflow]
-* xref:../clients/pm-requirements.adoc#modules[Requirements of the Move of pm-workflow: Modules and dependencies]
+* xref:../clients/pm-requirements.adoc#modules[Requirements of pm-workflow: Modules and dependencies]
 * ADR-0001, ADR-0005
