@@ -1,0 +1,77 @@
+# Epic: cui-workflow: implement the core, its REST API and the user interface
+
+slug: workflow-implementation
+
+> Hand-written narrative for one epic under `.plan/orchestrator/workflow-implementation/`. The layout and
+> authority contract live in the central standard — see
+> `persona-plan-orchestrator/standards/orchestration-model.md`. The ledger JSON files
+> (`status.json`, the `queue/{PLAN-ID}.json` rows) and `resume_anchor.md` are the machine
+> authority; any statement here that conflicts with them is stale prose.
+>
+> START HERE and the Ordered Queue are not in this file. They live in the generated
+> `queue-view.md` next to it (see the Persist / Stop-Resume Contract in that
+> standard). `queue-view.md` is never hand-edited. A merge conflict in it is never merged by
+> hand: merge the source files, run
+> `python3 .plan/execute-script.py plan-marshall:plan-orchestrator:orchestrator regenerate-view --slug workflow-implementation`
+> on the merged tree, and `git add` the result.
+
+## Vision
+
+Turn the documentation of this repository into code: one workflow engine for several clients (`workflow-core`), its
+REST API (`workflow-api`), and the shared user interface for viewing and editing workflows (`ui-base`, `workflow-ui`).
+It is too large for one plan: `doc/development/plan.adoc` lists thirteen building tasks in this repository
+(`CORE-1` to `CORE-7`, `API-1`, `UI-1` to `UI-5`) and the release `REL-1`, with dependencies between them and on work
+in the clients' repositories. The epic is done when each of these tasks has landed by its own _Done when_ and `0.1.0`
+of `workflow-core` and `workflow-api` is released through the `/release` runbook.
+
+The documentation holds the requirements; this epic does not restate them:
+
+- Tasks, dependencies, _Done when_, state: `doc/development/plan.adoc` (this epic is its task `EPIC-1`)
+- Reasons for the order: `doc/development/rollout.adoc`, `doc/development/rollout-ui.adoc`
+- Open decisions and what only building shows (P1 to P7): `doc/development/open-points.adoc`
+- Requirements, design and types of each module: `workflow-core/doc/`, `workflow-api/doc/`, `ui/base/doc/`,
+  `ui/workflow/doc/`
+- Decisions: `doc/adr/`
+
+Out of scope: the clients' tasks (`PM-*`, `LIB-*`, `AN-WF-*`). Their own repositories schedule them; they appear here
+only as something a task waits for.
+
+## Queue annotations
+
+- Ready: PLAN-CORE-1 and PLAN-UI-1. They wait for nothing. Every other staged row waits for a row of this epic, which its
+  spec declares and `corpus dependencies` reports as blocked.
+- PLAN-CORE-1, PLAN-UI-1 — may run side by side. They share no source and no build file, only the status pages: README.adoc,
+  AGENTS.md, doc/README.adoc, doc/development/README.adoc, open-points.adoc and plan.adoc. `next` therefore asks the
+  operator about the overlap; the second to land merges `main` first.
+- PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
+  rewritten at `8e18e3b`, read 2026-12-24. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
+- PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`.
+- PLAN-REL-1 — parked until `PM-1` and `LIB-1` are green on snapshots. Started by the user with `/release` only; no plan
+  command is ever emitted for it.
+
+## Decisions
+
+- 2026-12-24 — At most 2 plans run at the same time (operator). The project default is 1.
+- 2026-12-24 — Plan profile `consolidating` (operator); the alternative was `default`. Few plans with several
+  deliverables, at most six each.
+- 2026-12-24 — The documentation is the source of the requirements (operator). Specs cite its pages.
+- 2026-12-24 — Three workstreams: engine, ui, release. One spec per task of the plan, named `PLAN-<task>` (operator). This
+  takes precedence over the profile's rule to put work into few plans. The prefix `PLAN-` is needed: the scripts find a spec
+  by the pattern `PLAN-*.md`.
+- 2026-12-24 — A task that waits for a task of this epic is `staged` and blocked by its declared dependency. A task that
+  waits for another repository is `parked`, because the scripts cannot see that dependency.
+- 2026-12-24 — The ledger is tracked by git without its logs, as in the sibling repositories.
+
+## Open Defects
+
+None.
+
+## Watches
+
+- `UI-2`: the gates ask for axe checks and forced colours, and the approved tools (ADR-0009) name neither an axe package nor
+  a browser driver — ask the owner before PLAN-UI-2 is emitted
+- `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
+  before PLAN-API-1 is emitted, unless the test writes the JSON itself
+- `REL-1` is to answer P5, which needs the attached file of `UI-3`, but its plan row does not wait for `UI-3` — re-check when
+  PLAN-CORE-7 lands
+- The three external waits of the parked rows (see Queue annotations) — re-check at each landing

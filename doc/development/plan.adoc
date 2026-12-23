@@ -61,7 +61,7 @@ built here: no task deletes it, and it stays.
                 LIB-2, AN-WF-6 the releases (after REL-1)
 ....
 
-Three lines of work run side by side once the epic exists: the Java modules (`CORE-1` to `CORE-7`, `API-1`), the
+Three lines of work run side by side: the Java modules (`CORE-1` to `CORE-7`, `API-1`), the
 packages under `ui/` (`UI-1` to `UI-5`), and the clients' own repositories. Only the first two are work
 of this repository.
 
@@ -76,12 +76,14 @@ of this repository.
 |The orchestrator epic of this repository. Every task below is staged in it as a spec
 |nothing
 |the epic exists and holds the spec of the first task
-|open
+|landed, pull request 19
 
 |===
 
-The work on this repository is planned in that epic. The clients' tasks stay in the epics of their own repositories,
-and Audit Notary's epic `ui-extensibility` closes as planned.
+The work on this repository is planned in the epic `workflow-implementation`
+(`.plan/orchestrator/workflow-implementation/`). It holds one spec for each task, named after it: the spec of `CORE-1` is
+`PLAN-CORE-1`. The clients' tasks stay in the epics of their own repositories, and Audit Notary's epic
+`ui-extensibility` closes as planned.
 
 Nothing else has to be decided or approved before a task starts:
 
