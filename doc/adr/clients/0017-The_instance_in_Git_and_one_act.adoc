@@ -87,8 +87,8 @@ out of the state the resume needs, and the approved revision would never become 
 
 == References
 
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], sections 4, 5 and 7
+* xref:../../clients/documents-design.adoc#act[Design of the Document Clients: The runtime], xref:../../clients/documents-design.adoc#review[Review semantics] and xref:../../clients/documents-design.adoc#instance[The instance in Git]
 * xref:../../clients/documents-types.adoc[Types of the Document Clients]
-* xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 2, 3 and 6
-* xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* xref:../../clients/rollout-git-document-repository.adoc#git-forms[Rollout in git-document-repository: What changes in `git-forms`], xref:../../clients/rollout-git-document-repository.adoc#git-store[What changes in `git-store`] and xref:../../clients/rollout-git-document-repository.adoc#risks[Risks]
+* xref:../../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
 * ADR-0007, ADR-0014, ADR-0015, ADR-0016

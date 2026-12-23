@@ -32,7 +32,7 @@ The core lives in a repository of its own, `cuioss/cui-workflow`.
 * *Edges afterwards:* pm-mcp-core → core, library → core, Audit Notary → core.
 * *The name is the whole's,* as the unit suffix `.cwf` is. `workflow-core` is the name of the Java module in it.
 * *The rules of the cuioss libraries apply* to the module
-(xref:../development/rollout.adoc[Rollout], section 2).
+(xref:../development/rollout.adoc#home[Rollout: Home]).
 
 The core is no part of a document store. pm and the library, the two clients that adapt it, move at different
 cadences, and that is the case the library's own ADR-0004 names for revisiting its one-repository decision ("when a
@@ -52,7 +52,7 @@ module needs its own release cadence, or the contracts of a client and the store
 === Risks
 
 * Before 1.0 the core may break its API. The clients pin a version, and the conformance kit tells a client before it
-upgrades (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10).
+upgrades (xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]).
 
 == Alternatives Considered
 
@@ -91,7 +91,7 @@ library's ADR-0004 rejects "the foundation inside the client's repository".
 
 == References
 
-* xref:../development/rollout.adoc[Rollout], sections 2 and 4
-* xref:../development/open-points.adoc[Open Points and Where to Continue], section 4, for the commits at which the
+* xref:../development/rollout.adoc#home[Rollout: Home] and xref:../development/rollout.adoc#order[Order]
+* xref:../development/open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository], for the commits at which the
 statements about the other repositories hold
 * ADR-0001, ADR-0003

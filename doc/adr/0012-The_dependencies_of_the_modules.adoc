@@ -57,11 +57,11 @@ uses them.
 
 |`cui-test-generator`
 |test; not declared yet
-|the tests, as the rules of the cuioss libraries ask (xref:../development/rollout.adoc[Rollout], section 2)
+|the tests, as the rules of the cuioss libraries ask (xref:../development/rollout.adoc#home[Rollout: Home])
 
 |ArchUnit, as `archunit-junit5`
 |test; not declared yet
-|the package arrows and the boundary rules as tests (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10)
+|the package arrows and the boundary rules as tests (xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept])
 
 |===
 
@@ -98,6 +98,6 @@ the client's repository, under that repository's rule.
 == References
 
 * The root `pom.xml`
-* xref:../development/rollout.adoc[Rollout], sections 1 and 4
-* xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7
+* xref:../development/rollout.adoc#dependencies[Rollout: Dependencies] and xref:../development/rollout.adoc#order[Order]
+* xref:../../workflow-core/doc/requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]
 * ADR-0009, ADR-0011

@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
@@ -17,15 +18,16 @@ a component a person operates (a button, a field, a dialog). A _token_ is a CSS 
 *Needed by:* U = the workflow UI (xref:../../workflow/doc/requirements.adoc[Requirements of `workflow-ui`]), P = pm-web-app, A = Audit Notary's web app. A requirement needed by U alone
 is in the base only because the workflow UI must not carry general controls of its own.
 
-== 1. Scope
+[[scope]]
+== Scope
 
 [cols="1,1,1,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
 
 |UIB-S1
-|The base holds what the workflow UI needs and what is general: the 19 controls of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2, and of its helpers the mechanisms the controls need (ids, the portal, safe text, the icon mask). The key registry and the storage helper stay each host's (UIB-A4). It grows only by a control that a second user needs.
-|owner; xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2
+|The base holds what the workflow UI needs and what is general: the 19 controls of xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on], and of its helpers the mechanisms the controls need (ids, the portal, safe text, the icon mask). The key registry and the storage helper stay each host's (UIB-A4). It grows only by a control that a second user needs.
+|owner; xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]
 |U
 
 |UIB-S2
@@ -40,7 +42,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 2. Look
+[[look]]
+== Look
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -48,12 +51,12 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |UIB-L1
 |Every colour, size, radius, shadow and duration of a control is read from a token. The base contains no colour value and no font.
-|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3: every brand and semantic colour differs between the hosts; A's visual language must stay its own
+|xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]: every brand and semantic colour differs between the hosts; A's visual language must stay its own
 |P, A
 
 |UIB-L2
 |The tokens the base reads are a published list, the token contract. A host that defines them all gets every control in its own look.
-|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3: 64 of the 69 names exist in both hosts today
+|xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]: 64 of the 69 names exist in both hosts today
 |P, A
 
 |UIB-L3
@@ -68,7 +71,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 3. Texts
+[[texts]]
+== Texts
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -81,7 +85,7 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |UIB-T2
 |The host hands the base one message function, once. A control never imports a host's catalogue.
-|both hosts call `$t(key, params)` and differ behind it (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3)
+|both hosts call `$t(key, params)` and differ behind it (xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side])
 |P, A
 
 |UIB-T3
@@ -91,7 +95,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 4. Accessibility and interaction
+[[accessibility]]
+== Accessibility and interaction
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -113,8 +118,8 @@ is in the base only because the workflow UI must not carry general controls of i
 |P, A
 
 |UIB-A4
-|Keys are registered through one small port. The base ships no global key registry: each host has its own, and they differ (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3).
-|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3
+|Keys are registered through one small port. The base ships no global key registry: each host has its own, and they differ (xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]).
+|xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]
 |P, A
 
 |UIB-A5
@@ -124,7 +129,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 5. Technology
+[[technology]]
+== Technology
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -132,12 +138,12 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |UIB-X1
 |Svelte 5 with runes only: no `export let`, no `+<slot>+`, no store in a control's interface.
-|A is runes only; B's 11 legacy controls are modernised by the same step (xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2)
+|A is runes only; B's 11 legacy controls are modernised by the same step (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on])
 |A, P
 
 |UIB-X2
 |`svelte` is the only runtime dependency, as a peer.
-|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 1: the designer's closure has no other
+|xref:../../../doc/evidence/current-state-ui.adoc#pm[Current State of the User Interface: What exists in pm]: the designer's closure has no other
 |P, A
 
 |UIB-X3
@@ -157,7 +163,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 6. Adoption
+[[adoption]]
+== Adoption
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -165,7 +172,7 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |UIB-D1
 |A host need not replace its own controls to use the workflow UI. Its kit and the base live side by side.
-|xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 5, point 5: neither kit can be the base as it is
+|xref:../../../doc/evidence/current-state-ui.adoc#follows[Current State of the User Interface: What follows], point 5: neither kit can be the base as it is
 |P, A
 
 |UIB-D2
@@ -180,7 +187,8 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 7. Out of scope
+[[out-of-scope]]
+== Out of scope
 
 [cols="1,1",options="header"]
 |===
@@ -206,28 +214,29 @@ is in the base only because the workflow UI must not carry general controls of i
 
 |===
 
-== 8. Where each requirement is met
+[[met]]
+== Where each requirement is met
 
 [cols="1,1",options="header"]
 |===
 |Requirement |Met in
 
 |UIB-S1 to -S3
-|xref:design.adoc[Design of `ui-base`], sections 1, 2
+|xref:design.adoc#rule[Design of `ui-base`: The one rule], xref:design.adoc#contents[What is in it]
 
 |UIB-L1 to -L4
-|xref:design.adoc[Design of `ui-base`], section 3; xref:types.adoc[Types of `ui-base`], section 2
+|xref:design.adoc#tokens[Design of `ui-base`: Look]; xref:types.adoc#tokens[Types of `ui-base`: The token contract]
 
 |UIB-T1 to -T3
-|xref:design.adoc[Design of `ui-base`], section 4; xref:types.adoc[Types of `ui-base`], section 3
+|xref:design.adoc#texts[Design of `ui-base`: Texts]; xref:types.adoc#messages[Types of `ui-base`: The message port]
 
 |UIB-A1 to -A5
-|xref:design.adoc[Design of `ui-base`], section 5; xref:types.adoc[Types of `ui-base`], sections 4, 5
+|xref:design.adoc#accessibility[Design of `ui-base`: Accessibility and interaction]; xref:types.adoc#keys-icons[Types of `ui-base`: The key port and the icon port], xref:types.adoc#controls[The overlay mechanism and the controls]
 
 |UIB-X1 to -X5
-|xref:design.adoc[Design of `ui-base`], section 6; xref:types.adoc[Types of `ui-base`], sections 1, 6
+|xref:design.adoc#technology[Design of `ui-base`: Technology and the catalogue]; xref:types.adoc#package[Types of `ui-base`: The package], xref:types.adoc#tests[Tests and gates]
 
 |UIB-D1 to -D3
-|xref:design.adoc[Design of `ui-base`], section 7; xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 3
+|xref:design.adoc#controls[Design of `ui-base`: Where each control comes from]; xref:../../../doc/development/rollout-ui.adoc#web-apps[Rollout of the User Interface Modules: What changes in each web app]
 
 |===

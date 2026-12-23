@@ -23,7 +23,7 @@ Accepted
 Workflows are to be set up and adapted in Audit Notary as well, not only in pm. pm's web app has a designer and a
 viewer for units; Audit Notary's web app has neither. Both web apps are Svelte, with the same theme mechanism and
 with controls of the same role and different interfaces
-(xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 3).
+(xref:../evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]).
 
 A viewer and an editor built once need controls, and those controls are not workflow-specific. The comparison of the
 two web apps was made for the question of a shared UI library, by the investigation RESULT-INV-01 of Audit Notary
@@ -39,7 +39,7 @@ the user interface, `ui-base`, as a module of its own.
 * *The base is extracted in two steps:* first as the module `ui-base` here, later into a repository of its own,
 owned by `cuioss`. It is built to leave without a change to its code: no import that leaves it, a neutral name and
 namespace, its own version, build and tests
-(xref:../../ui/base/doc/design.adoc[Design of `ui-base`], section 8).
+(xref:../../ui/base/doc/design.adoc#moving-out[Design of `ui-base`: Moving out later]).
 * *One package for viewer and editor,* with separate entry points. They share the contract types and change
 together; a lint rule keeps the viewer free of the editor (WFU-C7).
 * *pm moves first.* It is the measure (WFU-Q1): it has the designer, a mock that serves it and the tests that say
@@ -86,8 +86,8 @@ written beforehand already differ from the donor's.
 == References
 
 * xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`]
-* xref:../../ui/base/doc/design.adoc[Design of `ui-base`], sections 7 and 8
+* xref:../../ui/base/doc/design.adoc#controls[Design of `ui-base`: Where each control comes from] and xref:../../ui/base/doc/design.adoc#moving-out[Moving out later]
 * xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]
-* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], sections 1 to 3
+* xref:../development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules] to xref:../development/rollout-ui.adoc#web-apps[What changes in each web app]
 * xref:../evidence/current-state-ui.adoc[Current State of the User Interface]
 * ADR-0009, ADR-0010, ADR-0011

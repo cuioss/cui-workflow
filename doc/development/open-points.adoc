@@ -2,13 +2,15 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
 stated. State: 2026-12-23.
 
-== 1. State of the repository
+[[state]]
+== State of the repository
 
 * *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules, the Maven
 module `ui` with the two npm package skeletons, and the documentation. No type and no test exists.
@@ -24,8 +26,7 @@ first pull request with Java code is the test of the analysis itself. No analysi
 of `cui-java-module-template` ("After creating the repository") warns that a first analysis can end with the
 quality gate `NONE`; re-running the job is its remedy.
 * *`ui/` is wired into the build and builds nothing yet.* It is a Maven module that holds the npm workspace, as the
-web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc[Rollout of the User Interface Modules],
-section 1): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
+web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
 scripts of both packages. The packages have no source, no script and no development dependency, so the scripts
 find nothing to run. The tools behind them are approved (ADR-0009) and not installed yet. CI builds the
 module, and the snapshot deployment of `main` skips it (seen on 2026-12-23, after the merge of pull request 9).
@@ -34,31 +35,49 @@ module, and the snapshot deployment of `main` skips it (seen on 2026-12-23, afte
 * *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
 
-== 2. Where to continue
+[[continue]]
+== Where to continue
 
 The tasks, their order and what each one waits for are in xref:plan.adoc[Implementation Plan]. It is derived from
-xref:rollout.adoc[Rollout], section 4, and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2,
+xref:rollout.adoc#order[Rollout: Order], and xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order],
 and it names for each task what it waits for and what it shows.
 
 The work is planned in an orchestrator epic of its own in this repository; the epic is not set up yet. The
 dependencies of the Java modules and the tools of the two packages under `ui/` are approved (ADR-0012, ADR-0009).
 
-== 3. Open decisions
+[[open]]
+== Open decisions
 
-No decision is open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+One decision is open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
 
-=== 3.1 Where the decisions are
+[cols="1,3,4",options="header"]
+|===
+|Open decision |What is open |What is known
+
+|O1
+|Whether CI checks the links of the documentation, and with which tool
+|No job checks them: a change of documentation only skips the build, and the build checks no link either. They are
+checked by hand before a pull request, with `verify-links` of `pm-documents:ref-asciidoc` (the command is in
+`CLAUDE.md`). It reports a page that does not exist and an anchor that its page does not define. It runs through
+the executor `.plan/execute-script.py`, which is not part of the repository (<<state,State of the repository>>), so
+CI cannot run it as it is.
+
+|===
+
+[[decisions]]
+=== Where the decisions are
 
 The decisions are the records under `doc/adr/`, listed in xref:../README.adoc[the documentation index]. A page cites
 a record by its number.
 
 Not open: whether a document type's unit may be edited freely in Audit Notary. ADR-0013 holds it to the profile, and
-a free unit is out of scope (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5).
+a free unit is out of scope (xref:../../ui/workflow/doc/requirements.adoc#out-of-scope[Requirements of `workflow-ui`: Out of scope]).
 
-=== 3.2 What only building shows
+[[building]]
+=== What only building shows
 
 These are not decisions. No reading of the code can show them; each names the task that shows it and what happens if
 it does not hold. The shape of a step kind, the guarded route and the data per frame are decided as starting
@@ -69,7 +88,7 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |# |Shows when built |Shown by |If it does not hold
 
 |P1
-|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1; ADR-0005)
+|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (xref:../../workflow-core/doc/design.adoc#definition[Design of `workflow-core`: The definition]; ADR-0005)
 |`PM-1`
 |the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (ADR-0001)
 
@@ -81,7 +100,7 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |P3
 |the adapter keeps `status.json` byte-identical with per-frame data beside the frames
 |`PM-1`
-|`Frame` gains one opaque client value (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.2)
+|`Frame` gains one opaque client value (xref:../../workflow-core/doc/design.adoc#instance[Design of `workflow-core`: The instance])
 
 |P4
 |the interpreter runs with ids, clock, metrics and history outside it
@@ -91,21 +110,22 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |P5
 |Maven Central accepts the file with the built packages that the module `ui` attaches
 |`REL-1`: a snapshot is not validated
-|the module takes the packaging `jar` with the placeholder JARs (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4)
+|the module takes the packaging `jar` with the placeholder JARs (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing])
 
 |P6
 |`npm ci` accepts a host's lock file when the unpacked snapshot has changed
 |`PM-2`
-|nothing is designed for that case (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4)
+|nothing is designed for that case (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing])
 
 |P7
 |a control's text follows a switch of language when it is read through the message port
 |`UI-2`, with the first control that has a text of its own
-|nothing is designed for that case (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 3)
+|nothing is designed for that case (xref:../../ui/base/doc/types.adoc#messages[Types of `ui-base`: The message port])
 
 |===
 
-== 4. Sources outside this repository
+[[sources]]
+== Sources outside this repository
 
 The pages cite two kinds of sources that are not here.
 

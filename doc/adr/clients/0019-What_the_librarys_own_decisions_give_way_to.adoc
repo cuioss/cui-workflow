@@ -39,10 +39,10 @@ The library's current format and decisions are input, not a constraint. The move
 
 What the library has built of its plans PLAN-09, -11, -14 and -19 is changed by new work, not by a re-scope. Each
 item and its change is in
-xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4.
+xref:../../clients/rollout-git-document-repository.adoc#library-decisions[Rollout in git-document-repository: Requirements, decisions and plans in the library].
 
 Nothing of this is recorded in the library by this repository. The library's orchestrator records it when the
-library's work starts, as step 0 of that page's section 5.
+library's work starts, as step 0 of its xref:../../clients/rollout-git-document-repository.adoc#steps[Steps].
 
 == Consequences
 
@@ -70,6 +70,6 @@ rules.
 
 == References
 
-* xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 4 and 5
+* xref:../../clients/rollout-git-document-repository.adoc#library-decisions[Rollout in git-document-repository: Requirements, decisions and plans in the library] and xref:../../clients/rollout-git-document-repository.adoc#steps[Steps]
 * xref:../../clients/documents-design.adoc[Design of the Document Clients]
 * ADR-0001, ADR-0004, ADR-0015, ADR-0016

@@ -23,7 +23,7 @@ Accepted
 The donor does less at run time than the document clients need. In pm-workflow no link guard is evaluated at run
 time, an act carries no actor, and a guard that is not held gives no reason. The status has no unit id of its own
 and no unit version, and no engine class reads a migration: pm has the syntax and the static rule only
-(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9).
+(xref:../../workflow-core/doc/design.adoc#donor[Design of `workflow-core`: The donor]).
 
 A document has to show a person which acts are open and why one is not, must refuse an act whose guard stopped
 holding between the offer and the request, and must survive a change of its definition while it is in review.
@@ -31,7 +31,7 @@ holding between the offer and the request, and must survive a change of its defi
 == Decision
 
 The core's runtime has four functions: `start`, `advance`, `offer` and `normalise`
-(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3).
+(xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]).
 
 * *`offer`* evaluates the guard of every act of the resting state and returns each with its grant, its reason and
 the act itself, clauses included. It changes nothing.
@@ -68,15 +68,15 @@ unit beside the old one (ADR-0018).
 * *The runtime stays as pm's is,* and each client checks guards and migrates on its own. Rejected: git-forms and
 Audit Notary would each build the offer, the reason and the migration, which are stated in terms of states, routes
 and guards alone and so belong in the core
-(xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 1).
+(xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]).
 * *An instance is pinned to the version of the unit it started on.* Every product read for
-xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3, pins by default. Rejected: it needs
+xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run], pins by default. Rejected: it needs
 every old version of a unit loadable for as long as one instance stands on it, and a changed review rule would not
 hold for the documents already in review.
 
 == References
 
-* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 3.2 and 3.3
-* xref:../clients/documents-design.adoc[Design of the Document Clients], section 9
-* xref:../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* xref:../../workflow-core/doc/design.adoc#instance[Design of `workflow-core`: The instance] and xref:../../workflow-core/doc/design.adoc#runtime[The runtime]
+* xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]
+* xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
 * ADR-0001, ADR-0018

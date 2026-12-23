@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -20,7 +21,8 @@ disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The 
 * A search is `+find(<query record>)+` of a `+Finder<T, Q>+` (library ADR-0010).
 * No reflection, and nothing that a native image needs a reflect entry for, beyond the wire records of Audit Notary.
 
-== 1. Who owns what
+[[ownership]]
+== Who owns what
 
 ....
  Audit Notary (package service)           git-forms                           workflow-core
@@ -54,11 +56,13 @@ disagree, xref:documents-design.adoc[Design of the Document Clients] holds. The 
 
 |===
 
-== 2. The two type arguments
+[[type-arguments]]
+== The two type arguments
 
 The document dialect is `+Dialect<DocumentView, DocumentEffect>+`.
 
-=== 2.1 `DocumentView`: what an atom and an action read
+[[view]]
+=== `DocumentView`: what an atom and an action read
 
 One immutable snapshot of one document at one tree, built once per attempt and once per offer.
 
@@ -67,14 +71,14 @@ One immutable snapshot of one document at one tree, built once per attempt and o
 public record DocumentView(
         DocumentKey key,
         String actor,                          // pseudonym of the person; for an agent, of its user
-        DocumentStatus status,                 // unit, state, frames, editors (§3)
-        String revision,                       // the content digest (§4)
+        DocumentStatus status,                 // unit, state, frames, editors (The instance files)
+        String revision,                       // the content digest (The revision)
         List<ReviewRecord> reviews,            // every record in gdr/reviews
         List<Task> tasks,                      // every record in gdr/tasks
         Map<String, StageState> stages,        // from the stages file and gdr/stages.yaml
         List<String> missingMandatory,         // pointers; empty when complete
         boolean contentChanged,                // this attempt's tree differs from the tip in a content path
-        ActIds ids) {                          // the ids fixed before the first attempt (§5.3)
+        ActIds ids) {                          // the ids fixed before the first attempt (The ids of one act)
 
     public long approvalsOfRevision() { … }    // approve records of `revision`, one per person
     public boolean changesOnRevision() { … }
@@ -83,14 +87,15 @@ public record DocumentView(
 ----
 
 * *It holds everything an atom needs*, so no atom reads a file, the directory or the clock. That is what makes
-every atom able to tell (xref:documents-design.adoc[Design of the Document Clients], section 4) and every action pure.
+every atom able to tell (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]) and every action pure.
 * *It is built from a tree, not from the store.* The internal `TreeView` has two implementations: one over
 `SaveStep.Attempt` (inside the step) and one over the branch tip of the bare clone (for the offer). Both give
 content by path and blob ids by directory, which is all the builder uses.
 * *Parsing is reused by blob id.* `Attempt.blobIds(directory)` reads no blob, so a re-run on a new tip parses only
 the instance files whose id changed (the reuse `SaveStep.Attempt` documents).
 
-=== 2.2 `DocumentEffect`: what an action asks for
+[[effect]]
+=== `DocumentEffect`: what an action asks for
 
 [source,java]
 ----
@@ -101,12 +106,13 @@ public sealed interface DocumentEffect {
 ----
 
 `Editors` exists because the editors live in the status file, and the status file has one writer: the step, after
-`advance`. An action that wrote `gdr/status.yaml` itself would race with it. xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], sections 2, 5 use
+`advance`. An action that wrote `gdr/status.yaml` itself would race with it. xref:../../workflow-core/doc/types.adoc#type-parameters[Types of `workflow-core`: The two type parameters], xref:../../workflow-core/doc/types.adoc#binding[Binding] use
 this type as the document dialect's effect.
 
-== 3. The instance files
+[[instance-files]]
+== The instance files
 
-Everything below `gdr/` (the working name, xref:documents-design.adoc[Design of the Document Clients], section 7). The core has no codec (WFC-I2), so git-forms owns each.
+Everything below `gdr/` (the working name, xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]). The core has no codec (WFC-I2), so git-forms owns each.
 
 [source,java]
 ----
@@ -148,7 +154,7 @@ public record StageCompletion(String stage, String by, Instant at) { }
 
 |`+gdr/tasks/<ulid>.yaml+`
 |`TaskCodec`
-|`Tasks` (section 7), and the two actions that close a task
+|`Tasks` (<<records,Tasks, review records and stage completions>>), and the two actions that close a task
 
 |`gdr/stages.yaml`
 |`StageCodec`
@@ -162,9 +168,10 @@ the new packages.
 * *A file that does not parse* ends the act as the store's `MALFORMED`, passed on, as an unreadable data file does
 today. The view is never built from half of the files.
 * *`InstancePaths`* is the one place that knows the directory name: it answers whether a path is an instance path,
-and gives the path of each file. The revision (section 4), the frozen rule and the completeness rule (section 6) ask it.
+and gives the path of each file. The revision (<<revision,The revision>>), the frozen rule and the completeness rule (<<act,One act, in types>>) ask it.
 
-== 4. The revision
+[[revision]]
+== The revision
 
 [source,java]
 ----
@@ -180,12 +187,14 @@ JDK's `MessageDigest` computes it; nothing is added.
 * *No blob is read*, so computing it on every attempt costs one tree walk.
 * *On the wire* it is an opaque string. A caller sends back what it was shown and never computes one.
 
-== 5. The dialect and its parts
+[[dialect]]
+== The dialect and its parts
 
-`DocumentDialect.FORMS` is a constant: the value of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 5, step 3. It is public, because Audit Notary extends it
+`DocumentDialect.FORMS` is a constant: the value of xref:../../workflow-core/doc/types.adoc#binding[Types of `workflow-core`: Binding], step 3. It is public, because Audit Notary extends it
 with `toBuilder()`.
 
-=== 5.1 The clause `with`
+[[clause-with]]
+=== The clause `with`
 
 [source,java]
 ----
@@ -201,7 +210,8 @@ public record ActAttributes(@Nullable String right, boolean stepUp, boolean fina
 The core keeps the clause and never reads it (WFC-E2). `ActAttributes` is how git-forms reads it back, before the
 write and for the offer.
 
-=== 5.2 The atoms and actions
+[[atoms-actions]]
+=== The atoms and actions
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -268,13 +278,14 @@ write and for the offer.
 enum gains `+SAME_PERSON+`, `+REVIEW_MISSING+`, `+CHANGES_REQUESTED+`, `+STALE_STATE+`, `+CHANGED_SINCE_REVIEW+`,
 `+DOCUMENT_FROZEN+` and `+ACCESS_DENIED+`. A test of git-forms compares the reason keys of every atom with the enum.
 * *`DocSave` adds the actor to the editors only when content changed*, so a save that writes nothing new makes no
-one an editor. The first save after a finalize starts the list anew (xref:documents-design.adoc[Design of the Document Clients], section 5): it is the `save` of
+one an editor. The first save after a finalize starts the list anew (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics]): it is the `save` of
 `released`, and it runs `DocReopen` and not `DocSave` (ADR-0014). A removal is a `Write` with the tree edit
 `GitTreeEdit.Delete` of git-core.
 * *`DocFinalize` does not finalize.* It returns the outcome; the writer finalizes after the save, because the act
-carries the attribute (section 6).
+carries the attribute (<<act,One act, in types>>).
 
-=== 5.3 The ids of one act
+[[act-ids]]
+=== The ids of one act
 
 [source,java]
 ----
@@ -287,9 +298,10 @@ public final class ActIds {
 A ULID is 48 bits of time and 80 random bits in Crockford base 32. `draw` takes its ids from the library's
 generator, `Ulid` in git-store, with the act's instant. The overload for a given instant is package-private there
 today and becomes public (ADR-0017). The view of each attempt gets a fresh
-cursor over the same drawn ids (xref:documents-design.adoc[Design of the Document Clients], section 4).
+cursor over the same drawn ids (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]).
 
-== 6. One act, in types
+[[act]]
+== One act, in types
 
 [source,java]
 ----
@@ -324,7 +336,7 @@ public enum AccessResult { GRANTED, DENIED, UNAVAILABLE }
 `Result` keeps its shape (`Performed(commitId, key, version)`, the refusals with outcome and detail). `Change` is
 unchanged; for a verdict it is empty.
 
-*`perform`, step by step* (xref:documents-design.adoc[Design of the Document Clients], section 4):
+*`perform`, step by step* (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]):
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -352,7 +364,7 @@ unchanged; for a verdict it is empty.
 
 |5
 |the store
-|`StoreWriter.save(…, step)`; for an act without content, the step-only save (xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3)
+|`StoreWriter.save(…, step)`; for an act without content, the step-only save (xref:rollout-git-document-repository.adoc#git-store[Rollout in git-document-repository: What changes in `git-store`])
 |`ActStep implements SaveStep`
 
 |6
@@ -421,13 +433,14 @@ paths are all instance paths (`InstancePaths`).
 |===
 
 * *The join:* the guard's `NotHeld` or a DENIED gives `NO` with the reason; an UNAVAILABLE gives `UNKNOWN`;
-otherwise `YES`. A guard's `Undecided` cannot occur for documents (xref:documents-design.adoc[Design of the Document Clients], section 4) and is mapped to `UNKNOWN` all the same.
+otherwise `YES`. A guard's `Undecided` cannot occur for documents (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]) and is mapped to `UNKNOWN` all the same.
 * *`DocumentStates.after`* follows the act's one success route. When the route is an exit of a called unit, it
 follows the caller state's route for that exit: `finalize` inside `document.review` exits `finalized`, which the
 type's unit routes to `released`.
 * *One access question per distinct right*, not per act: an offer asks for `edit` and `approve` once each.
 
-== 7. Tasks, review records and stage completions
+[[records]]
+== Tasks, review records and stage completions
 
 [source,java]
 ----
@@ -448,7 +461,7 @@ public record ReviewQuery(DocumentKey document, @Nullable String revision) { }
 
 * *A task write uses the step-only save* and its own small step, `TaskStep`: it re-reads the task at the tip on
 every attempt, checks the transition `+open → done | cancelled+`, and writes the one file. It never calls the core:
-the three states are fixed in code (xref:documents-design.adoc[Design of the Document Clients], section 6).
+the three states are fixed in code (xref:documents-design.adoc#tasks[Design of the Document Clients: Tasks]).
 * *Rights:* `create` asks the access check for `edit`; `done` for the right of the task's type. `cancel` is the
 creator's, compared by pseudonym.
 * *Who may do a role task* is asked of the person directory before the write, not in the step:
@@ -463,7 +476,8 @@ stage declares `verify`. `reopen` removes the completion and cancels that task. 
 status file, and the open tasks as `(id, type, assignee, due)`. `TaskFinder` answers from the index and reads no
 task file per query.
 
-== 8. The definition a client hands over
+[[definition]]
+== The definition a client hands over
 
 [source,java]
 ----
@@ -482,13 +496,14 @@ public final class DocumentUnits {
 * *`DocumentUnits.of` verifies* and keeps the `VerifiedUnits` and the `Runtime`. A unit set with a finding gives no
 definition, so `DocumentActs` cannot be built on an unverified unit (WFC-X6).
 * *Several root units per document type* are allowed, and one is the start unit: that is the second-unit rule of
-xref:documents-design.adoc[Design of the Document Clients], section 9. A status names its unit, so an open document finds its own.
+xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition]. A status names its unit, so an open document finds its own.
 * *The shipped units* are resources of git-forms: `document.review.cwf` and the default unit. `ShippedUnits.all()`
 parses them once; a client adds them to its own units.
-* *`StageSet`* is today's `stages` and `deadlines`, read from their own YAML file (xref:documents-design.adoc[Design of the Document Clients], section 8). The check that every
+* *`StageSet`* is today's `stages` and `deadlines`, read from their own YAML file (xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines]). The check that every
 state a stage gate or a deadline names exists in the unit runs in `DocumentDefinition.of`.
 
-== 9. Audit Notary
+[[audit-notary]]
+== Audit Notary
 
 [source,java]
 ----
@@ -530,10 +545,11 @@ uses what it read, the variant included. So an act that runs while the setting c
 change, as if it had ended a moment earlier, and the next act reads the new variant. No act spans two definitions.
 * *The wire mapping* is one function from `OfferedDocumentAct` to the record `DocumentTransition`: the id gets the
 type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reason.<outcome in kebab case>+`.
-* *The start-up check* (xref:documents-design.adoc[Design of the Document Clients], section 9) is `OpenDocuments.withoutTarget()`: for every indexed document with a status,
+* *The start-up check* (xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition]) is `OpenDocuments.withoutTarget()`: for every indexed document with a status,
 `runtime.normalise(instance)`, collecting each `NoMigration`.
 
-== 10. Where each requirement lands
+[[lands]]
+== Where each requirement lands
 
 [cols="1,1",options="header"]
 |===
@@ -567,7 +583,7 @@ type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reas
 |`Verdict`, `ReviewApprove`, `ReviewChanges`, `ReviewRecord`
 
 |WFD-R6 (evidence)
-|`ReviewRecord`, `ReviewFinder`, the trailers of xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3
+|`ReviewRecord`, `ReviewFinder`, the trailers of xref:rollout-git-document-repository.adoc#git-store[Rollout in git-document-repository: What changes in `git-store`]
 
 |WFD-T1 to -T8 (tasks)
 |`Task`, `Tasks`, `TaskStep`, `TaskFinder`

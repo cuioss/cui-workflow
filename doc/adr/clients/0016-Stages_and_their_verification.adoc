@@ -74,7 +74,7 @@ names its own.
 
 == References
 
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 8
-* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
-* xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 5
+* xref:../../clients/documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines]
+* xref:../../clients/rollout-audit-notary.adoc#types[Rollout in Audit Notary: The document types]
+* xref:../../clients/documents-requirements.adoc#verification[Requirements of the Document Clients: Verification]
 * ADR-0014, ADR-0015, ADR-0017, ADR-0019

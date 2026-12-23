@@ -52,7 +52,7 @@ untouched by the extraction.
 === Risks
 
 * That the adapter keeps `status.json` byte-identical with per-frame data beside the frames shows only when pm
-moves: P3 of xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. Its way out is
+moves: P3 of xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]. Its way out is
 one opaque client value on `Frame`; it gains nothing typed.
 
 == Alternatives Considered
@@ -63,7 +63,7 @@ dependency of pm-core on the core that WFC-B2 excludes.
 
 == References
 
-* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 2, 3.2 and 9
+* xref:../../workflow-core/doc/design.adoc#context[Design of `workflow-core`: Context], xref:../../workflow-core/doc/design.adoc#instance[The instance] and xref:../../workflow-core/doc/design.adoc#donor[The donor]
 * xref:../clients/pm-design.adoc[Design of the Move of pm-workflow]
-* xref:../clients/pm-requirements.adoc[Requirements of the Move of pm-workflow], section 2
+* xref:../clients/pm-requirements.adoc#modules[Requirements of the Move of pm-workflow: Modules and dependencies]
 * ADR-0001, ADR-0005

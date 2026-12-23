@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
@@ -10,16 +11,17 @@ How the specification of xref:design.adoc[Design of `ui-base`] becomes a Svelte 
 xref:requirements.adoc[Requirements of `ui-base`] states what the base must do.
 
 *Status: a proposal.* Nothing here is built. Where this page and xref:design.adoc[Design of `ui-base`]
-disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3 says; a control
+disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] says; a control
 whose interface is given here without that reading is marked.
 
-*Conventions* (xref:requirements.adoc[Requirements of `ui-base`], section 5):
+*Conventions* (xref:requirements.adoc#technology[Requirements of `ui-base`: Technology]):
 
 * Svelte 5, runes only. Props are one `interface Props`, read with `$props()`. Content is a `Snippet`.
 * TypeScript, strict. A closed choice is a union of string literals.
 * No default export of a value with state: a module that is imported runs nothing.
 
-== 1. The package
+[[package]]
+== The package
 
 ....
  ui/base/                           the package @cuioss/ui-base, in the workspace and Maven module ui/
@@ -46,13 +48,14 @@ whose interface is given here without that reading is marked.
 
 * *`./structure.css`* holds the 44 structure values both hosts share in every theme: space 10, text 8, line height 8,
 layer 5, radius 4, weight 3, control 2, duration 2, ease 1, focus 1 (measured at the commits of
-xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 4). No colour, font or
+xref:../../../doc/development/open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]). No colour, font or
 breakpoint value is in it (UIB-L1), although eleven more values are equal in both hosts today. Importing it is the
 host's choice; a host that sets every token itself imports nothing.
 * *Built with the Svelte packaging tool* (`@sveltejs/package`), one of the approved tools
-(xref:../../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1).
+(xref:../../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]).
 
-== 2. The token contract
+[[tokens]]
+== The token contract
 
 [source,ts]
 ----
@@ -66,11 +69,12 @@ export const TOKEN_CONTRACT   = [...STRUCTURE_TOKENS, ...COLOUR_TOKENS, ...FONT_
 export function missingTokens(css: string, themes?: readonly string[]): Record<string, string[]>;
 ----
 
-* *The first list is the 64 names of xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 3*, sorted into the three groups. It grows with a control and never
+* *The first list is the 64 names of xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]*, sorted into the three groups. It grows with a control and never
 silently: a test of the base fails when a control reads a token that is not in the list.
 * *`missingTokens`* reads a token file as text. A host calls it in the token test it already has.
 
-== 3. The message port
+[[messages]]
+== The message port
 
 [source,ts]
 ----
@@ -89,10 +93,11 @@ Svelte 5.63.0). Both hosts have such a store (`t`, a derived store), and neither
 locale changes: only what reads the store follows. So a control calls `messages()` in its markup or in a derived
 value, never once in its script, and its texts follow a switch. The port stays a plain function, because a store in
 an interface is against UIB-X1. That a text does follow a switch shows with the first control that has a text of its
-own (P7 of xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2).
+own (P7 of xref:../../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
 * *The fallback* is the shipped English JSON, then the key itself.
 
-== 4. The key port and the icon port
+[[keys-icons]]
+== The key port and the icon port
 
 [source,ts]
 ----
@@ -116,7 +121,8 @@ thin adapter; neither is replaced (UIB-A4).
 base ships the handful of glyphs its own controls need (close, chevron, check, more); a host's resolver may
 answer those ids itself.
 
-== 5. The overlay mechanism and the controls
+[[controls]]
+== The overlay mechanism and the controls
 
 [source,ts]
 ----
@@ -220,7 +226,8 @@ item has `attention`, `panelId` and `tabId` and no `disabledReason`, and its pro
 `StatusLabel` has `fixed` and no `glyph`. The others
 are written from the role each has in the designer and are settled when the control is ported (ADR-0008).
 
-== 6. Tests and gates
+[[tests]]
+== Tests and gates
 
 [cols="1,1,1",options="header"]
 |===

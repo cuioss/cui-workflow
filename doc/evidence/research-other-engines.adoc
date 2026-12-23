@@ -2,21 +2,23 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Evidence
 
 How established products solve three problems these pages design, and what follows for them: binding a name in a
-definition to code (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`]), changing a definition while instances run (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3, xref:../clients/documents-design.adoc[Design of the Document Clients], section 9), and review rules (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3 to
-section 6).
+definition to code (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`]), changing a definition while instances run (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime], xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]), and review rules (xref:../clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile] to
+xref:../clients/documents-design.adoc#tasks[Tasks]).
 
-*How it was done.* The documentation pages listed in section 5 were fetched on 2026-12-22 and read through a summarising
+*How it was done.* The documentation pages listed in <<sources,Sources>> were fetched on 2026-12-22 and read through a summarising
 fetch tool. Every statement about a product carries the key of the page it was read on, in square brackets: `[restate-1]`
-is a source of section 5. Nothing is quoted verbatim,
+is a source of <<sources,Sources>>. Nothing is quoted verbatim,
 because the tool's wording is not the page's: check the page before a sentence goes into a specification. What no
 page said is marked _not verified_.
 
-== 1. The result in one table
+[[result]]
+== The result in one table
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -39,7 +41,8 @@ page said is marked _not verified_.
 
 |===
 
-== 2. Binding a name to code
+[[binding]]
+== Binding a name to code
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -89,14 +92,14 @@ page said is marked _not verified_.
 
 *What follows:*
 
-* *The dialect builder of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4.5 is the common answer* to "no registry and no reflection": XState's `setup()` and
+* *The dialect builder of xref:../../workflow-core/doc/types.adoc#dialect-type[Types of `workflow-core`: The dialect] is the common answer* to "no registry and no reflection": XState's `setup()` and
 Spring's resolver are the same shape [xstate-1][spring-1].
 * *Late binding is the documented failure.* Camunda 7 and Flowable fail in the middle of a process, and Zeebe waits
-without an error [camunda-3][flowable-1][camunda-2]. The verifier's binding rule (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 5) avoids both.
+without an error [camunda-3][flowable-1][camunda-2]. The verifier's binding rule (xref:../../workflow-core/doc/types.adoc#binding[Types of `workflow-core`: Binding]) avoids both.
 * *A computed id defeats a static check* [camunda-1]. The core's grammar has none, and should keep none.
 * *Untyped or silently dropped parameters are the other documented failure:* every injected field is an expression
 in Camunda 7 [camunda-3], a wrong path fails at run time in Step Functions [aws-1], and SCXML drops a parameter whose name
-the child does not declare [scxml-1]. Declared parameters checked at load (WFC-D3, xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4) are the remedy; Serverless
+the child does not declare [scxml-1]. Declared parameters checked at load (WFC-D3, xref:../../workflow-core/doc/types.adoc#spi[Types of `workflow-core`: `spi`]) are the remedy; Serverless
 Workflow's schemas are the positive model [serverless-1].
 * *A guard error must not read as "false".* SCXML does that [scxml-1]. The core's third value, undecided, is the better
 answer (WFC-X3).
@@ -104,7 +107,8 @@ answer (WFC-X3).
 checks the input before it runs, a post function runs after it [jira-1]. Jira hides a transition whose condition
 fails; the document clients show it with its reason (WFD-X4).
 
-== 3. Changing a definition while instances run
+[[changing]]
+== Changing a definition while instances run
 
 [cols="1,1,1",options="header"]
 |===
@@ -164,27 +168,28 @@ returns the next state and the actions as data, and executes none [xstate-7].
 
 *What follows:*
 
-* *Never loading an old version (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9) is the outlier.* Every product pins by default. The design holds only
+* *Never loading an old version (xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]) is the outlier.* Every product pins by default. The design holds only
 because an instance stores no history: a state, and frames. It has no escape for a change that a map of state names
 cannot express (ADR-0018).
 * *The check of every open document before an activation matches Camunda's two-stage validation* [camunda-4][camunda-6] and is
 the stricter form of it. The case it did not cover was a unit that changes with a release instead of an
 activation. The research gave no reason to leave that open (ADR-0018), and it is designed now
-(xref:../clients/documents-design.adoc[Design of the Document Clients], section 9).
-* *Frames:* `normalise` maps every frame (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3), which is what Camunda 8 demands of every enclosing scope
+(xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]).
+* *Frames:* `normalise` maps every frame (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]), which is what Camunda 8 demands of every enclosing scope
 [camunda-6]. A frame whose caller state is no longer a call state after the migration was not specified; it is the
 refusal `+NO_MIGRATION+` now (ADR-0007).
-* *Arguments:* re-reading literal arguments from the call site (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9) avoids the wrong-data case, because the
+* *Arguments:* re-reading literal arguments from the call site (xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]) avoids the wrong-data case, because the
 verifier has checked the new call site against the new callee.
 * *Skipped versions:* an instance may be read two versions later. The rule that a unit keeps its `migrate` lines
 as long as an instance may stand in the old state covers it only if `normalise` follows a chain `+a -> b+`, `+b -> c+`
-to its end. xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3 says so now (ADR-0007).
-* *Ids inside the step.* xref:../clients/documents-design.adoc[Design of the Document Clients], section 4 gives every attempt the same clock value. A review record and a task are named by
+to its end. xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime] says so now (ADR-0007).
+* *Ids inside the step.* xref:../clients/documents-design.adoc#act[Design of the Document Clients: The runtime] gives every attempt the same clock value. A review record and a task are named by
 a ULID, which has a random part: drawn inside the step, a re-run would name the file differently. This was a gap,
-and it is closed in xref:../clients/documents-design.adoc[Design of the Document Clients], section 4 and xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 5: the id is fixed before the first attempt, like the instant.
+and it is closed in xref:../clients/documents-design.adoc#act[Design of the Document Clients: The runtime] and xref:../../workflow-core/doc/design.adoc#clients[Design of `workflow-core`: What each client supplies]: the id is fixed before the first attempt, like the instant.
 * *Purity needs more than a clock rule* (ADR-0017).
 
-== 4. Review rules
+[[review]]
+== Review rules
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -241,14 +246,14 @@ GitLab offers re-authentication on approval for this purpose [gitlab-1].
 
 * *Voiding every approval on any content change is the safe side*, by GitHub's own statement [github-1]. Gerrit and
 GitLab show what a "trivial change keeps approvals" option costs: a precise predicate [gerrit-1][gitlab-1]. None is needed now.
-* *"Content" needs a boundary.* The revision is a digest over the content paths (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). Whether a change of
+* *"Content" needs a boundary.* The revision is a digest over the content paths (xref:../clients/documents-design.adoc#review[Design of the Document Clients: Review semantics]). Whether a change of
 tags or of a title voids an approval follows from where those live; it is stated now (ADR-0014).
 * *The rule "an editor cannot approve" is stricter than every default looked at, and all three products ship a way
 out* [gerrit-2][github-1][gitlab-2]. ADR-0014 decides against one. What the design lacks is not
 the override but the signal: a document that no one can approve any more looks like any other document in review.
 The owner has declined the signal as well (ADR-0014).
 * *Identity from the authenticated actor* is right: Gerrit warns that Git author and committer can be forged
-[gerrit-2]. The check in CI reads the `Actor` trailer, which the application writes and signs (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5).
+[gerrit-2]. The check in CI reads the `Actor` trailer, which the application writes and signs (xref:../clients/documents-design.adoc#review[Design of the Document Clients: Review semantics]).
 * *A `changes` verdict that any content save lifts* is weaker than GitHub's rule, where the same reviewer must
 approve or the review is dismissed by name [github-1][github-2]. The owner keeps the rule as it is (ADR-0014).
 * *A variant change that holds at once* matches GitLab's behaviour when overrides are not allowed [gitlab-2]. GitLab's
@@ -257,7 +262,8 @@ widening of the approver pool for an unsatisfiable rule [gitlab-2] is the thing 
 know: the signer is a pseudonym that stops resolving after an erasure (WFD-T7), and a verdict asks no step-up
 (ADR-0014).
 
-== 5. Sources
+[[sources]]
+== Sources
 
 [cols="1,1",options="header"]
 |===

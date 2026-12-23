@@ -23,7 +23,7 @@ Accepted
 The shared viewer and editor (ADR-0008) run in the browser and ask a host's server for the units, a unit's
 structure, the catalogue and a validation. Two hosts serve them: Audit Notary, whose server is Quarkus REST with
 Jackson, and pm, which has no Jakarta REST server today and whose `pm-api` is held to `jackson-core`
-(xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 2).
+(xref:../evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]).
 
 The shapes exist on two sides, as Java records and as TypeScript types, with no build edge between Maven and npm.
 The wire has to be defined in one place, and the two sides must not drift unnoticed.
@@ -80,6 +80,6 @@ the paths and the shapes only.
 
 * xref:../../workflow-api/doc/requirements.adoc[Requirements of `workflow-api`]
 * xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`]
-* xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], sections 2 and 6
-* xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7
+* xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] and xref:../../ui/workflow/doc/types.adoc#client[The client of the REST API]
+* xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]
 * ADR-0008, ADR-0012

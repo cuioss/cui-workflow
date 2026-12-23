@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Clients
@@ -10,19 +11,20 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 
 * `git-forms` runs every document workflow on the core and ships the unit `document.review` with its guard atoms (ADR-0013).
 * The instance files (status, stage completions, review records, tasks) sit in a reserved directory of the document
-(xref:documents-design.adoc[Design of the Document Clients], section 7).
+(xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]).
 * `git-core` and `git-store` do not depend on the core (WFC-B2). The library does not host the core (ADR-0002).
 
 Everything git-forms ships carries the library's words (xref:documents-requirements.adoc[Requirements of the Document Clients], Vocabulary): the exit `finalized`, the act attribute
 `finalize`, the task type `finalize-request`.
 
-== 1. Modules
+[[modules]]
+== Modules
 
 ....
  git-document-repository
  ├── git-core
  ├── git-testing
- ├── git-store       ──► git-core                     two changes (§3)
+ ├── git-store       ──► git-core                     two changes (What changes in git-store)
  ├── git-forms       ──► git-store, workflow-core     the client
  ├── git-timestamp   ──► git-store
  ├── git-directory   ──► git-forms                    receives workflow-core transitively
@@ -30,9 +32,10 @@ Everything git-forms ships carries the library's words (xref:documents-requireme
  └── planned: git-messaging-inbox ──► git-messaging, git-forms
 ....
 
-== 2. What changes in `git-forms`
+[[git-forms]]
+== What changes in `git-forms`
 
-A row with `—` under _Today_ is new. The four tables follow the reading order of xref:documents-design.adoc[Design of the Document Clients]: sections 2 and 3, section 4, sections 5 to 8, and the public API.
+A row with `—` under _Today_ is new. The four tables follow the reading order of xref:documents-design.adoc[Design of the Document Clients]: xref:documents-design.adoc#format[The format] and xref:documents-design.adoc#profile[The units and the document profile], xref:documents-design.adoc#act[The runtime], xref:documents-design.adoc#review[Review semantics] to xref:documents-design.adoc#stages[Stages and deadlines], and the public API.
 
 *The definition: what a workflow is written in.*
 
@@ -41,7 +44,7 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |Today |Afterwards
 
 |`Workflow.java` (698): a YAML parser for the keys `states`, `transitions`, `stages`, `deadlines`; a built-in default workflow
-|the core reads the unit, which replaces `states` and `transitions`. `stages` and `deadlines` move to a file of their own (xref:documents-design.adoc[Design of the Document Clients], section 8)
+|the core reads the unit, which replaces `states` and `transitions`. `stages` and `deadlines` move to a file of their own (xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines])
 
 |the built-in default workflow: `draft`, `review`, `approved`, `superseded` with six transitions
 |a shipped unit with the same states and transitions. It does not call `document.review` and is not a unit of Audit Notary's document profile
@@ -56,7 +59,7 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |the act attribute `right`, a token the library hands to the application's access check before the write and never interprets (PLAN-15 proposes `AccessCheck` with GRANTED, DENIED, UNAVAILABLE). PLAN-15 also stages a `right` on the stage operations, which stays, and a state-level `right` for saves, which the act `save` replaces
 
 |—
-|the unit `document.review` and the atoms `+doc.*+`, `+review.*+` (xref:documents-design.adoc[Design of the Document Clients], sections 3, 4)
+|the unit `document.review` and the atoms `+doc.*+`, `+review.*+` (xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile], xref:documents-design.adoc#act[The runtime])
 
 |===
 
@@ -67,16 +70,16 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |Today |Afterwards
 
 |`DocumentTransitions` (871) and the machinery behind it: `TransitionRunner`, `TransitionContext`, `TransitionCall`, `TransitionSave`, `TransitionOutcomes`, `TransitionStep` (795), `StateMerge`
-|one act = one `advance` inside the per-attempt step (xref:documents-design.adoc[Design of the Document Clients], section 4). What `TransitionStep` does besides the state change stays: validation, links, person fields, stage checks, generated output, the running number
+|one act = one `advance` inside the per-attempt step (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]). What `TransitionStep` does besides the state change stays: validation, links, person fields, stage checks, generated output, the running number
 
 |—
 |the offer: for each act `+{id, to, right, stepUp, finalize, granted, reason}+` (library PLAN-15 deliverable 3, extended by `reason`)
 
 |the resume of an incomplete finalize: the transition performed again, found by name; completeness by ancestry (per-document key) or by `Source-Commit` (numbered key)
-|stays an operation outside the unit, for the act `finalize`; the completeness rule ignores commits that touch instance files only (xref:documents-design.adoc[Design of the Document Clients], sections 4, 7)
+|stays an operation outside the unit, for the act `finalize`; the completeness rule ignores commits that touch instance files only (xref:documents-design.adoc#act[Design of the Document Clients: The runtime], xref:documents-design.adoc#instance[The instance in Git])
 
 |`+DOCUMENT_FROZEN+`, reopen on save, the reviewed revision with `+CHANGED_SINCE_REVIEW+`, `distinct-from` / `editors`, `+SAME_PERSON+` (all staged, PLAN-16); the finalize pin (built)
-|frozen is a unit that has ended: git-forms then refuses every write except to the instance directory (xref:documents-design.adoc[Design of the Document Clients], section 7); reopen is the act `save` of a MANY type; the reviewed revision is the content digest, not a commit id (xref:documents-design.adoc[Design of the Document Clients], section 4); `distinct-from` and `editors` are the atom `review.independent`; the pin is used as it is. PLAN-16's check in CI beside `VerifySignatures` stays, reading the review records and the editors
+|frozen is a unit that has ended: git-forms then refuses every write except to the instance directory (xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]); reopen is the act `save` of a MANY type; the reviewed revision is the content digest, not a commit id (xref:documents-design.adoc#act[Design of the Document Clients: The runtime]); `distinct-from` and `editors` are the atom `review.independent`; the pin is used as it is. PLAN-16's check in CI beside `VerifySignatures` stays, reading the review records and the editors
 
 |===
 
@@ -90,16 +93,16 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |the status file in the reserved directory. The content files hold no state; `document.yaml` keeps the library's reserved key `gdr` for what is not state (`kind`, `files`: built, GDR-FORMS-15 and GDR-FORMS-3)
 
 |—
-|review records and tasks: the records, their writers and their finders (xref:documents-design.adoc[Design of the Document Clients], sections 5, 6). A finder is `+find(<query record>)+` of a `+Finder<T, Q>+` (ADR-0010)
+|review records and tasks: the records, their writers and their finders (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics], xref:documents-design.adoc#tasks[Tasks]). A finder is `+find(<query record>)+` of a `+Finder<T, Q>+` (ADR-0010)
 
 |—
-|the editors of a version in the status, written by `doc.save`, because the step sees no history (xref:documents-design.adoc[Design of the Document Clients], section 5)
+|the editors of a version in the status, written by `doc.save`, because the step sees no history (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics])
 
 |`Stages`, `StageChecks`, `Deadlines`
-|stay; the completion marker moves from the stage's part (`gdr.completion`, `Stages.COMPLETION`) to the instance directory, and stage `verify` is added (xref:documents-design.adoc[Design of the Document Clients], section 8); "since the state was entered" reads the history of the status file
+|stay; the completion marker moves from the stage's part (`gdr.completion`, `Stages.COMPLETION`) to the instance directory, and stage `verify` is added (xref:documents-design.adoc#stages[Design of the Document Clients: Stages and deadlines]); "since the state was entered" reads the history of the status file
 
 |the index (`Stages.contributor()`, `Deadlines.contributor()`; GDR-FORMS-11, to be built by PLAN-20)
-|the entry carries the document state (xref:documents-design.adoc[Design of the Document Clients], section 7), not the state of a called unit; open tasks with assignee and due date join it. GDR-NFR-1 bounds the index: 500 documents with 90 fields each in less than 16 MB of heap
+|the entry carries the document state (xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git]), not the state of a called unit; open tasks with assignee and due date join it. GDR-NFR-1 bounds the index: 500 documents with 90 fields each in less than 16 MB of heap
 
 |===
 
@@ -114,10 +117,11 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 
 |===
 
-== 3. What changes in `git-store`
+[[git-store]]
+== What changes in `git-store`
 
 The store keeps knowing nothing about forms: it compares no content tree and takes no `main` write for a frozen
-document (xref:documents-design.adoc[Design of the Document Clients], sections 4, 7).
+document (xref:documents-design.adoc#act[Design of the Document Clients: The runtime], xref:documents-design.adoc#instance[The instance in Git]).
 
 [cols="1,1",options="header"]
 |===
@@ -136,22 +140,23 @@ stays a commit id: the commit the act's save made), the entry's path set (one di
 
 *To respect:* a signing key restricted with `paths` (GDR-STORE-26) must cover the reserved directory.
 
-== 4. Requirements, decisions and plans in the library
+[[library-decisions]]
+== Requirements, decisions and plans in the library
 
 Every row is decided (ADR-0019). The new dependency of the first row is approved with this repository (ADR-0012)
 and is confirmed in the library under GDR-GEN-1 when its step declares it. None is recorded in the library yet: the
 library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the decisions of the module
-`git-messaging`. The library's orchestrator records them before the work starts (section 5, step 0).
+`git-messaging`. The library's orchestrator records them before the work starts (<<steps,Steps>>, step 0).
 
 [cols="1,1",options="header"]
 |===
 |Item |Change
 
-|GDR-GEN-1 (its closing rule: a third-party dependency is declared in the module's design and approved by the owner; its list of seven modules stays, xref:../development/rollout.adoc[Rollout], section 2)
+|GDR-GEN-1 (its closing rule: a third-party dependency is declared in the module's design and approved by the owner; its list of seven modules stays, xref:../development/rollout.adoc#home[Rollout: Home])
 |`git-forms` declares `de.cuioss:workflow-core`; `git-directory` receives it transitively. `git-core` and `git-store` stay without it
 
 |GDR-STORE-3 ("an explicit save must apply the draft's changes"), GDR-STORE-13 (the reserved trailers)
-|amended for the two store changes of section 3
+|amended for the two store changes of <<git-store,What changes in `git-store`>>
 
 |GDR-FORMS-5 (workflow, stages), -6 (deadlines), -7 (`verify-identity`)
 |rewritten: the format is the core's; stages and deadlines have a file of their own; a stage's completion is no longer "derived from the data"; step-up is an act attribute
@@ -178,13 +183,13 @@ library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the
 |rewritten
 
 |The layout that PLAN-11 built: `parts/`, `files/`, the reserved key `+gdr: {kind, state, files}+` with `gdr.completion` in a stage's part, a numbered entry as a directory
-|changed by a new plan: `gdr.state` and `gdr.completion` leave the content files for the reserved directory. The entry directory, the precondition of xref:documents-design.adoc[Design of the Document Clients], section 7, exists
+|changed by a new plan: `gdr.state` and `gdr.completion` leave the content files for the reserved directory. The entry directory, the precondition of xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git], exists
 
 |PLAN-15 (format with `notify:` parsing, `x-` keys and the reserved id prefix `gdr-`; `right` and `AccessCheck`; the query of transitions; the trailers; an ADR "Workflow features are defined by the application")
 |re-scoped onto the core: the format deliverable goes, and `notify:` with it; `right` is an act attribute, kept on stage operations and dropped at state level; the query is the offer; the trailers stay; the ADR is written against the core. Staged
 
 |PLAN-16 (frozen, reopen on save, the reviewed revision, `distinct-from`, deadline `offset` and `met-by` with OPEN, MET, MISSED)
-|re-scoped as section 2 says. Deliverable 1 gains the exemption of the instance directory; deliverable 3 compares the content digest; the deadline deliverable is unchanged. Staged
+|re-scoped as <<git-forms,What changes in `git-forms`>> says. Deliverable 1 gains the exemption of the instance directory; deliverable 3 compares the content digest; the deadline deliverable is unchanged. Staged
 
 |PLAN-10 (deliverable 2: the inbox store; deliverable 3: workflow tasks computed in the inbox from `notify`), PLAN-20 (the index entry and `DocumentQuery`)
 |re-scoped where they read the state or compute tasks. Both are staged
@@ -200,12 +205,13 @@ library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the
 
 |===
 
-== 5. Steps
+[[steps]]
+== Steps
 
 ....
- 0 the decisions of §4 are recorded: the requirements and the library's ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
+ 0 the decisions of the section before this one are recorded: the requirements and the library's ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
    a new plan for the changes to what PLAN-09, -11, -14 and -19 built (ADR-0019). No code
- 1 workflow-core is available as a snapshot (rollout §4, CORE-7)
+ 1 workflow-core is available as a snapshot (rollout, Order: CORE-7)
  2 the reserved directory (the entry directory exists); git-store: the step-only save and the trailers
  3 git-forms: the document dialect, the status file and advance in the step, for the shipped default unit,
    behaviour unchanged
@@ -218,7 +224,8 @@ library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the
 Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-driven-documents.adoc`,
 `storage-engine.adoc`). Step 0 waits for nothing; steps 2 to 6 follow in order.
 
-== 6. Risks
+[[risks]]
+== Risks
 
 [cols="1,1",options="header"]
 |===
@@ -228,19 +235,19 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |the library may break the stored format before 1.0 without migration (its owner's decision); Audit Notary has no production data
 
 |an action with side effects re-run on a new tip
-|actions are pure in the strict sense of xref:documents-design.adoc[Design of the Document Clients], section 4, and a test runs every act twice; only the writer acts
+|actions are pure in the strict sense of xref:documents-design.adoc#act[Design of the Document Clients: The runtime], and a test runs every act twice; only the writer acts
 
 |a guard that calls out inside the step, against the step's contract ("calling no remote service")
-|the access check and the identity verification run before the write; every atom reads the files of the step's view only, and the editors come from the status, not from the history (xref:documents-design.adoc[Design of the Document Clients], sections 4, 5)
+|the access check and the identity verification run before the write; every atom reads the files of the step's view only, and the editors come from the status, not from the history (xref:documents-design.adoc#act[Design of the Document Clients: The runtime], xref:documents-design.adoc#review[Review semantics])
 
 |a save and a finalize are not atomic; in a numbered collection a save of another entry in between makes the pin refuse
-|the status stands behind the act and the version is not complete: resumed like today's incomplete finalize (xref:documents-design.adoc[Design of the Document Clients], section 4)
+|the status stands behind the act and the version is not complete: resumed like today's incomplete finalize (xref:documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |a task write after a finalize moves the branch past the version
-|the completeness rule ignores instance-only commits; for a ONCE type such a write reaches neither `main` nor a version (xref:documents-design.adoc[Design of the Document Clients], section 7, ADR-0015)
+|the completeness rule ignores instance-only commits; for a ONCE type such a write reaches neither `main` nor a version (xref:documents-design.adoc#instance[Design of the Document Clients: The instance in Git], ADR-0015)
 
 |a reviewer who saves becomes an editor; a small team runs out of independent approvers
-|the document stays in review until the variant is changed (xref:documents-design.adoc[Design of the Document Clients], section 3)
+|the document stays in review until the variant is changed (xref:documents-design.adoc#profile[Design of the Document Clients: The units and the document profile])
 
 |the first save of a numbered entry moves the entry's directory from its ULID to its running number inside the step (GDR-FORMS-9)
 |the instance directory moves with it
@@ -252,6 +259,6 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |WFD-T7 holds in that sense only; the inbox was placed in `persons` for this reason (the library's ADR-0014, D10)
 
 |`report.adoc` is regenerated on every save and is a path of the document
-|excluded from the revision (xref:documents-design.adoc[Design of the Document Clients], section 5)
+|excluded from the revision (xref:documents-design.adoc#review[Design of the Document Clients: Review semantics])
 
 |===

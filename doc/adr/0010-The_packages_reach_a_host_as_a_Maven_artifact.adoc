@@ -43,7 +43,7 @@ packages is the Maven version without `-SNAPSHOT`.
 dependencies.
 
 How the artifact is built and unpacked is in
-xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4.
+xref:../development/rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing].
 
 == Consequences
 
@@ -61,7 +61,7 @@ Maven build once before `npm install`.
 === Risks
 
 * Whether Maven Central accepts the attached file shows only with the first release: P5 of
-xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. Its way out is the packaging
+xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]. Its way out is the packaging
 `jar` with placeholder JARs.
 * Whether `npm ci` accepts a host's lock file when the unpacked snapshot has changed shows with the first host: P6
 of the same section.
@@ -76,6 +76,6 @@ exists, and not for CI.
 
 == References
 
-* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], sections 1 and 4
-* xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 1
+* xref:../development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules] and xref:../development/rollout-ui.adoc#publishing[Publishing]
+* xref:../../ui/base/doc/types.adoc#package[Types of `ui-base`: The package]
 * ADR-0003, ADR-0008, ADR-0009

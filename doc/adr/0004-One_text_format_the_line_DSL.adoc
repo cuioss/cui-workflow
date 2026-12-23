@@ -22,7 +22,7 @@ Accepted
 
 Two text formats for a workflow exist. pm-workflow has a line DSL in `.pmwf` files, with a parser, a printer that
 gives a round trip, refusals with line and column, `call` and `migrate`. git-forms has a YAML file whose keys it
-checks (xref:../evidence/current-state.adoc[Current State of the Engine], section 6). One core (ADR-0001) needs one
+checks (xref:../evidence/current-state.adoc#engines[Current State of the Engine: The two engines that exist]). One core (ADR-0001) needs one
 answer to what a client writes, and a person who reads a unit in pm and in Audit Notary should read the same
 language.
 
@@ -54,7 +54,7 @@ and `deadlines` move to a file of their own (ADR-0016).
 === Risks
 
 * The grammar carries pm's words at every level. Whether they all leave it as dialect words, clauses and step kinds
-is P1 of xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2.
+is P1 of xref:../development/open-points.adoc#building[Open Points and Where to Continue: What only building shows].
 
 == Alternatives Considered
 
@@ -65,6 +65,6 @@ two grammars and two printers to keep equal for one model, and a unit would no l
 
 == References
 
-* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 3.5 and 4
-* xref:../clients/documents-design.adoc[Design of the Document Clients], section 2
+* xref:../../workflow-core/doc/design.adoc#text-diagram[Design of `workflow-core`: Text and diagram] and xref:../../workflow-core/doc/design.adoc#dialect[The dialect]
+* xref:../clients/documents-design.adoc#format[Design of the Document Clients: The format]
 * ADR-0001, ADR-0005

@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../README.adoc[cui-workflow documentation] » Evidence
@@ -14,7 +15,8 @@ Read on 2026-12-23 at `pm-mcp-clients` `cec6bcba` (B, the donor), `Audit-Notary`
 RESULT-INV-01 §C compared the two apps at an older commit of B (`acade92d`); where this page repeats one of its
 numbers it says so. Sizes are lines of the file. Nothing here was run: it is a reading of the sources.
 
-== 1. What exists in pm
+[[pm]]
+== What exists in pm
 
 *The designer* is one route of `pm-web-app`. Its design is `doc/design/web-app/process-designer.adoc` (282 lines),
 with its texts (`process-designer-texts.adoc`, 712) and its icons (`workflow-visual-language.adoc`, 740).
@@ -112,7 +114,8 @@ Three classes of `pm-workflow` hold the server's counterparts, in other shapes a
 
 |===
 
-== 2. What the designer rests on
+[[designer]]
+== What the designer rests on
 
 The import closure of `ProcessDesigner.svelte`: *51 files, 24,141 lines*, external imports `svelte` only.
 
@@ -120,7 +123,7 @@ The import closure of `ProcessDesigner.svelte`: *51 files, 24,141 lines*, extern
 |===
 |Group |Files |Lines |Kind
 
-|the designer and its five workflow pieces (section 1)
+|the designer and its five workflow pieces (<<pm,What exists in pm>>)
 |9
 |6,955
 |the workflow UI
@@ -205,7 +208,8 @@ by their own tests only. The wire's structure and the Java one differ in both di
 display strings, without line or target. So the designer's wire is a mock's shape, not a contract a real server
 holds, and it can be defined anew (owner, 2026-12-22: the pm version is incomplete).
 
-== 3. The two apps side by side
+[[apps]]
+== The two apps side by side
 
 [cols="1,1,1",options="header"]
 |===
@@ -276,7 +280,8 @@ says the reason beneath itself; B's takes `loading`, `disabledReason`, `size`, `
 lines of a minimal line diff: two implementations of one idea.
 * *Generic in A and absent in B* (RESULT-INV-01): `Tooltip`, `Combobox`, `Disclosure`, `Sheet`, `SaveState`.
 
-== 4. What Audit Notary has to show a workflow with
+[[audit-notary]]
+== What Audit Notary has to show a workflow with
 
 [cols="1,1,1",options="header"]
 |===
@@ -284,11 +289,11 @@ lines of a minimal line diff: two implementations of one idea.
 
 |`views/categories/CategoryEditorView.svelte`
 |the definition files of a category
-|the unit as text, its drawing, the findings, the migration report (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
+|the unit as text, its drawing, the findings, the migration report (xref:../clients/rollout-audit-notary.adoc#web-app[Rollout in Audit Notary: Web app])
 
 |`views/documents/TransitionBar.svelte`
 |the offered transitions as buttons
-|the offered acts with grant and reason (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
+|the offered acts with grant and reason (xref:../clients/rollout-audit-notary.adoc#web-app[Rollout in Audit Notary: Web app])
 
 |the document sheet, `views/documents/ReleaseFlow.svelte`
 |the state as a word
@@ -296,19 +301,20 @@ lines of a minimal line diff: two implementations of one idea.
 
 |—
 |no drawing of a workflow, no text pane, no palette
-|everything of section 1
+|everything of <<pm,What exists in pm>>
 
 |===
 
-== 5. What follows
+[[follows]]
+== What follows
 
 . *The workflow UI can leave pm as it stands.* Its closure needs nothing but `svelte`, its text pane is plain, and
-the structure comes from the server. The cut runs through one view (section 2), not through the components.
+the structure comes from the server. The cut runs through one view (<<designer,What the designer rests on>>), not through the components.
 . *`FlowRail`, `OutlineTree` and the findings band are a viewer already.* They take props and render; the rail and
 the band also read texts from pm's message store. Two of the three have a second user inside pm.
 . *The base is small:* 19 controls and 6 helpers, about 4,630 lines, used by the designer. Its controls name no
 workflow; what ties it to pm is the choice between Flow and Outline in `storage.ts`, pm's icon map and the imports
-of section 2. That is the "technical base" a shared viewer and editor rest on.
+of <<designer,What the designer rests on>>. That is the "technical base" a shared viewer and editor rest on.
 . *A shared contract of token names exists* (64 of 69). The base needs no colour of its own: it reads names both
 apps define.
 . *Neither app's kit is the base as it is, and that is the opening.* B's 11 legacy controls are due for a

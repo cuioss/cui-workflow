@@ -2,6 +2,7 @@
 :toc: left
 :toclevels: 2
 :toc-title: Table of Contents
+:sectnums:
 :source-highlighter: highlight.js
 
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
@@ -9,7 +10,8 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the requirements of xref:requirements.adoc[Requirements of `workflow-core`] are met: what the new module models, what it never models, and where its boundary to
 each client runs. Where it lives and how it is released is xref:../../doc/development/rollout.adoc[Rollout]. What each client changes is xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], xref:../../doc/clients/rollout-git-document-repository.adoc[Rollout in git-document-repository] and xref:../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary].
 
-== 1. The one rule
+[[rule]]
+== The one rule
 
 > *The core interprets a graph. It gives meaning to nothing else.*
 >
@@ -34,9 +36,10 @@ Three tests decide whether something belongs in the core:
 
 |===
 
-What fails a test is a client's, and reaches the core through the dialect (section 4) or not at all.
+What fails a test is a client's, and reaches the core through the dialect (<<dialect,The dialect>>) or not at all.
 
-== 2. Context
+[[context]]
+== Context
 
 ....
                          ┌────────────────────────────────────────────────────────────┐
@@ -60,8 +63,8 @@ What fails a test is a client's, and reaches the core through the dialect (secti
                                                               └──────────────────────────────┘
 ....
 
-*Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
-test (section 10); none exists yet, because each is built with the first code it guards. In one line each:
+*Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]. Each is to be checked by a build rule or a
+test (<<boundary,How the boundary is kept>>); none exists yet, because each is built with the first code it guards. In one line each:
 
 ....
  WFC-B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      WFC-B5 no time and no id of its own
@@ -74,9 +77,11 @@ Under WFC-B3, `Primitive`, `OutcomeClass`, `AwaitedEvent`, `PrimitiveRegistry`, 
 `WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*. pm-core, the providers'
 primitives and `status.json` are untouched by the extraction, and the only module of pm that changes is pm-workflow.
 
-== 3. What the core models
+[[models]]
+== What the core models
 
-=== 3.1 The definition
+[[definition]]
+=== The definition
 
 [cols="1,1,1",options="header"]
 |===
@@ -91,12 +96,12 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |the words `plan`, `epic`, `workspace`, `machine`, `entity`, `subworkflow`, `document`: each is a dialect word mapped to the two traits
 
 |*State*
-|an id and exactly one body: terminal (outcome, outcome class), auto (action, routes), call (unit, entry, arguments, routes), wait (acts), or a step of a dialect's step kind (section 4)
+|an id and exactly one body: terminal (outcome, outcome class), auto (action, routes), call (unit, entry, arguments, routes), wait (acts), or a step of a dialect's step kind (<<dialect,The dialect>>)
 |jobs, model calls, questions
 
 |*Act*
 |relation, form (`submit` or `noop`), id, typed parameters (text, int, enum, list; optional or required), guard, action, routes
-|step-up, right, finalize: clauses a dialect adds (section 4); pm's parameter type `+schema[…]+` and its entity placeholder `+id:<entity>+`: dialect words
+|step-up, right, finalize: clauses a dialect adds (<<dialect,The dialect>>); pm's parameter type `+schema[…]+` and its entity placeholder `+id:<entity>+`: dialect words
 
 |*Guard*
 |a tree of `and`, `or`, `not` over atoms; the result held, not held (reason key), undecided (detail). Under `and`, the first not-held atom gives the reason
@@ -120,7 +125,8 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 
 |===
 
-=== 3.2 The instance
+[[instance]]
+=== The instance
 
 ....
  Instance
@@ -134,11 +140,12 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 `Instance` in its own status record and writes it in its own format: pm in `status.json` through its codec,
 git-forms in a YAML file. The core has no codec and no extension point for the status.
 * *What a client records per frame beyond this* (pm: `commandId`, `correlationId`, `pushedAt`, `argSources`) it
-keeps beside the frames, aligned by depth. If building pm's adapter (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3) shows this to be awkward, `Frame` gains one
+keeps beside the frames, aligned by depth. If building pm's adapter (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) shows this to be awkward, `Frame` gains one
 opaque client value; it gains nothing typed.
 * *The outermost unit's state* is a function of the instance: the caller state of the first frame, else `state`.
 
-=== 3.3 The runtime
+[[runtime]]
+=== The runtime
 
 [source,java]
 ----
@@ -191,11 +198,11 @@ sealed interface Step<E> {
 |normalises; evaluates the guard of every act of the resting state and returns each with its grant, its reason and the act itself, clauses included. It changes nothing, and its only refusal is `+NO_MIGRATION+`
 
 |`normalise`
-|applies the migrations of the current units to `state` and to every frame, and re-reads literal arguments from their call sites (xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 9). A chain of migrations (`+a -> b+`, `+b -> c+`) is followed to its end, so an instance read several versions later still arrives. A state without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that unit. Pure; `advance` and `offer` call it first
+|applies the migrations of the current units to `state` and to every frame, and re-reads literal arguments from their call sites (xref:../../doc/clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]). A chain of migrations (`+a -> b+`, `+b -> c+`) is followed to its end, so an instance read several versions later still arrives. A state without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that unit. Pure; `advance` and `offer` call it first
 
 |===
 
-* *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (section 4).
+* *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (<<dialect,The dialect>>).
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that holds no client data.
 * *A guarded pair of routes* is decided by the core through the dialect's atom: held takes the route that carries
@@ -216,10 +223,11 @@ invocation; ids are a client's business.
 * *Only verified units run.* The runtime is built from the result of the verifier, a set of verified units, and
 from a dialect. An unverified unit cannot be handed to it.
 
-=== 3.4 Verification
+[[verification]]
+=== Verification
 
 One verifier, a list of checks, each a small class with one rule id; pm's is one class behind one entry point today
-(xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3). The generic checks are the graph-only parts of pm's rules:
+(xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]). The generic checks are the graph-only parts of pm's rules:
 
 [cols="1,1,1",options="header"]
 |===
@@ -270,7 +278,8 @@ One verifier, a list of checks, each a small class with one rule id; pm's is one
 A client's *rule set* is a list of further checks with their own rule ids, run in the same pass and reported in the
 same shape (rule, resource, line, column, message).
 
-=== 3.5 Text and diagram
+[[text-diagram]]
+=== Text and diagram
 
 [cols="1,1,1",options="header"]
 |===
@@ -286,7 +295,8 @@ same shape (rule, resource, line, column, message).
 
 |===
 
-== 4. The dialect: the one extension surface
+[[dialect]]
+== The dialect: the one extension surface
 
 A client hands the core one object, its *dialect*. Parser, printer, verifier, runtime and diagram all take it. It
 is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
@@ -316,7 +326,7 @@ annotations at run time is excluded by WFC-B7. The Java types are xref:types.ado
 |*Guard atoms*
 |id, an optional keyword alias, the reason keys it may give, `evaluate(subject, args, instance)`
 |`+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+`, its predicates
-|`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 4)
+|`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |*Actions*
 |id, the declared parameters, the outcomes with their classes, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
@@ -347,7 +357,8 @@ of its own on an act. One opaque mechanism serves both, keeps the round trip, an
 *A dialect is composable.* git-forms exposes its dialect with a way to add rule sets, and Audit Notary adds the
 document profile to it. Audit Notary writes no dialect of its own.
 
-== 5. What each client supplies
+[[clients]]
+== What each client supplies
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -376,7 +387,7 @@ document profile to it. Audit Notary writes no dialect of its own.
 |Unit source
 |its loaders (default, machine, project)
 |the document type's unit, handed in by the application; its own `document.review`
-|builds each type's unit (xref:../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3)
+|builds each type's unit (xref:../../doc/clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile])
 
 |Around the core
 |budgets, remediation, model waits, the pending condition, pause, phase, history, metrics
@@ -385,7 +396,8 @@ document profile to it. Audit Notary writes no dialect of its own.
 
 |===
 
-== 6. What is deliberately not in the core
+[[not-in-core]]
+== What is deliberately not in the core
 
 [cols="1,1,1",options="header"]
 |===
@@ -429,7 +441,8 @@ document profile to it. Audit Notary writes no dialect of its own.
 
 |===
 
-== 7. Packages
+[[packages]]
+== Packages
 
 ....
  de.cuioss.workflow
@@ -442,16 +455,17 @@ document profile to it. Audit Notary writes no dialect of its own.
    .describe   structure, catalogue, validation: records for a UI     ◄── model, spi, dsl, verify
 ....
 
-* *The arrows are the only allowed ones*, and they are acyclic. pm has four package cycles today (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3).
+* *The arrows are the only allowed ones*, and they are acyclic. pm has four package cycles today (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]).
 * *`runtime` depends on `verify` in one direction*, for the verified-units type alone.
 * *`describe` is for a user interface* (WFC-L2 to -L4): the structure of a verified unit, the catalogue of a
 dialect's building blocks, and the validation of a text in one call. It derives all three from what the other
-packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 2).
+packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc#contract[Design of `workflow-ui`: The contract, as the UI reads it]).
 * *Exported:* every package above. *Internal* sub-packages hold the lexer, the checks and the renderers.
 * *One artifact.* With WFC-B2 and WFC-B3 no provider and no foundation module sees the core, so a separate SPI artifact has
-no reader. The conformance kit (section 10) is its test jar, not a second module.
+no reader. The conformance kit (<<boundary,How the boundary is kept>>) is its test jar, not a second module.
 
-== 8. Fit, client by client
+[[fit]]
+== Fit, client by client
 
 [cols="1,1,1",options="header"]
 |===
@@ -466,7 +480,7 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 |WFC-B3: providers keep pm-core's SPI and never see the core
 
 |pm-mcp-core
-|every unit and `status.json` unchanged (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 2)
+|every unit and `status.json` unchanged (xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change])
 |the plan dialect reproduces today's grammar; the adapter reproduces today's status
 
 |git-document-repository
@@ -491,7 +505,8 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 
 |===
 
-== 9. The donor: what comes from pm, what is new, what must be untangled
+[[donor]]
+== The donor: what comes from pm, what is new, what must be untangled
 
 *"Extracted from pm-workflow" means: pm's code is the donor, and the cut is a redesign of its seams.* The five
 packages hold 29,305 lines, but they are not generic as they stand:
@@ -503,10 +518,10 @@ packages hold 29,305 lines, but they are not generic as they stand:
 |`ast` holds plan types (`Phase`, `InstanceHeader`, `DecisionDeclaration`, `ValueDeclaration`, `StepCompletion`, `UnitType`, `UnitOrigin`, `WorkflowScope`, the three plan state bodies `JobStep`, `ModelJob` and `QuestionWait` of `StateBehavior`, three guard keywords)
 |they become dialect words, clauses and step kinds
 
-|`StateBehavior` is matched across the module (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
+|`StateBehavior` is matched across the module (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps])
 |the step-kind seam has to cover parser, printer, verifier graph, runtime, diagram and loaders
 
-|seven of the validator's rules mix generic and plan checks (section 3.4)
+|seven of the validator's rules mix generic and plan checks (<<verification,Verification>>)
 |it is split into checks as it moves
 
 |`WorkflowEngine` interleaves interpreter, pause, phase derivation, plan composition, metrics and slots
@@ -524,11 +539,11 @@ packages hold 29,305 lines, but they are not generic as they stand:
 |Jackson in `EngineStep`, `DiagramFormWriter`, `InstanceHeaderReader`
 |those three stay in pm or lose their JSON
 
-|`PrimitiveRegistry` reads record components by reflection, and so do the validator and the parser for the generic parts of Rules 1 and 2 (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
+|`PrimitiveRegistry` reads record components by reflection, and so do the validator and the parser for the generic parts of Rules 1 and 2 (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps])
 |the registry stays in pm; the core's actions declare their parameters and outcomes (WFC-B7)
 
 |about 37,500 lines of tests on plan fixtures; pm-core's test generators
-|the core gets its own neutral test dialect and a conformance kit (section 10); pm keeps its fixtures
+|the core gets its own neutral test dialect and a conformance kit (<<boundary,How the boundary is kept>>); pm keeps its fixtures
 
 |the specification (`doc/specification/workflow-dsl/`, 2,528 lines), the developer guides and the package ADRs
 |they split along the same line
@@ -538,7 +553,8 @@ packages hold 29,305 lines, but they are not generic as they stand:
 *Comes over largely as it is:* the lexer and parser core, the printer, the graph (`UnitGraph`), the call stack, the
 three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, the layout graph.
 
-== 10. How the boundary is kept
+[[boundary]]
+== How the boundary is kept
 
 [cols="1,1,1",options="header"]
 |===
@@ -548,15 +564,15 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 |the core's build (enforcer)
 |WFC-B1; with it the first half of WFC-B3: a type of a client cannot be imported
 
-|Package arrows of section 7; no cycle
+|Package arrows of <<packages,Packages>>; no cycle
 |ArchUnit in the core
-|section 7
+|<<packages,Packages>>
 
 |No `java.lang.reflect`, no `Instant.now()`, no `Random`, no `System` clock, no static mutable field
 |ArchUnit in the core
 |WFC-B4, WFC-B5, WFC-B7
 
-|No client noun in a type, method or constant name: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. Package names are not checked, so `.model` (section 7) stands
+|No client noun in a type, method or constant name: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. Package names are not checked, so `.model` (<<packages,Packages>>) stands
 |a term-absence test in the core
 |WFC-B8; with it the second half of WFC-B3: a contract of a client that is copied in brings its nouns
 
@@ -566,7 +582,7 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |Round trip: `print(parse(text)) = text` for every fixture, with a neutral test dialect that uses every extension point
 |the core's tests
-|section 4
+|<<dialect,The dialect>>
 
 |`advance` twice with equal arguments gives equal results; `offer` and `normalise` never change their input
 |property tests in the core
@@ -578,7 +594,7 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |pm's 18 fixture units and golden diagrams: byte-identical through the plan dialect; `status.json` byte-identical through the adapter
 |pm-workflow
-|xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 2
+|xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]
 
 |Only `pm-workflow`, `git-forms` and `audit-notary` name the core in a POM
 |each repository's enforcer

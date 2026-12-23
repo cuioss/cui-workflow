@@ -22,11 +22,11 @@ Accepted
 
 A document is released by one person today. A review by a second or a third person has to be provable afterwards:
 who approved which content, and that the approver did not write it. Every product read for
-xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 4, has such a rule, and every one
+xref:../../evidence/research-other-engines.adoc#review[Other Workflow Engines: Review rules], has such a rule, and every one
 answers the case that no eligible approver is left with an override.
 
 The per-attempt step in which an act runs sees files, not history
-(xref:../../clients/documents-design.adoc[Design of the Document Clients], section 4), so who edited a version cannot
+(xref:../../clients/documents-design.adoc#act[Design of the Document Clients: The runtime]), so who edited a version cannot
 be read from the commits there.
 
 == Decision
@@ -110,8 +110,8 @@ the step and makes the action depend on more than the tip.
 
 == References
 
-* xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], sections 4 and 8
-* xref:../../clients/documents-design.adoc[Design of the Document Clients], sections 3 and 5
-* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 5
-* xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 4
+* xref:../../clients/documents-requirements.adoc#review[Requirements of the Document Clients: Review] and xref:../../clients/documents-requirements.adoc#out-of-scope[Out of scope]
+* xref:../../clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile] and xref:../../clients/documents-design.adoc#review[Review semantics]
+* xref:../../clients/rollout-audit-notary.adoc#documentation[Rollout in Audit Notary: Documentation]
+* xref:../../evidence/research-other-engines.adoc#review[Other Workflow Engines: Review rules]
 * ADR-0013, ADR-0015, ADR-0018
