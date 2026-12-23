@@ -34,6 +34,9 @@
         <url>https://github.com/cuioss/cui-workflow/issues</url>
         <system>GitHub Issues</system>
     </issueManagement>
+    <!-- Approved by the owner on 2026-12-23 and not declared yet (doc/concepts/decisions.adoc, Q22): cui-java-tools
+         (compile, for CuiLogger), cui-test-generator and archunit-junit5 (test). cui-java-bom manages their versions.
+         Each is declared in its module by the task that first uses it (doc/development/plan.adoc, G2). -->
     <dependencyManagement>
         <dependencies>
             <!-- Jakarta REST API 4.0.0, the annotations of workflow-api (owner's decision 2026-12-22: the REST API is
@@ -50,5 +53,9 @@
     <modules>
         <module>workflow-core</module>
         <module>workflow-api</module>
+        <!-- The user interface: one Node project, the npm workspace of ui/, driven by frontend-maven-plugin
+             (owner's decision 2026-12-23: as in the web apps of Audit Notary and pm, a Node structure inside a
+             Maven module, built from inside for development and from outside in a full build). -->
+        <module>ui</module>
     </modules>
 </project>

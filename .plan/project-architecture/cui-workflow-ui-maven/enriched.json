@@ -1,0 +1,20 @@
+{
+  "best_practices": [],
+  "generation": {
+    "by": "architecture",
+    "tree_sha": "8b8936483cd74fdcdcf9742078c96612a0d136bb4a3998a1082ca59092aac180"
+  },
+  "insights": [],
+  "internal_dependencies": [],
+  "key_dependencies": [],
+  "key_dependencies_reasoning": "",
+  "key_packages": {},
+  "purpose": "parent",
+  "purpose_reasoning": "packaging=pom; ui/pom.xml",
+  "responsibility": "The Maven side of ui/: packaging pom, frontend-maven-plugin installs Node and npm into ui/target and runs npm ci and the scripts build, test:ci, lint and check. Publishes nothing.",
+  "responsibility_reasoning": "packaging=pom; ui/pom.xml",
+  "skills_by_profile": {},
+  "skills_by_profile_reasoning": "",
+  "tips": [],
+  "type": "module"
+}

@@ -168,7 +168,7 @@
   },
   "orchestrator": {
     "auto_emit": false,
-    "decision_confidence_threshold": 90,
+    "decision_confidence_threshold": 80,
     "effort": {},
     "epic_md_warn_bytes": 80000,
     "parallelization_scope": 1,

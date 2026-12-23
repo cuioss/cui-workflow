@@ -178,7 +178,8 @@ string only the application writes.
 * has the states `draft`, `in-review` and `released`, starting at `draft`;
 * offers `save` and `submit` in `draft`;
 * calls `document.review` in `in-review`, and only there, routing `+finalized -> released+` and `+withdrawn -> draft+`;
-* makes `released` terminal (ONCE), or a state whose only act is `save`, routed to `draft` (MANY).
+* makes `released` terminal (ONCE), or a state whose only act is `save`, routed to `draft` (MANY). That `save` runs
+the action `doc.reopen`, which begins the next version (section 5).
 
 A unit of the profile is determined by three values: the type id, ONCE or MANY, and the variant. *Audit Notary builds
 every unit from those three values* with one builder and the core's printer:
@@ -261,8 +262,12 @@ fails after the save, the status already stands behind the act. Performing the a
 resume is an operation of git-forms outside the unit (git-forms `design.adoc`, "Resuming an Incomplete Finalize"):
 the status is in the state the act's route leads to, the version is not complete, so git-forms runs the access check
 and the identity verification again and finalizes the saved state, with no `advance`. The offer shows the act for as
-long as its finalize is incomplete. Whether a MANY type may be saved, and so reopened, in that interval is not
-designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
+long as its finalize is incomplete, and it shows no other: a MANY type is not saved, and so not reopened, in that
+interval. git-forms refuses the save before it writes, where it decides the resume. A save there would take the
+status out of the state the resume needs, and the approved revision would never become a version. On a resume in a
+numbered collection the store's pin takes the tip of the shared branch, which another entry may have moved; that
+finalizes nothing of the other entry, because the store takes only the entry's own paths. Before it finalizes,
+git-forms compares the entry's revision at that tip with the revision that was approved (D10).
 * *When a version is complete* stays the library's rule per key: for a per-document key a version points at a commit
 with the branch tip in its history; for a numbered key the trailer `Source-Commit` decides. The rule has to ignore
 commits that touch instance files only (section 7).
@@ -367,8 +372,9 @@ field: a changed title or a changed tag is a new revision, voids the approvals a
 (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R8). What is released under a version is exactly what was approved.
 * *Editor:* a person whose save changed a content path since the last finalize. An agent's save counts as its
 user's. The step cannot read commits, so the status carries the list: the action `doc.save` adds the actor, and the
-first save after a finalize starts the list anew (at which of the two acts the old list is emptied is open: D9 in
-xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.5). The list stays checkable from the repository alone (WFD-R4): the
+first save after a finalize starts the list anew: the `save` of `released` runs `doc.reopen`, which replaces the
+list with the actor (D9). The finalize leaves the list as it is, so the status in a version names that version's
+editors. A ONCE type never reopens and keeps its list. The list stays checkable from the repository alone (WFD-R4): the
 check that library PLAN-16 runs in CI beside `VerifySignatures` compares it with the `Actor` trailers of the
 version's commits.
 * *Review record* (`+gdr/reviews/<ulid>.yaml+`, section 7): `+{ by, at, verdict: approve | changes, note, revision }+`. A verdict
@@ -376,7 +382,7 @@ answering a review task names it in the parameter `task` and closes it in the sa
 2026-12-22). A verdict without the parameter is an unasked review and closes no task. Whether the actor may
 answer the named task is checked before the write, as for every task (section 6); the step checks that it is an open
 review task of this document. The records of a MANY type stay in the
-directory across its versions; how those of an earlier version are told apart is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
+directory across its versions; `doc.reopen` deletes them from the branch when the next version begins, so the directory at the tip holds the records of the current version only, and each version keeps its own in its tree (decided 2026-12-23, xref:documents-types.adoc[Types of the Document Clients], section 11).
 * *Counted:* the `approve` records of the current revision, one per person.
 * *Who may review:* a holder of `approve` who is no editor. An editor is refused the verdict (`+SAME_PERSON+`), so every
 recorded verdict is independent, an asked-for one included (WFD-R2). A review task assigned to someone only narrows
@@ -454,8 +460,10 @@ name, as it saves in its user's name (section 5): `created.by` is the user, who 
 commit that touches instance files only. The three states are fixed in code. Two task types are closed by an act
 instead: a review task by its verdict, a finalize request by the finalize.
 * *A review task waits for the review.* It can be created in any state. It can be answered only while the document
-is in review, because the verdict acts exist only there. What happens to one that is still open when the document
-is finalized is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7).
+is in review, because the verdict acts exist only there. One that is still open when the document
+is finalized is cancelled by `doc.finalize` in the commit of the finalize, for ONCE and MANY alike: its subject, the
+review of that version, is gone (WFD-T8). Left open it could never be answered for a ONCE type, and refusing the
+finalize would let any holder of `edit` block a release.
 * *The record belongs to the library (Q4).* git-forms owns it, so that `doc.stages-complete` can read verifications.
 Audit Notary gives each type its meaning, its catalogue texts and its UI.
 * *A role alone names no one.* A membership is a team and a role, so an assignee is a person or that pair. The
@@ -470,7 +478,7 @@ and person data only. Audit Notary marks both fields as free text (AUN-DP-5).
 
 The instance files sit in one reserved directory of the document. The library already reserves the key `gdr` of
 `document.yaml` for its own data and stores a numbered entry as a directory (library PLAN-11, built); the working
-name of the reserved directory here is `gdr/` (D8).
+name of the reserved directory is `gdr/` (D8).
 
 ....
  <collection>/<id>/                            a numbered entry (built, library PLAN-11):

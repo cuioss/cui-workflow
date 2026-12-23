@@ -30,9 +30,10 @@ descriptions. The module descriptor exports nothing yet: a package is exported w
 |`workflow-api`
 |An empty structure with the dependency on the Jakarta REST API
 
-|`ui/base`, `ui/workflow`
-|A `package.json` each, in the npm workspace `ui/`. No source, no development dependency, and not part of the Maven
-build: wiring them in needs build tools that are dependencies of their own
+|`ui` with `ui/base`, `ui/workflow`
+|A Maven module that holds one Node project: the npm workspace `ui/` with a `package.json` for each package. The
+full build installs Node and runs the scripts of both packages; a developer works inside `ui/` with npm. No source,
+no script and no development dependency yet
 (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 1)
 |===
 

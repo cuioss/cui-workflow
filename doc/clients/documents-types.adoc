@@ -245,7 +245,12 @@ write and for the offer.
 |`doc.finalize`
 |`DocFinalize`
 |`tasks`
-|`finalized`; closes the open finalize request. Whether it also empties the editors is open (D9)
+|`finalized`; closes the open finalize request and cancels the open review tasks (D11). It leaves the editors as they are (D9)
+
+|`doc.reopen`
+|`DocReopen`
+|`contentChanged`, `actor`, the review records
+|`saved`; effect `Editors` with the actor alone, or with no one when no content changed; deletes the review records of the finished version from the branch (D9, D12)
 
 |`review.approve`
 |`ReviewApprove`
@@ -263,9 +268,9 @@ write and for the offer.
 enum gains `+SAME_PERSON+`, `+REVIEW_MISSING+`, `+CHANGES_REQUESTED+`, `+STALE_STATE+`, `+CHANGED_SINCE_REVIEW+`,
 `+DOCUMENT_FROZEN+` and `+ACCESS_DENIED+`. A test of git-forms compares the reason keys of every atom with the enum.
 * *`DocSave` adds the actor to the editors only when content changed*, so a save that writes nothing new makes no
-one an editor. The first save after a finalize starts the list anew (xref:documents-design.adoc[Design of the Document Clients], section 5). Whether it finds the list
-emptied by `DocFinalize`, or empties it itself, is open: D9 in
-xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.5.
+one an editor. The first save after a finalize starts the list anew (xref:documents-design.adoc[Design of the Document Clients], section 5): it is the `save` of
+`released`, and it runs `DocReopen` and not `DocSave` (D9, section 11). A removal is a `Write` with the tree edit
+`GitTreeEdit.Delete` of git-core.
 * *`DocFinalize` does not finalize.* It returns the outcome; the writer finalizes after the save, because the act
 carries the attribute (section 6).
 
@@ -279,9 +284,9 @@ public final class ActIds {
 }
 ----
 
-A ULID is 48 bits of time and 80 random bits in Crockford base 32. `draw` uses the act's instant and a secure
-random source. The library has a generator, `Ulid` in git-store, whose overload for a given instant is
-package-private: whether `ActIds` draws through it is open (D5, section 11). The view of each attempt gets a fresh
+A ULID is 48 bits of time and 80 random bits in Crockford base 32. `draw` takes its ids from the library's
+generator, `Ulid` in git-store, with the act's instant. The overload for a given instant is package-private there
+today and becomes public (D5, section 11). The view of each attempt gets a fresh
 cursor over the same drawn ids (xref:documents-design.adoc[Design of the Document Clients], section 4).
 
 == 6. One act, in types
@@ -585,8 +590,10 @@ type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reas
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
 D2 to D4, D6 and D7 as proposed, each after its claim was read again in the library at `782a800`. D1 is decided by
-the owner. D5 was decided the same way on a claim that does not hold, so it is open again; with D8 to D10 it is stated
-in xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.5.
+the owner. D5 was decided the same way on a claim that does not hold, and was decided anew on 2026-12-23 (threshold
+90), after the generator was read in the library at `a6b18dfca`. D8 to D13 were decided the same day in a second
+pass, at the owner's direction to decide from a confidence of 70; D11 to D13 had no number before and were listed
+as not designed. No point of the document clients is open.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -612,6 +619,11 @@ in xref:../development/open-points.adoc[Open Points and Where to Continue], sect
 |with the paths: a rename of a content file is then a new revision
 |decided (85)
 
+|D5
+|Where the ids of one act are drawn (section 5.3). The first decision, a generator of its own in git-forms, rested on the claim that the library has none
+|`ActIds` draws through the library's `Ulid` in git-store (`Ulid.java:84`: a public `next()`; `:97`: a package-private `next(Instant)`), which git-forms already uses (`RunningNumbers`, `Attachments`). git-store makes the overload for a given instant public; git-forms holds no second generator
+|decided (93), 2026-12-23
+
 |D6
 |Whether the offer asks the access check at all, or leaves the right to the application to join
 |git-forms asks, as library PLAN-15 deliverable 3 already stages it ("`granted` from the callback"), so that the offer and `perform` cannot disagree; an installation without rights passes no `AccessCheck` and every act is granted
@@ -621,5 +633,35 @@ in xref:../development/open-points.adoc[Open Points and Where to Continue], sect
 |The profile check as "build and compare"
 |as proposed; the cost is that a finding can only say "is not a unit of the profile", with the first differing line
 |decided (75)
+
+|D8
+|The name of the reserved directory
+|`gdr/`, beside the reserved key of the same name. A file at any depth below a document's directory belongs to the document (`DocumentPaths.java:63-90`), so the instance files are finalized, read and deleted with it; the fixed names there are `document.yaml`, `parts`, `narrative`, `files` and `report.adoc`, and a caller chooses names only inside them, so nothing collides. The library plan that moves the state there sets it; `InstancePaths` is the only type that names it
+|decided (75), 2026-12-23
+
+|D9
+|When the editors list is emptied: by `DocFinalize`, or by the first save of the next version
+|by the first save of the next version. For a MANY type `released` has one act, `save`, routed to `draft`; it runs an action of its own, `doc.reopen`, which replaces the list with the actor. The finalize leaves the list, so the status inside a version names that version's editors and the check against the commits has something to compare. A unit that forgot the action would gather editors, which refuses too much and never too little
+|decided (75), 2026-12-23
+
+|D10
+|Which commit a resumed finalize pins after a conflict in a numbered collection, when another entry has moved the shared branch in between
+|the moved tip, as the library does today (git-forms `design.adoc:1121-1123`). It finalizes nothing of the other entry: the store takes only the entry's own paths (`DocumentFinalization.java:92-93`). New: before it finalizes, the resume compares the entry's revision at that tip with the revision that was approved, and refuses with `+CHANGED_SINCE_REVIEW+` when they differ. The act's own commit would conflict again as soon as any entry has saved
+|decided (80), 2026-12-23
+
+|D11
+|What happens to a review task that is still open when the document is finalized
+|`doc.finalize` cancels it in the commit of the finalize, for ONCE and MANY alike (xref:documents-design.adoc[Design of the Document Clients], section 6)
+|decided (80), 2026-12-23
+
+|D12
+|How the review records of an earlier version of a MANY type are told from those of the current one
+|`doc.reopen` deletes them from the branch when the next version begins; the finished version keeps them in its tree. A version number in the record is not possible: it is computed, never stored (WFD-I5). The revision alone would let an approval of an earlier version count again when the content returns to the same bytes
+|decided (75), 2026-12-23
+
+|D13
+|Whether a MANY type may be saved, and so reopened, while its finalize is incomplete
+|no: git-forms refuses the save before it writes and offers the finalize alone (xref:documents-design.adoc[Design of the Document Clients], section 4). The library allows such a save today and the resume finalizes it too (git-forms `design.adoc:1190-1194`); that changes with D10
+|decided (80), 2026-12-23
 
 |===

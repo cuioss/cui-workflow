@@ -88,7 +88,7 @@ proof beforehand: a problem is fixed where it shows, and a dead end is reverted 
 
 == The owner's decisions on the questions
 
-Decided on 2026-12-22. The pages cite a decision by its number.
+Decided on 2026-12-22, Q20 to Q24 on 2026-12-23. The pages cite a decision by its number.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -189,6 +189,31 @@ Decided on 2026-12-22. The pages cite a decision by its number.
 |all three accepted
 |xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11
 
+|Q20
+|How is `ui/` built?
+|as the web apps of Audit Notary and pm (2026-12-23): a Node structure inside a Maven module. A developer builds it from inside with npm; a full build drives it from outside
+|xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1
+
+|Q21
+|Where is the work on this repository planned?
+|in an orchestrator epic of its own in this repository (2026-12-23). The clients' tasks stay in the epics of their own repositories, and Audit Notary's epic `ui-extensibility` closes as planned
+|xref:../development/plan.adoc[Implementation Plan], section 2; xref:../development/open-points.adoc[Open Points and Where to Continue], section 5
+
+|Q22
+|Are the dependencies approved that the pages name and no POM declares?
+|yes, all three (2026-12-23), in the versions `cui-java-bom` manages: `cui-java-tools` (compile, for `CuiLogger`), and for tests `cui-test-generator` and ArchUnit as `archunit-junit5`. Each is declared by the task that first uses it
+|xref:../development/plan.adoc[Implementation Plan], section 2; xref:../development/rollout.adoc[Rollout], sections 1, 2
+
+|Q23
+|Which tools do the two packages under `ui/` use?
+|the tools both web apps use, without SvelteKit, with the Svelte packaging tool and with `eslint-plugin-svelte` (2026-12-23). The list is the approved set; a tool beyond it needs a new approval
+|xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1
+
+|Q24
+|How do the two packages reach a host?
+|as a Maven artifact that holds the built packages, which the host's Maven build unpacks (2026-12-23): one channel, one version and one release runbook, and snapshots as for the Java modules. No npm registry
+|xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1; xref:../development/plan.adoc[Implementation Plan], section 4
+
 |===
 
 == Left open
@@ -201,16 +226,17 @@ points that came up on the way got their answer.
 does, and each has its way out there.
 * *The user interface* (owner, 2026-12-22): a shared viewer and editor for workflows, and under them the technical
 base of the user interface as a module of its own, built to move out later. The REST API between them and a server
-is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). What is open there is in
-xref:../development/open-points.adoc[Open Points and Where to Continue], sections 3.1 to 3.3.
+is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 6). Its points UB1 to UB7 and UW1 to UW11 are decided in the types pages of the two modules; how `ui/` is built, with
+which tools, and how the packages reach a host are Q20, Q23 and Q24.
 * *Raised by the research and the technical design:* each point carries its answer, and who gave it, in the table
 that lists it: R1 to R12 in xref:research-other-engines.adoc[Other Workflow Engines], section 6, T1 to T7 in
-xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9, and D1 to D10 in
+xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9, and D1 to D13 in
 xref:../clients/documents-types.adoc[Types of the Document Clients], section 11. The orchestrator decided R1 to R3,
 R6, R7, T1, T2, T6, T7, D2 to D4, D6 and D7 under the handle-open rule; the owner decided R4, R5, R8, R10 to R12 and
-D1, and declined R9. Open are T3 to T5, which pm's move onto the core settles, D5, which was reopened on 2026-12-23,
-and D8 to D10
-(xref:../development/open-points.adoc[Open Points and Where to Continue], sections 3.4, 3.5).
+D1, and declined R9. On 2026-12-23 the orchestrator decided D5 anew and D8 to D13, and with them the points of the two UI modules,
+the initial review variants, the setting for stage verification, the fourth agent scope and the new dependency
+edges: at the owner's direction every point from a confidence of 70. Open are T3 to T5, which pm's move onto the
+core settles (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.3).
 * *The specification of pm:* the line references into `plan-marshall-documentation` were read at `0914074` and
 resolve unchanged at `8e18e3b`, the tip of its `main` on 2026-12-23. Of `plan-marshall-mcp` the pages state one
 thing, that the default units and the drift tests are not present yet; it holds at `3fd928b`.
@@ -248,6 +274,6 @@ The owner's decision of 2026-12-21 superseded the brief. What it asked and this 
 |replaced by the decision: the description is the unit (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3), the first step the core's repository (xref:../development/rollout.adoc[Rollout], section 4)
 
 |INV-00's form: one result document of about 450 lines, lettered decisions, notes for the other two investigations
-|not kept: nine pages, numbered questions Q1 to Q19, no notes for INV-01 and INV-03 beyond xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6
+|not kept: nine pages, numbered questions Q1 to Q24, no notes for INV-01 and INV-03 beyond xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 6
 
 |===

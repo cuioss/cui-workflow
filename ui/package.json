@@ -2,8 +2,19 @@
   "name": "cui-workflow-ui",
   "private": true,
   "description": "The user interface modules of cui-workflow: the technical base and the workflow viewer and editor",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  },
   "workspaces": [
     "base",
     "workflow"
-  ]
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:ci": "npm run test:ci --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "check": "npm run check --workspaces --if-present"
+  }
 }

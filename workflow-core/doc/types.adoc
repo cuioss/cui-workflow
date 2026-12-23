@@ -404,8 +404,8 @@ public final class Catalogues  { public static Catalogue of(Dialect<?, ?> dialec
 public final class Validations { public static Validation of(String resource, String text, Dialect<?, ?> dialect,
                                                               UnitLookup units) { … } }
 
-record Structure(UnitRef unit, String type, String scope, List<Entry> entries, List<ExitView> exits,
-                 List<StateView> states) { }
+record Structure(UnitRef unit, String type, String scope, @Nullable String displayName, @Nullable String icon,
+                 List<Entry> entries, List<ExitView> exits, List<StateView> states) { }
 record StateView(String id, String kind, int line, int lastLine, List<ActView> acts, @Nullable String action,
                  @Nullable CallView call, List<RouteView> routes) { }
 record RouteView(String outcome, @Nullable OutcomeClass outcomeClass, Target target, int line) { }
@@ -419,10 +419,12 @@ record OutcomeView(String name, OutcomeClass outcomeClass) { }
 
 record Catalogue(String version, String digest, List<Group> groups, List<FrontmatterField> frontmatter) { }
 record Block(String kind, String id, List<ParameterDeclaration> parameters, List<OutcomeView> outcomes,
-             List<String> usedIn, String template, List<Variant> variants) { }
+             List<String> usedIn, String template, List<Variant> variants, @Nullable String notHere) { }
 
-record Validation(boolean valid, List<Stage> stages, List<Finding> findings, @Nullable Structure structure,
+record Validation(boolean valid, List<Stage> stages, List<StageFinding> findings, @Nullable Structure structure,
                   String digest) { }
+record StageFinding(String stage, String rule, Severity severity, String resource, int line, int column,
+                    String message, @Nullable String scope) { }     // a verifier's finding with its stage
 ----
 
 ** `Structures` is pm's `WorkflowStructure`, which already holds each state's first line and its transitions with a
@@ -435,8 +437,8 @@ summary is a message key of the client.
 invariants, the composition against a project) appends its own stages to the record.
 ** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 2 is the same contract as types of
 the browser. The listing above is abridged (`Entry`, `ActView`, `CallView`, `Group`, `FrontmatterField`, `Variant`
-and `Stage` are not shown), and the two sides still differ in a few fields: UW10 in
-xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2.
+and `Stage` are not shown). Where the two sides differed, the records are the contract (UW10,
+xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7).
 
 == 8. Where each requirement lands
 
@@ -489,7 +491,7 @@ xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], 
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
 T1, T2, T6 and T7 as proposed. T3 to T5 are open and are stated in
-xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.4.
+xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.3.
 
 [cols="1,1,1,1",options="header"]
 |===

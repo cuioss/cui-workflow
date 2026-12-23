@@ -230,8 +230,8 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |The acts of a running instance, tasks, review records
 |each host (WFU-V10)
 
-|Editing a document type's unit freely in Audit Notary: the editor is built for it, the rule that allows it is not decided (Q5, xref:../clients/documents-design.adoc[Design of the Document Clients], section 3)
-|the owner's decision on the document profile as a minimum
+|Editing a document type's unit freely in Audit Notary: the editor is built for it, and Q5 holds every unit of a document type to the profile, so there it is read-only or has fixed parts (xref:../clients/documents-design.adoc[Design of the Document Clients], section 3)
+|a new decision of the owner that takes Q5 back or widens the profile
 
 |===
 

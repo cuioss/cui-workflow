@@ -37,7 +37,7 @@ listed at `configuration.adoc:393-438`, and an unknown key is refused, `:519`):
 # modules/incident-reports.yaml
 settings:
   review:
-    incident: four-eyes               # alone | four-eyes | six-eyes
+    incident: alone                   # alone | four-eyes | six-eyes
 ----
 
 It is the first setting of `threat-models`, `incident-reports` and `isms`, which declare none today. ONCE or MANY is
@@ -45,7 +45,7 @@ code. A document category writes both into its unit through the form.
 
 [cols="1,1,1",options="header"]
 |===
-|Document type |Lifecycle |Proposed initial variant
+|Document type |Lifecycle |Initial variant
 
 |SAMM assessment
 |ONCE
@@ -57,7 +57,7 @@ code. A document category writes both into its unit through the form.
 
 |incident
 |ONCE
-|`four-eyes`
+|`alone`
 
 |threat model
 |MANY
@@ -65,7 +65,7 @@ code. A document category writes both into its unit through the form.
 
 |policy, ISMS scope, audit report
 |MANY
-|`four-eyes`
+|`alone`
 
 |management review
 |MANY
@@ -73,7 +73,7 @@ code. A document category writes both into its unit through the form.
 
 |risk (a numbered document type)
 |MANY
-|`four-eyes`
+|`alone`
 
 |mock document categories (`test-note`, `meeting-minutes`, `supplier-assessment`, `access-review`)
 |as configured
@@ -81,11 +81,30 @@ code. A document category writes both into its unit through the form.
 
 |===
 
-* *The initial variants are proposals, not decided, and a change of behaviour.* Today every type is `alone`. No
-release and no installation exists, so nothing migrates.
+* *Every type starts on `alone`* (decided 2026-12-23), which is what every type does today, so the review unit
+changes no behaviour by itself. An installation sets `four-eyes` per type in the module setting (Q12). The first
+proposal gave `four-eyes` to the incident, to policy, ISMS scope and audit report and to the risk; no page of Audit
+Notary asks for a second person on any of them, and an installation with one person could not release under it
+(xref:documents-design.adoc[Design of the Document Clients], section 3).
 * *Stage verification* is declared per stage with a team and a role (xref:documents-design.adoc[Design of the Document Clients], section 8). Roles are content of the installation:
 the mock's role catalog has no `dpo`, so no role is shipped as a default. Which stage is verified is a module setting
-as well (Q17); its shape is not designed here. The stages file of a module's type is a resource without `verify`:
+as well (Q17): a second setting `verify` beside `review`, written in full as ADR-0007 asks, with one row for each
+stage of the type and `off: true` on a stage that is not verified, which is the default of every stage
+(decided 2026-12-23):
++
+[source,yaml]
+----
+settings:
+  review: { incident: alone }
+  verify:
+    incident:
+      - { stage: triage, off: true }
+      - { stage: response, team: security, role: dpo }
+----
++
+The team and the role in the example are an installation's; a module file ships every stage with `off: true`.
++
+The stages file of a module's type is a resource without `verify`:
 Audit Notary adds the `verify` entries from the setting when it hands the definition to git-forms, as it builds
 the unit. `staged-documents.adoc:266-267` holds a related open question, a right of its own for completing a
 stage, which this does not answer.
@@ -142,7 +161,7 @@ uses it.
 |every new request has its MCP tool or a stated reason why not, with an AUN-GEN-2 equivalence test
 
 |MCP
-|`+list_tasks+`; `+request_review+`, which creates a review task for a person or a role under a fourth agent scope (Q10; AUN-MCP-4 fixes three today). No tool gives a verdict or completes a verification (WFD-T6)
+|`+list_tasks+`; `+request_review+`, which creates a review task for a person or a role under a fourth agent scope, `audit-notary:request-review` (Q10; decided 2026-12-23). AUN-MCP-4 fixes three today (`audit-notary:read`, `audit-notary:write`, `audit-notary:request-release`, `mcp-server.adoc:118`): it gains the fourth with the one tool `request_review`, `list_tasks` joins the tools of `audit-notary:read`, and `scopes_supported` gains the scope. No tool gives a verdict or completes a verification (WFD-T6)
 
 |===
 

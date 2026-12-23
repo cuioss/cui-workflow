@@ -21,8 +21,9 @@ one waits for are `doc/development/plan.adoc`: keep a task's state current there
 |---|---|---|
 | `workflow-core` | The engine: model, text format, verification, runtime, diagrams, descriptions for a user interface (package `de.cuioss.workflow`) | - |
 | `workflow-api` | The REST API of the shared user interface: a Jakarta REST interface and its records (package `de.cuioss.workflow.api`) | `workflow-core` |
-| `ui/base` (`ui-base`) | The technical base of the user interface. Imports nothing of this repository and names no workflow, so that it can move out | - |
-| `ui/workflow` (`workflow-ui`) | The shared workflow viewer and editor | `ui-base` |
+| `ui` (`cui-workflow-ui`) | The Maven module of the user interface: one Node project, the npm workspace with the two packages below. Publishes nothing yet; later a Maven artifact with the built packages (Q24) | - |
+| `ui/base` (`ui-base`, the package `@cuioss/ui-base`) | The technical base of the user interface. Imports nothing of this repository and names no workflow, so that it can move out | - |
+| `ui/workflow` (`workflow-ui`, the package `@cuioss/workflow-ui`) | The shared workflow viewer and editor | `ui-base` |
 
 Every statement about an external product, standard or law cites the source it was checked against; do not add
 unverified statements. The rule holds for code comments as well.
@@ -30,7 +31,7 @@ unverified statements. The rule holds for code comments as well.
 ## Build
 
 ```bash
-./mvnw clean verify                       # build and test the Java modules (ui/ is not part of the build yet)
+./mvnw clean verify                       # build and test everything: the Java modules, then ui/ through npm
 ./mvnw test -Dtest=ClassName              # one test class
 ./mvnw test -Dtest=ClassName#methodName   # one test method
 
@@ -39,6 +40,11 @@ unverified statements. The rule holds for code comments as well.
 ./mvnw -Ppre-commit clean verify -DskipTests
 ```
 
+`ui/` is built from outside by `./mvnw clean verify` (`frontend-maven-plugin` installs Node and npm into `ui/target` and runs
+`npm ci` and the scripts `build`, `test:ci`, `lint` and `check`), and from inside for development: `npm install` once
+in `ui/`, then `npm run <script>` there. A change of a `package.json` goes together with the regenerated
+`ui/package-lock.json`, because the full build installs exactly the lock file.
+
 Always build and test through Maven and JUnit; do not call `javac` directly and do not add ad-hoc debug or
 verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
 (`maven-build.java-versions` in `.github/project.yml`).
@@ -46,7 +52,7 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 ## Conventions
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`, each with the
-  decision it rests on. The two Svelte packages have no development dependency yet: each one needs the approval too.
+  decision it rests on. The approved development dependencies of the two Svelte packages are the list in `doc/development/rollout-ui.adoc`, section 1; none is installed yet.
 - **The boundary rules of the core are requirements** (`doc/requirements/workflow-core.adoc`, B1 to B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.

@@ -1,7 +1,8 @@
 {
-  "name": "ui-base",
+  "name": "@cuioss/ui-base",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "The technical base of the user interface: general controls, their mechanisms and the token contract. Imports nothing of this repository, so that it can move out.",
   "type": "module",
   "peerDependencies": {
