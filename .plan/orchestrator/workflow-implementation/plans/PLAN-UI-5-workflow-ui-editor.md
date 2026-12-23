@@ -15,6 +15,7 @@ Read before starting, all in this repository unless said otherwise:
 
 - `ui/workflow/doc/design.adoc`, _The editor_ (`#editor`), _The two hosts_ (`#hosts`)
 - `ui/workflow/doc/types.adoc`, _The editor_ (`#editor`), _Where the donor's code goes_ (`#donor`), _The client of the REST API_ (`#client`)
+- `doc/development/rollout-ui.adoc`, _What changes in each web app_ (`#web-apps`), _Risks_ (`#risks`)
 - Requirements WFU-E1 to WFU-E11, WFU-C3, WFU-C7, WFU-Q1 to WFU-Q4; ADR-0008, ADR-0011
 
 ## Deliverables
@@ -71,6 +72,7 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 
 ## Standing Constraints
 
+- What `ui/workflow/doc/requirements.adoc#out-of-scope` excludes is not built.
 - The browser never parses a unit's graph (WFU-C2).
 - A test that asserts a word of pm stays in pm.
 - Projects, levels, placing, removing, author and signature stay in pm's view.

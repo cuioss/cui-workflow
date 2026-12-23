@@ -13,9 +13,9 @@ Build the package `spi`: the one surface through which a client reaches the core
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/types.adoc`, _`spi`: what a client implements_ (`#spi`) with its sections to _The dialect_ (`#dialect-type`), and _Binding_ (`#binding`)
-- `workflow-core/doc/design.adoc`, _The dialect: the one extension surface_ (`#dialect`)
-- Requirements WFC-E1 to WFC-E4, WFC-X2, WFC-X3, WFC-B6, WFC-Q5; ADR-0005, ADR-0006
+- `workflow-core/doc/types.adoc`, _`spi`: what a client implements_ (`#spi`), _A guard atom_ (`#atom`), _An action_ (`#action`), _A clause and a check_ (`#clause`), _A step kind_ (`#step-kind`), _The dialect_ (`#dialect-type`), _Binding_ (`#binding`)
+- `workflow-core/doc/design.adoc`, _The dialect: the one extension surface_ (`#dialect`), _What each client supplies_ (`#clients`), _What is deliberately not in the core_ (`#not-in-core`)
+- Requirements WFC-E1 to WFC-E4, WFC-B3, WFC-X2, WFC-X3, WFC-B6, WFC-Q5; ADR-0005, ADR-0006
 
 ## Deliverables
 
@@ -46,8 +46,11 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - `workflow-core/doc/design.adoc`
 - `workflow-core/doc/types.adoc`
 - `workflow-core/README.adoc`
+- `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - `doc/development/plan.adoc`
 - `doc/development/open-points.adoc`
+
+In ADR-0012 that `cui-test-generator` is not declared yet.
 
 ### Done when
 
@@ -58,8 +61,14 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Standing Constraints
 
+- What each client supplies through the dialect is the measure of the surface: everything the design lists for pm-workflow and git-forms must have a place in it, and what it lists as not in the core gets none.
 - No donor code is copied (WFP-13; see `CORE-3`).
 - The test dialect names nothing of a client; its words must pass the term-absence test. `CORE-7` publishes it with the conformance kit, so it is written to be used from outside the module.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
@@ -88,6 +97,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - OBSERVED: `workflow-core/doc/design.adoc`
 - OBSERVED: `workflow-core/doc/types.adoc`
 - OBSERVED: `workflow-core/README.adoc`
+- OBSERVED: `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
 

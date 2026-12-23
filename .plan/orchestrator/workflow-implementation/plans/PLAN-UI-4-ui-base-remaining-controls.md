@@ -15,7 +15,7 @@ Read before starting, all in this repository unless said otherwise:
 
 - `ui/base/doc/design.adoc`, _What is in it_ (`#contents`), _Accessibility and interaction_ (`#accessibility`), _Where each control comes from_ (`#controls`)
 - `ui/base/doc/types.adoc`, _The overlay mechanism and the controls_ (`#controls`)
-- Requirements UIB-A1 to UIB-A5, UIB-X1, UIB-X5, UIB-D2, UIB-D3; ADR-0008
+- Requirements UIB-S1, UIB-L1 to UIB-L4, UIB-T1 to UIB-T3, UIB-A1 to UIB-A5, UIB-X1 to UIB-X5, UIB-D1 to UIB-D3; ADR-0008
 
 ## Deliverables
 

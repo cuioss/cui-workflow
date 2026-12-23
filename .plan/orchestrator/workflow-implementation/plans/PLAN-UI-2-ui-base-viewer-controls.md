@@ -14,7 +14,8 @@ Build the technical base: the contract (tokens, messages, the three ports), the 
 Read before starting, all in this repository unless said otherwise:
 
 - `ui/base/doc/design.adoc` and `ui/base/doc/types.adoc`, whole
-- Requirements UIB-S1 to UIB-S3, UIB-L1 to UIB-L4, UIB-T1 to UIB-T3, UIB-A1 to UIB-A5, UIB-X1 to UIB-X5, UIB-D2, UIB-D3
+- Requirements UIB-S1 to UIB-S3, UIB-L1 to UIB-L4, UIB-T1 to UIB-T3, UIB-A1 to UIB-A5, UIB-X1 to UIB-X5, UIB-D1 to UIB-D3
+- `doc/development/rollout-ui.adoc`, _Risks_ (`#risks`)
 - ADR-0008; `doc/evidence/current-state-ui.adoc`
 
 ## Deliverables
@@ -65,6 +66,8 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 ## Standing Constraints
 
 - Runes only; `svelte` is the only peer and there is no runtime dependency.
+- A host keeps its own controls beside the base (UIB-D1): no control needs a host to replace one of its own, and the catalogue shows each in both hosts' looks.
+- The base grows only by a control a second user needs (UIB-S1): nothing beyond the eight controls and their mechanisms is built.
 - The gates use the approved tools only. A gate that needs a tool beyond ADR-0009 (axe and a browser are not on the list) is a question to the owner before it is added.
 - The word "workflow" occurs nowhere in `ui/base/src`.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything

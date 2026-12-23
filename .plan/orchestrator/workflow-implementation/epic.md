@@ -36,6 +36,32 @@ The documentation holds the requirements; this epic does not restate them:
 Out of scope: the clients' tasks (`PM-*`, `LIB-*`, `AN-WF-*`). Their own repositories schedule them; they appear here
 only as something a task waits for.
 
+## Coverage of the documentation
+
+Checked 2026-12-24 against every page under `doc/` and `<module>/doc/`. Each task of this repository in the plan has one
+spec. Each requirement of the four modules (WFC, WFA, UIB, WFU: 113) is named in at least one spec, and so is each record
+from ADR-0001 to ADR-0012. Each page of this repository's own work that says something is not built is rewritten by a spec.
+
+What has no spec here belongs to the clients, whose repositories schedule it:
+
+| Task | Repository | Waits for, from here | Serves, here |
+|------|------------|----------------------|--------------|
+| `PM-1` | `pm-mcp-core` | PLAN-CORE-7 | PLAN-REL-1; shows P1 to P4 |
+| `PM-2` | `pm-mcp-clients` | PLAN-UI-3 | PLAN-UI-4, PLAN-UI-5; shows P6 |
+| `PM-3` | `pm-mcp-clients` | PLAN-UI-5 | the measure of the editor |
+| `LIB-1` | `git-document-repository` | PLAN-CORE-7 | PLAN-REL-1; fixes to the core |
+| `LIB-2` | `git-document-repository` | PLAN-REL-1 | none |
+| `AN-WF-1`, `AN-WF-2` | `Audit-Notary` | nothing | a finding that changes a page here |
+| `AN-WF-3` | `Audit-Notary` | nothing directly; `LIB-1` | none |
+| `AN-WF-4` | `Audit-Notary` | PLAN-UI-3 | findings in the viewer |
+| `AN-WF-5` | `Audit-Notary` | PLAN-UI-5 | none |
+| `AN-WF-6` | `Audit-Notary` | PLAN-REL-1 | none |
+
+- The pages in `doc/clients/` and the records ADR-0013 to ADR-0019 state the clients' work and leave with it (`AGENTS.md`,
+  _Documentation_). A spec here cites them only where they bind the core.
+- `doc/evidence/`: PLAN-UI-5 deletes the page on the user interface, PLAN-REL-1 the page on the engine; the research stays.
+- P1 to P7: PLAN-CORE-4 (P2), PLAN-CORE-5 (P4), PLAN-REL-1 (P5) and PLAN-UI-2 (P7) show theirs; P1, P3 and P6 show in pm.
+
 ## Queue annotations
 
 - Ready: PLAN-CORE-1 and PLAN-UI-1. They wait for nothing. Every other staged row waits for a row of this epic, which its

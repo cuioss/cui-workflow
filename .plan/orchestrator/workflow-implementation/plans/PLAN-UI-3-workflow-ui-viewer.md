@@ -15,7 +15,7 @@ Read before starting, all in this repository unless said otherwise:
 
 - `ui/workflow/doc/design.adoc`, _The picture_ (`#picture`), _The contract, as the UI reads it_ (`#contract`), _The viewer_ (`#viewer`), _How it is checked_ (`#checked`)
 - `ui/workflow/doc/types.adoc`, _The package_ (`#package`), _The contract types_ (`#contract`), _The viewer_ (`#viewer`), _Where the donor's code goes_ (`#donor`)
-- `doc/development/rollout-ui.adoc`, _Publishing_ (`#publishing`)
+- `doc/development/rollout-ui.adoc`, _Publishing_ (`#publishing`), _What changes in each web app_ (`#web-apps`)
 - Requirements WFU-C1 to WFU-C7, WFU-V1 to WFU-V10, WFU-Q2 to WFU-Q4; ADR-0008, ADR-0010, ADR-0011
 
 ## Deliverables
@@ -66,6 +66,7 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 
 ## Standing Constraints
 
+- What `ui/workflow/doc/requirements.adoc#out-of-scope` excludes is not built: no drawn graph with edges, no highlighting, no act of a running instance.
 - The browser never parses a unit (WFU-C2), and the components send no request (WFU-C3).
 - The deployment switches in `ui/pom.xml` are the only publishing setting that changes: `.github/project.yml` is not touched, and nothing is released.
 - No comment of `ui/pom.xml` cites the documentation.

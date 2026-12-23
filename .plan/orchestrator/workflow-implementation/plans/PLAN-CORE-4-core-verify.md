@@ -13,9 +13,9 @@ Build the package `verify`: the verifier, the generic checks as one class per ru
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/design.adoc`, _Verification_ (`#verification`)
+- `workflow-core/doc/design.adoc`, _Verification_ (`#verification`), _The definition_ (`#definition`)
 - `workflow-core/doc/types.adoc`, _From text to a running act_ (`#flow`), _Binding_ (`#binding`)
-- Requirements WFC-V1, WFC-V2, WFC-X6, WFC-D2 to WFC-D4, WFC-B6; ADR-0005
+- Requirements WFC-V1, WFC-V2, WFC-X6, WFC-D2 to WFC-D5, WFC-B6; ADR-0005
 
 ## Deliverables
 
@@ -59,7 +59,13 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 ## Standing Constraints
 
 - The plan parts of pm's rules stay in pm; the table of the design draws the line.
+- The migration check takes its baseline of state names as an argument (WFC-D5): the core does not know where it comes from.
 - The wording of a finding is no contract; the rule id is.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.

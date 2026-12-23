@@ -13,7 +13,7 @@ Build the package `runtime`: `start`, `advance`, `offer` and `normalise`, the re
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/design.adoc`, _The runtime_ (`#runtime`), _The instance_ (`#instance`)
+- `workflow-core/doc/design.adoc`, _The runtime_ (`#runtime`), _The instance_ (`#instance`), _Fit, client by client_ (`#fit`)
 - `workflow-core/doc/types.adoc`, _`runtime`: the results_ (`#runtime`), _The two type parameters_ (`#type-parameters`)
 - Requirements WFC-X1 to WFC-X7, WFC-D5, WFC-I1, WFC-B4 to WFC-B6, WFC-Q4; ADR-0007
 
@@ -46,15 +46,18 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - `workflow-core/doc/design.adoc`
 - `workflow-core/doc/types.adoc`
 - `workflow-core/README.adoc`
+- `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - `doc/development/plan.adoc`
 - `doc/development/open-points.adoc`
 
-The entry P4 of `open-points.adoc` says what the test dialect showed.
+The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-0012 that `cui-java-tools` is not declared yet.
 
 ### Done when
 
 - the property tests hold: equal arguments give equal results, and `offer` and `normalise` change nothing
 - every refusal is a value (WFC-B6)
+- tests show for `normalise`: a chain of migrations followed to its end, literal arguments read again from their call site, and `NO_MIGRATION` for a state without a target and for a frame whose caller state no longer calls that unit
+- a test shows that an `Unsettled` step returns no effect, also not those of the actions before it
 - P4 is settled for the test dialect
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
@@ -63,6 +66,11 @@ The entry P4 of `open-points.adoc` says what the test dialect showed.
 
 - Time comes in with the invocation; the core draws no id and no clock value.
 - A log line and a refusal's detail hold no subject, no argument and no parameter value.
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
@@ -87,6 +95,7 @@ The entry P4 of `open-points.adoc` says what the test dialect showed.
 - OBSERVED: `workflow-core/src/test/`
 - OBSERVED: `workflow-core/doc/`
 - OBSERVED: `workflow-core/README.adoc`
+- OBSERVED: `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
 

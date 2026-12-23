@@ -16,6 +16,7 @@ Read before starting, all in this repository unless said otherwise:
 - `workflow-core/doc/types.adoc`, _`dsl`, `verify`, `diagram`, `describe`_ (`#describe`); `workflow-core/doc/design.adoc`, _Packages_ (`#packages`)
 - `workflow-api/doc/design.adoc` and `workflow-api/doc/requirements.adoc`, whole
 - `ui/workflow/doc/types.adoc`, _The contract types_ (`#contract`)
+- `doc/development/rollout-ui.adoc`, _The repository gains three modules_ (`#modules`: no build edge between the Java modules and the packages)
 - Requirements WFC-L2 to WFC-L4, WFA-1 to WFA-4; ADR-0011, ADR-0012
 
 ## Deliverables
@@ -68,6 +69,11 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 - The core gains no JSON library, and no record carries an annotation of one. The JDK writes no JSON: a JSON library for the test of `workflow-api` is not among the dependencies of ADR-0012, so it needs the owner's approval first, or the test writes the JSON itself.
 - `workflow-api` holds nothing that runs (WFA-3).
+- The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
+  it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
+- Each package brings the boundary checks of its own code (`workflow-core/doc/design.adoc#boundary`) and is exported in the
+  module descriptor. No public method declares a checked exception (WFC-B6). The table
+  `workflow-core/doc/types.adoc#lands` names the types as they are built.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
 - `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
