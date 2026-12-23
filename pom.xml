@@ -36,7 +36,7 @@
     </issueManagement>
     <!-- Approved by the owner on 2026-12-23 and not declared yet (doc/concepts/decisions.adoc, Q22): cui-java-tools
          (compile, for CuiLogger), cui-test-generator and archunit-junit5 (test). cui-java-bom manages their versions.
-         Each is declared in its module by the task that first uses it (doc/development/plan.adoc, G2). -->
+         Each is declared in its module by the task that first uses it (doc/development/plan.adoc, section 2). -->
     <dependencyManagement>
         <dependencies>
             <!-- Jakarta REST API 4.0.0, the annotations of workflow-api (owner's decision 2026-12-22: the REST API is

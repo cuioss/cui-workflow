@@ -7,7 +7,7 @@
 xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-api`
 
 The REST API between the shared workflow user interface and a server: one Jakarta REST interface and the records it
-sends and takes. What it must do is WFU-C3 (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 1). The browser side, the types and the client of
+sends and takes. What it must do is xref:requirements.adoc[Requirements of `workflow-api`]. The browser side, the types and the client of
 the package `@cuioss/workflow-ui`, is xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], sections 2 and 6.
 
 *Status: a proposal.* Nothing here is built.

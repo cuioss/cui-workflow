@@ -1,0 +1,67 @@
+= Requirements of workflow-api
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:source-highlighter: highlight.js
+
+xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-api`
+
+What the module must do. "Must" throughout. This page says _what_; the interface and its records are in
+xref:design.adoc[Design of `workflow-api`]. The module exists for the shared viewer and editor
+(xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]), whose components send no request
+themselves and ship one client for this API (WFU-C3).
+
+*Sources:*
+
+* *owner*: the owner's decisions (xref:../../doc/concepts/decisions.adoc[Decisions]).
+* *WFC-…, WFU-…*: a requirement of `workflow-core` or of `workflow-ui` that this one follows from.
+
+*Needed by:* U = the package `workflow-ui`, P = pm, A = Audit Notary.
+
+== 1. The requirements
+
+[cols="1,4,2,1",options="header"]
+|===
+|ID |Requirement |Source |Needed by
+
+|WFA-1
+|The REST API of the shared user interface is defined once, as Java types: one Jakarta REST interface and the records it sends and takes. It holds what the shared user interface itself calls and nothing else: the units, a unit's text, a unit's structure, the catalogue and validation. An instance, the offered acts and every write stay each application's own API.
+|owner (a Jakarta REST API, not an OpenAPI document); WFU-C3
+|U, P, A
+
+|WFA-2
+|The module depends on `workflow-core` and on the Jakarta REST API, of which it uses the annotations only, and on nothing else. No record carries an annotation of a JSON library.
+|WFC-B1: the core itself stays without the Jakarta REST API
+|P, A
+
+|WFA-3
+|The module holds nothing that runs. A client's server implements the interface under its own path prefix, or serves the same paths and shapes by its own means.
+|UW9 (xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7): the paths and shapes are required, how a host serves them is not
+|P, A
+
+|WFA-4
+|The JSON of the records is the contract, and the types of the package `workflow-ui` follow it. A Java test of the module writes the recorded JSON of the neutral example, and a test of the package reads it.
+|WFC-L2 to -L4 (the records of `describe`); WFU-C1
+|U
+
+|===
+
+== 2. Where each requirement is met
+
+[cols="1,1",options="header"]
+|===
+|Requirements |Met in
+
+|WFA-1
+|xref:design.adoc[Design of `workflow-api`], section 2
+
+|WFA-2
+|xref:design.adoc[Design of `workflow-api`], sections 1 and 2
+
+|WFA-3
+|xref:design.adoc[Design of `workflow-api`], sections 1 and 3
+
+|WFA-4
+|xref:design.adoc[Design of `workflow-api`], section 4; xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 2
+
+|===

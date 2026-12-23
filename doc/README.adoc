@@ -6,8 +6,7 @@
 
 `cui-workflow` holds one workflow engine for several clients, its REST API and the shared user interface for viewing
 and editing workflows. This directory holds what spans the modules: the decisions, the evidence, the clients and the
-rollout. Each module holds its own requirements and design (see <<_layout>>); the requirement of `workflow-api` is
-`WFU-C3` of `workflow-ui`.
+rollout. Each module holds its own requirements and design (see <<_layout>>).
 
 Nothing is built yet. The pages state what is to be built and why; the types in the types pages are proposals. "The
 owner" in them is the owner of this repository, and `Q1` to `Q24` are the questions the owner answered in
@@ -32,7 +31,7 @@ dated and is not kept current
 
 |`<module>/doc/`
 |What a module must do (`requirements.adoc`), its design (`design.adoc`) and its types (`types.adoc`). The four
-modules are `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow`; `workflow-api` has a design page only
+modules are `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow`; the types of `workflow-api` are in its design page
 
 |`doc/clients/`
 |The three clients: their requirements, their design on the engine, and what changes in their repositories
@@ -58,12 +57,12 @@ modules are `workflow-core`, `workflow-api`, `ui/base` and `ui/workflow`; `workf
 |Module |Requirements |Design |Types
 
 |`workflow-core`
-|xref:../workflow-core/doc/requirements.adoc[`WFC-*`, `B1` to `B8`]
+|xref:../workflow-core/doc/requirements.adoc[`WFC-*`]
 |xref:../workflow-core/doc/design.adoc[Design]
 |xref:../workflow-core/doc/types.adoc[Types]
 
 |`workflow-api`
-|xref:../ui/workflow/doc/requirements.adoc[`WFU-C3`]
+|xref:../workflow-api/doc/requirements.adoc[`WFA-*`]
 |xref:../workflow-api/doc/design.adoc[Design]
 |in the design page
 
@@ -107,38 +106,3 @@ them; what a client builds is specified in its own repository.
 * xref:development/plan.adoc[Implementation Plan]: the tasks to implement, their order and what each one waits for
 * xref:development/rollout.adoc[Rollout]: home, dependencies, licence, the order of the repositories
 * xref:development/rollout-ui.adoc[Rollout of the User Interface Modules]: order, what changes in the two web apps, publishing
-
-[[_codes]]
-== Page Codes in Diagrams and Listings
-
-The pages were written with a short code per page. In running text each code is now a link; inside the diagrams and
-the code listings the codes remain, because neither can hold a link:
-
-[cols="1,3,1,3",options="header"]
-|===
-|Code |Page |Code |Page
-
-|`01` |xref:evidence/current-state.adoc[Current State of the Engine]
-|`07` |xref:evidence/current-state-ui.adoc[Current State of the User Interface]
-
-|`06` |xref:evidence/research-other-engines.adoc[Other Workflow Engines]
-|`05C` |xref:development/rollout.adoc[Rollout]
-
-|`02C` |xref:../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`]
-|`03C`, `04C` |xref:../workflow-core/doc/design.adoc[Design] and xref:../workflow-core/doc/types.adoc[Types] of `workflow-core`
-
-|`02B` |xref:../ui/base/doc/requirements.adoc[Requirements of `ui-base`]
-|`03B`, `04B` |xref:../ui/base/doc/design.adoc[Design] and xref:../ui/base/doc/types.adoc[Types] of `ui-base`
-
-|`02U` |xref:../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]
-|`03U`, `04U` |xref:../ui/workflow/doc/design.adoc[Design] and xref:../ui/workflow/doc/types.adoc[Types] of `workflow-ui`
-
-|`02D` |xref:clients/documents-requirements.adoc[Requirements of the Document Clients]
-|`03D`, `04D` |xref:clients/documents-design.adoc[Design] and xref:clients/documents-types.adoc[Types] of the document clients
-
-|`02P` |xref:clients/pm-requirements.adoc[Requirements of pm-workflow]
-|`03P` |xref:clients/pm-design.adoc[Design of the Move of pm-workflow]
-
-|`05U` |xref:development/rollout-ui.adoc[Rollout of the User Interface Modules]
-|`05G`, `05A` |xref:clients/rollout-git-document-repository.adoc[git-document-repository] and xref:clients/rollout-audit-notary.adoc[Audit Notary]
-|===

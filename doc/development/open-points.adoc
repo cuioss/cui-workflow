@@ -88,15 +88,50 @@ each one back.
 
 === 3.2 What only building shows
 
-These are not decisions. Each is named where it is decided what happens if it does not hold.
+These are not decisions. No reading of the code can show them; each names the task that shows it and what happens if
+it does not hold. T3 to T5 of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9, are
+decided as starting positions and name P1 and P3.
 
-* *P1 to P4* of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11: shown when pm
-moves onto the core. T3 to T5 are decided as starting positions and name the same four.
-* *That Maven Central accepts the attached file with the packages:* shown by the first release, not by a snapshot,
-which is not validated. *That `npm ci` accepts a host's lock file when the unpacked snapshot has changed:* shown
-with step U4 (both: xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4).
-* *That a control's text follows a switch of language* when it is read through the message port (UB4): shown by
-the first control with a text of its own, in step U2.
+[cols="1,4,2,3",options="header"]
+|===
+|# |Shows when built |Shown by |If it does not hold
+
+|P1
+|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1; T4)
+|`PM-1`
+|the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (Q18)
+
+|P2
+|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures
+|`CORE-4` for the core's own fixtures, `PM-1` for pm's
+|the mixed rules stay in pm and the core starts with fewer generic checks
+
+|P3
+|the adapter keeps `status.json` byte-identical with per-frame data beside the frames
+|`PM-1`
+|`Frame` gains one opaque client value (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.2)
+
+|P4
+|the interpreter runs with ids, clock, metrics and history outside it
+|`CORE-5` for the test dialect, `PM-1` for pm
+|the invocation grows; it never gains a port that acts
+
+|P5
+|Maven Central accepts the file with the built packages that the module `ui` attaches
+|`REL-1`: a snapshot is not validated
+|the module takes the packaging `jar` with the placeholder JARs (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4)
+
+|P6
+|`npm ci` accepts a host's lock file when the unpacked snapshot has changed
+|`PM-2`
+|nothing is designed for that case (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4)
+
+|P7
+|a control's text follows a switch of language when it is read through the message port (UB4)
+|`UI-2`, with the first control that has a text of its own
+|nothing is designed for that case (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7)
+
+|===
 
 == 4. Sources outside this repository
 

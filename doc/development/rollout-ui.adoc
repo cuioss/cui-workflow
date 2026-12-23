@@ -12,13 +12,13 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
 == 1. The repository gains three modules
 
 ....
- cui-workflow (the repository, 05C §2)
- ├── workflow-core/      Java · Maven Central          the engine (02C)
- │     └── describe      structure, catalogue, validation as records (04C §7)
- ├── workflow-api/       Java · Maven Central          the REST API: a Jakarta REST interface and its records (04U §6)
+ cui-workflow (the repository, rollout §2)
+ ├── workflow-core/      Java · Maven Central          the engine
+ │     └── describe      structure, catalogue, validation as records (core types §7)
+ ├── workflow-api/       Java · Maven Central          the REST API: a Jakarta REST interface and its records
  └── ui/                 a Maven module that holds one Node project, an npm workspace (below)
-       ├── base/         ui-base       Svelte          the technical base (02B); built to move out (03B §8)
-       └── workflow/     workflow-ui   Svelte          viewer and editor (02U)
+       ├── base/         ui-base       Svelte          the technical base; built to move out (base design §8)
+       └── workflow/     workflow-ui   Svelte          viewer and editor
 ....
 
 *The module `ui`* is built as the web apps of Audit Notary and pm are (Q20): a Node structure inside a Maven module.
@@ -36,7 +36,7 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
 `npm run check` there, or with `-w @cuioss/ui-base` and `-w @cuioss/workflow-ui` for one package. No Maven is needed.
 The scripts of the workspace skip a package that has no such script; a script called for one package must exist
-there, and until task U0 none does (npm 10.9.2 answers `Missing script`).
+there, and until task UI-1 none does (npm 10.9.2 answers `Missing script`).
 * *From outside, in a full build:* `./mvnw clean verify` builds the Java modules and then `ui`. `-DskipTests` skips
 the package tests as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck` and `-Dskip.npm.build` skip one script each.
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
@@ -49,7 +49,7 @@ the host's Maven build unpacks (Q24). Until there is something to pack, the modu
 section 4.
 * *What is not there yet:* the packages have no source and no script, so the five scripts find nothing to run.
 The only packages installed today are `svelte`, the peer dependency of both packages, and what it depends on. The
-tools are approved (Q23) and are added by the task that brings the first source (`U0` of
+tools are approved (Q23) and are added by the task that brings the first source (`UI-1` of
 xref:plan.adoc[Implementation Plan]).
 
 *The approved tools* (Q23) are the development dependencies both web apps use (their `package.json` at the commits
@@ -99,51 +99,56 @@ for their own sake (section 3).
 == 2. Order
 
 ....
- U1  workflow-core: the package describe (Structures, Catalogues, Validations); workflow-api: the interface,
-     its records and the recorded neutral example
- U2  ui-base: the contract and the mechanisms; then the controls the viewer needs
-     (Icon, Button, StatusLabel, CountBadge, SegmentedControl, and TextArea with Field and FieldError)
- U3  workflow-ui/viewer: UnitFlow, UnitOutline, UnitView, UnitText, Findings
- U4  pm-web-app on the viewer: the designer's structure pane and the plan view
- U5  ui-base: the remaining controls (Dialog, ConfirmDialog, Tabs, the other fields, IconButton, RowMenu,
-     ActMenu, Marker, EmptyState)
- U6  workflow-ui/editor: UnitEditor and its parts, cut out of pm's designer
- U7  pm-web-app on the editor: its designer keeps projects, levels, placing and removing around it
- U8  Audit Notary: the viewer in the category editor and on the document sheet (with AN-WF-2, 05A §6)
- U9  Audit Notary: the editor, read-only: a document type's unit is held to the profile (Q5)
+ API-1    workflow-core: the package describe (Structures, Catalogues, Validations); workflow-api: the interface,
+          its records and the recorded neutral example
+ UI-1     the tools of ui/: the development dependencies of both packages and their scripts
+ UI-2     ui-base: the contract and the mechanisms; then the controls the viewer needs
+          (Icon, Button, StatusLabel, CountBadge, SegmentedControl, and TextArea with Field and FieldError)
+ UI-3     workflow-ui/viewer: UnitFlow, UnitOutline, UnitView, UnitText, Findings
+ PM-2     pm-web-app on the viewer: the designer's structure pane and the plan view
+ UI-4     ui-base: the remaining controls (Dialog, ConfirmDialog, Tabs, the other fields, IconButton, RowMenu,
+          ActMenu, Marker, EmptyState)
+ UI-5     workflow-ui/editor: UnitEditor and its parts, cut out of pm's designer
+ PM-3     pm-web-app on the editor: its designer keeps projects, levels, placing and removing around it
+ AN-WF-4  Audit Notary: the viewer in the category editor and on the document sheet
+          (with AN-WF-2, Audit Notary rollout §6)
+ AN-WF-5  Audit Notary: the editor, read-only: a document type's unit is held to the profile (Q5)
 ....
 
-What each step waits for is in xref:plan.adoc[Implementation Plan], sections 3 to 5, and only there. The measure
-of each step:
+What each task waits for is in xref:plan.adoc[Implementation Plan], sections 3 to 5, and only there. The measure
+of each task:
 
 [cols="1,3",options="header"]
 |===
-|Step |Measure
+|Task |Measure
 
-|U1
+|API-1
 |the example's JSON is produced by the core's own tests
 
-|U2, U3
+|UI-1
+|`./mvnw clean verify` builds and tests the two packages
+
+|UI-2, UI-3
 |the package's tests and gates, in both token sets
 
-|U4
+|PM-2
 |pm's tests of `FlowRail`, `OutlineTree`, the plan view and the designer, assertions unchanged (WFU-Q1)
 
-|U5, U6
+|UI-4, UI-5
 |the same, for `ProcessDesigner.test.ts` (4,648 lines)
 
-|U7
+|PM-3
 |pm's end-to-end suite
 
-|U8
+|AN-WF-4
 |Audit Notary's sweeps
 
-|U9
+|AN-WF-5
 |—
 
 |===
 
-* *U2 and U3 need no server and no core.* They can be built against the example before the core is done: it is
+* *UI-2 and UI-3 need no server and no core.* They can be built against the example before the core is done: it is
 their input, so the UI work starts with the core's (owner, 2026-12-22: no proof beforehand, xref:rollout.adoc[Rollout], section 4).
 * *pm moves first* (UW8, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7): it has the tests that say whether the cut lost anything. A dead end is reverted as
 in xref:rollout.adoc[Rollout], section 4: pm keeps its own components until it is green on the shared ones.
@@ -176,7 +181,7 @@ view. These are the donor's sizes, not an estimate of effort.
 |the generic ones move to `workflow.` with the package's default texts; pm's catalogue keeps the ones of its own view. `process-designer-texts.adoc` is split with them
 
 |its 11 base controls in legacy syntax
-|replaced by the base's as each is ready (U2, U5): the rewrite to runes happens once, in the base. Its other controls stay until pm wants the shared one
+|replaced by the base's as each is ready (UI-2, UI-4): the rewrite to runes happens once, in the base. Its other controls stay until pm wants the shared one
 
 |`doc/design/web-app/process-designer.adoc`, `components.adoc` (FlowRail, OutlineTree), `workflow-visual-language.adoc`
 |the generic parts move to the repository's documentation; pm's pages keep what is pm's and point there
@@ -234,7 +239,7 @@ Nothing here schedules it for a control that is runes already.
 
 |===
 
-*The form of the artifact* (decided 2026-12-23 by the orchestrator, 75; built with step U3):
+*The form of the artifact* (decided 2026-12-23 by the orchestrator, 75; built with task UI-3):
 
 * *One artifact for both packages,* under the coordinates of the module: `de.cuioss:cui-workflow-ui`. The two
 packages are built and versioned together for as long as the base lives here; when it moves out it publishes its
@@ -245,7 +250,7 @@ JARs of "projects with packaging other than `pom`", and a checksum and a signatu
 (https://central.sonatype.org/publish/requirements/, read 2026-12-23). That page does not speak of an attached file
 with a classifier, and a snapshot deployment proves nothing about it, because for a snapshot "no validation is
 performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read 2026-12-23). The first release
-(step 3 of xref:rollout.adoc[Rollout], section 4) shows that it is accepted; if it is not, the module takes the packaging `jar`
+(`REL-1` of xref:rollout.adoc[Rollout], section 4) shows that it is accepted; if it is not, the module takes the packaging `jar`
 with the placeholder JARs the requirements page allows.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
 publishing: its `package.json`, its `dist/` and the licence. The `version` of both packages is the Maven version
@@ -256,11 +261,11 @@ project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow
 `@cuioss/workflow-ui`. npm installs a folder inside the project with its dependencies beside the host's own
 (`npm install <folder>` in the documentation shipped with npm 10.9.2). A developer who builds the host from inside
 runs the host's `./mvnw initialize` once before `npm install`.
-* *To be shown with step U4:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
+* *To be shown with task PM-2:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
 
 The packages reach a host as a Maven artifact that holds them built (Q24, section 1), under the names
 `@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0
-(xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7). Until step U3 has built the artifact, the two
+(xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7). Until task UI-3 has built the artifact, the two
 hosts can consume the packages from a checkout of the repository, which is enough on a developer's machine and not
 for CI.
 

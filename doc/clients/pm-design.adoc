@@ -7,7 +7,7 @@
 xref:../README.adoc[cui-workflow documentation] » Clients
 
 How the requirements of xref:pm-requirements.adoc[Requirements of pm-workflow] are met. *Goal:* pm-workflow keeps its behaviour and the content of its units, and
-runs on `workflow-core`. It is the only module of pm that changes (B2 and B3).
+runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WFC-B3).
 
 == 1. What changes
 
@@ -56,7 +56,7 @@ runs on `workflow-core`. It is the only module of pm that changes (B2 and B3).
 |renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification
 
 |`plan-marshall-documentation/doc/specification/module-structure.adoc`
-|a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (Q14). Lines 292, 665, 668 and 669 stay true under B3
+|a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (Q14). Lines 292, 665, 668 and 669 stay true under WFC-B3
 
 |pm-mcp-core
 |`CLAUDE.md:148-174` (dependency rules), the enforcer messages of the root `pom.xml:263-307` with their fixtures under `src/guard-controls`, `BuildGuardsIT`; the specification `doc/specification/workflow-dsl/` and the developer guides split along the core's boundary
@@ -81,7 +81,7 @@ root POM and the documentation only.
 == 3. Steps
 
 ....
- 1 workflow-core in its own repository (05C §2): the generic half of pm-workflow moves there along the seams of 03C
+ 1 workflow-core in its own repository (rollout §2): the generic half of pm-workflow moves there along the seams of the core design
    (dialect, step kinds, clauses, checks, the interpreter), under the Apache-2.0 header, with a neutral test
    dialect and the conformance kit. Before it: pm's Artifact Flow specification is rewritten (Q14)
  2 pm-workflow depends on the core through its adapter; every test green; only then is the moved code deleted
@@ -117,10 +117,10 @@ and the decision "one core" then returns to the owner.
 |removed
 
 |reflection in the donor: the generic parts of Rules 1 and 2 read record components and enum constants (`WorkflowValidator.java:1056`, `:987`), and so does `WorkflowParser.java:936`
-|replaced by declared parameters and outcomes (B7)
+|replaced by declared parameters and outcomes (WFC-B7)
 
 |throwing paths: `IllegalArgumentException`, `IllegalStateException`, `InternalFaultException`, `UnverifiedUnitException`, `UnsupportedOperationException`
-|expected refusals become values (B6)
+|expected refusals become values (WFC-B6)
 
 |===
 
@@ -131,7 +131,7 @@ and the decision "one core" then returns to the owner.
 |Risk |Handling
 
 |a step kind cannot carry pm's states without the core learning what a job is
-|P1 (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (Q18)
+|P1 (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (Q18)
 
 |the split of the validator changes a verdict
 |P2: the fixtures are the measure

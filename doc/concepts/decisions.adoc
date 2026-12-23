@@ -220,8 +220,7 @@ Decided on 2026-12-22, Q20 to Q24 on 2026-12-23. The pages cite a decision by it
 Every open decision is stated in one place: xref:../development/open-points.adoc[Open Points and Where to Continue],
 section 3. None is open. The decided points beside the questions above are in the page each belongs to:
 
-* *Shown only by building:* P1 to P4 of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11. No reading of the code can show them; pm's move onto the core
-does, and each has its way out there.
+* *Shown only by building:* P1 to P7 of xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. No reading of the code can show them, and each has its way out there.
 * *The user interface* (owner, 2026-12-22): a shared viewer and editor for workflows, and under them the technical
 base of the user interface as a module of its own, built to move out later. The REST API between them and a server
 is a Jakarta REST interface with typed records, the module `workflow-api` (xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`]). Its points UB1 to UB7 and UW1 to UW12 are decided in the types pages of the two modules; how `ui/` is built, with

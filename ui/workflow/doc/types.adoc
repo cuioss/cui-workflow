@@ -353,7 +353,7 @@ point of the workflow UI is open.
 
 |UW7
 |The viewer for a running pm plan: the plan view builds a `Structure` from its process tree, or keeps the donor's `FlowRail`
-|*decided (75):* it builds a `Structure` and passes the run as decoration (WFU-V6): two rails in one app is what the move is meant to end. It is done in pm, with its step U4
+|*decided (75):* it builds a `Structure` and passes the run as decoration (WFU-V6): two rails in one app is what the move is meant to end. It is done in pm, with its task PM-2
 
 |UW8
 |Which host moves first
@@ -361,11 +361,11 @@ point of the workflow UI is open.
 
 |UW9
 |Beside the decided UW2: whether pm implements the Jakarta REST interface of `workflow-api`, or serves the same shapes by its own means
-|*decided (92):* this repository does not prescribe it. It requires the paths and shapes, and the recorded example tests them either way (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 3). Which of the two pm does is decided in pm, with its step U7
+|*decided (92):* this repository does not prescribe it. It requires the paths and shapes, and the recorded example tests them either way (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`], section 3). Which of the two pm does is decided in pm, with its task PM-3
 
 |UW10
 |The fields in which the browser types of section 2 and the records of `describe` differed
-|*decided (85):* the JSON of the records is the contract, and section 2 follows it. An enum travels by its name, as `OutcomeClass` does: a severity is `ERROR` or `WARNING`, a stage's status `PASSED`, `FAILED` or `NOT_RUN`. A finding of a validation is a record of `describe` with the verifier's finding and its `stage`, and `scope` where a host's stage has one; the browser type gains `resource`. `displayName` and `icon` of a structure and `notHere` of a block are nullable on the records: the core cannot fill them, a client's server does. `digest` of a validation is required on both sides. The recorded example of step U1 holds every one of them
+|*decided (85):* the JSON of the records is the contract, and section 2 follows it. An enum travels by its name, as `OutcomeClass` does: a severity is `ERROR` or `WARNING`, a stage's status `PASSED`, `FAILED` or `NOT_RUN`. A finding of a validation is a record of `describe` with the verifier's finding and its `stage`, and `scope` where a host's stage has one; the browser type gains `resource`. `displayName` and `icon` of a structure and `notHere` of a block are nullable on the records: the core cannot fill them, a client's server does. `digest` of a validation is required on both sides. The recorded example of task API-1 holds every one of them
 
 |UW12
 |Where Audit Notary keeps the draft of a unit that is being edited: on its server, or in the browser's storage as pm does

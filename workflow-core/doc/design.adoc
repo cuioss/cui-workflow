@@ -60,17 +60,17 @@ What fails a test is a client's, and reaches the core through the dialect (secti
                                                               └──────────────────────────────┘
 ....
 
-*Boundary rules.* B1 to B8 are requirements of the core and are stated in xref:requirements.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
+*Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
 test (section 10); none exists yet, because each is built with the first code it guards. In one line each:
 
 ....
- B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      B5 no time and no id of its own
- B2 one module per repository uses the core                    B6 refusals are values, never exceptions
- B3 own minimal contracts; a client's contract is adapted      B7 no reflection
- B4 no state between calls, no effect                          B8 no client noun in code or public names
+ WFC-B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      WFC-B5 no time and no id of its own
+ WFC-B2 one module per repository uses the core                    WFC-B6 refusals are values, never exceptions
+ WFC-B3 own minimal contracts; a client's contract is adapted      WFC-B7 no reflection
+ WFC-B4 no state between calls, no effect                          WFC-B8 no client noun in code or public names
 ....
 
-Under B3, `Primitive`, `OutcomeClass`, `AwaitedEvent`, `PrimitiveRegistry`, `CommandSettlement`,
+Under WFC-B3, `Primitive`, `OutcomeClass`, `AwaitedEvent`, `PrimitiveRegistry`, `CommandSettlement`,
 `WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*. pm-core, the providers'
 primitives and `status.json` are untouched by the extraction, and the only module of pm that changes is pm-workflow.
 
@@ -290,9 +290,9 @@ same shape (rule, resource, line, column, message).
 
 A client hands the core one object, its *dialect*. Parser, printer, verifier, runtime and diagram all take it. It
 is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
-JVM (git-forms' own, the same with Audit Notary's rule set, the neutral test dialect) and B4 allows no state between
+JVM (git-forms' own, the same with Audit Notary's rule set, the neutral test dialect) and WFC-B4 allows no state between
 calls. A client may assemble its dialect as it likes, a service loader or generated code included; reading
-annotations at run time is excluded by B7. The Java types are xref:types.adoc[Types of `workflow-core`].
+annotations at run time is excluded by WFC-B7. The Java types are xref:types.adoc[Types of `workflow-core`].
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -393,7 +393,7 @@ document profile to it. Audit Notary writes no dialect of its own.
 
 |Persistence, a status format, a codec
 |each client
-|— (B1, B4)
+|— (WFC-B1, WFC-B4)
 
 |Timers, deadlines, anything that fires by time
 |pm (a step kind's event); git-forms (computed)
@@ -448,7 +448,7 @@ document profile to it. Audit Notary writes no dialect of its own.
 dialect's building blocks, and the validation of a text in one call. It derives all three from what the other
 packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 2).
 * *Exported:* every package above. *Internal* sub-packages hold the lexer, the checks and the renderers.
-* *One artifact.* With B2 and B3 no provider and no foundation module sees the core, so a separate SPI artifact has
+* *One artifact.* With WFC-B2 and WFC-B3 no provider and no foundation module sees the core, so a separate SPI artifact has
 no reader. The conformance kit (section 10) is its test jar, not a second module.
 
 == 8. Fit, client by client
@@ -463,7 +463,7 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 
 |pm-mcp-core
 |providers never see engine internals (`plan-marshall-documentation`, `module-structure.adoc:668`)
-|B3: providers keep pm-core's SPI and never see the core
+|WFC-B3: providers keep pm-core's SPI and never see the core
 
 |pm-mcp-core
 |every unit and `status.json` unchanged (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 2)
@@ -471,15 +471,15 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 
 |git-document-repository
 |results, no raw exceptions, `CuiLogger`, `@NullMarked`, records, no domain term in a foundation module
-|B6, B8; the core logs faults only and never a subject, an argument or a parameter value (GDR-NFR-3)
+|WFC-B6, WFC-B8; the core logs faults only and never a subject, an argument or a parameter value (GDR-NFR-3)
 
 |git-document-repository
 |the store's step runs under locks, in memory, in milliseconds
-|B4, B5; with git-forms' pure actions an `advance` is a computation
+|WFC-B4, WFC-B5; with git-forms' pure actions an `advance` is a computation
 
 |git-document-repository
 |the library finalizes, it never releases (GDR-GEN-6)
-|B8: the core has neither word
+|WFC-B8: the core has neither word
 
 |Audit Notary
 |no class outside `service` depends on a library package (`architecture-and-modules.adoc:221`)
@@ -487,7 +487,7 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 
 |Audit Notary
 |a native image
-|B7: no reflection, so nothing to register for the core
+|WFC-B7: no reflection, so nothing to register for the core
 
 |===
 
@@ -519,13 +519,13 @@ packages hold 29,305 lines, but they are not generic as they stand:
 |new
 
 |each advance draws ids and timestamps
-|they move to pm's adapter (B5)
+|they move to pm's adapter (WFC-B5)
 
 |Jackson in `EngineStep`, `DiagramFormWriter`, `InstanceHeaderReader`
 |those three stay in pm or lose their JSON
 
 |`PrimitiveRegistry` reads record components by reflection, and so do the validator and the parser for the generic parts of Rules 1 and 2 (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
-|the registry stays in pm; the core's actions declare their parameters and outcomes (B7)
+|the registry stays in pm; the core's actions declare their parameters and outcomes (WFC-B7)
 
 |about 37,500 lines of tests on plan fixtures; pm-core's test generators
 |the core gets its own neutral test dialect and a conformance kit (section 10); pm keeps its fixtures
@@ -546,7 +546,7 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |The dependency list is closed: JDK, jspecify, cui-java-tools; lombok provided
 |the core's build (enforcer)
-|B1; with it the first half of B3: a type of a client cannot be imported
+|WFC-B1; with it the first half of WFC-B3: a type of a client cannot be imported
 
 |Package arrows of section 7; no cycle
 |ArchUnit in the core
@@ -554,15 +554,15 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |No `java.lang.reflect`, no `Instant.now()`, no `Random`, no `System` clock, no static mutable field
 |ArchUnit in the core
-|B4, B5, B7
+|WFC-B4, WFC-B5, WFC-B7
 
 |No client noun in a type, method or constant name: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. Package names are not checked, so `.model` (section 7) stands
 |a term-absence test in the core
-|B8; with it the second half of B3: a contract of a client that is copied in brings its nouns
+|WFC-B8; with it the second half of WFC-B3: a contract of a client that is copied in brings its nouns
 
 |No public method of an exported package declares a checked exception. Every refused fixture, every malformed text of the fuzzer and every refused act ends in findings or in a `Refused`, never in an exception
 |ArchUnit and the core's tests
-|B6
+|WFC-B6
 
 |Round trip: `print(parse(text)) = text` for every fixture, with a neutral test dialect that uses every extension point
 |the core's tests
@@ -570,7 +570,7 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |`advance` twice with equal arguments gives equal results; `offer` and `normalise` never change their input
 |property tests in the core
-|B4
+|WFC-B4
 
 |A *conformance kit*: a test jar with which a client runs its own units through parser, printer, verifier and runtime
 |published by the core; used by pm-workflow and git-forms
@@ -582,43 +582,22 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |Only `pm-workflow`, `git-forms` and `audit-notary` name the core in a POM
 |each repository's enforcer
-|B2
+|WFC-B2
 
 |===
 
 == 11. What only building shows, and the decisions
 
-The architecture rests on four things that no reading of the code can show. No proof precedes the work (owner,
-2026-12-22; Q18): each shows when pm-workflow is moved onto the core (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and each has its way out below.
-
-[cols="1,1,1",options="header"]
-|===
-|# |Shows when built |If it does not hold
-
-|P1
-|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (section 3.1, T4)
-|the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (Q18)
-
-|P2
-|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures
-|the mixed rules stay in pm and the core starts with fewer generic checks
-
-|P3
-|the adapter keeps `status.json` byte-identical with per-frame data beside the frames
-|`Frame` gains one opaque client value (section 3.2)
-
-|P4
-|the interpreter runs with ids, clock, metrics and history outside it
-|the invocation grows; it never gains a port that acts
-
-|===
+The architecture rests on four things that no reading of the code can show: P1 to P4 of
+xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2. No proof precedes the
+work (owner, 2026-12-22; Q18): each shows when pm-workflow is moved onto the core (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3), and each has its way out there.
 
 [cols="1,1,1",options="header"]
 |===
 |# |Decision |Decided (owner, 2026-12-22)
 
 |A1
-|B3: pm-core keeps its SPI and status, and pm-workflow adapts. The alternative moves the SPI types and the status's core part into the core; pm-core, the providers and the status codec then depend on it
+|WFC-B3: pm-core keeps its SPI and status, and pm-workflow adapts. The alternative moves the SPI types and the status's core part into the core; pm-core, the providers and the status codec then depend on it
 |accepted: pm-workflow adapts. One changed module in pm instead of four, and no plan concept in the core
 
 |A2

@@ -25,7 +25,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-C1
 |Both parts work on the contract alone. They know no word of a dialect: not "plan", "phase" or "project", not "document", "review" or "release".
-|owner (one UI for every client); B8 of the core in spirit: no client noun
+|owner (one UI for every client); WFC-B8 of the core in spirit: no client noun
 |P, A
 
 |WFU-C2
@@ -198,7 +198,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-Q3
-|No word of a host appears in the package: a test searches for the terms, as the core's does (B8 in xref:../../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7).
+|No word of a host appears in the package: a test searches for the terms, as the core's does (WFC-B8 in xref:../../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7).
 |WFU-C1
 |P, A
 

@@ -12,7 +12,7 @@ name in a unit text is bound to a client's code. xref:requirements.adoc[Requirem
 *Status: a proposal.* Nothing here is built. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3) are marked, and section 9
 lists the decisions, taken and open. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
-*Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (B4 to B7, WFC-Q4):
+*Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
 * Data is a `record`; a closed choice is a `sealed interface` of records.
 * An expected refusal is a value. No method declares a checked exception, and none throws for a bad unit or a bad
@@ -124,7 +124,7 @@ record Location(String resource, int line, int column) { }
 enum OutcomeClass { SUCCESS, SKIP, FAILURE, INDETERMINATE, UNSETTLED }
 enum Form { SUBMIT, NOOP }
 
-sealed interface ArgValue {                       // the three literal types of 03C §3.1
+sealed interface ArgValue {                       // the three literal types of the design, §3.1
     record EnumValue(String value)       implements ArgValue { }
     record IntValue(int value)           implements ArgValue { }
     record EnumList(List<String> values) implements ArgValue { }
@@ -138,7 +138,7 @@ record Frame(UnitRef unit, String entry, String callerState, Map<String, ArgValu
 (section 4.4). git-forms has none.
 * *`scope` and `type`* are strings, because the words are the dialect's (xref:design.adoc[Design of `workflow-core`], section 3.1). The dialect maps a scope word
 to the two traits the core reads.
-* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (T4, section 9). That pm's atom runs through it is P1 (xref:design.adoc[Design of `workflow-core`], section 11).
+* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (T4, section 9). That pm's atom runs through it is P1 (xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2).
 
 == 4. `spi`: what a client implements
 
@@ -172,7 +172,7 @@ public interface Action<S, E> {
     List<ParameterDeclaration> parameters();        // must equal the parameters of every act that uses it
     Map<String, OutcomeClass> outcomes();           // every outcome it can return; each must be routed
     ActionResult<E> run(S subject, Arguments args, Parameters params, Instance instance, Instant now);
-                                                    // now: the invocation's time; an action reads no clock (B5)
+                                                    // now: the invocation's time; an action reads no clock (WFC-B5)
 }
 
 public sealed interface ActionResult<E> {
@@ -308,7 +308,7 @@ final class ReviewApprove implements Action<DocumentView, DocumentEffect> {
 
 [source,java]
 ----
-Dialect<DocumentView, DocumentEffect> forms = Dialect.<DocumentView, DocumentEffect>builder()   // the full design: 04D
+Dialect<DocumentView, DocumentEffect> forms = Dialect.<DocumentView, DocumentEffect>builder()   // the full design: the types of the document clients
         .words(DocumentWords.INSTANCE)
         .clause(new WithClause())                                    // right, step-up, finalize
         .atom(new ReviewIndependent()).atom(new ReviewEnough())
@@ -492,8 +492,8 @@ xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7).
 == 9. Decisions
 
 All seven are decided by the orchestrator; the confidence is in brackets. T3 to T5 are starting positions: each
-names what pm's move onto the core still has to show (P1 and P3 of xref:design.adoc[Design of `workflow-core`],
-section 11).
+names what pm's move onto the core still has to show (P1 and P3 of xref:../../doc/development/open-points.adoc[Open Points and Where to Continue],
+section 3.2).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -501,12 +501,12 @@ section 11).
 
 |T1
 |Typed arguments: by-name accessors on `Arguments` and `Parameters`, or a declared record per action
-|by-name accessors now. A record needs either reflection (B7) or generated code; an annotation processor can add it later without changing the interfaces
+|by-name accessors now. A record needs either reflection (WFC-B7) or generated code; an annotation processor can add it later without changing the interfaces
 |decided (82)
 
 |T2
 |A duplicate id in a dialect: a finding from `build()`, or an exception
-|a finding (B6), although it is a defect of the client's code and not of a unit
+|a finding (WFC-B6), although it is a defect of the client's code and not of a unit
 |decided (85)
 
 |T6
