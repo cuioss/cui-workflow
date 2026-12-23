@@ -1,0 +1,27 @@
+{
+  "kind": "orchestrator",
+  "title": "cui-workflow: implement the core, its REST API and the user interface",
+  "phase": "orchestrating",
+  "workstreams": [
+    {
+      "id": "WS-01",
+      "slug": "engine",
+      "title": "The engine: workflow-core and workflow-api"
+    },
+    {
+      "id": "WS-02",
+      "slug": "ui",
+      "title": "The user interface: ui-base and workflow-ui"
+    },
+    {
+      "id": "WS-03",
+      "slug": "release",
+      "title": "The first release"
+    }
+  ],
+  "metadata": {
+    "parallelization_scope": "2",
+    "plan_profile": "consolidating"
+  },
+  "created": "2026-12-23T23:10:37Z"
+}

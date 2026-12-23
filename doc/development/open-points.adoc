@@ -7,14 +7,15 @@
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
-stated. State: 2026-12-23.
+stated. State: 2026-12-24.
 
 [[state]]
 == State of the repository
 
 * *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules, the Maven
 module `ui` with the two npm package skeletons, and the documentation. No type and no test exists.
-* *plan-marshall is set up.* `.plan/marshal.json` and `.plan/project-architecture/` are part of the repository. The
+* *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
+epics (`.plan/orchestrator/`, without its logs) are part of the repository. The
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
 `module-tests` resolves on no module yet; once the first test exists, run `architecture discover --force` and check
 that it does.
@@ -42,8 +43,10 @@ The tasks, their order and what each one waits for are in xref:plan.adoc[Impleme
 xref:rollout.adoc#order[Rollout: Order], and xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order],
 and it names for each task what it waits for and what it shows.
 
-The work is planned in an orchestrator epic of its own in this repository; the epic is not set up yet. The
-dependencies of the Java modules and the tools of the two packages under `ui/` are approved (ADR-0012, ADR-0009).
+The work is planned in the orchestrator epic `workflow-implementation` of this repository
+(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task; `CORE-1` and `UI-1` wait for nothing and
+are ready to start. The dependencies of the Java modules and the tools of the two packages under `ui/` are approved
+(ADR-0012, ADR-0009).
 
 [[open]]
 == Open decisions

@@ -17,3 +17,8 @@
 .plan/*
 !.plan/marshal.json
 !.plan/project-architecture/
+# The ledger of the orchestrator epics is part of the repository; its logs stay on the machine.
+!.plan/orchestrator/
+!.plan/archived-orchestrators/
+.plan/orchestrator/*/logs/
+.plan/archived-orchestrators/*/logs/

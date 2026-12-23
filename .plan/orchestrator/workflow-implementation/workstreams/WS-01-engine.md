@@ -1,0 +1,31 @@
+# WS-01: The engine: `workflow-core` and `workflow-api`
+
+epic: workflow-implementation
+
+## Charter
+
+The Java line of the repository: the engine built package by package along its arrows, the conformance kit, and the REST API with the recorded example. It closes when `CORE-7` and `API-1` have landed and snapshots of both modules are deployed.
+
+## Scope
+
+- In scope: `workflow-core`, `workflow-api`, the root `pom.xml`
+- Out of scope: everything under `ui/` except the recorded example that `API-1` writes; the release (WS-03); the clients' moves `PM-1` and `LIB-1`
+
+## Plans
+
+| Plan | Status | Notes |
+|------|--------|-------|
+| PLAN-CORE-1-core-model | staged | `model` and the frame of the boundary checks |
+| PLAN-CORE-2-core-spi | staged | `spi`, the dialect |
+| PLAN-CORE-3-core-dsl | parked | `dsl`, the text format |
+| PLAN-CORE-4-core-verify | staged | `verify`, the verifier |
+| PLAN-CORE-5-core-runtime | staged | `runtime`, the interpreter |
+| PLAN-CORE-6-core-diagram | staged | `diagram`, the renderings |
+| PLAN-API-1-describe-and-api | staged | `describe` and `workflow-api` |
+| PLAN-CORE-7-conformance-kit | staged | the conformance kit and the module documents |
+
+## Sequencing and Surface Notes
+
+- CORE-3 waits for pm's Artifact Flow specification (WFP-13), in another repository; everything after it waits with it.
+- After CORE-4, the tasks CORE-5, CORE-6 and API-1 can run side by side, within the epic's limit of 2. They share `module-info.java`, `workflow-core/src/test/` and the pages of the core.
+- CORE-6 waits for CORE-3 only.

@@ -1,0 +1,115 @@
+# PLAN-CORE-5: `runtime`, the interpreter
+
+epic: workflow-implementation
+workstream: WS-01
+
+> Staged plan spec for task `CORE-5` of `doc/development/plan.adoc`. The spec is self-sufficient for the hand-off:
+> the emitted command is a one-line pointer to it. What is built is stated in the pages named below; where this spec
+> and a page disagree, the page holds, and the difference is named in the landing.
+
+## Objective
+
+Build the package `runtime`: `start`, `advance`, `offer` and `normalise`, the refusals, and migration at run time. The functions depend on their arguments alone; the core keeps no state and performs no effect.
+
+Read before starting, all in this repository unless said otherwise:
+
+- `workflow-core/doc/design.adoc`, _The runtime_ (`#runtime`), _The instance_ (`#instance`)
+- `workflow-core/doc/types.adoc`, _`runtime`: the results_ (`#runtime`), _The two type parameters_ (`#type-parameters`)
+- Requirements WFC-X1 to WFC-X7, WFC-D5, WFC-I1, WFC-B4 to WFC-B6, WFC-Q4; ADR-0007
+
+## Deliverables
+
+1. `start` and `advance`: binding of arguments, the re-check of the guard, the action, routing with guarded pairs, chaining through auto, call and terminal-return states within the chain limit.
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc
+   - Persona: implementer
+2. `offer` and `normalise`: each act with its grant, reason and clauses; chains of migrations for the state and every frame.
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc
+   - Persona: implementer
+3. The refusals as a closed list, and `Unsettled` with the logged fault for a reason or an outcome the client did not declare. The first class that logs declares `cui-java-tools` and brings the `LogRecord` holder.
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java-cui:cui-logging
+   - Persona: implementer
+4. The property tests and one test per refusal, on the test dialect.
+   - Skills: pm-dev-java:junit-core, pm-dev-java-cui:cui-testing
+   - Persona: module-tester
+5. The pages of what this task builds, as _Pages this task rewrites_ below says.
+   - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
+   - Persona: documenter
+
+### Pages this task rewrites
+
+What the plan asks of every task (`doc/development/plan.adoc`, _What every task leaves behind_): the pages of what it
+builds say afterwards what is built; a section of a types page gives way to a pointer to the Javadoc of the package;
+and each statement that nothing is built which this task makes untrue is removed. The row of `CORE-5` in `plan.adoc`
+is set to `started` with this spec when the work starts, and to `landed` with the pull request when it lands.
+
+- `workflow-core/doc/requirements.adoc`
+- `workflow-core/doc/design.adoc`
+- `workflow-core/doc/types.adoc`
+- `workflow-core/README.adoc`
+- `doc/development/plan.adoc`
+- `doc/development/open-points.adoc`
+
+The entry P4 of `open-points.adoc` says what the test dialect showed.
+
+### Done when
+
+- the property tests hold: equal arguments give equal results, and `offer` and `normalise` change nothing
+- every refusal is a value (WFC-B6)
+- P4 is settled for the test dialect
+- at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
+- the pages above say what is built, and `verify-links` finds no broken link in them
+
+## Standing Constraints
+
+- Time comes in with the invocation; the core draws no id and no clock value.
+- A log line and a refusal's detail hold no subject, no argument and no parameter value.
+- Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
+  else needs the owner's approval first.
+- `.github/project.yml` is not touched. A build file cites no page, section or identifier of the documentation.
+- An open Sonar finding is fixed in a pushed commit, or dismissed only on the operator's selection, which names the
+  finding's key and the reason. An undecidable read blocks the merge.
+- `AGENTS.md` holds: a statement about an external product cites its source, a section is cited by its anchor, and a page
+  says what is, without history.
+
+## Claim Labels
+
+- OBSERVED: the donor is `WorkflowEngine` with `GuardEvaluator`, in `pm-workflow/src/main/java/de/planmarshall/workflow/engine/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
+- HYPOTHESIS: no earlier task logs, so this one declares `cui-java-tools` — confirm/refute at `workflow-core/pom.xml` § `dependencies` (verify-at-outline)
+- HYPOTHESIS: the interpreter runs with ids, clock, metrics and history outside it (P4) — confirm/refute at `WorkflowEngine.java` of `pm-mcp-core` § `WorkflowEngine` (verify-at-outline)
+- Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
+  another repository is checked again at that repository's current commit before it is built on.
+
+## Expected Surface
+
+- OBSERVED: `workflow-core/pom.xml`
+- OBSERVED: `workflow-core/src/main/java/module-info.java`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/runtime/`
+- OBSERVED: `workflow-core/src/test/`
+- OBSERVED: `workflow-core/doc/`
+- OBSERVED: `workflow-core/README.adoc`
+- OBSERVED: `doc/development/plan.adoc`
+- OBSERVED: `doc/development/open-points.adoc`
+
+## Dependencies and Sequencing
+
+- Depends on: PLAN-CORE-4
+- Overlaps with: every other plan of this epic in `doc/development/plan.adoc` and `doc/development/open-points.adoc`
+- Adjacent to: `CORE-6` and `API-1` do not wait for it, nor it for them. All three export a package in `module-info.java` and change the same pages.
+
+## Hand-Off Command
+
+```text
+/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md"
+```
+
+The repository's own runbook for the same spec, started by the user only:
+
+```text
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md effort=<level>
+```
+
+## Write-Boundary
+
+The plan implementing this spec touches only its own repository source, tests and documentation. It creates and edits no
+file under `.plan/orchestrator/` other than its own `inbox/{sender}-{seq}` message: the orchestrator owns every other
+ledger write. It reports its outcome through its pull request and its inbox message.
