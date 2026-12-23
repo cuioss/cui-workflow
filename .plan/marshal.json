@@ -284,5 +284,11 @@
     },
     "provisioned_version": "0.1.2312",
     "config_seed_fingerprint": "a39c97b8"
+  },
+  "credentials_config": {
+    "workflow-integration-sonar": {
+      "organization": "cuioss-github",
+      "project_key": "cuioss_cui-workflow"
+    }
   }
 }
