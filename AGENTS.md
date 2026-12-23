@@ -50,6 +50,14 @@ Always build and test through Maven and JUnit; do not call `javac` directly and 
 verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
 (`maven-build.java-versions` in `.github/project.yml`).
 
+**A change of documentation only needs no build.** Do not run one for it, neither the full build nor the
+pre-commit profile: check the links of the changed pages instead. CI does the same: when every changed file is
+documentation, the job `check-changes` skips the build, the Sonar analysis and the snapshot deployment, and the
+pull request passes on the remaining checks. Documentation is, for that job, `**/*.adoc`, `**/*.md`, `doc/**`,
+`.plan/**`, `.claude/**`, `.agents/**`, `.github/project.yml`, `.github/dependabot.yml`, `.gitignore`, `LICENSE` and
+`NOTICE` (the list is printed in the log of the job). One other file in the change, a comment in a POM included, runs
+everything, so keep a change of documentation free of other files.
+
 ## Conventions
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
@@ -81,9 +89,8 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 - **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
   there; nothing new about a client's own code is added here.
 - **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
-  file. CI skips the build for a change of documentation only, and runs it, the Sonar analysis and on `main` the
-  snapshot deployment for any other file, a comment in a POM included. A renamed page or identifier must not cause
-  that. The two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
+  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). The
+  two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
 - **One pattern for each kind of identifier.** A requirement is `<module>-<area><n>` (`WFC-`, `WFA-`, `UIB-`,
   `WFU-`; the boundary rules are `WFC-B1` to `WFC-B8`). A task is `<where>-<n>` (`CORE-`, `API-`, `UI-`, `REL-`, and
   `PM-`, `LIB-`, `AN-WF-` for a client's). What only building shows is `P<n>` in `doc/development/open-points.adoc`.
