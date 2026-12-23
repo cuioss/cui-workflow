@@ -386,8 +386,9 @@ needs `approve` as well. This extends that recommendation and changes AUN-AUTH-2
 releases only. Rights are per repository today; rights per content element are Audit Notary ADR-0008 and
 RESULT-INV-03's proposal, both unbuilt.
 * *Evidence (WFD-R6).* Who submitted and who finalized are the `Actor` and act trailers of the version's commits; who
-reviewed is in the review records. All of them name a pseudonym. After an erasure it resolves to the former team
-and role only (the library's `data-protection.adoc`), and the version then shows that a person reviewed, when and
+reviewed is in the review records. All of them name a pseudonym. After an erasure it resolves to the person's
+former memberships, team and role, or to "former member" when it had none (the library's `data-protection.adoc`,
+"Erasing a Person"), and the version then shows that a person reviewed, when and
 with which verdict, without the name (WFD-T7). That is a known
 limit, not a defect (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R12): an installation that must keep a signer's name readable does not
 erase the signer before the record's retention ends.

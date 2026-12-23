@@ -30,7 +30,8 @@ work, and `U0` is the build of `ui/`, which no rollout step names.
  (Java)                        │                       U1 describe, workflow-api ◄──┘ (after 1.4)
                                │                             │ the recorded example
  this           U0 build of ui/ ─► U2 base, viewer controls ─► U3 viewer ─► U5 base, the rest ─► U6 editor
- repository                        (U2 and U3 start against a hand-written example and need no core)
+ repository                        (U2 and U3 start against a hand-written example and need no core;
+                                    U5 and U6 start when U4 has shown the viewer in pm)
  (ui/)
  the clients    2a pm-workflow (after 1.7)        U4 pm on the viewer (after U3)     U7 pm on the editor (after U6)
                 2b git-forms   (after 1.7)        U8 Audit Notary: viewer (after U3) U9 Audit Notary: editor (after U6)
@@ -88,8 +89,8 @@ built on (xref:open-points.adoc[Open Points and Where to Continue], section 4).
 |# |Task |Waits for |Closes first / Settles |Done when
 
 |1.1
-|`model`: the records of the definition and of the instance
-(xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 3). With it the frame of the boundary
+|`model`: the records of the definition and of the instance, and the event, which `spi` names
+(xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], sections 3 and 6). With it the frame of the boundary
 checks: the closed dependency list in the build, the package arrows, the bans of reflection, clock and static
 state, and the term-absence test (B1, B4, B5, B7, B8)
 |G1, G2
@@ -190,14 +191,14 @@ editor
 
 |U5
 |`ui-base`: the remaining eleven controls
-|U2
+|U2, U4
 |settles UB2 for them
 |as `U2`
 
 |U6
 |`workflow-ui/editor`: `UnitEditor` and its parts, cut out of pm's designer, and the client for `workflow-api`
 (WFU-E*; xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4)
-|U3, U5; `U1` for the client
+|U3, U4, U5; `U1` for the client
 |—
 |the package's tests pass; pm's measure is `U7`
 
@@ -206,7 +207,7 @@ editor
 *Publishing* is not a task yet: how the two packages reach a host, under which names and with which licence, is
 open (UB1, UB6, xref:open-points.adoc[Open Points and Where to Continue], section 3.3). Until it is decided a host
 consumes the packages from a checkout, which serves a developer's machine and no CI: the decision is due before
-`U4` and `U8` can land in the hosts.
+`U4` and `U8` can land in the hosts, and through `U4` it holds back `U5` and `U6`.
 
 == 5. The clients: work in other repositories
 
@@ -261,7 +262,7 @@ record of the confirmed decisions, waits for nothing
 |U8
 |Audit Notary: the viewer in the category editor and on the document sheet
 |`Audit-Notary`
-|U3; publishing; AN-WF-2
+|U3; publishing; AN-WF-2; UW8 (the proposal lets pm move first, so `U4`)
 |what Audit Notary's sweeps find in the viewer
 
 |U9

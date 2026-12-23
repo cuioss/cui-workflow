@@ -219,6 +219,10 @@ public interface StepKind<S, E> {
 }
 ----
 
+The interface names `Event` and `DiagramShape`. Under the package arrows `spi` may name types of `model` and its
+own only (xref:design.adoc[Design of `workflow-core`], section 7), so `Event` is a record of `model`, although
+section 6 shows it beside the operation that takes it, and `DiagramShape` is a type of `spi`.
+
 This is the least certain interface of the page. Whether pm's three plan state bodies fit it is what its
 move onto the core shows.
 
@@ -293,7 +297,8 @@ final class ReviewApprove implements Action<DocumentView, DocumentEffect> {
 
     public ActionResult<DocumentEffect> run(DocumentView document, Arguments args, Parameters params, Instance instance,
                                             Instant now) {
-        return new ActionResult.Outcome<>("recorded", List.of(ReviewRecords.approve(document, params.text("note"))));
+        return new ActionResult.Outcome<>("recorded",
+                List.of(ReviewRecords.approve(document, params.text("note"), now)));
     }
 }
 ----
@@ -364,7 +369,7 @@ public interface Runtime<S, E> {
 
 record Invocation<S>(S subject, Instant now) { }
 
-sealed interface Event permits Event.Act, Event.OfStepKind {
+sealed interface Event permits Event.Act, Event.OfStepKind {         // in `model`: `spi` names it (section 4.4)
     record Act(String state, String act, Map<String, ParamValue> params) implements Event { }
     record OfStepKind(String kind, String name, Map<String, ParamValue> data) implements Event { }
 }
