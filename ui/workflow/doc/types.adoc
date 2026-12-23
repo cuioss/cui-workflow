@@ -12,7 +12,7 @@ side of the contract.
 
 *Status: a proposal.* Nothing here is built. section 7 names the decisions taken and where the open ones are. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
-and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `23666a1d`; `pm-web-app` is unchanged at `cec6bcba`.
+and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 
 == 1. The package
 

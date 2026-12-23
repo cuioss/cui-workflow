@@ -76,7 +76,8 @@ verification classes outside JUnit. The target is Java 25; CI builds on Java 25 
 - **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
   built, a section of a types page gives way to a pointer to the Javadoc, and each statement that nothing is built
   goes when it stops being true (`doc/development/plan.adoc`, _What every task leaves behind_).
-- **`doc/evidence/` is dated and not kept current.** A page there is deleted by the task the plan names for it.
+- **`doc/evidence/` is dated and not kept current.** A page there is deleted by the task the plan names for it, which
+  first rewrites every statement that cites the page. The plan names none for the research, which stays.
 - **The pages in `doc/clients/` leave.** A client's pages move to its own repository when its first step is staged
   there; nothing new about a client's own code is added here.
 - **What a task waits for, and its state, are in `doc/development/plan.adoc` and on no other page.**

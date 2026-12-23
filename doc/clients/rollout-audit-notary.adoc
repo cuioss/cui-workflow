@@ -171,7 +171,7 @@ uses it.
 
 *Rights.* Built today: per repository, `read`, `edit`, `approve` and `administer-catalogs`. Per content element is
 Audit Notary ADR-0008, unbuilt; the form `+audit-notary:<element>:<action>+` is RESULT-INV-03's recommendation, with
-its owner decisions open. This set uses the three actions and no more:
+its owner decisions open. These pages use the three actions and no more:
 
 * *Acts:* the right of each act is xref:documents-design.adoc[Design of the Document Clients], section 3, and the reasoning xref:documents-design.adoc[Design of the Document Clients], section 5. The verdict's `approve` changes AUN-AUTH-2 and
 the Javadoc of `config/Action.java`.
