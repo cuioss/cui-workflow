@@ -1,0 +1,74 @@
+= ADR-0009: The user interface is a Maven module holding an npm workspace
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: ui/ is one Maven module that holds one Node project, an npm workspace with both packages, built with the tools both web apps use
+// tags: user-interface, build, npm, tools
+// affects: ui-base, workflow-ui
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The two packages of the user interface (ADR-0008) are Svelte libraries in a repository whose build is Maven. A
+developer of the packages works with npm; the repository's one command, `./mvnw clean verify`, has to build and test
+everything. `workflow-ui` depends on `ui-base`, and both web apps that will use the packages are built as a Node
+structure inside a Maven module, with `frontend-maven-plugin`.
+
+Every development dependency is a dependency, and none is added without approval.
+
+== Decision
+
+`ui/` is built as the web apps of Audit Notary and pm are: a Node structure inside a Maven module.
+
+* *One Maven module, `cui-workflow-ui`, holds one Node project:* an npm workspace with the packages `ui/base` and
+`ui/workflow` and one lock file. npm links `workflow-ui` to `ui-base` through the workspace.
+* *From inside,* a developer builds with npm and needs no Maven. *From outside,* a full build installs Node and npm,
+installs exactly the lock file and runs the scripts `build`, `test:ci`, `lint` and `check`.
+* *The tools are the ones both web apps use,* in their version ranges; where the two differ, pm's newer range is
+taken. Three differences follow from building libraries and not an app: no SvelteKit, the Svelte packaging tool
+`@sveltejs/package`, and `eslint-plugin-svelte`, with which the two import rules are ESLint rules.
+* *The list is the approved set.* It is in
+xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1. A tool beyond it needs a new
+approval.
+
+== Consequences
+
+=== Positive
+
+* One command builds and tests the Java modules and the packages, locally and in CI.
+* A developer who knows one of the two web apps knows the build and the tools.
+
+=== Negative
+
+* A change of a `package.json` goes together with the regenerated lock file, because the full build installs
+exactly the lock file.
+* The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, not the module's own choice.
+
+=== Risks
+
+* When `ui-base` moves out, it takes its directory and needs a `pom.xml` and a lock file of its own.
+
+== Alternatives Considered
+
+* *A Maven module per package.* Rejected: npm links the two packages through the workspace and installs both from
+one lock file, so two modules would share one Node project anyway.
+* *The packages outside the Maven build,* with a workflow of their own. Rejected: one command is to build and test
+everything, as in both web apps.
+* *SvelteKit, as in both web apps.* Rejected: the packages are libraries without routes.
+
+== References
+
+* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1
+* `ui/pom.xml`, `ui/package.json`
+* ADR-0008, ADR-0010, ADR-0012

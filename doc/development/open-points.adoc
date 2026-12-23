@@ -24,16 +24,15 @@ first pull request with Java code is the test of the analysis itself. No analysi
 of `cui-java-module-template` ("After creating the repository") warns that a first analysis can end with the
 quality gate `NONE`; re-running the job is its remedy.
 * *`ui/` is wired into the build and builds nothing yet.* It is a Maven module that holds the npm workspace, as the
-web apps of Audit Notary and pm are built (Q20; xref:rollout-ui.adoc[Rollout of the User Interface Modules],
+web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc[Rollout of the User Interface Modules],
 section 1): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
 scripts of both packages. The packages have no source, no script and no development dependency, so the scripts
-find nothing to run. The tools behind them are approved (Q23) and not installed yet. CI builds the
+find nothing to run. The tools behind them are approved (ADR-0009) and not installed yet. CI builds the
 module, and the snapshot deployment of `main` skips it (seen on 2026-12-23, after the merge of pull request 9).
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
 * *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
-* *No architecture decision record is written.* The decisions are in xref:../concepts/decisions.adoc[Decisions].
 
 == 2. Where to continue
 
@@ -41,67 +40,38 @@ The tasks, their order and what each one waits for are in xref:plan.adoc[Impleme
 xref:rollout.adoc[Rollout], section 4, and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2,
 and it names for each task what it waits for and what it shows.
 
-The work is planned in an orchestrator epic of its own in this repository (Q21); the epic is not set up yet. The
-dependencies of the Java modules and the tools of the two packages under `ui/` are approved (Q22, Q23).
+The work is planned in an orchestrator epic of its own in this repository; the epic is not set up yet. The
+dependencies of the Java modules and the tools of the two packages under `ui/` are approved (ADR-0012, ADR-0009).
 
 == 3. Open decisions
 
-No decision is open (2026-12-23). An open decision of the repository is stated here and nowhere else: a new one is
-added to this section, the page it affects names it by its number and links here, and when it is decided its row
-moves to the decisions of the page it belongs to.
+No decision is open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
+an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
+of the page it belongs to.
 
-A decision the orchestrator took carries its confidence in brackets where it is recorded, and the owner can take
-each one back.
+=== 3.1 Where the decisions are
 
-=== 3.1 Where the decided points are
+The decisions are the records under `doc/adr/`, listed in xref:../README.adoc[the documentation index]. A page cites
+a record by its number.
 
-[cols="1,3",options="header"]
-|===
-|Points |Decided in
-
-|UB1 to UB7 (the base)
-|xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7
-
-|UW1 to UW12 (the workflow UI)
-|xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7
-
-|T1 to T7 (the core)
-|xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9
-
-|D1 to D13 (the document clients)
-|xref:../clients/documents-types.adoc[Types of the Document Clients], section 11
-
-|how `ui/` is built, where the work is planned, the dependencies, the tools of the packages, how the packages reach a host
-|Q20 to Q24 of xref:../concepts/decisions.adoc[Decisions]
-
-|the initial review variant of each document type, the shape of the setting for stage verification, the right for completing a stage, the fourth agent scope
-|xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], sections 2, 3
-
-|the form of the artifact with the built packages
-|xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4
-
-|the new dependency edges of the clients
-|xref:rollout.adoc[Rollout], section 4
-
-|whether a document type's unit may be edited freely in Audit Notary
-|not open: Q5 holds it to the profile, and a free unit is out of scope (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5)
-
-|===
+Not open: whether a document type's unit may be edited freely in Audit Notary. ADR-0013 holds it to the profile, and
+a free unit is out of scope (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], section 5).
 
 === 3.2 What only building shows
 
 These are not decisions. No reading of the code can show them; each names the task that shows it and what happens if
-it does not hold. T3 to T5 of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9, are
-decided as starting positions and name P1 and P3.
+it does not hold. The shape of a step kind, the guarded route and the data per frame are decided as starting
+positions (ADR-0005, ADR-0006) and name P1 and P3.
 
 [cols="1,4,2,3",options="header"]
 |===
 |# |Shows when built |Shown by |If it does not hold
 
 |P1
-|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1; T4)
+|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1; ADR-0005)
 |`PM-1`
-|the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (Q18)
+|the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (ADR-0001)
 
 |P2
 |the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures
@@ -129,9 +99,9 @@ decided as starting positions and name P1 and P3.
 |nothing is designed for that case (xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4)
 
 |P7
-|a control's text follows a switch of language when it is read through the message port (UB4)
+|a control's text follows a switch of language when it is read through the message port
 |`UI-2`, with the first control that has a text of its own
-|nothing is designed for that case (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7)
+|nothing is designed for that case (xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 3)
 
 |===
 
@@ -146,9 +116,6 @@ current commit before it is built on.
 * *RESULT-INV-01*, the investigation "UI reuse, view contribution, and a shared UI library". It is in the
 repository `cuioss/Audit-Notary`, file
 `.plan/orchestrator/ui-extensibility/investigations/results/RESULT-INV-01.md` (with a short version beside it,
-`RESULT-INV-01-hr.md`). What this repository uses of it:
-** its section C, the comparison of the two web apps, whose figures
-xref:../evidence/current-state-ui.adoc[Current State of the User Interface] repeats where it needs them;
-** its questions C and E, which the owner decided on 2026-12-22: the technical base is extracted in two steps, first
-as the module `ui-base` here and later into a repository of its own, owned by `cuioss`. No licence stands in the
-way, because both donor repositories are the owner's own.
+`RESULT-INV-01-hr.md`). What this repository uses of it is in ADR-0008: its section C, the comparison of the two web
+apps, whose figures xref:../evidence/current-state-ui.adoc[Current State of the User Interface] repeats where it
+needs them.

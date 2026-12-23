@@ -14,7 +14,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 *Sources:*
 
-* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../../doc/concepts/decisions.adoc[Decisions]).
+* *owner*: a decision of the owner; where a decision record holds it, the record is named.
 * *pm*: pm-workflow as built, the donor of the code (xref:design.adoc[Design of `workflow-core`], section 9).
 * *GDR-…*: a rule of the library that the core has to satisfy to be used by git-forms.
 * *new*: introduced here.
@@ -69,7 +69,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-D7
 |A unit file has the suffix `.cwf` (cui workflow), for every client. pm's suffix `.pmwf` goes.
-|owner, 2026-12-22
+|ADR-0004
 |D, P
 
 |===
@@ -161,12 +161,12 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-E1
 |There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
-|one surface: owner (A2); explicit and without global state: WFC-B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
+|one surface: ADR-0005; explicit and without global state: WFC-B4, and the dialects of xref:design.adoc[Design of `workflow-core`], section 4 that coexist
 |D, P
 
 |WFC-E2
 |A clause is opaque to the core: parsed, checked by the dialect, kept in the model, printed back and never read.
-|owner (A2)
+|ADR-0005
 |D (`right`, `step-up`, `finalize`), P (its plan clauses)
 
 |WFC-E3
@@ -176,7 +176,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-E4
 |The core defines its own minimal contracts. A client's existing contract is adapted, never moved into the core.
-|owner (A1)
+|ADR-0006
 |P
 
 |===
@@ -194,7 +194,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 
 |WFC-L2
 |The core describes a verified unit as data a user interface draws without parsing the text: its states with kind and lines, its routes with their targets, its entries and exits.
-|owner (a shared viewer, 2026-12-22); pm (`WorkflowStructure`)
+|ADR-0008; pm (`WorkflowStructure`)
 |D, P
 
 |WFC-L3
@@ -260,12 +260,12 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |WFC-Q1
 |The core is released where every client can depend on it: to Maven Central, under Apache-2.0.
-|Audit Notary `AGENTS.md` (it releases to Maven Central); owner (Q14)
+|Audit Notary `AGENTS.md` (it releases to Maven Central); ADR-0003
 |D
 
 |WFC-Q2
 |The core is one artifact in a repository of its own.
-|owner (Q2)
+|ADR-0002
 |D, P
 
 |WFC-Q3
@@ -285,7 +285,7 @@ module has no code, and each check is built with the first code it guards (xref:
 
 |WFC-Q6
 |Before 1.0 the core may break its API. The clients pin a version.
-|owner, 2026-12-08 (as for the library)
+|owner (as for the library)
 |D, P
 
 |===
@@ -326,7 +326,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc[Design of `workflow-core`], section 4; xref:types.adoc[Types of `workflow-core`], sections 4, 5
 
 |WFC-E4
-|xref:design.adoc[Design of `workflow-core`], section 2 (what stays in pm-core), section 11 (A1)
+|xref:design.adoc[Design of `workflow-core`], section 2 (what stays in pm-core); ADR-0006
 
 |WFC-L1
 |xref:design.adoc[Design of `workflow-core`], section 3.5

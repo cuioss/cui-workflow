@@ -1,0 +1,93 @@
+= ADR-0008: A shared viewer and editor on a base built to move out
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The repository ships one package with the workflow viewer and editor for every host, on a technical base that is a package of its own and is built to leave the repository
+// tags: user-interface, packages, reuse
+// affects: ui-base, workflow-ui
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+Workflows are to be set up and adapted in Audit Notary as well, not only in pm. pm's web app has a designer and a
+viewer for units; Audit Notary's web app has neither. Both web apps are Svelte, with the same theme mechanism and
+with controls of the same role and different interfaces
+(xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 3).
+
+A viewer and an editor built once need controls, and those controls are not workflow-specific. The comparison of the
+two web apps was made for the question of a shared UI library, by the investigation RESULT-INV-01 of Audit Notary
+(`cuioss/Audit-Notary`, `.plan/orchestrator/ui-extensibility/investigations/results/RESULT-INV-01.md`). Its section
+C is that comparison, whose figures the evidence page repeats where it needs them, and it names the cost of a
+repository per package before a second user exists.
+
+== Decision
+
+The repository ships a shared viewer and editor for workflows, `workflow-ui`, and under them the technical base of
+the user interface, `ui-base`, as a module of its own.
+
+* *The base is extracted in two steps:* first as the module `ui-base` here, later into a repository of its own,
+owned by `cuioss`. It is built to leave without a change to its code: no import that leaves it, a neutral name and
+namespace, its own version, build and tests
+(xref:../../ui/base/doc/design.adoc[Design of `ui-base`], section 8).
+* *One package for viewer and editor,* with separate entry points. They share the contract types and change
+together; a lint rule keeps the viewer free of the editor (WFU-C7).
+* *pm moves first.* It is the measure (WFU-Q1): it has the designer, a mock that serves it and the tests that say
+whether the cut lost anything. Audit Notary's first use, the viewer in the category editor, waits for requests its
+server does not have yet.
+* *The interface of each control is decided control by control,* as it is ported, and reviewed in the catalogue with
+both hosts' token sets. The first ones ported are the ones the viewer needs.
+* *The base grows only by a control that a second user needs* (UIB-S1). Audit Notary's generic controls that pm
+lacks (`Tooltip`, `Combobox`, `Disclosure`) join when the workflow UI or pm needs one.
+* *The base ships no key registry.* Each host keeps its own, and a control registers a key through a port (UIB-A4,
+UIB-S1): the two hosts' implementations differ in about 1,380 lines.
+
+== Consequences
+
+=== Positive
+
+* A unit looks and is edited the same in every host, and a fix reaches both.
+* pm has no second rewrite to do: a control it still has in legacy syntax is replaced by the base's.
+* A host is not forced to adopt a control of the base (UIB-D1).
+
+=== Negative
+
+* The repository holds a Node project beside its Java modules (ADR-0009).
+* Until the base moves out, it is released with the workflow UI and has no cadence of its own.
+
+=== Risks
+
+* The base has one certain user, the workflow UI. If no host adopts controls for their own sake, the second step
+never comes and the base stays a package of this repository.
+
+== Alternatives Considered
+
+* *Each host builds its own viewer and editor.* Rejected: workflows are to be set up and adapted in Audit Notary as
+well, and a second designer would then be built for the same units.
+* *Two packages, `workflow-viewer` and `workflow-editor`.* Rejected: they would need a third package for the
+contract they share.
+* *The base in a repository of its own from the start.* Rejected for now: its first and only certain user is the
+workflow UI, and a repository per package before a second user exists is the cost the investigation named.
+* *The controls inside `workflow-ui`, without a base.* Rejected: the base is to move out later, and a host that wants a control would have to take the workflow package
+for it.
+* *The interfaces of all controls decided in one pass before any is built.* Rejected: three of the interfaces
+written beforehand already differ from the donor's.
+
+== References
+
+* xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`]
+* xref:../../ui/base/doc/design.adoc[Design of `ui-base`], sections 7 and 8
+* xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`]
+* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], sections 1 to 3
+* xref:../evidence/current-state-ui.adoc[Current State of the User Interface]
+* ADR-0009, ADR-0010, ADR-0011

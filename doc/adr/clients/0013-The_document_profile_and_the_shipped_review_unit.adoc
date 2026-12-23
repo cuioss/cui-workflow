@@ -1,0 +1,89 @@
+= ADR-0013: The document profile and the shipped review unit
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: Every document type's unit is held to one profile, draft, in-review, released; the library ships the review unit and its guard atoms, and Audit Notary ships the profile and builds the units
+// tags: documents, profile, review, clients
+// affects: git-forms, audit-notary
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+The core runs generic state machines (ADR-0001). A document needs less: it is drafted, reviewed and released. Two
+repositories stand between the core and a document: the library, whose module git-forms writes every document, and
+Audit Notary, which defines the document types, in code for a module and in the configuration area for a document
+category.
+
+Independence of a reviewer and the count of approvals must hold for every writer and be verifiable from the
+repository alone, which is the library's placement rule (`handover-audit-notary.md`, WS-06). The library knows no
+rights: it "never interprets a right". What a free graph per document type would cost is a category editor in which
+a person writes a unit as text, and a review that each type could build differently.
+
+== Decision
+
+Document types use the core in a constrained way, the document profile: `draft` → `in-review` → `released`, where
+`in-review` calls the shipped unit `document.review` with a written-out argument.
+
+* *The library ships the unit `document.review` and its guard atoms.* The unit carries the library's words: it
+finalizes, it never releases. It names the rights `edit` and `approve` as tokens, passes a token to the
+application's access check and never interprets it.
+* *Audit Notary ships the document profile,* as a rule set it adds to the dialect of git-forms, *and builds every
+unit.* A unit of the profile is determined by three values: the type id, ONCE or MANY, and the variant.
+* *A document category is held to the profile, and a module's document type is too.* The category editor needs a
+form and no text field for units.
+* *The variant of a module's document type is a module setting,* under `settings:`, written in full, as Audit
+Notary's ADR-0007 asks (no hidden default). ONCE or MANY is code.
+* *The profile check is "build and compare":* a unit read from the configuration area must be one the builder
+produces.
+* *A type may have no workflow.* The SAMM scope stays without unit and without variant; WFD-R1 covers the types that
+have a workflow.
+
+== Consequences
+
+=== Positive
+
+* Every document type that has a workflow has the same three document states, so the index, the wire and the web app show one
+lifecycle.
+* The review holds for every writer of the library, not only for Audit Notary.
+* A changed variant changes an argument, not a unit version.
+
+=== Negative
+
+* A document category that needs another graph cannot have one.
+* A finding of the profile check can only say "is not a unit of the profile", with the first differing line.
+* The library's PLAN-15, in which a right is a string only the application writes, is amended: the unit names the
+right.
+* A collection of the kind `MAIN` has no versions, so a document type in one cannot have a unit of the profile: it
+has no unit and no workflow.
+
+=== Risks
+
+* `document.review` changes with a release of the library, and the builder with a release of Audit Notary, while
+documents are in review (ADR-0018).
+
+== Alternatives Considered
+
+* *A free unit per document category,* written as text in the category editor. Rejected: out of scope until a
+document category needs another graph
+(xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 8).
+* *Audit Notary ships the review unit and its atoms.* Rejected: independence and the count would then hold for one
+writer only, and could not be verified from the repository by the library.
+* *The variant in code.* Rejected: an installation sets it per type.
+
+== References
+
+* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 3
+* xref:../../clients/documents-types.adoc[Types of the Document Clients]
+* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+* ADR-0001, ADR-0005, ADR-0014, ADR-0018

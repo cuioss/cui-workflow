@@ -32,7 +32,7 @@ the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the cont
 
 * *One package, two entry points:* `workflow-ui/viewer` and `workflow-ui/editor`. The editor imports the viewer;
 the viewer never imports the editor, and a lint rule keeps it so (WFU-C7).
-* *The wire is one typed interface* (owner, 2026-12-22): the repository's module `workflow-api` holds a Jakarta
+* *The wire is one typed interface* (ADR-0011): the repository's module `workflow-api` holds a Jakarta
 REST interface and the records it sends and takes (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]). A client's server implements the interface under its
 own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc[Types of `workflow-ui`], section 2).
 * *Only what the shared UI itself calls is in the interface:* the units, a unit's text and structure, the
@@ -202,7 +202,7 @@ come from the same structure and need not look alike.
 * It does not know levels, projects, an author or a signature. pm keeps them in its head snippet, its rows' acts
 and its placing dialog, and sets "modified" and "release" through a hook the editor calls on the first change.
 * It does not decide what may be edited. In Audit Notary a document type's unit is held to the document profile
-(xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3): the host opens the editor `readonly`, or with the profile's parts `fixed`, until Q5 is decided anew.
+(xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3): the host opens the editor `readonly`, or with the profile's parts `fixed`, for as long as ADR-0013 holds.
 
 == 5. The two hosts
 
@@ -216,7 +216,7 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |Editor
 |the designer route: `UnitEditor` inside pm's view, which keeps projects, levels, placing, removing
-|the category editor, `readonly`: a document type's unit is held to the profile (Q5)
+|the category editor, `readonly`: a document type's unit is held to the profile (ADR-0013)
 
 |`validate`
 |`POST /api/v1/workflows/validate` (exists; served by pm's mock only)
@@ -232,7 +232,7 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |drafts
 |the browser's storage, as today
-|none: no `DraftStore` is passed, because the editor is read-only (UW12)
+|none: no `DraftStore` is passed, because the editor is read-only (ADR-0013). The editor then keeps no draft and asks nothing on leaving
 
 |icons
 |its 42 workflow icons

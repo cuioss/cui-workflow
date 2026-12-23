@@ -1,0 +1,79 @@
+= ADR-0018: Changing a definition while documents run
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: Of each unit there is one version; a document moves to it by migration when it is read, a change no map of state names can express gets a second unit, and Audit Notary reports documents without a target at start
+// tags: documents, migration, versions, clients
+// affects: git-forms, audit-notary
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+The definition of a document's workflow changes while the document is in review: a person edits a document category's
+unit, a release of the library brings a new `document.review`, a release of Audit Notary a new builder. Every
+product read for xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3, pins a running
+instance to the version it started on by default.
+
+The core applies a unit's migrations when an instance is read (ADR-0007), and a state without a target is the
+refusal `+NO_MIGRATION+`. That leaves two cases open: a change that no map of state names can express, and a unit
+that changes without anyone activating it.
+
+== Decision
+
+No old version of a unit is ever loaded: of each unit there is one version, and a document's status moves to it by
+migration.
+
+* *An activation is refused* while an open document's state has no target. Those documents are listed.
+* *A change that no map of state names can express gets a second unit.* It is published under a new unit id beside
+the old one. New documents start on the new unit; an open document finishes on the unit its status names, and the
+old unit is removed once no document stands in it.
+* *Literal arguments are re-read from the call site,* so a changed variant holds at once for the documents already
+in review, from the next act.
+* *A unit that changes with a release* keeps its `migrate` declarations. Audit Notary checks at start: it runs
+`normalise` over every open document and reports each one without a target in the log and in the administration
+view. It starts regardless, so that the other documents stay reachable.
+
+== Consequences
+
+=== Positive
+
+* A changed review rule holds for every document, also for those already in review.
+* One version of each unit to read, to verify and to show.
+
+=== Negative
+
+* A unit keeps its `migrate` declarations for as long as an instance may still stand in the old state.
+* For the time of a second unit, the builder of a module's document type produces both graphs.
+* A document without a target offers no act until a release maps its state.
+
+=== Risks
+
+* A release that cannot map a state and ships no second unit leaves documents that offer no act. The report at
+start shows them; it does not block the start.
+
+== Alternatives Considered
+
+* *Pin a document to the version of the unit it started on.* Rejected: every old version would have to stay
+loadable, and a changed variant would not hold for the documents in review.
+* *Refuse to start* when a document has no target. Rejected: the other documents would not be reachable.
+* *Report the documents without a target in `GET /api/v1/status`.* Rejected: that request is answered without a
+login (`rest-api.adoc:32`).
+
+== References
+
+* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 9
+* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3
+* xref:../../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3
+* xref:../../evidence/research-other-engines.adoc[Other Workflow Engines], section 3
+* ADR-0007, ADR-0013, ADR-0014

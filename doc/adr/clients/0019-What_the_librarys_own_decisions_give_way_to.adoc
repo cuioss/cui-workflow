@@ -1,0 +1,75 @@
+= ADR-0019: What the library's own decisions give way to
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The library's current workflow format and decisions are input, not a constraint: a named list of its requirements, decisions and plans is superseded, amended or re-scoped by the move onto the core
+// tags: documents, library, clients
+// affects: git-forms, git-store
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+git-document-repository has requirements, an ADR of its own on workflows and tasks (the library's ADR-0014) and
+staged plans, all written for its own workflow format. Building git-forms on the core (ADR-0001) contradicts several
+of them: tasks are computed there and stored here (ADR-0015), a stage's completion is derived from the data there
+and an instance file here (ADR-0016), and the format is the library's YAML there and the core's DSL here (ADR-0004).
+
+The choice is whether the library's decisions bound the design, or the design changes them.
+
+== Decision
+
+The library's current format and decisions are input, not a constraint. The move supersedes or amends:
+
+* the library's ADR-0014, its decisions D13, D15 and D16 and its rejected alternative "stored tasks";
+* GDR-INBOX-6;
+* GDR-STORE-3 and GDR-STORE-13;
+* GDR-FORMS-2, -3, -5, -6, -7, -9 and -11;
+* the library's plans PLAN-10, -15, -16, -20 and -24, which are re-scoped.
+
+What the library has built of its plans PLAN-09, -11, -14 and -19 is changed by new work, not by a re-scope. Each
+item and its change is in
+xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], section 4.
+
+Nothing of this is recorded in the library by this repository. The library's orchestrator records it when the
+library's work starts, as step 0 of that page's section 5.
+
+== Consequences
+
+=== Positive
+
+* The design of the document clients is not bent around a format that the core replaces.
+* The list is in one place, so the library's orchestrator can record it in one step.
+
+=== Negative
+
+* Until that step, the library's own pages say something else than these pages.
+* Staged plans of the library are re-scoped before they are built.
+
+=== Risks
+
+* The library keeps building. A plan built after this list was written is changed by new work, as PLAN-09, -11, -14
+and -19 are.
+
+== Alternatives Considered
+
+* *The library's decisions as a constraint.* The design keeps computed tasks, the YAML format and completion in the
+content. Rejected: it is the engine per client that ADR-0001 rejects.
+* *This repository amends the library's pages itself.* Rejected: each repository records its decisions under its own
+rules.
+
+== References
+
+* xref:../../clients/rollout-git-document-repository.adoc[Rollout in git-document-repository], sections 4 and 5
+* xref:../../clients/documents-design.adoc[Design of the Document Clients]
+* ADR-0001, ADR-0004, ADR-0015, ADR-0016

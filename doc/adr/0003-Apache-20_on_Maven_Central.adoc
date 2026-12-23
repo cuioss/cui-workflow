@@ -1,0 +1,69 @@
+= ADR-0003: Apache-2.0 on Maven Central
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The modules are published under Apache-2.0 on Maven Central, which makes the generic half of the proprietary pm-workflow open source
+// tags: licence, release, maven-central
+// affects: workflow-core, workflow-api, ui-base, workflow-ui
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The donor code is proprietary. pm-mcp-core is `LicenseRef-Proprietary`, on the header of every Java source file and
+in its `LICENSE.md`; that the repository is publicly visible grants no right. Its specification says every artifact
+goes to the `plan-marshall` GitHub Packages registry "and to no other place", and of pm-mcp-clients and pm-mcp-core
+that "neither repository is ever released"
+(`plan-marshall-documentation/doc/specification/module-structure.adoc:93, 97`, Artifact Flow).
+
+The two other clients are open. The library is Apache-2.0, and Audit Notary (FSL-1.1-ALv2) releases to Maven
+Central, so everything it depends on must be there.
+
+== Decision
+
+The modules of this repository are published under Apache-2.0 on Maven Central.
+
+* *The extraction publishes* the DSL, the generic verifier and the interpreter as open source. They are the generic
+half of pm-workflow, which pm's specification calls "the largest body of logic" (the same page, `:789`).
+* *The moved files get the Apache-2.0 header,* and pm's artifact-flow specification changes
+(xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 1).
+* *The two packages of the user interface are Apache-2.0 as well.* Both of their donor repositories are the owner's
+own.
+
+== Consequences
+
+=== Positive
+
+* Audit Notary and the library can depend on the core and release to Maven Central themselves.
+* One licence for the Java modules and the packages.
+
+=== Negative
+
+* Code that is proprietary today becomes open source, and stays so.
+* pm's artifact-flow specification, which names one registry and no release, has to change.
+
+=== Risks
+
+* A release to Maven Central cannot be withdrawn. Each first release is a deliberate dispatch
+(xref:../development/rollout.adoc[Rollout], section 4).
+
+== Alternatives Considered
+
+* *The core stays proprietary, in pm's registry.* Rejected: the library and Audit Notary could not depend on it and
+release to Maven Central, so the core would have one client (ADR-0001).
+
+== References
+
+* xref:../development/rollout.adoc[Rollout], section 3
+* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4
+* ADR-0001, ADR-0002, ADR-0010

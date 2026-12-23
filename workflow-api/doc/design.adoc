@@ -14,7 +14,7 @@ the package `@cuioss/workflow-ui`, is xref:../../ui/workflow/doc/types.adoc[Type
 
 == 1. The module
 
-The wire is defined once, as Java types (owner, 2026-12-22: a Jakarta REST API, not an OpenAPI document). The module
+The wire is defined once, as Java types (ADR-0011: a Jakarta REST API, not an OpenAPI document). The module
 depends on `workflow-core`, on the Jakarta REST API (`jakarta.ws.rs:jakarta.ws.rs-api`, the annotations only) and on
 JSpecify (`org.jspecify:jspecify`, the annotations of null safety). It holds the interface, the records it sends and
 takes, and nothing that runs.
@@ -60,13 +60,12 @@ is a `200` with `valid: false`.
 by their component names.
 * *pm has no Jakarta REST server today* (xref:../../doc/evidence/current-state-ui.adoc[Current State of the User Interface], section 2): only its mock serves the designer, and `pm-api` is held to
 `jackson-core`. pm either implements the interface in the server it still has to build, or serves the same paths
-and shapes by its own means; the recorded example (section 4) is the test of that either way. Which one is pm's
-decision (UW9, xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7).
+and shapes by its own means; either way the recorded example (section 4) is what it compares its answers with. Which one is pm's
+decision (ADR-0011).
 
 == 4. How the two sides are kept equal
 
-The JSON of the records is the contract, and the browser types follow it (UW10,
-xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], section 7). The browser types are written by hand
+The JSON of the records is the contract, and the browser types follow it (ADR-0011). The browser types are written by hand
 beside the records. A Java test of this module writes the recorded JSON of the neutral example, and a test of the
 package reads it, so the two cannot drift unnoticed
 (xref:../../doc/development/rollout-ui.adoc[Rollout of the User Interface Modules], section 1).

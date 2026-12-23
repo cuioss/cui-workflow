@@ -1,0 +1,81 @@
+= ADR-0010: The packages reach a host as a Maven artifact
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The two packages are published built inside one Maven artifact that a host's Maven build unpacks; there is no npm registry
+// tags: user-interface, release, maven-central, npm
+// affects: ui-base, workflow-ui
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The two packages (ADR-0008) have to reach the web apps of pm and of Audit Notary. Both hosts are Node projects
+inside a Maven module, and both already take their Java dependencies from Maven Central. A package can travel
+through a public npm registry, through the organisation's package registry, or inside a Maven artifact.
+
+The names `ui-base` and `workflow-ui` are taken on the public npm registry by unrelated packages, so a host that
+named one by version would install a stranger's package.
+
+== Decision
+
+The packages reach a host as a Maven artifact that holds them built, which the host's Maven build unpacks. There is
+no npm registry.
+
+* *The packages are `@cuioss/ui-base` and `@cuioss/workflow-ui`.* The scope is the organisation's, not this
+repository's, so the base keeps its name when it moves out. Their licence is Apache-2.0 (ADR-0003).
+* *One artifact for both packages,* under the coordinates of the module: `de.cuioss:cui-workflow-ui`. They are built
+and versioned together for as long as the base lives here.
+* *The module keeps the packaging `pom` and attaches one file,* a JAR with the classifier `packages`. Inside it are
+the directories `ui-base/` and `workflow-ui/`, each as the package is built for publishing. The `version` of both
+packages is the Maven version without `-SNAPSHOT`.
+* *A host unpacks the file before `npm ci`* and names the two directories in its `package.json` as `file:`
+dependencies.
+
+How the artifact is built and unpacked is in
+xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], section 4.
+
+== Consequences
+
+=== Positive
+
+* One channel, one version and one release runbook for the Java modules and the packages.
+* Snapshots work as for the Java modules: a host builds against the current state without a release.
+
+=== Negative
+
+* A host cannot install the packages with npm alone: a developer who builds the host from inside runs the host's
+Maven build once before `npm install`.
+* A consumer outside Maven has no way to the packages.
+
+=== Risks
+
+* Whether Maven Central accepts the attached file shows only with the first release: P5 of
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. Its way out is the packaging
+`jar` with placeholder JARs.
+* Whether `npm ci` accepts a host's lock file when the unpacked snapshot has changed shows with the first host: P6
+of the same section.
+
+== Alternatives Considered
+
+* *The public npm registry.* Rejected: a second channel beside Maven Central, with a version and a release runbook
+of its own.
+* *The organisation's package registry.* Rejected for the same reason.
+* *A checkout of this repository in the host's build.* It is enough on a developer's machine before the artifact
+exists, and not for CI.
+
+== References
+
+* xref:../development/rollout-ui.adoc[Rollout of the User Interface Modules], sections 1 and 4
+* xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 1
+* ADR-0003, ADR-0008, ADR-0009

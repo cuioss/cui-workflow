@@ -9,8 +9,8 @@ Claude Code specifics, in addition to the shared guidance above.
 - `/land-spec <spec> effort=<level>` (`.claude/skills/land-spec/SKILL.md`) implements one staged orchestrator spec
   in a single session and lands it; started by the user only. It works through the plan-marshall scripts
   (`.plan/execute-script.py`), which `/marshall-steward` generates on each machine.
-- Plan before changing the module structure or adding a module: the decisions are in
-  `doc/concepts/decisions.adoc`, the order in `doc/development/rollout.adoc`.
+- Plan before changing the module structure or adding a module: the decisions are the records in
+  `doc/adr/`, the order in `doc/development/rollout.adoc`.
 - Ask before adding any dependency and before touching `.github/project.yml` (see _Releases_ in `AGENTS.md`).
 
 ## Development Notes

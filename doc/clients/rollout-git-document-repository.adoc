@@ -8,10 +8,10 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 
 *Goal:*
 
-* `git-forms` runs every document workflow on the core and ships the unit `document.review` with its guard atoms (Q11).
+* `git-forms` runs every document workflow on the core and ships the unit `document.review` with its guard atoms (ADR-0013).
 * The instance files (status, stage completions, review records, tasks) sit in a reserved directory of the document
 (xref:documents-design.adoc[Design of the Document Clients], section 7).
-* `git-core` and `git-store` do not depend on the core (WFC-B2). The library does not host the core (Q2).
+* `git-core` and `git-store` do not depend on the core (WFC-B2). The library does not host the core (ADR-0002).
 
 Everything git-forms ships carries the library's words (xref:documents-requirements.adoc[Requirements of the Document Clients], Vocabulary): the exit `finalized`, the act attribute
 `finalize`, the task type `finalize-request`.
@@ -52,7 +52,7 @@ A row with `—` under _Today_ is new. The four tables follow the reading order 
 |`verify-identity` per transition (a `finalize` transition requires it by default) and per stage operation `complete` and `reopen`
 |for a transition, the act attribute `step-up`; for a stage operation unchanged, in the stages file. `IdentityVerifier` runs before the write, as today
 
-|no rights: the library "never interprets a right" (library PLAN-15, following ADR-0009)
+|no rights: the library "never interprets a right" (library PLAN-15, following the library's ADR-0009)
 |the act attribute `right`, a token the library hands to the application's access check before the write and never interprets (PLAN-15 proposes `AccessCheck` with GRANTED, DENIED, UNAVAILABLE). PLAN-15 also stages a `right` on the stage operations, which stays, and a state-level `right` for saves, which the act `save` replaces
 
 |—
@@ -138,10 +138,10 @@ stays a commit id: the commit the act's save made), the entry's path set (one di
 
 == 4. Requirements, decisions and plans in the library
 
-The owner has confirmed every row (Q13) but the first: the new dependency of GDR-GEN-1 still needs the owner's
-approval (xref:../development/rollout.adoc[Rollout], section 4). None is recorded in the library yet: ADR-0014 is `Accepted`, and its latest owner record is D25 to D29 of
-2026-12-22, the decisions of the module `git-messaging`. The library's orchestrator records them before the work starts (section 5,
-step 0).
+Every row is decided (ADR-0019). The new dependency of the first row is approved with this repository (ADR-0012)
+and is confirmed in the library under GDR-GEN-1 when its step declares it. None is recorded in the library yet: the
+library's ADR-0014 is `Accepted`, and its latest owner record is D25 to D29, the decisions of the module
+`git-messaging`. The library's orchestrator records them before the work starts (section 5, step 0).
 
 [cols="1,1",options="header"]
 |===
@@ -156,7 +156,7 @@ step 0).
 |GDR-FORMS-5 (workflow, stages), -6 (deadlines), -7 (`verify-identity`)
 |rewritten: the format is the core's; stages and deadlines have a file of their own; a stage's completion is no longer "derived from the data"; step-up is an act attribute
 
-|GDR-FORMS-11 (the index entry), GDR-FORMS-3 and -9 with ADR-0008 (the layout, the entry directory, the reserved key), GDR-FORMS-16 (the listing prints the state)
+|GDR-FORMS-11 (the index entry), GDR-FORMS-3 and -9 with the library's ADR-0008 (the layout, the entry directory, the reserved key), GDR-FORMS-16 (the listing prints the state)
 |amended: the entry's state is the document state and it gains tasks; the reserved directory; the listing reads the state from the status file
 
 |GDR-FORMS-2 (the gate "transition leaving the workflow's first state, and every finalize")
@@ -165,13 +165,13 @@ step 0).
 |GDR-INBOX-6 (five rules: a task is computed and never stored; `+notify: <team>/<role>+` makes a task for every holder; leaving the state ends it; a deadline and a stage create none; the `notify:` holders are the recipients of a finalize request, and holders of a right must not be listed)
 |rewritten: an assigned task is stored; a stage with `verify` creates one; `notify:` is dropped. The requirement belongs to the planned module `git-messaging-inbox`
 
-|ADR-0014 D13 (tasks are computed)
+|the library's ADR-0014, D13 (tasks are computed)
 |superseded. The ADR also lists "Stored tasks" as a rejected alternative ("a stored task can disagree with the workflow"), the consequence "tasks and due notifications never disagree with the workflow" and the revisit trigger "when an application needs … assignment to a person": all rewritten. WFD-T8 answers the rejection
 
-|ADR-0014 D15 (an agent's finalize request is a message to the `notify:` holders)
+|the library's ADR-0014, D15 (an agent's finalize request is a message to the `notify:` holders)
 |superseded: it is a task of the type `finalize-request`; creating a task may send one inbox message (`git-messaging`, built by library PLAN-09; its inbox channel belongs to the planned `git-messaging-inbox`, PLAN-10)
 
-|ADR-0014 D16 (assignment to a person deferred)
+|the library's ADR-0014, D16 (assignment to a person deferred)
 |superseded: a task names a person, or a team and a role
 
 |`messaging.adoc` (Tasks from Workflows; Requests to Finalize), `schema-driven-documents.adoc`, `storage-engine.adoc:144-145` ("the library enforces no four-eyes rule")
@@ -203,8 +203,8 @@ step 0).
 == 5. Steps
 
 ....
- 0 the decisions of §4 are recorded: the requirements and ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
-   a new plan for the changes to what PLAN-09, -11, -14 and -19 built (Q13). No code
+ 0 the decisions of §4 are recorded: the requirements and the library's ADR-0014 amended; PLAN-10, -15, -16, -20, -24 re-scoped;
+   a new plan for the changes to what PLAN-09, -11, -14 and -19 built (ADR-0019). No code
  1 workflow-core is available as a snapshot (rollout §4, CORE-7)
  2 the reserved directory (the entry directory exists); git-store: the step-only save and the trailers
  3 git-forms: the document dialect, the status file and advance in the step, for the shipped default unit,
@@ -225,7 +225,7 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |Risk |Handling
 
 |stored documents carry their state in `document.yaml`
-|the library may break the stored format before 1.0 without migration (owner, 2026-12-08); Audit Notary has no production data
+|the library may break the stored format before 1.0 without migration (its owner's decision); Audit Notary has no production data
 
 |an action with side effects re-run on a new tip
 |actions are pure in the strict sense of xref:documents-design.adoc[Design of the Document Clients], section 4, and a test runs every act twice; only the writer acts
@@ -237,7 +237,7 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |the status stands behind the act and the version is not complete: resumed like today's incomplete finalize (xref:documents-design.adoc[Design of the Document Clients], section 4)
 
 |a task write after a finalize moves the branch past the version
-|the completeness rule ignores instance-only commits; for a ONCE type such a write reaches neither `main` nor a version (xref:documents-design.adoc[Design of the Document Clients], section 7, Q7)
+|the completeness rule ignores instance-only commits; for a ONCE type such a write reaches neither `main` nor a version (xref:documents-design.adoc[Design of the Document Clients], section 7, ADR-0015)
 
 |a reviewer who saves becomes an editor; a small team runs out of independent approvers
 |the document stays in review until the variant is changed (xref:documents-design.adoc[Design of the Document Clients], section 3)
@@ -246,10 +246,10 @@ Each step rewrites the concept pages it changes (`messaging.adoc`, `schema-drive
 |the instance directory moves with it
 
 |the store "suits documents maintained by few people over days, not a stream of transactions" (`storage-engine.adoc`); every verdict and every task write is a fetch, a signed commit and a push; a numbered collection shares one branch
-|tasks stay few per document; action tasks record accountability, not live coordination (Q6)
+|tasks stay few per document; action tasks record accountability, not live coordination (ADR-0015)
 
 |assignee pseudonyms in stored tasks are content and are never rotated; erasure deletes the directory entry only
-|WFD-T7 holds in that sense only; the inbox was placed in `persons` for this reason (ADR-0014 D10)
+|WFD-T7 holds in that sense only; the inbox was placed in `persons` for this reason (the library's ADR-0014, D10)
 
 |`report.adoc` is regenerated on every save and is a path of the document
 |excluded from the revision (xref:documents-design.adoc[Design of the Document Clients], section 5)

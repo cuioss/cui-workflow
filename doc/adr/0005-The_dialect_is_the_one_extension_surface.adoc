@@ -1,0 +1,124 @@
+= ADR-0005: The dialect is the one extension surface
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: A client extends the core through one explicit value, its dialect, whose clauses the core carries and never reads
+// tags: dialect, extension, spi
+// affects: workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The core interprets a graph and gives meaning to nothing else (ADR-0001). Everything a client means by a state, an
+act or a guard has to reach the core somehow: pm's grammar carries plan words at every level, and git-forms needs
+three words of its own on an act (`right`, `step-up`, `finalize`). Several dialects live in one JVM, and the core
+may keep no state between calls (WFC-B4) and use no reflection (WFC-B7).
+
+A surface per concern, with typed attributes for each client's words, would put a client noun into the core with
+every new client.
+
+== Decision
+
+A client hands the core one object, its dialect, and that is the only way in. Parser, printer, verifier, runtime and
+diagram all take it. Its parts are words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and
+options (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4).
+
+* *Clauses are opaque.* The core parses a clause into a keyword, its tokens and a location, lets the dialect check
+it, keeps it in the model, prints it back and never reads it. That generalises pm's grammar without changing one pm
+unit.
+* *The dialect is an explicit value.* The core discovers nothing and keeps no global registry.
+* *A dialect is composable.* A client can add rule sets to another's dialect: Audit Notary adds the document profile
+to the dialect of git-forms and writes none of its own.
+
+The contracts of the surface follow the same rule, that the core reads nothing of a client:
+
+[cols="1,2,2",options="header"]
+|===
+|Point |Decided |Why
+
+|typed arguments
+|accessors by name on `Arguments` and `Parameters`
+|a declared record per action needs reflection (WFC-B7) or generated code. An annotation processor can add it later without changing the interfaces
+
+|a duplicate id in a dialect
+|a finding from `build()`, not an exception
+|a refusal is a value (WFC-B6), although the defect is in the client's code and not in a unit
+
+|ids of two clients in a composed dialect
+|a dotted prefix by convention (`doc.`, `review.`)
+|`build()` reports two equal ids as a finding; the prefix is what keeps two clients' ids apart, and it is not checked
+
+|a reason or an outcome outside the declared set
+|the step is `Unsettled`, and the fault is logged
+|a client's defect must not fail the step of the client's store
+
+|the shape of a step kind
+|the interface `StepKind` of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4.4
+|one seam for parser, printer, verifier, runtime and diagram. Whether it grows shows when pm moves (P1)
+
+|a guarded route on a call
+|a field: `Route` carries an optional `Guard`, in the grammar of an act's guard
+|a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees
+
+|a finding
+|a stable code and a severity; its wording is no contract
+|a client and a test match on the code, as the validation call of Step Functions offers it
+
+|an implementation of an atom or an action
+|holds no state of its own, and the contract says so
+|one instance serves every call; the engines that share a delegate warn of exactly that
+
+|a dialect builder
+|can replace one implementation by id
+|a test replaces one atom or action on the builder and builds a new dialect, without registering the others again; XState's `provide()` likewise returns a new machine and leaves the original unchanged
+
+|===
+
+The sources of the three last rows are in xref:../evidence/research-other-engines.adoc[Other Workflow Engines],
+sections 2 and 5.
+
+== Consequences
+
+=== Positive
+
+* The core learns no client noun (WFC-B8), and a new client needs no change of the core's grammar.
+* `offer` returns an act with its clauses, so a client reads its own words from what it wrote.
+
+=== Negative
+
+* The core cannot check what a clause means. Each dialect checks its own clauses.
+* A client that wants typed arguments writes the accessors by hand.
+
+=== Risks
+
+* That pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit
+unchanged, shows only when pm moves: P1 of
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2. This includes pm's result
+guard as an atom on a guarded route.
+
+== Alternatives Considered
+
+* *Typed attributes per client word.* An act gets a field for a right, for step-up, for each plan word. Rejected:
+each is a client noun in the core, and the round trip of a unit then depends on the core knowing every client.
+* *Discovery instead of an explicit value.* The core finds atoms and actions through a service loader or by reading
+annotations at run time. Rejected: a registry is state between calls, several dialects could not live in one JVM,
+and reading annotations is reflection. A client may still assemble its dialect with a service loader or generated
+code.
+
+== References
+
+* xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], sections 1 and 4
+* xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4
+* xref:../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 7
+* ADR-0001, ADR-0004, ADR-0006

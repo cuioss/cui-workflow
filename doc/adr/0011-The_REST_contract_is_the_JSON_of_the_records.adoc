@@ -1,0 +1,85 @@
+= ADR-0011: The REST contract is the JSON of the records
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: The API between the workflow UI and a host's server is a Jakarta REST interface with typed records in the module workflow-api, and the JSON of those records is the contract
+// tags: rest, api, contract, user-interface
+// affects: workflow-api, workflow-ui, workflow-core
+// supersedes:
+// end-adr-metadata
+
+xref:../README.adoc[cui-workflow documentation] » Decisions
+
+== Status
+
+Accepted
+
+== Context
+
+The shared viewer and editor (ADR-0008) run in the browser and ask a host's server for the units, a unit's
+structure, the catalogue and a validation. Two hosts serve them: Audit Notary, whose server is Quarkus REST with
+Jackson, and pm, which has no Jakarta REST server today and whose `pm-api` is held to `jackson-core`
+(xref:../evidence/current-state-ui.adoc[Current State of the User Interface], section 2).
+
+The shapes exist on two sides, as Java records and as TypeScript types, with no build edge between Maven and npm.
+The wire has to be defined in one place, and the two sides must not drift unnoticed.
+
+== Decision
+
+The wire is defined once, as Java types: a Jakarta REST interface with typed records, in the module `workflow-api`.
+The JSON of the records is the contract.
+
+* *The module holds the interface and its records and nothing that runs.* It depends on `workflow-core`, on the
+Jakarta REST API, of which it uses the annotations only, and on JSpecify. The core stays without the Jakarta REST
+API (WFC-B1).
+* *A record's component names are the JSON names.* No record carries an annotation of a JSON library. An enum
+travels by its name.
+* *The browser types follow the records* and are written by hand beside them. A Java test of `workflow-api` writes
+the recorded JSON of the neutral example, and a test of the package reads it.
+* *A host is held to the paths and the shapes, not to the interface.* Audit Notary implements the interface
+directly. Whether pm implements it or serves the same shapes by its own means is pm's decision. Either way the recorded example
+is what a host compares its answers with, in a test of its own.
+* *The package ships one client for the five operations,* in `contract/` beside the types, exported for the viewer
+and the editor alike: a host that uses the viewer alone gets a unit's structure without loading the editor (WFU-C3,
+WFU-C7).
+
+== Consequences
+
+=== Positive
+
+* A server that implements the interface cannot serve another shape than the one the browser reads.
+* The records and the browser types are held equal without a server: one test writes the recorded example and one
+reads it.
+
+=== Negative
+
+* The contract is written twice, as records and as browser types, and a change touches both.
+* A field the core cannot fill (`displayName` and `icon` of a structure, `notHere` of a block) is nullable on the
+records, because a client's server fills it.
+
+=== Risks
+
+* A JSON library that does not write a record by its component names serves another contract. The two tests of this
+repository do not see it, because they run no host's server: a host sees it when it compares its answers with the
+recorded example.
+
+== Alternatives Considered
+
+* *An OpenAPI document as the source.* Records and browser types are generated from it. Rejected: the wire is
+defined as Java types, beside the records of the core's package `describe` that it carries.
+* *The browser types as the source.* Rejected: the records of `describe` are what the core fills, and the fields in
+which the two differed were settled towards the records.
+* *The interface prescribed for every host.* Rejected: pm has no Jakarta REST server, and the repository requires
+the paths and the shapes only.
+
+== References
+
+* xref:../../workflow-api/doc/requirements.adoc[Requirements of `workflow-api`]
+* xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`]
+* xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui`], sections 2 and 6
+* xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 7
+* ADR-0008, ADR-0012

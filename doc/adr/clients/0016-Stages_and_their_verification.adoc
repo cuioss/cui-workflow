@@ -1,0 +1,80 @@
+= ADR-0016: Stages and their verification
+:toc: left
+:toclevels: 3
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+// adr-metadata
+// summary: Stages and deadlines stay library concepts beside the state machine, read by a guard; a stage's completion is an instance file, and which stage is verified by whom is a module setting
+// tags: documents, stages, verification, clients
+// affects: git-forms, audit-notary
+// supersedes:
+// end-adr-metadata
+
+xref:../../README.adoc[cui-workflow documentation] » Decisions » Clients
+
+== Status
+
+Accepted
+
+== Context
+
+A staged document, an incident for example, has stages that run side by side and apply by condition. The core has a
+call stack, not parallel regions. Today the stages and the deadlines are keys of the library's workflow file, and
+completing a stage writes a marker into the stage's part, which is a content file
+(`Stages.java:59`).
+
+With review on revisions (ADR-0014), a marker in a content file means that completing or reopening a stage changes
+the revision, voids every approval and makes the person an editor.
+
+== Decision
+
+Stages and deadlines stay library concepts beside the state machine. A guard reads them:
+`doc.stages-complete` holds when every applicable stage is completed and, where declared, verified.
+
+* *Completing and reopening a stage are writes of git-forms,* not acts of the unit. They keep the `right` and the
+`verify-identity` their operations declare.
+* *A stage's completion is an instance file, not content* (`gdr/stages.yaml`). Completing a stage changes no
+revision and makes no editor (WFD-I4).
+* *The keys `stages` and `deadlines` move to a file of their own,* which `kinds.yaml` references. The unit replaces
+the `states` and `transitions` of the workflow file.
+* *A stage may declare a verification* by a team and a role. Completing it creates a verification task (ADR-0015),
+and the completion counts once that task is done with `confirmed` by someone other than the person who completed
+the stage.
+* *Which stage is verified, and by which team and role, is a module setting.* No role is shipped as a default:
+roles are content of the installation.
+* *Deadlines stay computed.* No document state waits for time.
+
+== Consequences
+
+=== Positive
+
+* The core needs no parallel regions for a client that has stages.
+* Completing a stage during review leaves the approvals as they are.
+
+=== Negative
+
+* The library's workflow file is split in two: its states and transitions become a unit, and its stages and
+deadlines a file of their own.
+* `Stages`, `StageChecks` and the reserved key the library built change with the marker's move (ADR-0019).
+
+=== Risks
+
+* The state names a stage gate or a deadline uses live in another file than the unit. They are checked against the
+unit, as they are checked inside one file today.
+
+== Alternatives Considered
+
+* *Parallel regions in the core.* A stage becomes a region of the unit. Rejected: the core has a call stack, and a
+guard that reads the stages needs nothing new in it.
+* *The completion marker stays in the stage's part.* Rejected: it is against WFD-I4.
+* *A role shipped as the default verifier.* Rejected: the mock's role catalog has no such role, and an installation
+names its own.
+
+== References
+
+* xref:../../clients/documents-design.adoc[Design of the Document Clients], section 8
+* xref:../../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 2
+* xref:../../clients/documents-requirements.adoc[Requirements of the Document Clients], section 5
+* ADR-0014, ADR-0015, ADR-0017, ADR-0019

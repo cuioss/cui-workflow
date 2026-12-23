@@ -56,7 +56,7 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
 |renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification
 
 |`plan-marshall-documentation/doc/specification/module-structure.adoc`
-|a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (Q14). Lines 292, 665, 668 and 669 stay true under WFC-B3
+|a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (ADR-0003). Lines 292, 665, 668 and 669 stay true under WFC-B3
 
 |pm-mcp-core
 |`CLAUDE.md:148-174` (dependency rules), the enforcer messages of the root `pom.xml:263-307` with their fixtures under `src/guard-controls`, `BuildGuardsIT`; the specification `doc/specification/workflow-dsl/` and the developer guides split along the core's boundary
@@ -83,12 +83,12 @@ root POM and the documentation only.
 ....
  1 workflow-core in its own repository (rollout §2): the generic half of pm-workflow moves there along the seams of the core design
    (dialect, step kinds, clauses, checks, the interpreter), under the Apache-2.0 header, with a neutral test
-   dialect and the conformance kit. Before it: pm's Artifact Flow specification is rewritten (Q14)
+   dialect and the conformance kit. Before it: pm's Artifact Flow specification is rewritten (ADR-0003)
  2 pm-workflow depends on the core through its adapter; every test green; only then is the moved code deleted
  3 the remaining specifications and the developer guides are split along the core's boundary and updated
 ....
 
-*No proof precedes this (owner, 2026-12-22; Q18).* A problem is fixed where it shows, in the core or in the
+*No proof precedes this (ADR-0001).* A problem is fixed where it shows, in the core or in the
 adapter. pm-workflow keeps its own code until step 2 is green, so a dead end is reverted by dropping the dependency,
 and the decision "one core" then returns to the owner.
 
@@ -131,7 +131,7 @@ and the decision "one core" then returns to the owner.
 |Risk |Handling
 
 |a step kind cannot carry pm's states without the core learning what a job is
-|P1 (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (Q18)
+|P1 (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.2): the step-kind contract grows, or the core models a guarded route; if the core had to know jobs, the move is reverted (ADR-0001)
 
 |the split of the validator changes a verdict
 |P2: the fixtures are the measure
@@ -149,6 +149,6 @@ and the decision "one core" then returns to the owner.
 |the core has no reflection, so it adds nothing to register; what pm's own records need stays pm's
 
 |publishing the engine as open source reverses pm's artifact flow
-|decided (Q14); the Artifact Flow specification is rewritten before step 1 (section 3)
+|decided (ADR-0003); the Artifact Flow specification is rewritten before step 1 (section 3)
 
 |===

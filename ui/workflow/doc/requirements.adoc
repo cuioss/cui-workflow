@@ -9,7 +9,7 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 What the shared user interface for workflows must do. It has two parts: the *viewer*, which shows a unit and where
 an instance stands in it, and the *editor*, which changes a unit's text. Both are for every client of the core:
 pm-web-app, where the editor exists today as the process designer, and Audit Notary, where workflows are to be set
-up and adapted as well (owner, 2026-12-22). The evidence is xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface]; the specification is xref:design.adoc[Design of `workflow-ui`] and the types are xref:types.adoc[Types of `workflow-ui`].
+up and adapted as well (ADR-0008). The evidence is xref:../../../doc/evidence/current-state-ui.adoc[Current State of the User Interface]; the specification is xref:design.adoc[Design of `workflow-ui`] and the types are xref:types.adoc[Types of `workflow-ui`].
 
 *Vocabulary.* A _host_ is a web app that embeds the viewer or the editor. The _contract_ is the three payloads the
 core derives (xref:../../../workflow-core/doc/requirements.adoc[Requirements of `workflow-core`], section 6): the structure of a unit, the catalogue of building blocks, and the validation result. A
@@ -35,7 +35,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-C3
 |The components send no request themselves: everything they need comes through props and through ports. The package ships one implementation of the ports, a client for the REST interface of `workflow-api`; a host may pass its own.
-|owner (reuse in two apps; a Jakarta REST API, 2026-12-22)
+|ADR-0008 (reuse in two apps); ADR-0011 (a Jakarta REST API)
 |P, A
 
 |WFU-C4
@@ -160,7 +160,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-E8
-|The editor ends in one act of the host: _use this text_. What that means (for pm: placing a unit at a level) is the host's, with its own dialogs. The act is offered only for the explicit, current, valid text. A host whose editor is read-only passes no act: in Audit Notary a definition changes through the form and is activated there with step-up and a migration report (Q5).
+|The editor ends in one act of the host: _use this text_. What that means (for pm: placing a unit at a level) is the host's, with its own dialogs. The act is offered only for the explicit, current, valid text. A host whose editor is read-only passes no act: in Audit Notary a definition changes through the form and is activated there with step-up and a migration report (ADR-0013).
 |pm ("Placing"); A (xref:../../../doc/clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 4)
 |P, A
 
@@ -230,8 +230,8 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |The acts of a running instance, tasks, review records
 |each host (WFU-V10)
 
-|Editing a document type's unit freely in Audit Notary: the editor is built for it, and Q5 holds every unit of a document type to the profile, so there it is read-only or has fixed parts (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3)
-|a new decision of the owner that takes Q5 back or widens the profile
+|Editing a document type's unit freely in Audit Notary: the editor is built for it, and ADR-0013 holds every unit of a document type to the profile, so there it is read-only or has fixed parts (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 3)
+|a new decision of the owner that takes ADR-0013 back or widens the profile
 
 |===
 
