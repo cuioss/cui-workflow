@@ -106,8 +106,12 @@ The team and the role in the example are an installation's; a module file ships 
 +
 The stages file of a module's type is a resource without `verify`:
 Audit Notary adds the `verify` entries from the setting when it hands the definition to git-forms, as it builds
-the unit. `staged-documents.adoc:266-267` holds a related open question, a right of its own for completing a
-stage, which this does not answer.
+the unit. `staged-documents.adoc:266-267` asks whether completing a stage needs a right of its own, for example that only the
+data protection officer completes the data protection assessment. It does not (decided 2026-12-23, 75): the stage
+operations `complete` and `reopen` of every type declare the token `edit`, as `save` does, through the `right` that
+library PLAN-15 gives a stage operation. The case of the question is a stage with `verify`: anyone who may edit
+completes it, and it counts once a holder of the role has confirmed. A stage that only one role may complete stays
+possible later through the same key, with no change to the library.
 
 == 3. REST API and MCP
 

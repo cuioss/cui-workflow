@@ -45,8 +45,8 @@ installs both from one lock file. `ui-base` stays a package of its own inside it
 (section 3), it takes its directory and gets a `pom.xml` and a lock file of its own.
 * *The module publishes nothing yet.* The packages reach a host as a Maven artifact that holds them built, which
 the host's Maven build unpacks (Q24). Until there is something to pack, the module is kept out of every deployment
-(`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is not
-designed (xref:open-points.adoc[Open Points and Where to Continue], section 3.2).
+(`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is in
+section 4.
 * *What is not there yet:* the packages have no source and no script, so the five scripts find nothing to run.
 The only packages installed today are `svelte`, the peer dependency of both packages, and what it depends on. The
 tools are approved (Q23) and are added by the task that brings the first source (`U0` of
@@ -234,9 +234,33 @@ Nothing in this set schedules it for a control that is runes already.
 
 |Open
 |—
-|the form of the artifact (xref:open-points.adoc[Open Points and Where to Continue], section 3.2)
+|—
 
 |===
+
+*The form of the artifact* (decided 2026-12-23 by the orchestrator, 75; built with step U3):
+
+* *One artifact for both packages,* under the coordinates of the module: `de.cuioss:cui-workflow-ui`. The two
+packages are built and versioned together for as long as the base lives here; when it moves out it publishes its
+own.
+* *The module keeps the packaging `pom` and attaches one file,* a JAR with the classifier `packages`, built by the
+`jar` goal of `maven-jar-plugin`, so the module needs no further plugin. Maven Central asks Javadoc and sources
+JARs of "projects with packaging other than `pom`", and a checksum and a signature of every deployed file
+(https://central.sonatype.org/publish/requirements/, read 2026-12-23). That page does not speak of an attached file
+with a classifier, and a snapshot deployment proves nothing about it, because for a snapshot "no validation is
+performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read 2026-12-23). The first release
+(step 3 of xref:rollout.adoc[Rollout], section 4) shows that it is accepted; if it is not, the module takes the packaging `jar`
+with the placeholder JARs the requirements page allows.
+* *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
+publishing: its `package.json`, its `dist/` and the licence. The `version` of both packages is the Maven version
+without `-SNAPSHOT`.
+* *A host unpacks it and names the directories.* Its Maven build runs the `unpack` goal of
+`maven-dependency-plugin` in the phase `initialize`, before `npm ci`, into `target/cui-workflow-ui/` of its Node
+project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow-ui/ui-base"+` and the same for
+`@cuioss/workflow-ui`. npm installs a folder inside the project with its dependencies beside the host's own
+(`npm install <folder>` in the documentation shipped with npm 10.9.2). A developer who builds the host from inside
+runs the host's `./mvnw initialize` once before `npm install`.
+* *To be shown with step U4:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
 
 The packages reach a host as a Maven artifact that holds them built (Q24, section 1), under the names
 `@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0

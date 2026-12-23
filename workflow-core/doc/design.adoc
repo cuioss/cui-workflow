@@ -103,8 +103,8 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |any atom; `+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+` become pm's atoms
 
 |*Route*
-|outcome → state; every outcome of an action is routed exactly once
-|step completion (`completes … as …`). *Not allocated yet:* pm's call sites may route one outcome twice, under `+guard result.<f>+` and `+guard not result.<f>+` (`01-grammar.adoc:220-225`). That guard changes routing, so it cannot be a clause the core never reads (P1)
+|outcome → state, with an optional guard; every outcome of an action is routed exactly once by a route without a guard, or twice by a pair of routes that carry a guard and its negation (T4)
+|step completion (`completes … as …`); the atom of a route's guard. pm's call sites route `done` twice, under `+guard result.<f>+` and `+guard not result.<f>+` (`01-grammar.adoc:220-225`). That guard changes routing, so it is no clause the core never reads: the core models it, and the atom and its rules are pm's (only on a call, only on `done`, always as a pair, the callee declares a result: pm's fixtures `verify/refused/result-guard-*.pmwf`)
 
 |*Outcome class*
 |success, skip, failure, indeterminate, unsettled
@@ -198,6 +198,9 @@ sealed interface Step<E> {
 * *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (section 4).
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that holds no client data.
+* *A guarded pair of routes* is decided by the core through the dialect's atom: held takes the route that carries
+the guard, not held the route that carries its negation, and undecided ends the step `Unsettled`, with nothing
+routed.
 * *`Unsettled`* is the one generic form of "the action could not produce an outcome". pm maps it to its pending
 conditions; git-forms maps it to an unavailable result. The core has no condition overlay: pm's `pendingCondition`,
 which blocks every advance until cleared, stays pm's and is checked by pm before it calls the core.
@@ -227,7 +230,7 @@ One verifier, a list of checks, each a small class with one rule id; pm's is one
 |entity kinds, role names, question classes, configuration keys, fact kinds, job-starting outcomes
 
 |2 outcomes
-|every outcome routed exactly once
+|every outcome routed exactly once without a guard, or by a pair of routes under a guard and its negation; never by one guarded route alone
 |model-job and question outcomes, the default `lost` route
 
 |3 graph
@@ -593,8 +596,8 @@ The architecture rests on four things that no reading of the code can show. No p
 |# |Shows when built |If it does not hold
 
 |P1
-|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes a home for the result guard on a call's routes (section 3.1)
-|the step-kind contract grows, or the core models a guarded route; if it has to know jobs, the extraction is reconsidered (Q18)
+|pm's three plan state bodies and its plan clauses run as step kinds and clauses, with every fixture unit unchanged. This includes pm's result guard, as an atom on the guarded route the core models (section 3.1, T4)
+|the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (Q18)
 
 |P2
 |the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures

@@ -111,6 +111,9 @@ callbacks and holds only its own view state (what is expanded, what has focus).
 * *Order, not layout.* States stand in source order, joined by a quiet line without arrow heads. A route is text
 on its node; a route that leads back is as readable as one that leads on. Choosing a target moves the selection
 there (WFU-V3).
+* *A guarded route shows its guard.* Where an outcome has a pair of routes, each is written with the guard the unit
+gives it, between the outcome and the arrow: `+done (result.pushed) → review.cap-check+` and
+`+done (not result.pushed) → review.check+`. The outline writes its routes the same way.
 * *Selection is one value shared by all four.* The host holds `selected` (a state id) and passes it to each; a
 component reports a choice and never changes another. So a state chosen in the flow shows its lines in the text,
 and the cursor line in the text marks its node (`aria-current`).
@@ -213,7 +216,7 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |Editor
 |the designer route: `UnitEditor` inside pm's view, which keeps projects, levels, placing, removing
-|the category editor, `readonly` at first; editable when Q5 allows it
+|the category editor, `readonly`: a document type's unit is held to the profile (Q5)
 
 |`validate`
 |`POST /api/v1/workflows/validate` (exists; served by pm's mock only)
@@ -225,11 +228,11 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 
 |the host's act
 |_Place…_ with comparing and conflicts
-|save the draft, then activate with step-up and the migration report (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 9)
+|none in the editor. A definition changes through the form and is activated there, with step-up and the migration report (xref:../../../doc/clients/documents-design.adoc[Design of the Document Clients], section 9)
 
 |drafts
 |the browser's storage, as today
-|a draft the server keeps, or the browser's storage: not decided
+|none: no `DraftStore` is passed, because the editor is read-only (UW12)
 
 |icons
 |its 42 workflow icons

@@ -546,7 +546,8 @@ version.
 * *They stay library concepts beside the state machine.* Stages run side by side and apply by condition, and the
 core has a call stack, not parallel regions. Completing and reopening a stage are writes of git-forms, not acts of
 the unit. They keep the `right` and the `verify-identity` that the stage operations `complete` and `reopen` declare
-(GDR-FORMS-7, library PLAN-15).
+(GDR-FORMS-7, library PLAN-15). The `verify-identity` is built (git-forms `design.adoc:1313-1314`); the `right`
+comes with library PLAN-15, deliverable 2, an opaque name the application's access check decides.
 * *Today they are the keys `stages` and `deadlines` of the workflow file* (`Workflow.java:99`; `staged-documents.adoc:85`;
 AUN-IR-2). The unit replaces that file's `states` and `transitions`. The two keys move to one new YAML file
 that `kinds.yaml` references, unchanged but for the stage's `verify` below. The state names a stage gate or a deadline uses are checked against the unit, as

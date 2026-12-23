@@ -115,7 +115,8 @@ sealed interface Guard {
 }
 
 record ActionCall(String id, Map<String, ArgValue> args) { }
-record Route(String outcome, String target, List<Clause> clauses) { }       // target: a state id, or an exit
+record Route(String outcome, String target, @Nullable Guard guard,          // target: a state id, or an exit
+             List<Clause> clauses) { }                                       // guard: one of a pair, T4 (section 9)
 record Migration(String from, String to) { }
 record Clause(String keyword, List<Token> tokens, Location location) { }    // opaque to the core (WFC-E2)
 record Location(String resource, int line, int column) { }
@@ -137,7 +138,7 @@ record Frame(UnitRef unit, String entry, String callerState, Map<String, ArgValu
 (section 4.4). git-forms has none.
 * *`scope` and `type`* are strings, because the words are the dialect's (xref:design.adoc[Design of `workflow-core`], section 3.1). The dialect maps a scope word
 to the two traits the core reads.
-* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) has no field here yet: it is P1 (xref:design.adoc[Design of `workflow-core`], section 11).
+* *A guarded route* (pm's `+guard result.<f>+` on a call's routes) is the `guard` of `Route` (T4, section 9). That pm's atom runs through it is P1 (xref:design.adoc[Design of `workflow-core`], section 11).
 
 == 4. `spi`: what a client implements
 
@@ -341,7 +342,7 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |a finding
 
 |verify (the generic rule "outcomes")
-|every outcome of `outcomes()` is routed exactly once
+|every outcome of `outcomes()` is routed exactly once by a route without a guard, or exactly twice by two routes of which one carries a guard and the other its negation. A single route with a guard is a finding
 |a finding
 
 |`advance`
@@ -408,7 +409,8 @@ record Structure(UnitRef unit, String type, String scope, @Nullable String displ
                  List<Entry> entries, List<ExitView> exits, List<StateView> states) { }
 record StateView(String id, String kind, int line, int lastLine, List<ActView> acts, @Nullable String action,
                  @Nullable CallView call, List<RouteView> routes) { }
-record RouteView(String outcome, @Nullable OutcomeClass outcomeClass, Target target, int line) { }
+record RouteView(String outcome, @Nullable OutcomeClass outcomeClass, Target target, int line,
+                 @Nullable String guard) { }                                  // the guard as the printer writes it
 sealed interface Target {
     record ToState(String state) implements Target { }
     record ToExit(String exit)   implements Target { }
@@ -490,8 +492,10 @@ xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`]
 == 9. Decisions
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
-T1, T2, T6 and T7 as proposed. T3 to T5 are open and are stated in
-xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.3.
+T1, T2, T6 and T7 as proposed. T3 to T5 were left to pm's move onto the core; on 2026-12-23 the orchestrator
+decided them, at the owner's direction to decide everything that can be decided now, after pm's grammar and its
+fixtures were read at `341eb5d7`. Each names what the move still has to show (P1 and P3 of
+xref:design.adoc[Design of `workflow-core`], section 11).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -516,5 +520,20 @@ xref:../../doc/development/open-points.adoc[Open Points and Where to Continue], 
 |Whether a returned reason or outcome outside the declared set is `Unsettled` or a thrown fault
 |`Unsettled`, with the fault logged: the store's step must not fail on a client defect
 |decided (80)
+
+|T3
+|The shape of `StepKind`
+|the interface of section 4.4, as the starting shape. Whether it grows is what P1 shows, not a decision
+|decided (85), 2026-12-23
+
+|T4
+|A guarded route on a call: a field on `Route`, or a clause the core reads
+|a field: `Route` carries an optional `Guard`, in the grammar of an act's guard. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. A clause is out, because the core never reads one (A2). The atom is the dialect's; how pm's `+result.<f>+` becomes one, an atom per field or a family of ids, is what P1 shows
+|decided (78), 2026-12-23
+
+|T5
+|One opaque client value on `Frame`
+|none. A client keeps its data per frame beside the frames. P3 shows whether pm's status stays byte-identical that way; the value is its way out
+|decided (85), 2026-12-23
 
 |===

@@ -64,7 +64,7 @@ export interface StructureState {
   acts:   { id: string; relation: string; action: string; line: number }[];          // a wait state
   action?: string;                                                                   // an auto state
   call?:  { unit: string; entry: string; args: Record<string, string> };             // a call state
-  routes: { outcome: string; outcomeClass?: OutcomeClass;
+  routes: { outcome: string; outcomeClass?: OutcomeClass; guard?: string | null;     // one of a guarded pair
             target: { state: string } | { exit: string }; line: number }[];
 }
 
@@ -408,6 +408,10 @@ to decide from a confidence of 70. No point of the workflow UI is open.
 |UW10
 |The fields in which the browser types of section 2 and the records of `describe` differed
 |*decided (85):* the JSON of the records is the contract, and section 2 follows it. An enum travels by its name, as `OutcomeClass` does: a severity is `ERROR` or `WARNING`, a stage's status `PASSED`, `FAILED` or `NOT_RUN`. A finding of a validation is a record of `describe` with the verifier's finding and its `stage`, and `scope` where a host's stage has one; the browser type gains `resource`. `displayName` and `icon` of a structure and `notHere` of a block are nullable on the records: the core cannot fill them, a client's server does. `digest` of a validation is required on both sides. The recorded example of step U1 holds every one of them
+
+|UW12
+|Where Audit Notary keeps the draft of a unit that is being edited: on its server, or in the browser's storage as pm does
+|*decided (85), 2026-12-23:* nowhere. The editor is read-only there (Q5), so Audit Notary passes no `DraftStore`, and the editor then keeps no draft and asks nothing on leaving (section 3). The question returns only with a decision that takes Q5 back
 
 |UW11
 |Where the package's client for the five operations lives
