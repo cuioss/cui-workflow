@@ -11,9 +11,9 @@ one piece of work that is planned, built and landed on its own. It states no des
 requirement and design pages a task names; why the order is as it is, is in xref:rollout.adoc[Rollout], section 4,
 and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2. State: 2026-12-23, nothing is started.
 
-*How to read a task.* _Waits for_ names the tasks that must have landed. _Closes first_ names the open points of
-xref:open-points.adoc[Open Points and Where to Continue], section 3, that must be decided before the task starts; a
-point that the task itself settles by building is under _Settles_. _Done when_ is the measure.
+*How to read a task.* _Waits for_ names the tasks that must have landed. _Settles_ names what the task settles or shows
+by building. No open decision has to be closed before a task starts
+(xref:open-points.adoc[Open Points and Where to Continue], section 3). _Done when_ is the measure.
 
 *Identifiers.* A task keeps the step number of the rollout page it comes from: `1` to `5`, `2a` and `2b` of
 xref:rollout.adoc[Rollout], `U1` to `U9` of xref:rollout-ui.adoc[Rollout of the User Interface Modules]. Step 1 is
@@ -89,7 +89,7 @@ built on (xref:open-points.adoc[Open Points and Where to Continue], section 4).
 
 [cols="1,4,2,2,3",options="header"]
 |===
-|# |Task |Waits for |Closes first / Settles |Done when
+|# |Task |Waits for |Settles |Done when
 
 |1.1
 |`model`: the records of the definition and of the instance, and the event, which `spi` names
@@ -106,7 +106,7 @@ state, and the term-absence test (B1, B4, B5, B7, B8)
 kind as proposed (xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4). With it the neutral
 test dialect, which uses every extension point (WFC-Q5)
 |1.1
-|settles nothing yet: T3 stays open until `2a`
+|the step kind in the shape of section 4.4 (T3); `2a` shows whether it grows (P1)
 |a dialect is built, composed (`toBuilder`) and refused for a duplicate id, in tests
 
 |1.3
@@ -165,7 +165,7 @@ build that page says is missing.
 
 [cols="1,4,2,2,3",options="header"]
 |===
-|# |Task |Waits for |Closes first / Settles |Done when
+|# |Task |Waits for |Settles |Done when
 
 |U0
 |The tools of `ui/`: the development dependencies of both packages and their scripts for build, test, lint and
@@ -209,8 +209,8 @@ editor; a snapshot of the artifact with both packages is deployed
 |===
 
 *Publishing* is part of `U3`: the module `ui` attaches the built packages to a Maven artifact that a host's Maven
-build unpacks (Q24), and from then on its snapshots are deployed. The form of the artifact is designed with it
-(xref:open-points.adoc[Open Points and Where to Continue], section 3.2). `U4` and `U8` wait for the artifact, and through `U4` it holds back `U5` and `U6`.
+build unpacks (Q24), and from then on its snapshots are deployed. The form of the artifact is decided
+(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4). `U4` and `U8` wait for the artifact, and through `U4` it holds back `U5` and `U6`.
 
 == 5. The clients: work in other repositories
 
@@ -227,7 +227,7 @@ is fixed where it shows (Q18).
 code (xref:../clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
 |`pm-mcp-core`
 |1.7
-|P1 to P4 and with them T3 to T5: the step-kind contract, a guarded route, a client value on a frame
+|shows P1 to P4: whether the step-kind contract grows, pm's result guard as an atom on a guarded route, the data per frame beside the frames (T3 to T5)
 
 |2b
 |git-forms on the core: steps 0 to 6 of

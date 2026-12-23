@@ -25,8 +25,8 @@ can end with the quality gate `NONE`; re-running the job is its remedy.
 web apps of Audit Notary and pm are built (Q20; xref:rollout-ui.adoc[Rollout of the User Interface Modules],
 section 1): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
 scripts of both packages. The packages have no source, no script and no development dependency, so the scripts
-find nothing to run. The tools behind them are approved (Q23) and not installed yet. Not seen yet: that CI
-builds the module, and that a push to `main` deploys no artifact of it.
+find nothing to run. The tools behind them are approved (Q23) and not installed yet. CI builds the
+module, and the snapshot deployment of `main` skips it (seen on 2026-12-23, after the merge of pull request 9).
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
 * *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
@@ -40,22 +40,22 @@ at the commits of section 4.
 
 The tasks, their order and what each one waits for are in xref:plan.adoc[Implementation Plan]. It is derived from
 xref:rollout.adoc[Rollout], section 4, and xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 2,
-and it names for each task the open points of section 3 that must be closed before it starts.
+and it names for each task what it waits for and what it shows.
 
 The work is planned in an orchestrator epic of its own in this repository (Q21); the epic is not set up yet. The
 dependencies of the Java modules and the tools of the two packages under `ui/` are approved (Q22, Q23).
 
 == 3. Open decisions
 
-Every open decision of the repository is stated here and nowhere else. A page that is affected names the point by its
-number and links to this section. When a point is decided, its row moves to the decisions of the page it belongs to,
-and it leaves this page.
+No decision is open (2026-12-23). An open decision of the repository is stated here and nowhere else: a new one is
+added to this section, the page it affects names it by its number and links here, and when it is decided its row
+moves to the decisions of the page it belongs to.
 
-On 2026-12-23 the open points were walked under the handle-open rule of the orchestrator, in two passes: first with
-the threshold 90, then, at the owner's direction, deciding every point from a confidence of 70. Five are
-the owner's own decisions (Q20 to Q24 of xref:../concepts/decisions.adoc[Decisions]). A decision the orchestrator
-took carries its confidence in brackets where it is recorded, and the owner can take each one back. What is left
-is what no reading can decide, and three things that are not designed.
+On 2026-12-23 the open points were walked under the handle-open rule of the orchestrator: first with the threshold
+90, then, at the owner's direction, deciding every point from a confidence of 70, and at last everything that can
+be decided before code exists. Five are the owner's own decisions (Q20 to Q24 of
+xref:../concepts/decisions.adoc[Decisions]). A decision the orchestrator took carries its confidence in brackets
+where it is recorded, and the owner can take each one back.
 
 === 3.1 Where the decided points are
 
@@ -66,8 +66,11 @@ is what no reading can decide, and three things that are not designed.
 |UB1 to UB7 (the base; numbered B1 to B7 until 2026-12-23)
 |xref:../../ui/base/doc/types.adoc[Types of `ui-base`], section 7
 
-|UW1 to UW11 (the workflow UI; numbered U1 to U8 until 2026-12-23)
+|UW1 to UW12 (the workflow UI; numbered U1 to U8 until 2026-12-23)
 |xref:../../ui/workflow/doc/types.adoc[Types of `workflow-ui` and `workflow-api`], section 7
+
+|T1 to T7 (the core)
+|xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 9
 
 |D1 to D13 (the document clients)
 |xref:../clients/documents-types.adoc[Types of the Document Clients], section 11
@@ -75,8 +78,11 @@ is what no reading can decide, and three things that are not designed.
 |how `ui/` is built, where the work is planned, the dependencies, the tools of the packages, how the packages reach a host
 |Q20 to Q24 of xref:../concepts/decisions.adoc[Decisions]
 
-|the initial review variant of each document type, the shape of the setting for stage verification, the fourth agent scope
+|the initial review variant of each document type, the shape of the setting for stage verification, the right for completing a stage, the fourth agent scope
 |xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], sections 2, 3
+
+|the form of the artifact with the built packages
+|xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4
 
 |the new dependency edges of the clients
 |xref:rollout.adoc[Rollout], section 4
@@ -86,40 +92,17 @@ is what no reading can decide, and three things that are not designed.
 
 |===
 
-=== 3.2 Not designed
+=== 3.2 What only building shows
 
-* *The form of the artifact with the built packages* (Q24): one archive for both packages or one each, its
-coordinates, and the step with which a host unpacks it and points its `package.json` at the result. Designed with
-step U3 (xref:plan.adoc[Implementation Plan], section 4).
-* *Where Audit Notary keeps the draft of a unit that is being edited:* on the server or in the browser's storage,
-as pm does (xref:../../ui/workflow/doc/design.adoc[Design of `workflow-ui`], section 4). It is Audit Notary's, and
-due with its step U9.
-* *A right of its own for completing a stage*, which Audit Notary's `staged-documents.adoc:266-267` asks and the
-setting for stage verification does not answer (xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary],
-section 2).
+These are not decisions. Each is named where it is decided what happens if it does not hold.
 
-=== 3.3 The core (`workflow-core`): settled by building
-
-[cols="1,3,3",options="header"]
-|===
-|# |Question |Proposal
-
-|T3
-|The shape of `StepKind`
-|settled while pm moves onto the core (P1)
-
-|T4
-|A guarded route on a call
-|settled while pm moves onto the core (P1); it needs a field on `Route` or a clause the core reads (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.1)
-
-|T5
-|One opaque client value on `Frame`
-|only if pm's adapter shows that data kept beside the frames is awkward (P3)
-
-|===
-
-P1 to P4 are not questions to decide but four things only building shows. Each stays beside its way out in
-xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11.
+* *P1 to P4* of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11: shown when pm
+moves onto the core. T3 to T5 are decided as starting positions and name the same four.
+* *That Maven Central accepts the attached file with the packages, and that `npm ci` accepts a host's lock file
+when the unpacked snapshot has changed:* shown with steps U3 and U4
+(xref:rollout-ui.adoc[Rollout of the User Interface Modules], section 4).
+* *That a control's text follows a switch of language* when it is read through the message port (UB4): shown by
+the first control with a text of its own, in step U2.
 
 The review of the pull request that set the repository up changed design content on four points; they are decided
 in the pages and listed here so that they are not taken for older decisions: an approval of a person who is among

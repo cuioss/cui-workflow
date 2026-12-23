@@ -235,8 +235,8 @@ xref:../clients/documents-types.adoc[Types of the Document Clients], section 11.
 R6, R7, T1, T2, T6, T7, D2 to D4, D6 and D7 under the handle-open rule; the owner decided R4, R5, R8, R10 to R12 and
 D1, and declined R9. On 2026-12-23 the orchestrator decided D5 anew and D8 to D13, and with them the points of the two UI modules,
 the initial review variants, the setting for stage verification, the fourth agent scope and the new dependency
-edges: at the owner's direction every point from a confidence of 70. Open are T3 to T5, which pm's move onto the
-core settles (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.3).
+edges: at the owner's direction every point from a confidence of 70. T3 to T5 followed the same day, after pm's grammar and fixtures were read: each is decided as a starting
+position and names what pm's move onto the core still has to show. No decision is open.
 * *The specification of pm:* the line references into `plan-marshall-documentation` were read at `0914074` and
 resolve unchanged at `8e18e3b`, the tip of its `main` on 2026-12-23. Of `plan-marshall-mcp` the pages state one
 thing, that the default units and the drift tests are not present yet; it holds at `3fd928b`.
