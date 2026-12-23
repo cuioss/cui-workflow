@@ -25,7 +25,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-C1
 |Both parts work on the contract alone. They know no word of a dialect: not "plan", "phase" or "project", not "document", "review" or "release".
-|owner (one UI for every client); B2 in spirit
+|owner (one UI for every client); B8 of the core in spirit: no client noun
 |P, A
 
 |WFU-C2
@@ -45,12 +45,12 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 
 |WFU-C5
 |Every text has a message key in the namespace `workflow.`, with default texts in English and German that the host may replace. A name a dialect brings (a state, an act, a block) is shown as the host resolves it, or as its id.
-|xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2 (140 keys, 131 under `designer.`); A's rule against literals
+|xref:../concepts/current-state-ui.adoc[Current State of the User Interface], section 2 (141 keys, 132 under `designer.`); A's rule against literals
 |P, A
 
 |WFU-C6
-|An icon is named by an id. The viewer ships the icons of the generic kinds (state, call, entry, exit, terminal, wait); the host resolves every other id and may leave one unresolved.
-|pm (`workflowIcons.ts`: 42 icons, most of them pm's units and phases)
+|An icon is named by an id. The viewer ships the icons of the five state kinds of the core (terminal, auto, call, wait, step) and of a unit's entry and exit; the host resolves every other id and may leave one unresolved.
+|pm (`workflowIcons.ts`: 42 icons, 39 of them pm's own words, among them 20 of units and phases; generic are `flow-entry`, `flow-exit` and `workflow-default`)
 |P, A
 
 |WFU-C7
@@ -198,7 +198,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-Q3
-|No word of a host appears in the package: a test searches for the terms, as the core's does (xref:workflow-core.adoc[Requirements of `workflow-core`] B1).
+|No word of a host appears in the package: a test searches for the terms, as the core's does (B8 in xref:workflow-core.adoc[Requirements of `workflow-core`], section 7).
 |WFU-C1
 |P, A
 

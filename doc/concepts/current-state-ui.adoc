@@ -9,7 +9,8 @@ xref:../README.adoc[cui-workflow documentation] » Concepts
 The evidence for the three UI pages of each kind (xref:../requirements/ui-base.adoc[Requirements of `ui-base`], xref:../requirements/workflow-ui.adoc[Requirements of `workflow-ui`] and their specification and design). What exists in the
 two web apps, measured, and what follows from it. xref:current-state.adoc[Current State of the Engine] is the same for the workflow engine.
 
-Read at: `pm-mcp-clients` `23666a1d` (B, the donor), `Audit-Notary` `c9c5e0c5` (A), `pm-mcp-core` `55bea7334`.
+Read on 2026-12-22 and checked again on 2026-12-23 at `pm-mcp-clients` `cec6bcba` (B, the donor; `pm-web-app` is
+unchanged since the first reading), `Audit-Notary` `36e274fa` (A) and `pm-mcp-core` `341eb5d7`.
 RESULT-INV-01 §C compared the two apps at an older commit of B (`acade92d`); where this page repeats one of its
 numbers it says so. Sizes are lines of the file. Nothing here was run: it is a reading of the sources.
 
@@ -35,7 +36,7 @@ with its texts (`process-designer-texts.adoc`, 712) and its icons (`workflow-vis
 |Piece |File |Lines |Test lines
 
 |the view
-|`views/ProcessDesigner.svelte` (script 2,380; markup 905; style 732)
+|`views/ProcessDesigner.svelte` (script 2,380; markup 904; style 733)
 |4,017
 |4,648
 
@@ -72,7 +73,7 @@ with its texts (`process-designer-texts.adoc`, 712) and its icons (`workflow-vis
 |the workflow icon and its map
 |`components/WorkflowIcon.svelte`, `icons/workflowIcons.ts`, 42 SVGs
 |349
-|46
+|168
 
 |===
 
@@ -81,30 +82,33 @@ whole closure is `svelte`.
 * *The structure is never parsed in the browser.* One second after the last key the app sends the text to the
 validate request and draws the structure the runtime returns; the last request wins (`process-designer.adoc`,
 "The Text and the Structure").
-* *The frontmatter is the one thing the browser parses*, so that the panel and the text stay in step both ways and
-an unknown field survives an edit.
+* *The browser parses the frontmatter*, so that the panel and the text stay in step both ways and an unknown field
+survives an edit. It also finds each state's first line by the keyword `state` (`ProcessDesigner.svelte:447`),
+because the wire's structure carries no line. The graph itself is never parsed.
 * *`FlowRail` is a column of nodes on an order line, without arrow heads*, drawn with SVG and markup and no
-library. A route is the outcome word on its node. It is already driven by props alone (`nodes`, `entries`,
-`exits`, `selectedId`, `path`, `back`, `onSelect`, `onOpenCall`, `onOpenNode`), and it has a second user: the plan
+library. A route is the outcome word on its node. It is driven by props (`nodes`, `label`, `entries`,
+`exits`, `note`, `selectedId`, `path`, `back`, `onSelect`, `onOpenCall`, `onOpenNode`) and by four texts it reads
+from pm's message store, and it has a second user: the plan
 view draws a running plan with it, through the optional node fields `status`, `duration` and `tasks`.
 
-*Three payloads drive all of it* (`api/client.ts:1470-1590`), produced by two classes of `pm-workflow`:
+*Three payloads drive all of it* (`api/client.ts:1470-1590`; typed in `pm-api`, `de.planmarshall.api.designer`).
+Three classes of `pm-workflow` hold the server's counterparts, in other shapes and not wired to the payloads:
 
 [cols="1,1,1",options="header"]
 |===
-|Payload |Carries |Produced by
+|Payload |Carries on the wire |Counterpart in `pm-workflow`
 
 |the catalogue
 |building blocks: `+{kind, name, summary, template, parameters, constraints, outcomes, used_in, compiled_only}+`, with the runtime version and a digest
-|`unit/BuildingBlockCatalogue.java` (1,051): it imports pm's roles, primitives and entity kinds
+|`unit/BuildingBlockCatalogue.java` (1,051): it imports pm's roles, primitives and entity kinds. Its catalogue is one list per kind of block (primitives, guards, link relations, link forms, sub-workflows, roles, declarations, keywords), and its flat block is `+{kind, id, entry, template}+`
 
 |the validation result
 |`valid`, the stages with their status, findings `+{stage, rule, line, column, severity, message}+`, the structure, the composed process
-|`unit/UnitValidation.java`
+|`unit/UnitValidation.java` (673): findings `+{rule, line, column, message, projectId}+` and dry runs; no stage, no severity, no structure
 
 |the structure
 |display name, entries, exits, states `+{id, kind, outcomes, calls}+`
-|`verify/WorkflowStructure.java` (233): read from a validated unit, nearly free of plan words. Its records hold more than the browser type declares: each state's first line and its transitions with a state or an exit as target
+|`verify/WorkflowStructure.java` (233): read from a validated unit, nearly free of plan words. States `+{id, line, outcomes, transitions, call}+` and entries `+{name, state, line}+`: it has the lines and the targets the wire lacks, and lacks the wire's display name, exits and state kind
 
 |===
 
@@ -124,12 +128,12 @@ The import closure of `ProcessDesigner.svelte`: *51 files, 24,141 lines*, extern
 |base controls: `Button`, `IconButton`, `Dialog`, `ConfirmDialog`, `Tabs`, `SegmentedControl`, `Field`, `FieldError`, `TextField`, `TextArea`, `SelectField`, `RadioGroup`, `RowMenu`, `ActMenu`, `EmptyState`, `CountBadge`, `StatusLabel`, `Marker`, `Icon`
 |19
 |3,329
-|general, no workflow word
+|general. Seven of them import beyond these 25 files: `advisoryTitle.ts` (`Button`, `IconButton`), the mascot (`EmptyState`), pm's `i18n` (`ConfirmDialog`, `Field`, `ActMenu`, `CountBadge`, `Marker`)
 
 |base helpers: `shortcuts.ts`, `uniqueId.ts`, `portal.ts`, `uiIcons.ts`, `outputSafety.ts`, `storage.ts`
 |6
 |1,303
-|general
+|general, but for two: `storage.ts` also holds the choice between Flow and Outline, and `uiIcons.ts` is pm's icon map
 
 |pm's application: `api/client.ts`, `stores/runtime.ts`, `routes.ts`, `i18n/index.ts`, navigation, display, attention, the mascot
 |17
@@ -181,12 +185,14 @@ The import closure of `ProcessDesigner.svelte`: *51 files, 24,141 lines*, extern
 |pm
 
 |author and release, the dropped signature
-|`rememberAuthor`, `touchFrontmatter`
+|`rememberAuthor`, and the call of `touchFrontmatter` (`utils/frontmatter.ts:401`) in `onTextEdited`
 |pm
 
 |===
 
-* *140 distinct message keys* are used by the designer and its four components; 131 start with `designer.`.
+* *141 distinct message keys* are named by the designer and its four components; 132 start with `designer.`, and
+ten more keys under `designer.` are composed at run time (`+designer.level.*+`, `+designer.diff.*+`,
+`+designer.units.group.*+`). pm's catalogue holds 165 keys under `designer.`.
 * *11 of the 19 base controls use Svelte's legacy syntax* (`export let`, `+<slot>+`): `Button`, `IconButton`,
 `Dialog`, `ConfirmDialog`, `Tabs`, `SegmentedControl`, `RowMenu`, `ActMenu`, `EmptyState`, `CountBadge` and
 `StatusLabel`. The designer itself and its workflow pieces are runes only, but for `BlockPalette`.
@@ -195,7 +201,7 @@ The import closure of `ProcessDesigner.svelte`: *51 files, 24,141 lines*, extern
 (`de.planmarshall.api.designer`: `WorkflowValidationResult`, `WorkflowCatalogue`, `BuildingBlock`, `WorkflowUnit`
 and others) and served by `pm-mock-runtime` (`DesignerRegistry`, seeded from scenario fixtures). No main source of
 `pm-mcp-core` names a workflows route, and `BuildingBlockCatalogue` and `WorkflowStructure` in `pm-workflow` are used
-by their own tests only. The wire's structure is thinner than the Java one: a state has `outcomes` and `calls` as
+by their own tests only. The wire's structure and the Java one differ in both directions: on the wire a state has `outcomes` and `calls` as
 display strings, without line or target. So the designer's wire is a mock's shape, not a contract a real server
 holds, and it can be defined anew (owner, 2026-12-22: the pm version is incomplete).
 
@@ -211,7 +217,7 @@ holds, and it can be defined anew (owner, 2026-12-22: the pm version is incomple
 
 |Component syntax
 |runes only (RESULT-INV-01: 173 of 184 files, none legacy)
-|mixed (RESULT-INV-01: 97 of 229 runes)
+|mixed (RESULT-INV-01: 97 of 229 runes; at `cec6bcba` 113 of 230, and 79 legacy)
 
 |Build
 |npm inside Maven (`frontend-maven-plugin`); shipped as a resource JAR
@@ -239,6 +245,7 @@ holds, and it can be defined anew (owner, 2026-12-22: the pm version is incomple
     5  local to components (--designer-line-height, --ui-icon-size, --ui-icon-url, --workflow-icon-size,
        --workflow-icon-url)
  by family: color 23 · space 7 · text 6 · radius 4 · control 4 · line 4 · layer 3 · shadow 3 · font 3 · weight 3
+            · state 1 · focus 1 · ease 1 · duration 1
 ....
 
 RESULT-INV-01 found 55 of the shared tokens identical in value in every theme (spacing, type scale, radii, durations,
@@ -263,8 +270,8 @@ the focus ring, layers), and every brand and semantic colour different.
 
 * *One example of "different interface".* A's `Button` takes `busy`, `disabledReason`, `reasonAlign`, `inline` and
 says the reason beneath itself; B's takes `loading`, `disabledReason`, `size`, `shortcut`, `look`.
-* *The key handling.* Both apps have a `components/shortcuts.ts` (803 lines in A, 869 in B). They differ in 1,370
-lines of a line diff: two implementations of one idea.
+* *The key handling.* Both apps have a `components/shortcuts.ts` (811 lines in A, 869 in B). They differ in 1,376
+lines of a minimal line diff: two implementations of one idea.
 * *Generic in A and absent in B* (RESULT-INV-01): `Tooltip`, `Combobox`, `Disclosure`, `Sheet`, `SaveState`.
 
 == 4. What Audit Notary has to show a workflow with
@@ -295,17 +302,18 @@ lines of a line diff: two implementations of one idea.
 
 . *The workflow UI can leave pm as it stands.* Its closure needs nothing but `svelte`, its text pane is plain, and
 the structure comes from the server. The cut runs through one view (section 2), not through the components.
-. *`FlowRail`, `OutlineTree` and the findings band are a viewer already.* They take props and render; two of the
-three have a second user inside pm.
-. *The base is small and well bounded:* 19 controls and 6 helpers, about 4,630 lines, used by the designer and
-holding no workflow word. That is the "technical base" a shared viewer and editor rest on.
+. *`FlowRail`, `OutlineTree` and the findings band are a viewer already.* They take props and render; the rail and
+the band also read texts from pm's message store. Two of the three have a second user inside pm.
+. *The base is small:* 19 controls and 6 helpers, about 4,630 lines, used by the designer. Its controls name no
+workflow; what ties it to pm is the choice between Flow and Outline in `storage.ts`, pm's icon map and the imports
+of section 2. That is the "technical base" a shared viewer and editor rest on.
 . *A shared contract of token names exists* (64 of 69). The base needs no colour of its own: it reads names both
 apps define.
 . *Neither app's kit is the base as it is, and that is the opening.* B's 11 legacy controls are due for a
 rewrite to runes in any case; A's have other interfaces and lack five of the nineteen. Writing each control once
 for the base, in runes and with both hosts' needs in its interface, gives pm its modernised control and Audit
 Notary a second user of it. Until a host has adopted a control, it has two kits side by side.
-. *RESULT-INV-01 first advised against a shared UI library*, for four reasons, and now records the owner's
+. *RESULT-INV-01 first advised against a shared UI library* and now records the owner's
 decision to extract the base (its section 9, decision C). Licence and organisation are no obstacle, and the repository
 exists anyway. The different control interfaces and the different looks remain and shape the design.
 . *The server side is half generic.* `WorkflowStructure` moves to the core nearly unchanged. The catalogue has to

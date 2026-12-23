@@ -11,7 +11,9 @@ definition to code (xref:../../workflow-core/doc/types.adoc[Types of `workflow-c
 section 6).
 
 *How it was done.* The documentation pages listed in section 5 were fetched on 2026-12-22 and read through a summarising
-fetch tool. Every statement about a product carries the key of the page it was read on. Nothing is quoted verbatim,
+fetch tool. Every statement about a product carries the key of the page it was read on, in square brackets: `[R1]`
+is a source of section 5, while a bare `R1` is a candidate of section 6 (and likewise for the other letters that the
+pages use for decisions). Nothing is quoted verbatim,
 because the tool's wording is not the page's: check the page before a sentence goes into a specification. What no
 page said is marked _not verified_.
 
@@ -87,6 +89,7 @@ page said is marked _not verified_.
 |===
 
 *What follows:*
+
 * *The dialect builder of xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], section 4.5 is the common answer* to "no registry and no reflection": XState's `setup()` and
 Spring's resolver are the same shape [X1][S1].
 * *Late binding is the documented failure.* Camunda 7 and Flowable fail in the middle of a process, and Zeebe waits
@@ -147,6 +150,7 @@ fails; this set shows it with its reason (WFD-X4).
 |===
 
 *Pitfalls the pages document:*
+
 * *Meaning is not checked.* Camunda 8 says a mapping onto a task that expects other inputs runs it with wrong
 data, and that nothing is re-evaluated for the active elements [C6].
 * *Called instances are not touched* by a migration of the caller, in Camunda 7 and 8 [C4][C6].
@@ -160,19 +164,22 @@ warns about iterating an unordered map [D1]. XState's pure transition function i
 returns the next state and the actions as data, and executes none [X7].
 
 *What follows:*
+
 * *Never loading an old version (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9) is the outlier.* Every product pins by default. The design holds only
 because an instance stores no history: a state, and frames. It has no escape for a change that a map of state names
 cannot express (R4).
 * *The check of every open document before an activation matches Camunda's two-stage validation* [C4][C6] and is
-the stricter form of it. The case it does not cover is already listed as not designed: a unit that changes with a
-release instead of an activation (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3). The research gives no reason to leave that open (R5).
+the stricter form of it. The case it did not cover was a unit that changes with a release instead of an
+activation. The research gave no reason to leave that open (R5), and it is designed now
+(xref:../clients/documents-design.adoc[Design of the Document Clients], section 9).
 * *Frames:* `normalise` maps every frame (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3), which is what Camunda 8 demands of every enclosing scope
-[C6]. Not specified: a frame whose caller state is no longer a call state after the migration (R6).
+[C6]. A frame whose caller state is no longer a call state after the migration was not specified; it is the
+refusal `+NO_MIGRATION+` now (R6).
 * *Arguments:* re-reading literal arguments from the call site (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9) avoids the wrong-data case, because the
 verifier has checked the new call site against the new callee.
 * *Skipped versions:* an instance may be read two versions later. The rule that a unit keeps its `migrate` lines
 as long as an instance may stand in the old state covers it only if `normalise` follows a chain `+a -> b+`, `+b -> c+`
-to its end. xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`] does not say so (R6).
+to its end. xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 3.3 says so now (R6).
 * *Ids inside the step.* xref:../clients/documents-design.adoc[Design of the Document Clients], section 4 gives every attempt the same clock value. A review record and a task are named by
 a ULID, which has a random part: drawn inside the step, a re-run would name the file differently. This was a gap,
 and it is closed in xref:../clients/documents-design.adoc[Design of the Document Clients], section 4 and xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 5: the id is fixed before the first attempt, like the instant.
@@ -222,6 +229,7 @@ and it is closed in xref:../clients/documents-design.adoc[Design of the Document
 |===
 
 Further:
+
 * *Tasks.* In Camunda 7 an assignee is a direct assignment and candidates fill a task list; the engine does not
 check that a named user exists [C7]. In Camunda 8 candidates scope what a role may do, and only when authorisation
 is enabled [C8][C9]. No official four-eyes pattern was found: not verified.
@@ -231,17 +239,19 @@ its record so that it cannot be transferred; a change must not obscure what was 
 GitLab offers re-authentication on approval for this purpose [L1].
 
 *What follows:*
+
 * *Voiding every approval on any content change is the safe side*, by GitHub's own statement [H1]. Gerrit and
 GitLab show what a "trivial change keeps approvals" option costs: a precise predicate [G1][L1]. None is needed now.
 * *"Content" needs a boundary.* The revision is a digest over the content paths (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5). Whether a change of
-tags or of a title voids an approval follows from where those live, and should be stated (R8).
+tags or of a title voids an approval follows from where those live; it is stated now (R8).
 * *The rule "an editor cannot approve" is stricter than every default looked at, and all three products ship a way
-out* [G2][H1][L2]. The owner has decided against one (README). What the design lacks is not the override but the
-signal: a document that no one can approve any more looks like any other document in review (R9).
+out* [G2][H1][L2]. The owner has decided against one (xref:decisions.adoc[Decisions]). What the design lacks is not
+the override but the signal: a document that no one can approve any more looks like any other document in review.
+The owner has declined the signal as well (R9).
 * *Identity from the authenticated actor* is right: Gerrit warns that Git author and committer can be forged
 [G2]. The check in CI reads the `Actor` trailer, which the application writes and signs (xref:../clients/documents-design.adoc[Design of the Document Clients], section 5).
 * *A `changes` verdict that any content save lifts* is weaker than GitHub's rule, where the same reviewer must
-approve or the review is dismissed by name [H1][H3] (R10).
+approve or the review is dismissed by name [H1][H3]. The owner keeps the rule as it is (R10).
 * *A variant change that holds at once* matches GitLab's behaviour when overrides are not allowed [L2]. GitLab's
 widening of the approver pool for an unsatisfiable rule [L2] is the thing not to copy.
 * *The review record has the Part 11 shape* (who, when, meaning, the exact revision), with two differences to
@@ -341,7 +351,7 @@ definition.
 
 Decided on 2026-12-22 by the orchestrator under the handle-open rule (threshold 70; the confidence is in brackets):
 R1, R2, R3, R6 and R7, each applied to the page it names. The others rest on the owner's judgement, or on research
-read through a summarising tool, and are put to the owner one at a time.
+read through a summarising tool, and were put to the owner one at a time; each row carries the answer.
 
 [cols="1,1,1,1,1",options="header"]
 |===
@@ -374,7 +384,7 @@ read through a summarising tool, and are put to the owner one at a time.
 |R5
 |A check of the open documents before a library or an Audit Notary release that changes a shipped or built unit
 |Camunda's validation per instance [C4][C6]; already listed as not designed
-|xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, README
+|xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, and the list of what is not designed (xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.7), which it leaves
 |decided by the owner, 2026-12-22: Audit Notary checks at start, reports in the log and the administration view, and does not block (xref:../clients/documents-design.adoc[Design of the Document Clients], section 9, xref:../clients/rollout-audit-notary.adoc[Rollout in Audit Notary], section 3)
 
 |R6

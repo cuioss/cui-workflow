@@ -11,7 +11,8 @@ by the move: its requirements say what stays as it is and under which conditions
 is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself must do is xref:../requirements/workflow-core.adoc[Requirements of `workflow-core`].
 
 *Sources:*
-* *owner*: the owner's decisions of 2026-12-22 (README; A1 to A3 are xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11).
+
+* *owner*: the owner's decisions of 2026-12-22 (xref:../concepts/decisions.adoc[Decisions]; A1 to A3 are xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 11).
 * *pm*: pm-mcp-core as built, and its specification in `plan-marshall-documentation`.
 * *new*: introduced here.
 
@@ -58,7 +59,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |pm (the enforcer rules of the root `pom.xml`)
 
 |WFP-8
-|The native image of `pm-mcpd` needs no registration for the core (B7). pm keeps registering its own records.
+|The native image of `pm-mcpd` needs no registration for the core (B7). What pm's own records need stays pm's.
 |pm
 
 |===
@@ -98,7 +99,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |owner (Q14)
 
 |WFP-14
-|pm's part of the move is scheduled by pm's orchestrator, in slices that declare their surface, because two running epics write into the same files.
+|pm's part of the move is scheduled by pm's orchestrator, in slices that declare their surface, because running epics write into the same files.
 |pm (its standing rule R19)
 
 |===

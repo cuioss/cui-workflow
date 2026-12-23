@@ -40,9 +40,10 @@ What fails a test is a client's, and reaches the core through the dialect (secti
 
 ....
                          ┌────────────────────────────────────────────────────────────┐
-                         │ workflow-core                                               │
-                         │ model · dsl · verify · runtime · diagram · spi (the dialect)│
-                         │ depends on: JDK, jspecify, cui-java-tools (CuiLogger)       │
+                         │ workflow-core                                              │
+                         │ model · spi (the dialect) · dsl · verify · runtime         │
+                         │ diagram · describe (records for a user interface)          │
+                         │ depends on: JDK, jspecify, cui-java-tools (CuiLogger)      │
                          └──────▲─────────────────────────▲───────────────────▲───────┘
                                 │                         │                   │ printer, diagram,
                  ┌──────────────┴───────────┐   ┌─────────┴──────────────┐    │ a rule set
@@ -59,8 +60,8 @@ What fails a test is a client's, and reaches the core through the dialect (secti
                                                               └──────────────────────────────┘
 ....
 
-*Boundary rules.* B1 to B8 are requirements of the core and are stated in xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`], section 7. Each is checked by a build rule
-(section 10). In one line each:
+*Boundary rules.* B1 to B8 are requirements of the core and are stated in xref:../../doc/requirements/workflow-core.adoc[Requirements of `workflow-core`], section 7. Each is to be checked by a build rule or a
+test (section 10); none exists yet, because each is built with the first code it guards. In one line each:
 
 ....
  B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      B5 no time and no id of its own
@@ -70,7 +71,7 @@ What fails a test is a client's, and reaches the core through the dialect (secti
 ....
 
 Under B3, `Primitive`, `OutcomeClass`, `AwaitedEvent`, `PrimitiveRegistry`, `CommandSettlement`,
-`WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*. pm-core, the providers' four
+`WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*. pm-core, the providers'
 primitives and `status.json` are untouched by the extraction, and the only module of pm that changes is pm-workflow.
 
 == 3. What the core models
@@ -454,7 +455,7 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 |Client |Its own rule |How the core fits it
 
 |pm-mcp-core
-|pm-workflow depends on pm-core and on no JGit, Quarkus, CDI, MCP or provider module (root `pom.xml:228-306`)
+|pm-workflow depends on pm-core and on no JGit, Quarkus, CDI, MCP or provider module (root `pom.xml:232-310`)
 |the core brings JDK, jspecify and cui-java-tools only; cui-java-tools already arrives through pm-core
 
 |pm-mcp-core
@@ -490,11 +491,11 @@ no reader. The conformance kit (section 10) is its test jar, not a second module
 == 9. The donor: what comes from pm, what is new, what must be untangled
 
 *"Extracted from pm-workflow" means: pm's code is the donor, and the cut is a redesign of its seams.* The five
-packages hold 26,031 lines, but they are not generic as they stand:
+packages hold 29,305 lines, but they are not generic as they stand:
 
 [cols="1,1",options="header"]
 |===
-|Finding in pm at `c7ae01734` |Consequence
+|Finding in pm at `341eb5d7a` |Consequence
 
 |`ast` holds plan types (`Phase`, `InstanceHeader`, `DecisionDeclaration`, `ValueDeclaration`, `StepCompletion`, `UnitType`, `UnitOrigin`, `WorkflowScope`, the three plan state bodies `JobStep`, `ModelJob` and `QuestionWait` of `StateBehavior`, three guard keywords)
 |they become dialect words, clauses and step kinds
@@ -523,7 +524,7 @@ packages hold 26,031 lines, but they are not generic as they stand:
 |`PrimitiveRegistry` reads record components by reflection, and so do the validator and the parser for the generic parts of Rules 1 and 2 (xref:../../doc/clients/pm-design.adoc[Design of the Move of pm-workflow], section 3)
 |the registry stays in pm; the core's actions declare their parameters and outcomes (B7)
 
-|about 34,000 lines of tests on plan fixtures; pm-core's test generators
+|about 37,500 lines of tests on plan fixtures; pm-core's test generators
 |the core gets its own neutral test dialect and a conformance kit (section 10); pm keeps its fixtures
 
 |the specification (`doc/specification/workflow-dsl/`, 2,528 lines), the developer guides and the package ADRs
@@ -542,7 +543,7 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |The dependency list is closed: JDK, jspecify, cui-java-tools; lombok provided
 |the core's build (enforcer)
-|B1
+|B1; with it the first half of B3: a type of a client cannot be imported
 
 |Package arrows of section 7; no cycle
 |ArchUnit in the core
@@ -554,7 +555,11 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 
 |No client noun in a type, method or constant name: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. Package names are not checked, so `.model` (section 7) stands
 |a term-absence test in the core
-|B8
+|B8; with it the second half of B3: a contract of a client that is copied in brings its nouns
+
+|No public method of an exported package declares a checked exception. Every refused fixture, every malformed text of the fuzzer and every refused act ends in findings or in a `Refused`, never in an exception
+|ArchUnit and the core's tests
+|B6
 
 |Round trip: `print(parse(text)) = text` for every fixture, with a neutral test dialect that uses every extension point
 |the core's tests

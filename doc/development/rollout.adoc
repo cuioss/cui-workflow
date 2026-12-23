@@ -23,8 +23,8 @@ which licence it is published and in which order the repositories move.
 * *cui-java-tools* is there for `CuiLogger`, which the library demands of every module that logs (GDR-GEN-4). The
 need follows from that rule: no class of the five donor packages logs through it today. pm already receives it
 through pm-core.
-* *Native images:* the core uses no reflection (B7). Each client registers its own records, and each client's
-native test covers the core inside its binary.
+* *Native images:* the core uses no reflection (B7), so it adds nothing to register. What a client's own records
+need stays the client's, and each client's native test covers the core inside its binary.
 
 == 2. Home (Q2)
 
@@ -57,22 +57,22 @@ native test covers the core inside its binary.
 |Library rule |Says |Under H1
 
 |GDR-GEN-1
-|the build consists of the six `+git-*+` modules, released together under one version
-|a seventh module; the core cannot be released without releasing every module
+|the build consists of the seven `+git-*+` modules, released together under one version
+|an eighth module; the core cannot be released without releasing every module
 
 |GDR-GEN-2
 |every module is the JPMS module `+de.cuioss.git.document.<suffix>+`
 |a Git-free module under a `git.document` name, or an exception
 
 |the enforcer rule `module-layering`
-|checks edges by the pattern `+de.cuioss:git-*+` (`pom.xml:110-118`)
+|checks edges by the pattern `+de.cuioss:git-*+` (`pom.xml:111-119`)
 |an artifact `workflow-core` is outside the pattern, so edges onto it go unchecked until the rule changes
 
 |GDR-GEN-5
 |every module tests against the fixtures of `git-testing`
 |does not fit a Git-free module
 
-|the library's `doc/concepts/module-structure.adoc:86, 157-158`
+|the library's `doc/concepts/module-structure.adoc:84, 156-157`
 |the modules "extend JGit" or are "aspects of the document store"; the foundation "carries no client's domain term"
 |the scope statement changes
 
@@ -84,6 +84,7 @@ for revisiting its one-repository decision ("when a module needs its own release
 and the store diverge"). H3's price is a third release train.
 
 *The module:*
+
 * *Artifact:* `de.cuioss:workflow-core`. The group `de.cuioss` is the only one pm's snapshot route admits
 (`.mvn/rrf/groupId-sonatype-snapshots.txt`).
 * *Package:* `de.cuioss.workflow`.
@@ -96,7 +97,8 @@ JUnit 5 with `cui-test-generator`, the module documents (`README.adoc`, design, 
 
 == 3. Licence and artifact flow (Q14)
 
-* *The donor code is proprietary.* pm-mcp-core is `LicenseRef-Proprietary`, on every file header. Its
+* *The donor code is proprietary.* pm-mcp-core is `LicenseRef-Proprietary`, on the header of every Java source file
+and in its `LICENSE.md`; that the repository is publicly visible grants no right. Its
 specification says every artifact goes to the `plan-marshall` GitHub Packages registry "and to no other place", and
 of pm-mcp-clients and pm-mcp-core that "neither repository is ever released"
 (`plan-marshall-documentation/doc/specification/module-structure.adoc:93, 97`, Artifact Flow).
@@ -142,7 +144,7 @@ Audit Notary's own release to Maven Central does: it needs steps 3 and 4.
 to Maven Central cannot be withdrawn; both first releases are deliberate dispatches.
 * *Breaking changes:* before 1.0 the core may break its API, as the library may (owner, 2026-12-08). The clients pin
 a version; the conformance kit (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 10) tells a client before it upgrades.
-* *Running work in pm.* Two epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; step 2a competes
+* *Running work in pm.* Epics of pm-mcp-core keep writing into `pm-workflow` and `core/store`; step 2a competes
 with them for the same files and is scheduled by pm's orchestrator.
 * *Owner approval:* every new dependency edge needs it, and none is given yet (xref:open-points.adoc[Open Points and Where to Continue], section 3.6): pm-workflow →
 `workflow-core`; git-forms → `workflow-core`; Audit Notary → `git-forms` and `workflow-core`.

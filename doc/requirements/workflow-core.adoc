@@ -9,11 +9,12 @@ xref:../README.adoc[cui-workflow documentation] » Requirements
 What the new module must do and must never do, whoever uses it. "Must" throughout. This page says _what_; the
 contracts and packages are in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], the Java types in xref:../../workflow-core/doc/types.adoc[Types of `workflow-core`], and the home, licence and release order in xref:../development/rollout.adoc[Rollout].
 
-The core has two adapting clients, and each has its own requirements page: documents (02D: git-forms and Audit
+The core has two adapting clients, and each has its own requirements page: documents (xref:../clients/documents-requirements.adoc[Requirements of the Document Clients]: git-forms and Audit
 Notary) and pm-workflow (xref:../clients/pm-requirements.adoc[Requirements of pm-workflow]). A requirement is here only when it holds for both.
 
 *Sources:*
-* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (README).
+
+* *owner*: the owner's decisions of 2026-12-21 and 2026-12-22 (xref:../concepts/decisions.adoc[Decisions]).
 * *pm*: pm-workflow as built, the donor of the code (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 9).
 * *GDR-…*: a rule of the library that the core has to satisfy to be used by git-forms.
 * *new*: introduced here.

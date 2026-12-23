@@ -9,6 +9,7 @@ xref:../README.adoc[cui-workflow documentation] » Clients
 How the requirements of xref:documents-requirements.adoc[Requirements of the Document Clients] are met. What the core itself models is in xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`].
 
 The sketches follow pm's grammar (`pm-mcp-core/doc/specification/workflow-dsl/01-grammar.adoc`) and are abridged:
+
 * the mandatory frontmatter is left out;
 * a line marked `+` uses an addition of xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4;
 * they assume the document dialect (xref:../../workflow-core/doc/design.adoc[Design of `workflow-core`], section 4): the scope `document`, a unit type of its own, and no `+stepped_out+` route,
@@ -126,11 +127,13 @@ rule (`handover-audit-notary.md`, WS-06). The unit carries the library's words: 
 |===
 
 *Why finalize sits inside the review unit:*
+
 * A state either calls a unit or offers acts, never both (pm grammar `+state_body+`).
 * Only inside the unit can the finalize guard read the argument.
 * There is no `ready` state: no new display state, and a save during review needs no route back.
 
 *Consequences worth stating:*
+
 * *Saves are acts.* `save` is offered in `draft`, in `asked` and, for a MANY type, in `released`. A save during review
 changes the revision, so earlier approvals no longer count (section 5).
 * *Every type can go back to draft.* `withdraw` is part of the review unit, so W4 ("back to editing") exists for
@@ -171,6 +174,7 @@ string only the application writes.
 ....
 
 *The document profile* is a rule set that Audit Notary adds to the rules of git-forms (Q5). A document type's unit:
+
 * has the states `draft`, `in-review` and `released`, starting at `draft`;
 * offers `save` and `submit` in `draft`;
 * calls `document.review` in `in-review`, and only there, routing `+finalized -> released+` and `+withdrawn -> draft+`;
@@ -202,8 +206,8 @@ A changed variant changes an argument, not the version (section 9).
 == 4. The runtime: one act
 
 *The act runs inside the store's per-attempt step.* The library re-applies that step onto every new remote tip
-(`TransitionStep.java:37-46`, GDR-STORE-3). The step runs under the save's locks, is expected to return within
-milliseconds, reads the store's view of the tip only and calls no remote service (`SaveStep.java:47-49`). It sees
+(`TransitionStep.java:40-49`, GDR-STORE-3). The step runs under the save's locks, is expected to return within
+milliseconds, reads the store's view of the tip only and calls no remote service (`SaveStep.java:49-51`). It sees
 files, not history. Everything that may call out, or that needs history, therefore happens outside it.
 
 ....
@@ -267,7 +271,7 @@ the tip, and the pin refuses (`CONFLICT`). That case ends in the resume as well.
 * *A collection of the kind `MAIN` has no versions*, so a document type in one cannot have a unit of the profile:
 it has no unit and no workflow.
 * *An act that changes no content* (a verdict, a withdraw) writes instance files only, and none of the actor's
-unsaved content draft. Today a save without a draft change calls no step (`SaveStep.java:43-44`): xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3.
+unsaved content draft. Today a save without a draft change calls no step (`SaveStep.java:45-46`): xref:rollout-git-document-repository.adoc[Rollout in git-document-repository], section 3.
 * *The only event is the act.* No document state waits for time: deadlines stay computed.
 
 *Guard atoms* are registered by git-forms. Each reads only the files the step holds in memory, so each can always
@@ -363,7 +367,8 @@ field: a changed title or a changed tag is a new revision, voids the approvals a
 (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R8). What is released under a version is exactly what was approved.
 * *Editor:* a person whose save changed a content path since the last finalize. An agent's save counts as its
 user's. The step cannot read commits, so the status carries the list: the action `doc.save` adds the actor, and the
-first save after a finalize starts the list anew. The list stays checkable from the repository alone (WFD-R4): the
+first save after a finalize starts the list anew (at which of the two acts the old list is emptied is open: D9 in
+xref:../development/open-points.adoc[Open Points and Where to Continue], section 3.5). The list stays checkable from the repository alone (WFD-R4): the
 check that library PLAN-16 runs in CI beside `VerifySignatures` compares it with the `Actor` trailers of the
 version's commits.
 * *Review record* (`+gdr/reviews/<ulid>.yaml+`, section 7): `+{ by, at, verdict: approve | changes, note, revision }+`. A verdict
@@ -381,8 +386,9 @@ needs `approve` as well. This extends that recommendation and changes AUN-AUTH-2
 releases only. Rights are per repository today; rights per content element are Audit Notary ADR-0008 and
 RESULT-INV-03's proposal, both unbuilt.
 * *Evidence (WFD-R6).* Who submitted and who finalized are the `Actor` and act trailers of the version's commits; who
-reviewed is in the review records. All of them name a pseudonym. After an erasure it no longer resolves, and the
-version then shows that a person reviewed, when and with which verdict, without the name (WFD-T7). That is a known
+reviewed is in the review records. All of them name a pseudonym. After an erasure it resolves to the former team
+and role only (the library's `data-protection.adoc`), and the version then shows that a person reviewed, when and
+with which verdict, without the name (WFD-T7). That is a known
 limit, not a defect (owner, 2026-12-22; xref:../concepts/research-other-engines.adoc[Other Workflow Engines] R12): an installation that must keep a signer's name readable does not
 erase the signer before the record's retention ends.
 
@@ -452,8 +458,8 @@ is finalized is not designed (xref:../development/open-points.adoc[Open Points a
 * *The record belongs to the library (Q4).* git-forms owns it, so that `doc.stages-complete` can read verifications.
 Audit Notary gives each type its meaning, its catalogue texts and its UI.
 * *A role alone names no one.* A membership is a team and a role, so an assignee is a person or that pair. The
-holders are found through the directory: `PersonDirectory.holders(team, role)` today, `find(PersonQuery)` after
-library PLAN-19.
+holders are found through the directory: `PersonDirectory.find(PersonQuery)` with the membership of team and role
+(`PersonQuery.anyMembership`, built by library PLAN-19).
 * *A person assignee* is checked like a person field: a current member (GDR-FORMS-13).
 * *Free text* (`title`, `note`) never reaches logs, details or commit messages. That extends the rule of git-forms
 that a detail never names a data value (the class documentation of `DocumentTransitions`); GDR-NFR-3 covers secrets
@@ -461,15 +467,16 @@ and person data only. Audit Notary marks both fields as free text (AUN-DP-5).
 
 == 7. The instance in Git
 
-The instance files sit in one reserved directory of the document. Its name is set together with the library's staged
-PLAN-11, which already reserves `gdr` for the library's own data and turns a numbered entry into a directory; the
-working name here is `gdr/`.
+The instance files sit in one reserved directory of the document. The library already reserves the key `gdr` of
+`document.yaml` for its own data and stores a numbered entry as a directory (library PLAN-11, built); the working
+name of the reserved directory here is `gdr/` (D8).
 
 ....
- <collection>/<id>/                            a numbered entry, after library PLAN-11 deliverable 4:
+ <collection>/<id>/                            a numbered entry (built, library PLAN-11):
    document.yaml          content, with the     <collection>/<number>/   with the same layout
-                          library's reserved key gdr (no state in it)
-   parts/<property>.yaml  content (split parts, library PLAN-11 deliverable 2)
+                          library's reserved key gdr (kind and files stay; no state in it)
+   parts/<property>.yaml  content (split parts)
+   files/<ulid>.<ext>     content (attached files)
    narrative/*.adoc       content
    gdr/status.yaml        instance
    gdr/stages.yaml        instance: who completed which stage, and when (§8)
@@ -477,8 +484,8 @@ working name here is `gdr/`.
    gdr/tasks/<ulid>.yaml
 ....
 
-Sidecars beside a numbered entry file would not do: the store counts `+<collection>/R-043.status.yaml+` as part of the
-entry, and `+<collection>/R-043.reviews/x.yaml+` as part of no document (`DocumentPaths.java:62-88`).
+Sidecars beside an entry's directory would not do: the store counts `+<collection>/R-043.status.yaml+` as part of the
+entry, and `+<collection>/R-043.reviews/x.yaml+` as part of no document (`DocumentPaths.java:63-90`).
 
 [source,yaml]
 ----
@@ -532,10 +539,11 @@ the unit. They keep the `right` and the `verify-identity` that the stage operati
 AUN-IR-2). The unit replaces that file's `states` and `transitions`. The two keys move to one new YAML file
 that `kinds.yaml` references, unchanged but for the stage's `verify` below. The state names a stage gate or a deadline uses are checked against the unit, as
 they are checked inside one file today. GDR-FORMS-5 and GDR-FORMS-6 change with it.
-* *The completion marker moves to the instance directory.* Today completing a stage writes the key `completion` into
-the stage's part (`Stages.java:55`), which is a content file. Left there, completing or reopening a stage would
+* *The completion marker moves to the instance directory.* Today completing a stage writes `gdr.completion` into
+the stage's part (`Stages.java:59`), which is a content file. Left there, completing or reopening a stage would
 change the revision, void every approval and make the person an editor, against WFD-I4. It moves to `gdr/stages.yaml`
-(section 7); `Stages`, `StageChecks`, GDR-FORMS-5 and library PLAN-11 deliverable 3 change with it.
+(section 7); `Stages`, `StageChecks`, GDR-FORMS-3, GDR-FORMS-5 and the reserved key that library PLAN-11 built
+change with it.
 * *Stage verification (WFD-V1):* a stage may declare `+verify: { team: <id>, role: <id> }+`. Completing the stage
 creates a verification task. The completion counts once that task is done with `confirmed` by someone other than
 the person who completed the stage. `rejected` leaves the stage completed and unverified; the way on is to reopen

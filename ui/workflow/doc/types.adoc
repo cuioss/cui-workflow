@@ -12,7 +12,7 @@ side of the contract.
 
 *Status: a proposal.* Nothing here is built. section 7 names the decisions taken and where the open ones are. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
-and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `23666a1d`.
+and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `23666a1d`; `pm-web-app` is unchanged at `cec6bcba`.
 
 == 1. The package
 
@@ -38,8 +38,7 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `23666a1d`.
 }
 ----
 
-A lint rule forbids an import from `viewer/` into `editor/`'s direction: `+viewer/**+` may import `contract/` and
-`ui-base` only.
+A lint rule keeps the viewer free of the editor (WFU-C7): `+viewer/**+` may import `contract/` and `ui-base` only.
 
 == 2. The contract types
 
@@ -97,8 +96,8 @@ export interface Instance { unit: UnitRef; state: string;
                             frames: { unit: UnitRef; entry: string; callerState: string }[]; }
 ----
 
-* *These mirror the records of `workflow-api`* (section 6) name by name, in camelCase. The package ships a client for
-the interface (`createHost`, section 4), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+* *These mirror the records of `workflow-api`* (section 6) name by name, in camelCase, but for the fields that UW10
+lists (section 7). The package ships a client for the interface (`createHost`, section 6), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
 display strings) is served by its mock only (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
@@ -209,8 +208,10 @@ one second, the abort of an older request, the difference between a quiet and an
 the donor's script that moves with the fewest changes (`scheduleQuietValidation`, `runValidation`).
 * *`draft.svelte.ts`* writes through `DraftStore` after each change and restores on mount. A host without a store
 gets no draft and no leave guard.
-* *`frontmatter.ts` and `lineDiff.ts`* move as they are. The frontmatter parse gets its field list from
-`catalogue.frontmatter` where the donor has it in code.
+* *`lineDiff.ts`* moves as it is; pm's `ProposalCard` uses it too. *`frontmatter.ts`* moves without
+`touchFrontmatter` and its pm fields (`author`, `modified`, `release`, `signature`), which stay pm's behind
+`onFirstChange`. The frontmatter parse gets its field list from `catalogue.frontmatter` where the donor has it in
+code.
 * *`AboutPanel`* draws one input per catalogue field by its type; `interface` is the list of entries and exits
 with their descriptions; `icon` shows the resolved icon beside the id.
 * *`TextDiff`* is the diff table of pm's placing dialog as a component: `before`, `after`, the two labels.
@@ -250,10 +251,10 @@ with their descriptions; `icon` shows the resolved icon beside the id.
 |`viewer/Findings`
 |the composed process becomes a snippet
 
-|`WorkflowIcon.svelte`, the 5 `+flow-*+` icons
+|`WorkflowIcon.svelte`, the icons `flow-entry` and `flow-exit`
 |—
 |`viewer/WorkflowIcon`, `contract/icons`
-|the other 37 icons stay pm's
+|the other 40 icons stay pm's, among them `flow.land`, `flow.replan` and `flow.adjudicate`
 
 |the text pane and gutter of `ProcessDesigner.svelte`
 |about 400
@@ -268,7 +269,7 @@ with their descriptions; `icon` shows the resolved icon beside the id.
 |`frontmatter.ts`, `lineDiff.ts`
 |612
 |`editor/`
-|fields from the catalogue
+|fields from the catalogue; `touchFrontmatter` stays in pm
 
 |the rest of the editing in `ProcessDesigner.svelte` (xref:../../../doc/concepts/current-state-ui.adoc[Current State of the User Interface], section 2, rows 1 to 7)
 |about 1,900
@@ -329,7 +330,8 @@ decision.
 * *Not in the interface:* an instance (a document's state comes with the document, a plan's with the plan), the
 offered acts, and every write. The host's act of the editor (WFU-E8) calls the host's own API.
 
-*The browser side* is the package's client for exactly these five operations:
+*The browser side* is the package's client for these operations. As sketched it is an `EditorHost`, which covers
+four of the five: where a host that uses the viewer alone gets a unit's structure from is UW11 (section 7).
 
 [source,ts]
 ----
@@ -344,18 +346,18 @@ written by hand beside the records; the recorded JSON of the neutral example is 
 
 == 7. Decisions
 
-U2 and U5 are decided. U1, U3, U4 and U6 to U8 are open, and so is whether pm implements the interface of
-`workflow-api` or serves the same shapes by its own means: they are stated, each with its proposal, in
+UW2 and UW5 are decided. UW1, UW3, UW4 and UW6 to UW11 are open: they are stated, each with its proposal, in
 xref:../../../doc/development/open-points.adoc[Open Points and Where to Continue], section 3.2.
 
+[cols="1,3,3",options="header"]
 |===
 |# |Question |Decision
 
-|U2
+|UW2
 |The form of the API
 |*decided by the owner, 2026-12-22:* a Jakarta REST interface with typed records, the module `workflow-api` (section 6).
 
-|U5
+|UW5
 |How fixed parts of a text are enforced: refused in the text pane, or reported as a finding
 |*decided, 2026-12-22, with WFU-E10:* a finding from the host's verifier (pm: `INV-GEN-1` today); the pane only shades the lines. A refusal in the pane needs the browser to understand the text, which WFU-C2 excludes
 
