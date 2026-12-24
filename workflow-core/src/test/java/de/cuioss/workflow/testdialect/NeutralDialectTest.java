@@ -16,6 +16,7 @@
 package de.cuioss.workflow.testdialect;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -92,6 +93,7 @@ class NeutralDialectTest {
                 () -> assertEquals(EnumSet.allOf(Place.class), places),
                 () -> assertEquals(EnumSet.allOf(Scope.Terminal.class),
                         words.scopes().stream().map(Scope::terminal).collect(Collectors.toSet())),
+                () -> assertTrue(vocabularies(words).findAny().isPresent()),
                 () -> assertTrue(vocabularies(words).noneMatch(Set::isEmpty)),
                 () -> assertFalse(dialect.stepKinds().isEmpty()),
                 () -> assertFalse(dialect.atoms().isEmpty()),
@@ -106,7 +108,7 @@ class NeutralDialectTest {
     @DisplayName("No client noun is among its words, its ids and the names of its types and members")
     void shouldNameNothingOfAClient() {
         var ids = Stream.of(
-                vocabularies(dialect.words()).flatMap(Set::stream),
+                vocabularies(dialect.words()).flatMap(Set::stream).map(Object::toString),
                 dialect.words().scopes().stream().map(Scope::word),
                 dialect.clauses().stream().map(ClauseSpec::keyword),
                 dialect.stepKinds().stream().map(StepKind::keyword),
@@ -271,9 +273,11 @@ class NeutralDialectTest {
                 () -> assertEquals(Optional.empty(), resolver.resolve(parcel, label, order(Payment.PAID, 1), INSTANCE)));
     }
 
-    private static Stream<Set<String>> vocabularies(Words words) {
-        return Stream.of(words.unitTypes(), words.relations(), words.frontmatterKeys(), words.inputTypes(),
-                words.parameterTypes(), words.placeholders(), words.reserved());
+    /** Every set of words, read from the components of the record, so that a new one is not missed. */
+    private static Stream<Set<?>> vocabularies(Words words) {
+        return Stream.of(Words.class.getRecordComponents())
+                .filter(component -> component.getType() == Set.class)
+                .map(component -> assertDoesNotThrow(() -> (Set<?>) component.getAccessor().invoke(words)));
     }
 
     private static Order order(Payment payment, int items) {

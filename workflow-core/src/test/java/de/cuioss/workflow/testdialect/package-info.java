@@ -15,8 +15,8 @@
  */
 /**
  * The neutral test dialect: a small shop whose orders are packed and shipped. It uses every extension point of a dialect
- * and names nothing of a client. {@link de.cuioss.workflow.testdialect.NeutralDialect#create()} is its entry; a test in
- * another module can use it as well, so its types are public and rest on the exported packages only.
+ * and names nothing of a client. {@link de.cuioss.workflow.testdialect.NeutralDialect#create()} is its entry. Its types
+ * are public and rest on the exported packages only. The tests of this module use it; no artifact holds it for another.
  */
 @NullMarked
 package de.cuioss.workflow.testdialect;
