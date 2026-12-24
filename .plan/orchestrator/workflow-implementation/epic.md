@@ -89,6 +89,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-24 — The ledger is tracked by git without its logs, as in the sibling repositories.
 - 2026-12-24 — The ledger is worked on in the shared worktree (`orchestrator.use_worktree: true`) and reaches `main` through
   the `land` verb only (operator).
+- 2026-12-24 — *Every hand-off is a `/land-spec` call* (operator), now and for all coming plans:
+  `/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-<task>-<slug>.md effort=high`. `next` emits this form and
+  not `/plan-marshall task=…`, whatever the row's `lane` says. The user starts it. The effort is that of the plans in
+  `git-document-repository`. PLAN-REL-1 is the exception: `/release` only.
 
 ## Open Defects
 

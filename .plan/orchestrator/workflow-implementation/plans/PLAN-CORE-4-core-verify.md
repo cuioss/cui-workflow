@@ -102,14 +102,10 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-4-core-verify.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-4-core-verify.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-4-core-verify.md effort=high
 ```
 
 ## Write-Boundary

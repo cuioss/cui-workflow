@@ -122,14 +122,10 @@ In `open-points.adoc` the statements on Sonar without Java source, on "no type a
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-1-core-model.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-1-core-model.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-1-core-model.md effort=high
 ```
 
 ## Write-Boundary

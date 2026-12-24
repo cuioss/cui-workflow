@@ -105,14 +105,10 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-UI-3-workflow-ui-viewer.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-3-workflow-ui-viewer.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-3-workflow-ui-viewer.md effort=high
 ```
 
 ## Write-Boundary

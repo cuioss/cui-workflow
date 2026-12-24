@@ -107,14 +107,10 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md effort=high
 ```
 
 ## Write-Boundary
