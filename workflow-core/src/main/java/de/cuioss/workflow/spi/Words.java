@@ -37,8 +37,8 @@ import java.util.Set;
  * @since 0.1.0
  */
 public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Set<String> frontmatterKeys,
-                    Set<String> inputTypes, Set<String> parameterTypes, Set<String> placeholders,
-                    Set<String> reserved) {
+Set<String> inputTypes, Set<String> parameterTypes, Set<String> placeholders,
+Set<String> reserved) {
 
     /**
      * Copies the collections and keeps their order.

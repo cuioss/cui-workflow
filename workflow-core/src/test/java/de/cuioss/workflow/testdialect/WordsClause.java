@@ -18,6 +18,7 @@ package de.cuioss.workflow.testdialect;
 import java.util.List;
 import java.util.Set;
 
+
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.Finding;

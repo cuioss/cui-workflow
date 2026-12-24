@@ -78,7 +78,7 @@ class DialectTest {
 
         @Override
         public ActionResult<String> run(Object subject, Arguments args, Parameters params, Instance instance,
-                                        Instant now) {
+                Instant now) {
             return new ActionResult.Outcome<>("printed", List.of("page"));
         }
     }

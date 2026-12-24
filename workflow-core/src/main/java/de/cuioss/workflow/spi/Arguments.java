@@ -18,6 +18,7 @@ package de.cuioss.workflow.spi;
 import java.util.List;
 import java.util.Map;
 
+
 import de.cuioss.workflow.model.ArgValue;
 
 /**
@@ -74,7 +75,7 @@ public record Arguments(Map<String, ArgValue> values) {
             case ArgValue.EnumValue(var value) -> value;
             case ArgValue.TextValue(var value) -> value;
             case ArgValue.IntValue _, ArgValue.EnumList _, ArgValue.TextList _ ->
-                    throw NamedValues.wrongType(name, "a text");
+                throw NamedValues.wrongType(name, "a text");
         };
     }
 
@@ -91,7 +92,7 @@ public record Arguments(Map<String, ArgValue> values) {
             case ArgValue.EnumList(var elements) -> elements;
             case ArgValue.TextList(var elements) -> elements;
             case ArgValue.IntValue _, ArgValue.EnumValue _, ArgValue.TextValue _ ->
-                    throw NamedValues.wrongType(name, "a list of texts");
+                throw NamedValues.wrongType(name, "a list of texts");
         };
     }
 }

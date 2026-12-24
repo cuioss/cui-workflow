@@ -41,8 +41,8 @@ import java.util.Map;
  * @since 0.1.0
  */
 public record Unit(UnitRef ref, int format, String scope, String type, List<Clause> header,
-                   List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
-                   String start, List<State> states, List<Migration> migrations, Location location) {
+List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
+String start, List<State> states, List<Migration> migrations, Location location) {
 
     /**
      * Copies the lists, and the map, which keeps its order.

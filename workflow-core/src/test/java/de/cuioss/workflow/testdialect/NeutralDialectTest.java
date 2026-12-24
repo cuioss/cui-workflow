@@ -179,7 +179,7 @@ class NeutralDialectTest {
                         new ActionResult.Outcome<>("shipped", List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z"))),
                         ship.run(order(Payment.PAID, 1), NO_ARGUMENTS, new Parameters(to), INSTANCE, Instant.EPOCH)),
                 () -> assertEquals(new ActionResult.Outcome<>("shipped",
-                        List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z: soon"))),
+                                List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z: soon"))),
                         ship.run(order(Payment.PAID, 1), NO_ARGUMENTS, new Parameters(toWithNote), INSTANCE,
                                 Instant.EPOCH)));
     }
@@ -246,7 +246,7 @@ class NeutralDialectTest {
                 () -> assertEquals(List.of(), check.check(unit("order", "order", List.of(calling("parcel"))), units)),
                 () -> assertEquals(List.of(), check.check(unit("order", "order", List.of(calling("absent"))), units)),
                 () -> assertEquals(List.of(Finding.error(check.rule(), LOCATION,
-                        "The state 'called' calls a unit that is no parcel")),
+                                "The state 'called' calls a unit that is no parcel")),
                         check.check(unit("order", "order", List.of(calling("refund"))), units)));
     }
 
