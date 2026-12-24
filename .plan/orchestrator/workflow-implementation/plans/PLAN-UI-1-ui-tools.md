@@ -112,14 +112,10 @@ In `rollout-ui.adoc#modules` the paragraph _What is not there yet_ and the state
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-UI-1-ui-tools.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-1-ui-tools.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-1-ui-tools.md effort=high
 ```
 
 ## Write-Boundary

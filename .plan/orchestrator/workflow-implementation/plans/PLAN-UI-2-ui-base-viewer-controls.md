@@ -104,14 +104,10 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-UI-2-ui-base-viewer-controls.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-2-ui-base-viewer-controls.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-2-ui-base-viewer-controls.md
 ```
 
 ## Write-Boundary

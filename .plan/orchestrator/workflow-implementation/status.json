@@ -20,7 +20,7 @@
     }
   ],
   "metadata": {
-    "parallelization_scope": "2",
+    "parallelization_scope": "3",
     "plan_profile": "consolidating"
   },
   "created": "2026-12-23T23:10:37Z"
