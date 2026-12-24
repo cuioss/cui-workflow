@@ -20,7 +20,7 @@ Read before starting, all in this repository unless said otherwise:
 
 ## Deliverables
 
-1. The lexer (internal) and the parser: a unit or findings, each with rule, resource, line and column; never an exception.
+1. The lexer (internal) and the parser: a unit or findings, each with rule, resource, line and column; never an exception. With it the decision of O2 (`doc/development/open-points.adoc#open`): which parts of a unit carry a location, and whether a state carries its last line.
    - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc
    - Persona: implementer
 2. The printer, with the clauses and step-kind bodies written back as they were read.
@@ -50,6 +50,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ### Done when
 
 - `print(parse(text)) = text` for every fixture of the test dialect
+- O2 is decided and has left the open points: every finding names its line and column (WFC-D4), and the line of a route and the last line of a state have a source for `describe`
 - every malformed fixture ends in findings, and so does every malformed text of the fuzzer, never in an exception (WFC-B6)
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
@@ -77,6 +78,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - OBSERVED: on 2026-12-24 the specification is not rewritten: at `8e18e3b` it says that every artifact goes to the GitHub Packages registry "and to no other place" — read at `doc/specification/module-structure.adoc` of `plan-marshall-documentation` § `Artifact Flow`
 - OBSERVED: the donor classes are `WorkflowLexer`, `WorkflowParser` and `WorkflowPrinter` in `pm-workflow/src/main/java/de/planmarshall/workflow/dsl/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
 - HYPOTHESIS: lexer, parser core and printer come over largely as they are — confirm/refute at `WorkflowParser.java` of `pm-mcp-core` § `WorkflowParser` (verify-at-outline)
+- OBSERVED: beside the parts O2 names, a declared parameter, a written-out argument, an entry, the start state and the body `StateBody.Step` have no location; `StepKind.check` receives the body alone — read at `workflow-core/src/main/java/de/cuioss/workflow/model/` § `StateBody` at `a5065de`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -103,14 +105,10 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Hand-Off Command
 
-```text
-/plan-marshall task="implement .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-3-core-dsl.md"
-```
-
-The repository's own runbook for the same spec, started by the user only:
+The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-3-core-dsl.md effort=<level>
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-3-core-dsl.md
 ```
 
 ## Write-Boundary

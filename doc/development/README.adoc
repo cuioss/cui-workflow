@@ -14,7 +14,7 @@ xref:../README.adoc[cui-workflow documentation] » Development
 ./mvnw -Ppre-commit clean verify -DskipTests # license headers and OpenRewrite recipes; review and commit the diff
 ----
 
-The target is Java 25; CI builds on Java 25 and 27. The CI workflows are the reusable ones of
+The target is Java 25; CI builds on Java 25. The CI workflows are the reusable ones of
 https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured in `.github/project.yml`.
 
 == Modules
@@ -24,8 +24,8 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 |Module |State
 
 |`workflow-core`
-|The package `model` is built and exported, and the checks of the module's boundary run in its build
-(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The packages `spi`, `dsl`, `verify`, `runtime`, `diagram` and
+|The packages `model` and `spi` are built and exported, and the checks of the module's boundary run in its build
+(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The packages `dsl`, `verify`, `runtime`, `diagram` and
 `describe` hold their descriptions only: a package is exported when it has its first type
 
 |`workflow-api`

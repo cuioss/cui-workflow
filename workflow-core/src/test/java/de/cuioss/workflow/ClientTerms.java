@@ -23,19 +23,23 @@ import java.util.regex.Pattern;
  * {@code digit} is not found for {@code git}, and a word is found by its beginning, so that {@code tasks} and
  * {@code finalized} are found.
  */
-final class ClientTerms {
+public final class ClientTerms {
 
     /** The nouns, in the form {@link #wordsOf(String)} gives a name: each word in lower case after a blank. */
     private static final Pattern CLIENT_TERM = Pattern.compile(
             " (plan|phase|job|model|role|question|task|review|document|release|finali[sz]e|git|right|step ?up(?![a-z]))");
 
     private static final Pattern WORD_START =
-            Pattern.compile("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|[_$-]+");
+            Pattern.compile("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|[_$.-]+");
 
     private ClientTerms() {
     }
 
-    static boolean isNamedBy(String name) {
+    /**
+     * @param name a name in Java, or a word or an id of a dialect
+     * @return whether a client noun is a word of the name
+     */
+    public static boolean isNamedBy(String name) {
         return CLIENT_TERM.matcher(wordsOf(name)).find();
     }
 

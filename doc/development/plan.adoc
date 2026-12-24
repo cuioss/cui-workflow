@@ -84,8 +84,8 @@ Nothing else has to be decided or approved before a task starts:
 
 * *The dependencies* the pages name are approved (ADR-0012): `cui-java-tools`, and as test dependencies
 `cui-test-generator` and ArchUnit (`archunit-junit5`), in the versions `cui-java-bom` manages. Each is declared by the
-task that first uses it: `workflow-core` declares ArchUnit, `CORE-2` declares the test generator, and the first class
-that logs `cui-java-tools`.
+task that first uses it: `workflow-core` declares the two test dependencies, and the first class that logs declares
+`cui-java-tools`.
 * *The tools of the two packages under `ui/`* are approved and installed (ADR-0009): the list in
 xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. That Maven drives npm, and
 with which plugin, is decided and built (ADR-0009).
@@ -129,13 +129,13 @@ test dialect, which uses every extension point (WFC-Q5)
 |CORE-1
 |the step kind in the shape of xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind] (ADR-0005); `PM-1` shows whether it grows (P1)
 |a dialect is built, composed (`toBuilder`) and refused for a duplicate id, in tests
-|open
+|landed, pull request 25
 
 |CORE-3
 |`dsl`: lexer, parser, printer and findings, from pm's donor code; clauses and step-kind bodies are kept and printed
-back unread (WFC-D1, -D4, -D6, -E2)
+back unread (WFC-D1, -D4, -D6, -E2). A dialect whose clause, step kind or alias takes a keyword of the format is refused
 |CORE-2; the rewritten Artifact Flow specification of pm
-|settles O2: the parts of a unit that carry a location
+|settles O2: the parts of a unit that carry a location; settles O4: where the frontmatter is held
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
 |open
 
@@ -151,7 +151,7 @@ back unread (WFC-D1, -D4, -D6, -E2)
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time
 (WFC-X1 to -X7, -D5, -I1; xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime])
 |CORE-4
-|settles P4 for the test dialect
+|settles O3: how entering a step kind says that the step rests; settles P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
 is a value (WFC-B6)
 |open

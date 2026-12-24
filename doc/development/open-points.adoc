@@ -12,8 +12,8 @@ stated. State: 2026-12-24.
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the package `model` of `workflow-core` with
-its tests and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
+* *Built:* the repository, its settings, branch protection and merge queue, the packages `model` and `spi` of `workflow-core`
+with their tests, a neutral test dialect and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
 tools and the first functions of its two npm packages, and the documentation.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
 epics (`.plan/orchestrator/`, without its logs) are part of the repository. The ledger is worked on in a worktree of its
@@ -46,14 +46,14 @@ xref:rollout.adoc#order[Rollout: Order], and xref:rollout-ui.adoc#order[Rollout 
 and it names for each task what it waits for and what it shows.
 
 The work is planned in the orchestrator epic `workflow-implementation` of this repository
-(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task; what `CORE-2` and `UI-2` wait for has
-landed, and both are ready to start. The dependencies of the Java modules are approved (ADR-0012), and the
+(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task. What `UI-2` waits for has landed, and
+it is ready to start; `CORE-3` waits for the rewritten Artifact Flow specification of pm alone. The dependencies of the Java modules are approved (ADR-0012), and the
 tools of the two packages under `ui/` are approved and installed (ADR-0009).
 
 [[open]]
 == Open decisions
 
-Two decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+Four decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -72,11 +72,27 @@ CI cannot run it as it is.
 
 |O2
 |Which parts of a unit carry a `Location` beside those that have one, and whether a state carries its last line
-|In `model` a unit, a state, an act, a clause, a token and the declaration of an input have a location; a route, a
-guard atom, the call of an action and a migration have none. A finding names a line and a column (WFC-D4), and the
+|In `model` a unit, a state, an act, a clause, a token and the declarations of an input and of an exit have a location; a
+route, a guard atom, the call of an action, a migration and the body of a step kind have none. A step kind checks its body
+alone, so a body without a token leaves its finding no place. A finding names a line and a column (WFC-D4), and the
 description of a unit gives a line for each route and the last line of each state
 (xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]). `CORE-3` settles it, because the parser is what
 knows the places.
+
+|O3
+|How entering a state of a step kind says that the step now rests
+|`StepKind.enter` answers with an `ActionResult`, which is an outcome or none, and `awaitedEvents` names what a step waits
+for (xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind]). No result says "entered, and waiting", which a step that awaits an event has to say, with
+its effects. Either the runtime takes a step with awaited events to rest and does not route the outcome of `enter`, or the
+result gains a third case. `CORE-5` settles it, because the runtime is what reads the answer.
+
+|O4
+|Where the model holds the frontmatter of a unit
+|A dialect names the keys (`Words.frontmatterKeys`), and their checks are the client's
+(xref:../../workflow-core/doc/design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]). `Unit` has the clauses of the header and no part named for the
+frontmatter, which the printer has to write back (WFC-D6) and the description of a unit reads (`displayName`, `icon`).
+Either a line is a clause of the header with its key as the keyword, or `Unit` gains a part. `CORE-3` settles it, with the
+parser that reads the lines.
 
 |===
 

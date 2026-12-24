@@ -9,7 +9,7 @@ specifics.
 and editing workflows. A workflow is a state machine written as a text unit (suffix `.cwf`); a client supplies a
 dialect, and the engine knows no client.
 
-**Current state:** the package `model` of `workflow-core` is built, with the checks of the module's boundary. The two
+**Current state:** the packages `model` and `spi` of `workflow-core` are built, with the checks of the module's boundary. The two
 packages under `ui/` have their tools, their scripts and one function each, and no component. Every other package and
 module is an empty structure. Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
@@ -51,7 +51,7 @@ what the linters can correct. Each package holds its whole configuration, so a c
 as well.
 
 Always build and test through Maven and JUnit; do not call `javac` directly and do not add ad-hoc debug or
-verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
+verification classes outside JUnit. The target is Java 25; CI builds on Java 25
 (`maven-build.java-versions` in `.github/project.yml`).
 
 **A change of documentation only needs no build.** Do not run one for it, neither the full build nor the

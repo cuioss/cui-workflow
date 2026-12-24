@@ -10,7 +10,7 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
 name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
-*Status:* the package `model` is built, and its Javadoc is its reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
+*Status:* the packages `model` and `spi` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
@@ -96,14 +96,14 @@ depends on nothing else of the core.
 |Part |Types
 
 |The definition
-|`Unit`, `UnitRef`, `InputDeclaration` with `InputType`, `State` with `StateBody`, `Act` with `Form` and
-`ParameterDeclaration`, `ParameterType` and its `Bounds`, `Guard`, `ActionCall`, `Route`, `OutcomeClass`, `Migration`
+|`Unit`, `UnitRef`, `InputDeclaration` with `InputType`, `ExitDeclaration`, `State` with `StateBody`, `Act` with `Form` and
+`ParameterDeclaration`, `ParameterType` and its `Bounds`, `Guard` with its `Expression`, `ActionCall`, `Route`, `OutcomeClass`, `Migration`
 
 |What the core keeps unread
 |`Clause` and `Token`, which the body of a dialect's step kind holds as well
 
 |The values
-|`ArgValue`, which a unit text writes out; `ParamValue`, which comes in with an event
+|`ArgValue`, which a unit text writes out or the input resolver binds; `ParamValue`, which comes in with an event
 
 |The instance
 |`Instance`, `Frame`
@@ -119,125 +119,69 @@ depends on nothing else of the core.
 [[spi]]
 == `spi`: what a client implements
 
-An implementation of any interface below holds no state of its own: it is one instance per dialect, called from
-several threads, and everything it works on comes in with the call.
+Built: the package `de.cuioss.workflow.spi`, described by its Javadoc
+(`workflow-core/src/main/java/de/cuioss/workflow/spi/`). It depends on <<model,`model`>> alone. An implementation of any
+of its interfaces holds no state of its own: it is one instance per dialect, called from several threads, and
+everything it works on comes in with the call.
 
-[[atom]]
-=== A guard atom
+[cols="1,3",options="header"]
+|===
+|Part |Types
 
-[source,java]
-----
-public interface GuardAtom<S> {
-    String id();                                    // "review.independent"
-    List<ParameterDeclaration> parameters();        // what the unit text may pass; empty for most
-    Set<String> reasonKeys();                       // every reason it may refuse with
-    Grant evaluate(S subject, Arguments args, Instance instance);
-}
+|The dialect
+|`Dialect` with its `Builder`; `Built`, a dialect or the findings that refuse it; `Words` with `Scope`; `Options`
 
-public sealed interface Grant {
-    record Held()                   implements Grant { }
-    record NotHeld(String reason)   implements Grant { }      // one of reasonKeys()
-    record Undecided(String detail) implements Grant { }      // no client data in the detail
-}
-----
+|A guard atom
+|`GuardAtom`, `Grant`, and `Arguments`, which it reads by name
 
-[[action]]
-=== An action
+|An action
+|`Action`, `ActionResult`, and beside `Arguments` the `Parameters`, which the actor sent
 
-[source,java]
-----
-public interface Action<S, E> {
-    String id();                                    // "review.approve"
-    List<ParameterDeclaration> parameters();        // must equal the parameters of every act that uses it
-    Map<String, OutcomeClass> outcomes();           // every outcome it can return; each must be routed
-    ActionResult<E> run(S subject, Arguments args, Parameters params, Instance instance, Instant now);
-                                                    // now: the invocation's time; an action reads no clock (WFC-B5)
-}
+|A clause and a check
+|`ClauseSpec` with `Place`; `Check` with `UnitLookup`. The core's own generic rules are `Check` implementations too
+(WFC-V1), so a client's rule runs exactly as a generic one does
 
-public sealed interface ActionResult<E> {
-    record Outcome<E>(String name, List<E> effects) implements ActionResult<E> { }
-    record Unsettled<E>(String detail)              implements ActionResult<E> { }
-}
-----
+|A finding
+|`Finding` and `Severity`. A clause, a step kind and a check return findings, so they are types of `spi` and not of `verify`
 
-`Arguments` are the values the unit text writes out (of the frame for a called unit, of the call for an action or
-atom). `Parameters` are what the actor sent with the act. Both are read by name with a typed accessor
-(`intValue("approvals")`, `text("note")`): the verifier has already checked name and type, so a wrong access is a
-programming error in the client, not a refusal.
+|A state of the client's
+|`StepKind` with `DiagramShape`
 
-[[clause]]
-=== A clause and a check
+|An unbound input
+|`InputResolver`
 
-[source,java]
-----
-public interface ClauseSpec {
-    String keyword();                               // "with"
-    Set<Place> places();                            // HEADER, STATE, ACT, ROUTE, GUARD
-    List<Finding> check(Clause clause);             // the dialect checks what the core never reads
-}
+|===
 
-public interface Check {                            // one rule of a rule set (WFC-V2)
-    String rule();                                  // the rule id reported in a finding
-    List<Finding> check(Unit unit, UnitLookup units);
-}
-----
-
-The core's own generic rules are `Check` implementations too (WFC-V1), so a client's rule runs exactly as a generic
-one does.
+`Arguments` and `Parameters` are read with a typed accessor (`intValue("approvals")`, `text("note")`): the verifier has
+already checked name and type, so a wrong access is a programming error in the client, not a refusal. The exception is a
+parameter whose type is a word of the dialect: the core does not know which values it admits, so the action looks at
+the value first. A value that may be left out is asked for with `has`.
 
 [[step-kind]]
-=== A step kind (pm only; settled by P1)
+=== A step kind
 
-[source,java]
-----
-public interface StepKind<S, E> {
-    String keyword();                                              // "job"
-    List<Finding> check(StateBody.Step step);                      // its own syntax
-    Set<String> outcomes(StateBody.Step step);                     // for the routing rules
-    Set<String> awaitedEvents(StateBody.Step step);
-    ActionResult<E> enter(StateBody.Step step, S subject, Instance instance);
-    ActionResult<E> on(StateBody.Step step, Event event, S subject, Instance instance);
-    DiagramShape shape(StateBody.Step step);
-}
-----
-
-The interface names `Event` and `DiagramShape`. Under the package arrows `spi` may name types of `model` and its
-own only (xref:design.adoc#packages[Design of `workflow-core`: Packages]), so `Event` is a type of <<model,`model`>>, and `DiagramShape` is a type of `spi`.
-
-This is the least certain interface of the page. Whether pm's three plan state bodies fit it is what its
-move onto the core shows.
+`StepKind` is the one seam for a state body of the client's: its keyword, the check of its tokens, its outcomes, the
+events it awaits, what entering it does, how an event becomes an outcome, and its shape in a diagram (ADR-0005). It is
+the least certain interface of the package. Whether pm's three plan state bodies fit it is what its move onto the core
+shows (P1 of xref:../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
+How entering a state says that the step now rests is open: O3 of
+xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
 
 [[dialect-type]]
 === The dialect
-
-[source,java]
-----
-public final class Dialect<S, E> {
-    public static <S, E> Builder<S, E> builder() { … }
-    public Builder<S, E> toBuilder() { … }          // composition: a client extends another client's dialect
-
-    public static final class Builder<S, E> {
-        Builder<S, E> words(Words words);
-        Builder<S, E> clause(ClauseSpec spec);
-        Builder<S, E> atom(GuardAtom<? super S> atom);
-        Builder<S, E> action(Action<? super S, ? extends E> action);
-        Builder<S, E> stepKind(StepKind<? super S, ? extends E> kind);
-        Builder<S, E> ruleSet(List<Check> checks);
-        Builder<S, E> inputResolver(InputResolver<? super S> resolver);
-        Builder<S, E> options(Options options);
-        Builder<S, E> replaceAtom(GuardAtom<? super S> atom);                    // by id; for tests
-        Builder<S, E> replaceAction(Action<? super S, ? extends E> action);      // by id; for tests
-        Built<S, E> build();                        // a Dialect, or findings: a duplicate id, a clash of keywords
-    }
-}
-----
 
 * *The dialect is a value.* It is immutable, holds no static state, and several can exist in one JVM: git-forms'
 dialect, the same one with Audit Notary's rule set added, and the core's neutral test dialect.
 * *The core discovers nothing* (WFC-E1). How a client collects the parts it passes to the builder is its own
 business: by hand, through its dependency injection, through a service loader, or from generated code.
-* *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, reserved
-words. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
+* *Composition* is `toBuilder()`: a builder that holds every part of a dialect, which itself does not change. A test
+replaces one atom or one action by its id.
+* *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, the keys of the
+frontmatter, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
+the reserved words. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
+* *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
+(`InputType.OfDialect`, `ParameterType.OfDialect`). No unit text writes out a value of such an input: the input resolver
+binds it, as a text or a list of texts.
 
 [[binding]]
 == Binding: how a name in the text reaches a class
@@ -281,7 +225,7 @@ final class ReviewApprove implements Action<DocumentView, DocumentEffect> {
     public ActionResult<DocumentEffect> run(DocumentView document, Arguments args, Parameters params, Instance instance,
                                             Instant now) {
         return new ActionResult.Outcome<>("recorded",
-                List.of(ReviewRecords.approve(document, params.text("note"), now)));
+                List.of(ReviewRecords.approve(document, params.has("note") ? params.text("note") : null, now)));
     }
 }
 ----
@@ -312,7 +256,8 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |When |Check |Result on failure
 
 |`build()`
-|no two atoms, actions, step kinds or clause keywords share an id
+|no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause shares its keyword with a step
+kind, and no two atoms share an alias; an atom or an action to replace is there; every option is in its range
 |findings; no dialect
 
 |verify (the generic rule "binding")
@@ -370,8 +315,8 @@ record Refusal(Code code, @Nullable String reason, String detail) {
 == `dsl`, `verify`, `diagram`, `describe`
 
 * *`dsl`* exports `UnitParser`, `UnitPrinter` and `Parsed`. The lexer is internal; the `Token` it makes is a type of <<model,`model`>>.
-* *`verify`* exports `Verifier`, `Verification`, `VerifiedUnits`, `Finding` and `UnitLookup`. The generic checks
-are internal classes, one per rule id.
+* *`verify`* exports `Verifier`, `Verification` and `VerifiedUnits`; the `Finding` it reports is a type of <<spi,`spi`>>. The
+generic checks are internal classes, one per rule id.
 * *`diagram`* exports `Diagrams` (Mermaid and terminal text) and the neutral layout graph. A step kind contributes
 its shape through `StepKind.shape`.
 * *`describe`* exports three entry points and their records, for a user interface (WFC-L2 to -L4):
@@ -413,8 +358,9 @@ state or an exit as target. Where the line of a route and the last line of a sta
 xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
 ** `Catalogues` derives a block for every keyword of the grammar and for every clause, atom, action, relation and
 callable unit of the dialect, with the template that inserts it. What it cannot derive a dialect adds:
-`Dialect.Builder.blocks(BlockSource)` (pm: its roles and declarable parameters). A block has no text: its
-summary is a message key of the client.
+`Dialect.Builder.blocks(BlockSource)` (pm: its roles and declarable parameters). The builder gains the method with
+this package, and what it names of a block is then a type of `spi`, which may not name `describe`. A block has no text:
+its summary is a message key of the client.
 ** `Validations` runs parse and verify and reports them as two stages. A client that checks more (pm: its
 invariants, the composition against a project) appends its own stages to the record.
 ** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] is the same contract as types of
@@ -424,8 +370,8 @@ and `Stage` are not shown). Where the two sides differed, the records are the co
 [[lands]]
 == Where each requirement lands
 
-The types of <<model,`model`>> are built: `Unit` and its parts, `Migration`, `Instance`, `Frame`, `Event` and `Clause`. The others
-are not.
+The types of <<model,`model`>> and <<spi,`spi`>> are built. The others, those of `dsl`, `verify`, `runtime`, `diagram` and
+`describe`, are not.
 
 [cols="1,1",options="header"]
 |===
@@ -435,7 +381,7 @@ are not.
 |`UnitParser`, `UnitPrinter`, `Finding`, `Verifier`
 
 |WFC-D2
-|`Unit`, `State`, `Act`, `Guard`, `ActionCall`, `StateBody.Call`, `InputDeclaration`
+|`Unit`, `State`, `Act`, `Guard`, `ActionCall`, `StateBody.Call`, `InputDeclaration`, `ExitDeclaration`
 
 |WFC-D5
 |`Migration`, `Runtime.normalise`
@@ -459,10 +405,10 @@ are not.
 |`ActionResult.Unsettled`, `Step.Unsettled`
 
 |WFC-V1, -V2
-|`Check`
+|`Check`, `UnitLookup`, `Finding`
 
 |WFC-E1 to -E3
-|`Dialect`, `Dialect.Builder`, `ClauseSpec`, `Clause`
+|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `StepKind`, `InputResolver`, `ClauseSpec`, `Clause`
 
 |WFC-E4
 |`GuardAtom`, `Action`: the core's own contracts, which pm adapts its `Primitive` to

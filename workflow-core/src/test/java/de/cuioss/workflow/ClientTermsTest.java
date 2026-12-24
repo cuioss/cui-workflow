@@ -32,7 +32,7 @@ class ClientTermsTest {
     @DisplayName("A client noun is found in every form a Java name gives it")
     Stream<DynamicTest> shouldFindClientTerm() {
         return Stream.of("Plan", "taskList", "MAX_PHASES", "openTasks", "stepUp", "STEP_UP", "Stepup", "stepUpRequired", "isFinalized", "GITRef",
-                "DocumentView").map(name -> dynamicTest(name, () -> assertTrue(ClientTerms.isNamedBy(name))));
+                "DocumentView", "order.review", "with-role").map(name -> dynamicTest(name, () -> assertTrue(ClientTerms.isNamedBy(name))));
     }
 
     @TestFactory
