@@ -203,7 +203,7 @@ switched on with it
 |EPIC-1
 |—
 |`./mvnw clean verify` builds and tests the two packages, a failing package test fails the build, and CI runs it
-|landed, pull request 23
+|landed, pull request 24
 
 |UI-2
 |`ui-base`: the contract (tokens, messages, the three ports), the mechanisms, the catalogue with both hosts' token
