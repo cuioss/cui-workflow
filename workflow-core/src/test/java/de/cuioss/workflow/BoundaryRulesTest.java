@@ -15,15 +15,13 @@
  */
 package de.cuioss.workflow;
 
-import static com.tngtech.archunit.base.DescribedPredicate.describe;
-import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
-import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.AccessTarget;
+import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaField;
@@ -50,6 +48,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -69,17 +68,18 @@ class BoundaryRulesTest {
     static final ArchRule noReflection = noClasses()
             .should().dependOnClassesThat().resideInAnyPackage("java.lang.reflect..", "java.lang.invoke..")
             .orShould().dependOnClassesThat().areAssignableTo(ServiceLoader.class)
-            .orShould().callMethodWhere(target(owner(name("java.lang.Class")))
-                    .and(target(describe("looks into the class",
-                            method -> !HARMLESS_CLASS_METHODS.contains(method.getName())))))
+            .orShould().accessTargetWhere(targetIs("a method that looks into a class",
+                    target -> target.getOwner().isEquivalentTo(Class.class)
+                            && !HARMLESS_CLASS_METHODS.contains(target.getName())))
             .because("a client's native image has nothing to register for the core");
 
     @ArchTest
     static final ArchRule noClock = noClasses()
             .should().dependOnClassesThat().belongToAnyOf(Clock.class, InstantSource.class, Date.class, Calendar.class)
-            .orShould().callMethodWhere(target(name("now")).and(target(owner(resideInAPackage("java.time..")))))
-            .orShould().callMethod(System.class, "currentTimeMillis")
-            .orShould().callMethod(System.class, "nanoTime")
+            .orShould().accessTargetWhere(targetIs("a method that reads the clock",
+                    target -> target.getOwner().getPackageName().startsWith("java.time") && target.getName().equals("now")
+                            || target.getOwner().isEquivalentTo(System.class)
+                            && Set.of("currentTimeMillis", "nanoTime").contains(target.getName())))
             .because("the time comes in with the call");
 
     @ArchTest
@@ -87,9 +87,10 @@ class BoundaryRulesTest {
             .should().dependOnClassesThat().resideInAPackage("java.util.random..")
             .orShould().dependOnClassesThat().areAssignableTo(Random.class)
             .orShould().dependOnClassesThat().belongToAnyOf(ThreadLocalRandom.class, SplittableRandom.class)
-            .orShould().callMethod(Math.class, "random")
-            .orShould().callMethod(StrictMath.class, "random")
-            .orShould().callMethod(UUID.class, "randomUUID")
+            .orShould().accessTargetWhere(targetIs("a method that draws a random value",
+                    target -> target.getOwner().isEquivalentTo(UUID.class) && target.getName().equals("randomUUID")
+                            || Set.of("java.lang.Math", "java.lang.StrictMath").contains(target.getOwner().getName())
+                            && target.getName().equals("random")))
             .because("equal arguments give equal results, and an id comes in with the call");
 
     @ArchTest
@@ -103,6 +104,12 @@ class BoundaryRulesTest {
             .and().areDeclaredInClassesThat().resideOutsideOfPackage("..internal..")
             .should(declareNoCheckedException())
             .because("an expected refusal is a value");
+
+    /** Finds a call and a method reference alike; the conditions {@code callMethod} of ArchUnit find the call only. */
+    private static DescribedPredicate<JavaAccess<?>> targetIs(String description, Predicate<AccessTarget> predicate) {
+        return DescribedPredicate.describe("the target is " + description,
+                access -> predicate.test(access.getTarget()));
+    }
 
     /**
      * A constant is final and its value cannot change. That is known of a primitive, a string, a pattern, an enum and a

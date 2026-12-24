@@ -20,7 +20,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMember;
-import com.tngtech.archunit.core.domain.properties.HasName;
+import com.tngtech.archunit.base.HasDescription;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -48,13 +48,13 @@ class ClientTermAbsenceTest {
     static final ArchRule noMemberNamesAClientTerm =
             members().should(haveNoClientTermIn("name", JavaMember::getName));
 
-    private static <T extends HasName> ArchCondition<T> haveNoClientTermIn(String what, Function<T, String> name) {
+    private static <T extends HasDescription> ArchCondition<T> haveNoClientTermIn(String what, Function<T, String> name) {
         return new ArchCondition<>("have no client noun in the " + what) {
             @Override
             public void check(T item, ConditionEvents events) {
                 var found = ClientTerms.isNamedBy(name.apply(item));
                 events.add(new SimpleConditionEvent(item, !found,
-                        name.apply(item) + (found ? " names" : " does not name") + " a client noun"));
+                        item.getDescription() + (found ? " names" : " does not name") + " a client noun"));
             }
         };
     }
