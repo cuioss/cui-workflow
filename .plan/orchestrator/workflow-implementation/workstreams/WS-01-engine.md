@@ -27,5 +27,5 @@ The Java line of the repository: the engine built package by package along its a
 ## Sequencing and Surface Notes
 
 - CORE-3 waits for pm's Artifact Flow specification (WFP-13), in another repository; everything after it waits with it.
-- After CORE-4, the tasks CORE-5, CORE-6 and API-1 can run side by side, within the epic's limit of 2. They share `module-info.java`, `workflow-core/src/test/` and the pages of the core.
+- After CORE-4, the tasks CORE-5, CORE-6 and API-1 can run side by side, within the epic's limit of 3. They share `module-info.java`, `workflow-core/src/test/` and the pages of the core.
 - CORE-6 waits for CORE-3 only.
