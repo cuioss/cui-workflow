@@ -9,8 +9,9 @@ specifics.
 and editing workflows. A workflow is a state machine written as a text unit (suffix `.cwf`); a client supplies a
 dialect, and the engine knows no client.
 
-**Current state:** the package `model` of `workflow-core` is built, with the checks of the module's boundary. Every other
-package and module is an empty structure. Start at the documentation index
+**Current state:** the package `model` of `workflow-core` is built, with the checks of the module's boundary. The two
+packages under `ui/` have their tools, their scripts and one function each, and no component. Every other package and
+module is an empty structure. Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
 `<module>/doc/`. Read the decision records (`doc/adr/`, listed in the index) before changing the architecture. What is open and
@@ -45,7 +46,9 @@ unverified statements. The rule holds for code comments as well.
 `ui/` is built from outside by `./mvnw clean verify` (`frontend-maven-plugin` installs Node and npm into `ui/target` and runs
 `npm ci` and the scripts `build`, `test:ci`, `lint` and `check`), and from inside for development: `npm install` once
 in `ui/`, then `npm run <script>` there. A change of a `package.json` goes together with the regenerated
-`ui/package-lock.json`, because the full build installs exactly the lock file.
+`ui/package-lock.json`, because the full build installs exactly the lock file. `npm run lint:fix` corrects formatting and
+what the linters can correct. Each package holds its whole configuration, so a change of one usually belongs in the other
+as well.
 
 Always build and test through Maven and JUnit; do not call `javac` directly and do not add ad-hoc debug or
 verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
@@ -62,7 +65,7 @@ everything, so keep a change of documentation free of other files.
 ## Conventions
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
-  they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in [`doc/development/rollout-ui.adoc`, _The repository gains three modules_](doc/development/rollout-ui.adoc#modules); none is installed yet.
+  they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in [`doc/development/rollout-ui.adoc`, _The repository gains three modules_](doc/development/rollout-ui.adoc#modules); all are installed.
 - **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, WFC-B1 to WFC-B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
@@ -95,8 +98,7 @@ everything, so keep a change of documentation free of other files.
 - **The pages in `doc/clients/` leave,** and the records in `doc/adr/clients/` with them. A client's pages move to
   its own repository when its first step is staged there; nothing new about a client's own code is added here.
 - **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
-  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). `ui/pom.xml`
-  still cites the documentation: `UI-1` takes that out when it changes the file.
+  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_).
 - **A section is cited by its anchor, never by a number.** A heading carries no typed number: `:sectnums:` numbers
   the rendered page. A heading that is cited carries an anchor on the line above it, a short lower-case name taken
   from its title and unique on its page (`[[runtime]]`). Another page cites it as

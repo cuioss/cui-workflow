@@ -10,7 +10,7 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 How the specification of xref:design.adoc[Design of `ui-base`] becomes a Svelte package: its layout, its ports, and the interface of its controls.
 xref:requirements.adoc[Requirements of `ui-base`] states what the base must do.
 
-*Status: a proposal.* Nothing here is built. Where this page and xref:design.adoc[Design of `ui-base`]
+*Status: a proposal,* but for what <<package,The package>> names as built. Where this page and xref:design.adoc[Design of `ui-base`]
 disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] says; a control
 whose interface is given here without that reading is marked.
 
@@ -32,8 +32,11 @@ whose interface is given here without that reading is marked.
  │   ├── controls/   Button.svelte · Dialog.svelte · … (19) · each with its test
  │   └── index.ts    the named exports
  ├── src/catalogue/                 the catalogue pages; not packaged
- └── src/test/                      the two hosts' token files as test data, with source and commit
+ └── src/test/                      the two hosts' token files as test data, with source and commit; test support
 ....
+
+*Built so far:* the configuration of the package and its scripts, `mechanism/ids.ts` with `uniqueId`, and `index.ts`,
+which exports it. The entry `.` is the one entry of `exports` that exists; each other one comes with what it names.
 
 [source,json]
 ----
@@ -245,9 +248,9 @@ are written from the role each has in the designer and are settled when the cont
 |the package
 |no text a person reads in a `.svelte` file outside a prop default that is a key
 
-|the boundary test
-|the package
-|no import path leaves `ui/base`; the word "workflow" occurs nowhere
+|the boundary
+|`eslint.config.js` with `eslint.config.test.js` (built), and a test of the package
+|no import path leaves `ui/base`, and `src/lib` imports no package but `svelte`: an ESLint rule; the word "workflow" occurs nowhere: the test
 
 |the catalogue gates
 |the package's own build

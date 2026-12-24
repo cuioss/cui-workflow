@@ -3,7 +3,14 @@
 The shared workflow viewer and editor, with a client for the REST API of `workflow-api`. Two entry points: the
 viewer (flow, outline, read-only text, findings) and the editor, which uses the viewer.
 
-*State:* an empty structure; nothing is built.
+*State:* the tools and the scripts of the package are complete, and the first function of the viewer is built:
+`stateAtLine` (`src/lib/viewer/stateAtLine.ts`). No component, no contract type and nothing of the editor is built.
+
+== Build
+
+`npm run build`, `npm test`, `npm run lint` and `npm run check` in this directory, after `npm install` in `ui/`.
+xref:../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules] says
+what each script runs.
 
 == Documentation
 

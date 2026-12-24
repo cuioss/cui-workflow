@@ -29,19 +29,35 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
  ui/
  ├── pom.xml              cui-workflow-ui, packaging pom: frontend-maven-plugin installs Node and npm into target/
  │                        and runs  npm ci · run build · run test:ci · run lint · run check
- ├── package.json         the workspace: its five scripts run the script of the same name in each package
+ ├── package.json         the workspace: each of its scripts runs the script of the same name in both packages
  ├── package-lock.json    the one lock file; the full build installs exactly it
- ├── base/package.json    ui-base, the package @cuioss/ui-base
- └── workflow/package.json  workflow-ui, the package @cuioss/workflow-ui
+ ├── base/                ui-base, the package @cuioss/ui-base
+ └── workflow/            workflow-ui, the package @cuioss/workflow-ui
+       ├── package.json          its scripts, its development dependencies, what it exports
+       ├── svelte.config.js      runes only
+       ├── tsconfig.json · vite.config.ts · eslint.config.js · stylelint.config.js · .prettierrc
+       └── src/lib/              the source; `build` writes it to dist/
 ....
 
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
 `npm run check` there, or with `-w @cuioss/ui-base` and `-w @cuioss/workflow-ui` for one package. No Maven is needed.
-The scripts of the workspace skip a package that has no such script; a script called for one package must exist
-there, and until task UI-1 none does (npm 10.9.2 answers `Missing script`).
+`npm run lint:fix` corrects what ESLint, Stylelint and Prettier can correct, and `npm run test:coverage` measures the
+tests.
+* *What each script does,* in both packages alike: `build` runs `svelte-package`; `test` and `test:ci` run Vitest in
+jsdom; `lint` runs ESLint, Stylelint and the check of Prettier, and a warning fails it; `check` runs `svelte-check`,
+which checks the types of the TypeScript files as well.
+* *Each package holds its whole configuration,* and the two repeat each other in most of it. A file both share would
+stand outside `ui/base`, and `ui-base` could not move out with its directory alone.
+* *The two import rules are in the ESLint configuration* of the package each concerns, and a test beside it plants the
+violations (`eslint.config.test.js`). In `ui/base` no import path leaves the package, and what a host loads imports no
+package but `svelte`. In `ui/workflow` nothing outside `src/lib/editor/` imports the editor, so the viewer does not
+reach it through a module both use either (WFU-C7).
 * *From outside, in a full build:* `./mvnw clean verify` builds the Java modules and then `ui`. `-DskipTests` skips
 the package tests as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck` and `-Dskip.npm.build` skip one script each.
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
+* *Coverage and Sonar:* the Maven profiles `coverage` and `sonar` run `test:coverage` in place of `test:ci`, and a
+package below 80 % fails. Sonar analyses `src` of both packages and reads the two reports; the paths are properties of
+`ui/pom.xml`.
 * *One Maven module for both packages,* because npm links `workflow-ui` to `ui-base` through the workspace and
 installs both from one lock file. `ui-base` stays a package of its own inside it: when it moves out
 (<<web-apps,What changes in each web app>>), it takes its directory and gets a `pom.xml` and a lock file of its own.
@@ -49,10 +65,8 @@ installs both from one lock file. `ui-base` stays a package of its own inside it
 the host's Maven build unpacks (ADR-0010). Until there is something to pack, the module is kept out of every deployment
 (`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is in
 <<publishing,Publishing>>.
-* *What is not there yet:* the packages have no source and no script, so the five scripts find nothing to run.
-The only packages installed today are `svelte`, the peer dependency of both packages, and what it depends on. The
-tools are approved (ADR-0009) and are added by the task that brings the first source (`UI-1` of
-xref:plan.adoc[Implementation Plan]).
+* *The sources so far* are one function for each package: `uniqueId` in `ui-base`, and `stateAtLine` in the viewer of
+`workflow-ui`. No control and no component is built.
 
 *The approved tools* (ADR-0009) are the development dependencies both web apps use (their `package.json` at the commits
 of xref:open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]), in their version ranges; where the two
@@ -63,7 +77,7 @@ differ, pm's newer range is taken.
 |For |Development dependencies
 
 |build and type check
-|`svelte` ^5.57, `@sveltejs/vite-plugin-svelte` ^7, `vite` ^8.4, `typescript` ^6, `svelte-check` ^4, `@types/node` ^22, and `@sveltejs/package` ^4, which neither web app has: it builds a library where they build an app
+|`svelte` ^5.57, `@sveltejs/vite-plugin-svelte` ^7, `vite` ^8.4, `typescript` ^6, `svelte-check` ^4, `@types/node` ^22, and `@sveltejs/package` ^3, which neither web app has: it builds a library where they build an app. Version 4 does not fit: it asks for Node `^24.22.0 \|\| >=26.9.0` (`npm view @sveltejs/package@4 engines`, read 2026-12-24), and `cui-parent-pom` sets Node 22
 
 |test
 |`vitest` ^5, `jsdom` ^26, `@testing-library/svelte` ^5, `@testing-library/jest-dom` ^6, `@testing-library/user-event` ^14 (pm only), `@vitest/coverage-v8` ^5
@@ -75,6 +89,12 @@ differ, pm's newer range is taken.
 |`@sveltejs/kit` and `@sveltejs/adapter-static`: the packages are libraries without routes. Both web apps run Vitest through SvelteKit's Vite plugin; the packages use the plugin of `@sveltejs/vite-plugin-svelte` directly, and `check` has no `svelte-kit sync`
 
 |===
+
+*Two packages the tools bring are held at a corrected version* by `overrides` in `ui/package.json`: `parse5` ^8.1.1,
+which `jsdom` ^26 asks for in version 7 (https://github.com/advisories/GHSA-wp8c-jm64-5g84), and `domutils` ^4.1, which
+`postcss-html` ^2 brings through `htmlparser2` in version 3 (https://github.com/advisories/GHSA-42h4-gpjh-8xhf). An
+override goes when the tool itself asks for a corrected version. The workspace holds them, because npm reads
+`overrides` of the root `package.json` only (https://docs.npmjs.com/cli/v10/configuring-npm/package-json#overrides).
 
 *Dependencies.* An arrow is "depends on"; none other is allowed.
 

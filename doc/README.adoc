@@ -8,8 +8,8 @@
 and editing workflows. This directory holds what spans the modules: the decisions, the evidence, the clients and the
 rollout. Each module holds its own requirements and design (see <<layout,Layout>>).
 
-The package `model` of `workflow-core` is built, with the checks of the module's boundary. Everything else in the pages is
-still to be built, and the types in the types pages are proposals. Why something is as it is, is in a decision record: `ADR-0005` in a page is the record of that number (see <<decisions,Decisions>>). "The
+The package `model` of `workflow-core` is built, with the checks of the module's boundary, and `ui-base` and
+`workflow-ui` have their tools and their first functions. Everything else in the pages is still to be built, and the types in the types pages are proposals. Why something is as it is, is in a decision record: `ADR-0005` in a page is the record of that number (see <<decisions,Decisions>>). "The
 owner" in the pages is the owner of this repository.
 
 A statement about another repository cites the commit it was read at; a statement about an external product cites

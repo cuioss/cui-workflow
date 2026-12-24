@@ -33,8 +33,8 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 
 |`ui` with `ui/base`, `ui/workflow`
 |A Maven module that holds one Node project: the npm workspace `ui/` with a `package.json` for each package. The
-full build installs Node and runs the scripts of both packages; a developer works inside `ui/` with npm. No source,
-no script and no development dependency yet
+full build installs Node and builds, tests, lints and type-checks both packages; a developer works inside `ui/` with
+npm. The tools are complete; each package has its first function, and no control or component is built
 (xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules])
 |===
 

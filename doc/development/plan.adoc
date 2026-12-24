@@ -26,10 +26,6 @@ Javadoc of the package it built, and removes each statement that nothing is buil
 READMEs, xref:../README.adoc[the index], xref:README.adoc[Development],
 xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository], and `AGENTS.md`).
 
-*Build files.* A build file cites nothing of the documentation (`AGENTS.md`, _Documentation_). The comments of
-`ui/pom.xml` still do, with names of decisions and tasks that no page uses any more. They are not corrected on their
-own, because any change of a POM runs the full build: `UI-1`, the first task that changes the file, takes them out.
-
 *The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `UI-5` deletes
 xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and `REL-1` deletes
 xref:../evidence/current-state.adoc[Current State of the Engine]. Other pages cite both. Before it deletes the page,
@@ -90,8 +86,8 @@ Nothing else has to be decided or approved before a task starts:
 `cui-test-generator` and ArchUnit (`archunit-junit5`), in the versions `cui-java-bom` manages. Each is declared by the
 task that first uses it: `workflow-core` declares ArchUnit, `CORE-2` declares the test generator, and the first class
 that logs `cui-java-tools`.
-* *The tools of the two packages under `ui/`* are approved (ADR-0009): the list in
-xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. `UI-1` adds them. That Maven drives npm, and
+* *The tools of the two packages under `ui/`* are approved and installed (ADR-0009): the list in
+xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. That Maven drives npm, and
 with which plugin, is decided and built (ADR-0009).
 * *The new dependency edges of the clients* are approved with the repository
 (xref:rollout.adoc#order[Rollout: Order]): pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
@@ -201,13 +197,13 @@ side.
 
 |UI-1
 |The tools of `ui/`: the development dependencies of both packages and their scripts for build, test, lint and
-check. The Maven module that runs them exists
+check, which the Maven module runs
 (xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]); the analysis of the sources by Sonar is
 switched on with it
 |EPIC-1
 |—
 |`./mvnw clean verify` builds and tests the two packages, a failing package test fails the build, and CI runs it
-|open
+|landed, pull request 23
 
 |UI-2
 |`ui-base`: the contract (tokens, messages, the three ports), the mechanisms, the catalogue with both hosts' token
