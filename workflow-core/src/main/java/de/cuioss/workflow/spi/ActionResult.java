@@ -26,6 +26,11 @@ import java.util.List;
 public sealed interface ActionResult<E> {
 
     /**
+     * {@return what the client is asked to do, in this order; empty when no outcome could be produced}
+     */
+    List<E> effects();
+
+    /**
      * An outcome was produced.
      *
      * @param name    the name of the outcome, one of those declared
@@ -49,5 +54,13 @@ public sealed interface ActionResult<E> {
      * @param <E>    the effect
      */
     record Unsettled<E>(String detail) implements ActionResult<E> {
+
+        /**
+         * {@return an empty list, because an action that produced no outcome asks for nothing}
+         */
+        @Override
+        public List<E> effects() {
+            return List.of();
+        }
     }
 }
