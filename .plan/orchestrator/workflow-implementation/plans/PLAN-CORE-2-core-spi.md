@@ -34,6 +34,9 @@ Read before starting, all in this repository unless said otherwise:
 5. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
+6. The three places that the design gives the model and `model` does not have yet: the declared exits of a unit, the clauses of a guard, and an input or a parameter whose type is a word of the dialect. The records, their tests, and the pages say the same afterwards.
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
 
 ### Pages this task rewrites
 
@@ -58,6 +61,7 @@ In ADR-0012 that `cui-test-generator` is not declared yet.
 - the step kind has the shape of _Types of `workflow-core`: A step kind_ (ADR-0005)
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- a unit holds its declared exits, a clause at the place `GUARD` has a home in `model`, and an input or parameter of a dialect type (`path`, `schema[...]`) can be held, each in a test of the records; or the design page says why one of them is not modelled
 
 ## Standing Constraints
 
@@ -80,9 +84,16 @@ In ADR-0012 that `cui-test-generator` is not declared yet.
 ## Claim Labels
 
 - OBSERVED: `spi` may name types of `model` and its own only — read at `workflow-core/doc/design.adoc` § `Packages`
+  - verdict: corroborated | checked_at: a5065de5024212fbf49e714c002a26f36953d7df | by: workflow-implementation/analyze | rescoped: n/a | evidence: PackageArrowsTest.java: SPI may only access MODEL
 - OBSERVED: `ClauseSpec`, `Check` and `StepKind` of `spi` return `List<Finding>`, and `Check` takes a `UnitLookup`, while the types page lists both as exported by `verify` — read at `workflow-core/doc/types.adoc` § `ClauseSpec`
+  - verdict: corroborated | checked_at: a5065de5024212fbf49e714c002a26f36953d7df | by: workflow-implementation/analyze | rescoped: n/a | evidence: types.adoc sections clause, step-kind and describe: Finding is returned by spi, listed under verify
 - HYPOTHESIS: `Finding`, `Severity` and `UnitLookup` are types of `spi`, and the types page is corrected — confirm/refute at `workflow-core/doc/types.adoc` § `Check` (verify-at-outline)
+  - verdict: corroborated | checked_at: a5065de5024212fbf49e714c002a26f36953d7df | by: workflow-implementation/analyze | rescoped: n/a | evidence: Under the arrows of PackageArrowsTest neither spi nor dsl may name verify, so Finding, Severity and UnitLookup cannot stay there
 - HYPOTHESIS: `Dialect.Builder.blocks(BlockSource)` waits for `API-1`, because a `Block` is a record of `describe`, which `spi` may not name — confirm/refute at `workflow-core/doc/types.adoc` § `Catalogues` (verify-at-outline)
+  - verdict: corroborated | checked_at: a5065de5024212fbf49e714c002a26f36953d7df | by: workflow-implementation/analyze | rescoped: n/a | evidence: types.adoc describe: Block is a record of describe, which spi may not name
+- OBSERVED: the design says that the core models "entries and exits" of a unit, five places of a clause with the guard among them, and the slot-bound input types, `schema[…]` and `id:<entity>` as words of a dialect; `Unit` has no exits, no `Guard` record holds a clause, and `InputType` and `ParameterType` are closed without a dialect type — read at `workflow-core/doc/design.adoc` § `What the core models` at `a5065de`
+- OBSERVED: the donor's texts declare exits (`exit: done`) and inputs of dialect types (`input_type: commit_message[1..2000]?`) — read at `pm-workflow/src/test/resources/` of `pm-mcp-core` at `e763c0d37`
+- OBSERVED: the check of static fields refuses a constant that holds a non-changing record of `model` with a map, because `OrderedMaps` returns a view of the JDK that `ConstantValues` does not know; a constant of that kind needs the check extended first — read at `workflow-core/src/test/java/de/cuioss/workflow/ConstantValues.java` § `isUnmodifiableCollection` at `a5065de`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-CORE-1",
+  "slug": "core-model",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "core-1-core-model",
+  "pr": "22",
+  "landing": "landings/PLAN-CORE-1.md",
+  "seq": 1
+}

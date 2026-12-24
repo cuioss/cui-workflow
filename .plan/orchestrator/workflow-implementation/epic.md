@@ -64,11 +64,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Queue annotations
 
-- Running since 2026-12-24 (operator): PLAN-CORE-1 and PLAN-UI-1. Their specs are not edited while they run. Every other staged row waits for a row of this epic, which its
-  spec declares and `corpus dependencies` reports as blocked.
-- PLAN-CORE-1, PLAN-UI-1 — may run side by side. They share no source and no build file, only the status pages: README.adoc,
-  AGENTS.md, doc/README.adoc, doc/development/README.adoc, open-points.adoc and plan.adoc. The operator
-  accepts the overlap (the Java line and the `ui/` line run side by side); the second to land merges `main` first.
+- Running since 2026-12-24 (operator): PLAN-UI-1. Its spec is not edited while it runs.
+- PLAN-CORE-1 — landed 2026-12-24 with pull request 22 (`landings/PLAN-CORE-1.md`).
+- PLAN-CORE-2 — may run beside PLAN-UI-1: they share only `open-points.adoc` and `plan.adoc`. The operator accepts the
+  overlap of the Java line with the `ui/` line; the second to land merges `main` first. Its deliverable 6 came from the
+  landing of PLAN-CORE-1. Every other staged row waits for a row of this epic (`corpus dependencies`).
 - PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
   rewritten at `8e18e3b`, read 2026-12-24. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`.
@@ -95,7 +95,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Open Defects
 
-None.
+- Landing message `rb-core-1-core-model-001.md` is incomplete: `total_tokens` is `unknown`, because the lane measured none.
+  Nothing else is missing.
 
 ## Watches
 
