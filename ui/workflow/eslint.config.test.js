@@ -1,7 +1,7 @@
 // @vitest-environment node
 import path from 'node:path';
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const packageDirectory = import.meta.dirname;
 const eslint = new ESLint({ cwd: packageDirectory });
@@ -15,6 +15,9 @@ async function rulesReported(file, code) {
   const [result] = await eslint.lintText(code, { filePath: path.join(packageDirectory, file) });
   return result.messages.map((message) => message.ruleId);
 }
+
+// The first call loads the configuration with all its plugins.
+beforeAll(() => rulesReported('src/lib/warmUp.ts', ''), 60_000);
 
 describe('the import rule of the viewer', () => {
   it.each([
@@ -33,6 +36,11 @@ describe('the import rule of the viewer', () => {
       'a dynamic import',
       'no-restricted-syntax',
       "export const a = () => import('../editor/a.js');\n",
+    ],
+    [
+      'a dynamic import of a template',
+      'no-restricted-syntax',
+      'export const a = () => import(`../editor/a.js`);\n',
     ],
     ['a type import', 'no-restricted-syntax', "export type A = import('../editor/a.js').A;\n"],
   ])('refuses %s', async (_, rule, code) => {
@@ -65,4 +73,13 @@ describe('the import rule of the viewer', () => {
 
     expect(rules).toEqual([]);
   });
+  it.each(['src/lib/viewer/planted', 'src/lib/editor/planted'])(
+    'lets a test import test support, and not the source a host loads: %s',
+    async (file) => {
+      const code = "export * from '../../test/a.js';\n";
+
+      expect(await rulesReported(`${file}.test.ts`, code)).toEqual([]);
+      expect(await rulesReported(`${file}.ts`, code)).toEqual(['no-restricted-imports']);
+    },
+  );
 });

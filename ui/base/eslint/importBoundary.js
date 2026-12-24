@@ -1,32 +1,68 @@
 import path from 'node:path';
 
+/** A path, in contrast to the name of a package. */
+const PATH = /^(?:\.{1,2}(?:\/|$)|\/|file:)/;
+
 /**
- * An ESLint rule: no import path leaves a directory. It resolves the path from the file it stands in,
- * so it holds at every depth and for every way to write the path.
+ * @param {string} specifier the text of an import
+ * @param {string} name the name of a package, or a scope such as `@example`
+ * @returns {boolean} whether the import takes something from the package or the scope
+ */
+function takesFrom(specifier, name) {
+  return specifier === name || specifier.startsWith(`${name}/`);
+}
+
+/**
+ * @param {import('estree').Node | null | undefined} source the node that names what is imported
+ * @returns {string | undefined} the text, when it is written out
+ */
+function textOf(source) {
+  if (source?.type === 'Literal' && typeof source.value === 'string') {
+    return source.value;
+  }
+  if (source?.type === 'TemplateLiteral' && source.expressions.length === 0) {
+    return source.quasis[0].value.cooked ?? undefined;
+  }
+  return undefined;
+}
+
+/**
+ * An ESLint rule that says where an import may lead. It reads static and dynamic imports,
+ * `export … from` and type imports.
  *
- * The rule takes one option, the directory. It reads static and dynamic imports, `export … from` and
- * type imports; the name of a package is no path and is not its business.
+ * - `directory`: no path leaves it. A path is resolved from the file it stands in, so the rule holds
+ *   at every depth and for every way to write the path.
+ * - `packages`: the only packages that may be imported; without it every package may be.
+ * - `refused`: packages or scopes that may not be imported.
  *
  * @type {import('eslint').Rule.RuleModule}
  */
 export const importBoundary = {
   meta: {
     type: 'problem',
-    docs: { description: 'no import path leaves the given directory' },
-    schema: [{ type: 'string' }],
-    messages: { leaves: "The import '{{path}}' leaves {{directory}}." },
+    docs: { description: 'an import stays in a directory and takes from the named packages only' },
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          directory: { type: 'string' },
+          packages: { type: 'array', items: { type: 'string' } },
+          refused: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['directory'],
+        additionalProperties: false,
+      },
+    ],
+    messages: {
+      leaves: "The import '{{text}}' leaves the directory '{{directory}}'.",
+      package: "The package '{{text}}' is not imported here.",
+    },
   },
   create(context) {
-    const [directory] = context.options;
+    const { directory, packages, refused = [] } = context.options[0];
 
-    /**
-     * @param {string} specifier the text of an import
-     * @returns {boolean} whether it is a path to a place outside the directory
-     */
+    /** @param {string} specifier a path */
     function leaves(specifier) {
-      if (!/^(?:\.{1,2}(?:\/|$)|\/|file:)/.test(specifier)) {
-        return false;
-      }
       if (specifier.startsWith('file:')) {
         return true;
       }
@@ -35,14 +71,25 @@ export const importBoundary = {
       return relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
     }
 
+    /** @param {string} specifier the name of a package, with or without a path in it */
+    function isRefused(specifier) {
+      const isListed = packages?.some((name) => takesFrom(specifier, name)) ?? true;
+      return !isListed || refused.some((name) => takesFrom(specifier, name));
+    }
+
     /** @param {import('estree').Node | null | undefined} source the node that names what is imported */
     function check(source) {
-      if (source?.type === 'Literal' && typeof source.value === 'string' && leaves(source.value)) {
-        context.report({
-          node: source,
-          messageId: 'leaves',
-          data: { path: source.value, directory: path.basename(directory) },
-        });
+      const text = textOf(source);
+      if (text === undefined) {
+        return;
+      }
+      if (PATH.test(text)) {
+        if (leaves(text)) {
+          const data = { text, directory: path.basename(directory) };
+          context.report({ node: source, messageId: 'leaves', data });
+        }
+      } else if (isRefused(text)) {
+        context.report({ node: source, messageId: 'package', data: { text } });
       }
     }
 

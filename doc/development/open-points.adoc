@@ -22,7 +22,7 @@ own, `.plan/local/worktrees/_orchestrator` on the branch `chore/orchestrator-led
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
 `module-tests` resolves on `workflow-core`. On another module it does once the module has its first test and
 `architecture discover --force` has run.
-* *Sonar is switched on and analyses the Java sources.* `sonar.enabled` is `true`, and the SonarCloud project
+* *Sonar is switched on and analyses the Java sources and the sources under `ui/`.* `sonar.enabled` is `true`, and the SonarCloud project
 `cuioss_cui-workflow` is in the organization `cuioss-github` with `main` as its main branch. CI analyses a pull
 request that changes any file outside the documentation (seen with Java sources on 2026-12-24, on pull request 22); the
 build skips `sonar-build` for a change of documentation only. The README of `cui-java-module-template` ("After creating

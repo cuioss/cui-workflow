@@ -1,6 +1,6 @@
 /**
- * A style takes its look from tokens, so no literal colour stands in one. An exception is a described
- * disable for one named rule on one line; every other disable is itself a finding.
+ * A style takes its look from tokens, so no literal colour stands in one. An exception a disable
+ * that names its rule and says why; one that does not, or that nothing needs, is itself a finding.
  */
 export default {
   reportDescriptionlessDisables: true,

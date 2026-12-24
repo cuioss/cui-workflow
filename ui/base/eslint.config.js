@@ -1,3 +1,4 @@
+import path from 'node:path';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import security from 'eslint-plugin-security';
@@ -29,7 +30,7 @@ export default [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
-      // It reports every access by a computed key.
+      // Off, as in both web apps the package is made for.
       'security/detect-object-injection': 'off',
     },
   },
@@ -40,30 +41,25 @@ export default [
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser, svelteConfig } },
-    // TypeScript finds an undefined name, and ESLint takes a type for one.
+    // `npm run check` looks for undefined names in a component.
     rules: { 'no-undef': 'off' },
   },
   {
-    // The package can move to another repository: nothing in it names a place outside it.
+    // The package can move to another repository: nothing in it names a place or a package beside it.
     files: ['**/*.{js,ts,svelte}'],
     plugins: { base: { rules: { 'import-boundary': importBoundary } } },
-    rules: { 'base/import-boundary': ['error', import.meta.dirname] },
+    rules: {
+      'base/import-boundary': ['error', { directory: import.meta.dirname, refused: ['@cuioss'] }],
+    },
   },
   {
-    // What a host loads needs `svelte` and nothing else.
-    files: ['src/lib/**/*.{ts,svelte}'],
-    ignores: ['**/*.test.ts'],
+    // What a host loads: only `src/lib` is built, and `svelte` is the one package it needs.
+    files: ['src/lib/**/*.{js,ts,svelte}'],
+    ignores: ['**/*.test.{js,ts}'],
     rules: {
-      'no-restricted-imports': [
+      'base/import-boundary': [
         'error',
-        {
-          patterns: [
-            {
-              regex: String.raw`^(?!\.{1,2}(?:/|$)|svelte(?:/|$))`,
-              message: '`svelte` is the only package the base imports.',
-            },
-          ],
-        },
+        { directory: path.join(import.meta.dirname, 'src', 'lib'), packages: ['svelte'] },
       ],
     },
   },

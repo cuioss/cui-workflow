@@ -3,7 +3,7 @@
   "private": true,
   "description": "The user interface modules of cui-workflow: the technical base and the workflow viewer and editor",
   "engines": {
-    "node": ">=22",
+    "node": ">=22.18",
     "npm": ">=10"
   },
   "workspaces": [

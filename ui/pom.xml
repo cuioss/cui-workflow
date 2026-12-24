@@ -19,9 +19,8 @@
              (https://maven.apache.org/plugins/maven-deploy-plugin/deploy-mojo.html#skip); the skip of
              central-publishing-maven-plugin, which deploys in this build, is set on the plugin below. -->
         <maven.deploy.skip>true</maven.deploy.skip>
-        <!-- What Sonar analyses: the sources of both packages, not their configuration. A module of packaging pom has
-             no default source directory, so the paths are named. Tests stand beside the sources; test support is in
-             src/test of a package. -->
+        <!-- What Sonar analyses: the sources of both packages, not their configuration. Tests stand beside the
+             sources; test support is in src/test of a package. -->
         <sonar.sources>base/src,workflow/src</sonar.sources>
         <sonar.tests>base/src,workflow/src</sonar.tests>
         <sonar.test.inclusions>**/*.test.ts,**/src/test/**</sonar.test.inclusions>

@@ -25,7 +25,8 @@ whose interface is given here without that reading is marked.
 
 ....
  ui/base/                           the package @cuioss/ui-base, in the workspace and Maven module ui/
- ├── package.json                   peer: svelte ^5; no dependency
+ ├── package.json                   peer: svelte ^5; no dependency but the development tools
+ ├── eslint/                        the import rule; the other configuration stands beside package.json
  ├── src/lib/
  │   ├── contract/   tokens.ts · messages.ts · keys.ts · icons.ts · messages/en.json · messages/de.json
  │   ├── mechanism/  ids.ts · portal.ts · overlay.svelte.ts · safeText.ts
@@ -250,7 +251,7 @@ are written from the role each has in the designer and are settled when the cont
 
 |the boundary
 |`eslint.config.js` with `eslint.config.test.js` (built), and a test of the package
-|no import path leaves `ui/base`, and `src/lib` imports no package but `svelte`: an ESLint rule; the word "workflow" occurs nowhere: the test
+|no import leaves `ui/base`, and `src/lib` imports nothing but itself and `svelte`: an ESLint rule; the word "workflow" occurs nowhere: the test
 
 |the catalogue gates
 |the package's own build

@@ -6,9 +6,34 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
-/** An import path that goes into the editor, in the form an ESLint selector and a pattern both take. */
-const EDITOR = String.raw`(?:^|\/)editor(?:\/|\.|$)`;
-const FREE_OF_THE_EDITOR = 'Only the editor imports the editor: the viewer loads without it.';
+/**
+ * Refuses to import what a pattern matches, in every form an import has: `no-restricted-imports` reads
+ * neither a dynamic import nor a type import.
+ *
+ * @param {{ regex: string, message: string }[]} patterns the patterns, with `/` escaped for a selector
+ * @returns {import('eslint').Linter.RulesRecord} the two rules that refuse it
+ */
+function refuseImports(...patterns) {
+  return {
+    'no-restricted-imports': ['error', { patterns }],
+    'no-restricted-syntax': [
+      'error',
+      ...patterns.flatMap(({ regex, message }) => [
+        { selector: `:matches(ImportExpression, TSImportType) Literal[value=/${regex}/]`, message },
+        { selector: `ImportExpression TemplateElement[value.raw=/${regex}/]`, message },
+      ]),
+    ],
+  };
+}
+
+const THE_EDITOR = {
+  regex: String.raw`(?:^|\/)editor(?:\/|\.|$)`,
+  message: 'Only the editor imports the editor: the viewer loads without it.',
+};
+const TEST_SUPPORT = {
+  regex: String.raw`\.\.\/test\/`,
+  message: 'Only src/lib is built, so what a host loads imports no test support.',
+};
 
 export default [
   { ignores: ['dist/**', 'coverage/**', '.svelte-kit/**'] },
@@ -32,7 +57,7 @@ export default [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
-      // It reports every access by a computed key.
+      // Off, as in both web apps the package is made for.
       'security/detect-object-injection': 'off',
     },
   },
@@ -43,26 +68,19 @@ export default [
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser, svelteConfig } },
-    // TypeScript finds an undefined name, and ESLint takes a type for one.
+    // `npm run check` looks for undefined names in a component.
     rules: { 'no-undef': 'off' },
   },
   {
     // The viewer is free of the editor. The rule covers everything beside the editor and not the viewer
     // alone, so that the viewer does not reach the editor through a module both use.
-    files: ['src/lib/**/*.{ts,svelte}'],
-    ignores: ['src/lib/editor/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        { patterns: [{ regex: EDITOR, message: FREE_OF_THE_EDITOR }] },
-      ],
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: `:matches(ImportExpression, TSImportType) Literal[value=/${EDITOR}/]`,
-          message: FREE_OF_THE_EDITOR,
-        },
-      ],
-    },
+    files: ['src/lib/**/*.{js,ts,svelte}'],
+    ignores: ['src/lib/editor/**', '**/*.test.{js,ts}'],
+    rules: refuseImports(THE_EDITOR, TEST_SUPPORT),
+  },
+  {
+    files: ['src/lib/editor/**/*.{js,ts,svelte}'],
+    ignores: ['**/*.test.{js,ts}'],
+    rules: refuseImports(TEST_SUPPORT),
   },
 ];

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import path from 'node:path';
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+const RULE = 'base/import-boundary';
 const packageDirectory = import.meta.dirname;
 const eslint = new ESLint({ cwd: packageDirectory });
 
@@ -16,18 +17,21 @@ async function rulesReported(file, code) {
   return result.messages.map((message) => message.ruleId);
 }
 
+// The first call loads the configuration with all its plugins.
+beforeAll(() => rulesReported('src/lib/warmUp.ts', ''), 60_000);
+
 describe('the import rule of the package', () => {
   it.each([
     ['a static import', "import { a } from '../../../other/a.js';\nexport const b = a;\n"],
     ['a path that hides the way out', "export { a } from './../lib/../../../other/a.js';\n"],
     ['a re-export of everything', "export * from '../../../other/a.js';\n"],
     ['a dynamic import', "export const a = () => import('../../../other/a.js');\n"],
+    ['a dynamic import of a template', 'export const a = () => import(`../../../other/a.js`);\n'],
     ['a type import', "export type A = import('../../../other/a.js').A;\n"],
     ['an absolute path', "export { a } from '/other/a.js';\n"],
   ])('refuses %s that leaves the package', async (_, code) => {
-    const rules = await rulesReported('src/lib/planted.ts', code);
-
-    expect(rules).toContain('base/import-boundary');
+    expect(await rulesReported('src/lib/planted.ts', code)).toEqual([RULE]);
+    expect(await rulesReported('src/lib/planted.test.ts', code)).toEqual([RULE]);
   });
 
   it('refuses a path that leaves the package in a component', async () => {
@@ -35,22 +39,37 @@ describe('the import rule of the package', () => {
 
     const rules = await rulesReported('src/lib/Planted.svelte', code);
 
-    expect(rules).toContain('base/import-boundary');
+    expect(rules).toContain(RULE);
   });
 
-  it('refuses every package but svelte in the source a host loads', async () => {
-    const code = "export { a } from '@cuioss/other';\nexport { fade } from 'svelte/transition';\n";
+  it.each([
+    ['a static import', "export { a } from '@cuioss/other/a';\n"],
+    ['a dynamic import', "export const a = () => import('@cuioss/other/a');\n"],
+    ['a type import', "export type A = import('@cuioss/other/a').A;\n"],
+  ])('refuses a package beside it in %s, in a test as well', async (_, code) => {
+    expect(await rulesReported('src/lib/planted.ts', code)).toEqual([RULE]);
+    expect(await rulesReported('src/lib/planted.test.ts', code)).toEqual([RULE]);
+    expect(await rulesReported('src/test/planted.ts', code)).toEqual([RULE]);
+  });
 
-    const rules = await rulesReported('src/lib/planted.ts', code);
+  it('lets the source a host loads import svelte and no other package', async () => {
+    const code = "export { a } from 'other';\nexport { fade } from 'svelte/transition';\n";
 
-    expect(rules).toEqual(['no-restricted-imports']);
+    expect(await rulesReported('src/lib/planted.ts', code)).toEqual([RULE]);
+    expect(await rulesReported('src/lib/planted.js', code)).toEqual([RULE]);
+    expect(await rulesReported('src/lib/planted.test.ts', code)).toEqual([]);
+  });
+
+  it('lets a test import test support, and not the source a host loads', async () => {
+    const code = "export { a } from '../../../../test/a.js';\n";
+
+    expect(await rulesReported('src/lib/controls/deep/er/planted.test.ts', code)).toEqual([]);
+    expect(await rulesReported('src/lib/controls/deep/er/planted.ts', code)).toEqual([RULE]);
   });
 
   it('accepts a path that stays inside, however deep the file is', async () => {
-    const code = "export { a } from '../../../../test/a.js';\n";
+    const code = "export { a } from '../../../mechanism/a.js';\n";
 
-    const rules = await rulesReported('src/lib/controls/deep/er/planted.ts', code);
-
-    expect(rules).toEqual([]);
+    expect(await rulesReported('src/lib/controls/deep/er/planted.ts', code)).toEqual([]);
   });
 });

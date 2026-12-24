@@ -27,7 +27,8 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
  │   ├── editor/     UnitEditor · BlockPalette · AboutPanel · UnitList · Intake · TextDiff
  │   │               frontmatter.ts · lineDiff.ts · validation.svelte.ts · draft.svelte.ts
  │   └── example/    the neutral dialect: structures, a catalogue, validations (JSON), for tests
- └── src/pages/                     example pages for the gates; not packaged
+ ├── src/pages/                     example pages for the gates; not packaged
+ └── src/test/                      test support; not packaged
 ....
 
 [source,json]
