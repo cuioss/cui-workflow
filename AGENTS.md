@@ -48,7 +48,7 @@ in `ui/`, then `npm run <script>` there. A change of a `package.json` goes toget
 `ui/package-lock.json`, because the full build installs exactly the lock file.
 
 Always build and test through Maven and JUnit; do not call `javac` directly and do not add ad-hoc debug or
-verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
+verification classes outside JUnit. The target is Java 25; CI builds on Java 25
 (`maven-build.java-versions` in `.github/project.yml`).
 
 **A change of documentation only needs no build.** Do not run one for it, neither the full build nor the
