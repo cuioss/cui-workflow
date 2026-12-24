@@ -32,6 +32,8 @@ import java.util.Map;
  * @param inputs     the inputs that a call of the unit has to bind
  * @param entries    the ids of the states at which a caller can enter, by the name of the entry and in the order of
  *                   the text
+ * @param exits      the exits through which the unit returns to a caller, in the order of the text; empty for a unit
+ *                   that ends without returning
  * @param start      the id of the state in which the unit starts
  * @param states     the states, in the order of the text
  * @param migrations the moves out of removed states
@@ -39,8 +41,8 @@ import java.util.Map;
  * @since 0.1.0
  */
 public record Unit(UnitRef ref, int format, String scope, String type, List<Clause> header,
-                   List<InputDeclaration> inputs, Map<String, String> entries, String start, List<State> states,
-                   List<Migration> migrations, Location location) {
+                   List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
+                   String start, List<State> states, List<Migration> migrations, Location location) {
 
     /**
      * Copies the lists, and the map, which keeps its order.
@@ -49,6 +51,7 @@ public record Unit(UnitRef ref, int format, String scope, String type, List<Clau
         header = List.copyOf(header);
         inputs = List.copyOf(inputs);
         entries = OrderedMaps.copyOf(entries);
+        exits = List.copyOf(exits);
         states = List.copyOf(states);
         migrations = List.copyOf(migrations);
     }

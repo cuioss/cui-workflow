@@ -19,19 +19,35 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The condition of an {@link Act} or of a {@link Route}: a tree of {@code and}, {@code or} and {@code not} over atoms.
- * The core evaluates the tree; what an atom means is said by the dialect.
+ * The condition of an {@link Act} or of a {@link Route}: an expression of {@code and}, {@code or} and {@code not} over
+ * atoms, and the clauses of the dialect that stand with it. The core evaluates the expression; what an atom means is
+ * said by the dialect.
  *
+ * @param expression the condition
+ * @param clauses    the clauses of the dialect on the guard
  * @since 0.1.0
  */
-public sealed interface Guard {
+public record Guard(Expression expression, List<Clause> clauses) {
+
+    /**
+     * Copies the list.
+     */
+    public Guard {
+        clauses = List.copyOf(clauses);
+    }
+
+    /**
+     * A condition, or a part of one. The choice is closed.
+     */
+    public sealed interface Expression {
+    }
 
     /**
      * Holds when every term holds.
      *
      * @param terms the terms, in the order of the text
      */
-    record And(List<Guard> terms) implements Guard {
+    public record And(List<Expression> terms) implements Expression {
 
         /**
          * Copies the list.
@@ -46,7 +62,7 @@ public sealed interface Guard {
      *
      * @param terms the terms, in the order of the text
      */
-    record Or(List<Guard> terms) implements Guard {
+    public record Or(List<Expression> terms) implements Expression {
 
         /**
          * Copies the list.
@@ -61,7 +77,7 @@ public sealed interface Guard {
      *
      * @param term the negated term
      */
-    record Not(Guard term) implements Guard {
+    public record Not(Expression term) implements Expression {
     }
 
     /**
@@ -70,7 +86,7 @@ public sealed interface Guard {
      * @param id   the id of the atom
      * @param args the arguments that the text writes out, by name and in the order of the text
      */
-    record Atom(String id, Map<String, ArgValue> args) implements Guard {
+    public record Atom(String id, Map<String, ArgValue> args) implements Expression {
 
         /**
          * Copies the map and keeps its order.

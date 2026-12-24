@@ -20,8 +20,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * The type of an input of a unit. The choice is closed: these are the types whose values a unit text can write out,
- * and each has its counterpart in {@link ArgValue}.
+ * The type of an input of a unit. The choice is closed. A unit text can write out a value of an enumeration, an integer
+ * and a list of values of an enumeration; each has its counterpart in {@link ArgValue}. Every further type is a word of
+ * the dialect, {@link OfDialect}.
  *
  * @since 0.1.0
  */
@@ -63,5 +64,16 @@ public sealed interface InputType {
         public EnumListInput {
             values = List.copyOf(values);
         }
+    }
+
+    /**
+     * A type that the dialect names, such as {@code path} or {@code label[1..80]}. The core keeps the word and its
+     * argument and reads neither.
+     *
+     * @param word     the word of the dialect, as the unit text writes it
+     * @param argument what the text writes in brackets after the word, without the brackets, or {@code null} when it
+     *                 writes none
+     */
+    record OfDialect(String word, @Nullable String argument) implements InputType {
     }
 }

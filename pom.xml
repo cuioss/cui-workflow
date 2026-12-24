@@ -34,9 +34,9 @@
         <url>https://github.com/cuioss/cui-workflow/issues</url>
         <system>GitHub Issues</system>
     </issueManagement>
-    <!-- Approved by the owner on 2026-12-23: archunit-junit5 (test), which workflow-core declares, and two that no module
-         declares yet, cui-java-tools (compile, for CuiLogger) and cui-test-generator (test). Each is declared in a module
-         with the code that first uses it. cui-java-bom manages their versions. -->
+    <!-- Approved by the owner on 2026-12-23: archunit-junit5 and cui-test-generator (test), which workflow-core declares,
+         and cui-java-tools (compile, for CuiLogger), which no module declares yet. It is declared in a module with the code
+         that first uses it. cui-java-bom manages their versions. -->
     <dependencyManagement>
         <dependencies>
             <!-- Jakarta REST API 4.0.0, the annotations of workflow-api (owner's decision 2026-12-22: the REST API is

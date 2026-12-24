@@ -14,8 +14,16 @@
  * limitations under the License.
  */
 /**
- * What a client implements and hands in: the dialect with its guard atoms, actions and relations, the unit
- * lookup and the access to the object a workflow runs on.
+ * The dialect: the one surface through which a client reaches the core. A client implements a
+ * {@link de.cuioss.workflow.spi.GuardAtom}, an {@link de.cuioss.workflow.spi.Action}, a
+ * {@link de.cuioss.workflow.spi.ClauseSpec}, a {@link de.cuioss.workflow.spi.Check}, a
+ * {@link de.cuioss.workflow.spi.StepKind} or an {@link de.cuioss.workflow.spi.InputResolver}, names its
+ * {@link de.cuioss.workflow.spi.Words} and {@link de.cuioss.workflow.spi.Options}, and hands all of them in as one
+ * {@link de.cuioss.workflow.spi.Dialect}. The core discovers nothing.
+ *
+ * <p>No implementation holds state of its own: a dialect has one instance of it, which is called from several threads.
+ * An expected refusal is a value and never an exception. No component, parameter or result is {@code null} unless it is
+ * marked {@code @Nullable}.
  */
 @NullMarked
 package de.cuioss.workflow.spi;

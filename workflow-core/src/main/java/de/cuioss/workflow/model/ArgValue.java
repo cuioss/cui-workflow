@@ -18,8 +18,9 @@ package de.cuioss.workflow.model;
 import java.util.List;
 
 /**
- * A value that a unit text writes out as an argument: of a call, of an action or of a guard atom. The choice is
- * closed.
+ * The value of an argument: of a call, of an action or of a guard atom. The choice is closed. A unit text writes out an
+ * {@link EnumValue}, an {@link IntValue} and an {@link EnumList}. A {@link TextValue} and a {@link TextList} stand in no
+ * unit text: the dialect binds them to an input whose type is a word of its own ({@link InputType.OfDialect}).
  *
  * @since 0.1.0
  */
@@ -52,6 +53,29 @@ public sealed interface ArgValue {
          * Copies the list.
          */
         public EnumList {
+            values = List.copyOf(values);
+        }
+    }
+
+    /**
+     * A text that the dialect bound to an input.
+     *
+     * @param value the value
+     */
+    record TextValue(String value) implements ArgValue {
+    }
+
+    /**
+     * A list of texts that the dialect bound to an input.
+     *
+     * @param values the values, in the order in which they were bound; may be empty
+     */
+    record TextList(List<String> values) implements ArgValue {
+
+        /**
+         * Copies the list.
+         */
+        public TextList {
             values = List.copyOf(values);
         }
     }

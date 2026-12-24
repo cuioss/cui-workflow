@@ -1,0 +1,95 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.spi;
+
+import java.util.List;
+import java.util.Set;
+
+import de.cuioss.workflow.model.Event;
+import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.StateBody;
+
+/**
+ * A kind of state that a dialect adds: a body of its own, the events it awaits and what an event leads to. The core keeps
+ * the body as tokens and routes the outcome.
+ *
+ * <p>An implementation holds no state of its own: a dialect has one instance, which is called from several threads, and
+ * everything it works on comes in with the call.
+ *
+ * @param <S> the subject: the client's read view of one instance
+ * @param <E> the effect: what a step asks the client to do
+ * @since 0.1.0
+ */
+public interface StepKind<S, E> {
+
+    /**
+     * {@return the keyword that opens the body, unique among the step kinds and the clauses of a dialect}
+     */
+    String keyword();
+
+    /**
+     * Checks the syntax of a body of this kind, which the core does not read.
+     *
+     * @param step the body
+     * @return what is wrong with it; empty when nothing is
+     */
+    List<Finding> check(StateBody.Step step);
+
+    /**
+     * Names what the step can lead to. A unit routes each outcome.
+     *
+     * @param step the body
+     * @return every outcome of the step
+     */
+    Set<String> outcomes(StateBody.Step step);
+
+    /**
+     * Names the events that move the step on.
+     *
+     * @param step the body
+     * @return the names of the events; empty when the step awaits none
+     */
+    Set<String> awaitedEvents(StateBody.Step step);
+
+    /**
+     * Does what entering the state asks for.
+     *
+     * @param step     the body
+     * @param subject  the client's read view of the instance
+     * @param instance where the run of the unit stands
+     * @return the outcome with its effects, or that no outcome could be produced
+     */
+    ActionResult<E> enter(StateBody.Step step, S subject, Instance instance);
+
+    /**
+     * Turns an awaited event into an outcome.
+     *
+     * @param step     the body
+     * @param event    the event, one of {@link #awaitedEvents(StateBody.Step)}
+     * @param subject  the client's read view of the instance
+     * @param instance where the run of the unit stands
+     * @return the outcome with its effects, or that no outcome could be produced
+     */
+    ActionResult<E> on(StateBody.Step step, Event event, S subject, Instance instance);
+
+    /**
+     * Says how the step appears in a diagram.
+     *
+     * @param step the body
+     * @return the texts of the step
+     */
+    DiagramShape shape(StateBody.Step step);
+}
