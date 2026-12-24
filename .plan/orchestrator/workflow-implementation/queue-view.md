@@ -4,32 +4,32 @@
 
 ## START HERE
 
-**Resume anchor**: PLAN-CORE-1 landed (PR 22). PLAN-UI-1 is running; do not edit its spec. PLAN-CORE-2 is emitted: mark it running when the operator confirms. When one lands: analyze, then next. PLAN-UI-2 follows PLAN-UI-1 (ask first about axe and a browser driver); PLAN-CORE-3 stays parked until WFP-13. Hand-off form: /land-spec <spec>
+**Resume anchor**: PLAN-CORE-2 and PLAN-UI-1 are running; do not edit their specs. When one lands: analyze, then next. PLAN-UI-2 follows PLAN-UI-1 (ask first about axe and a browser driver); PLAN-CORE-3 stays parked until WFP-13. Hand-off form: /land-spec <spec>
 **Phase**: orchestrating
 **Archived**: 1 rows in queue/archive/, 1 files in plans/archive/ and 0 charters in workstreams/archive/
 **Running**:
 - PLAN-UI-1 (WS-02)
+- PLAN-CORE-2 (WS-01)
 **Parked**:
 - PLAN-CORE-3 (WS-01)
 - PLAN-UI-4 (WS-02)
 - PLAN-UI-5 (WS-02)
 - PLAN-REL-1 (WS-03)
 **Queue** (staged, in order):
-1. PLAN-CORE-2 (WS-01)
-2. PLAN-UI-2 (WS-02)
-3. PLAN-UI-3 (WS-02)
-4. PLAN-CORE-4 (WS-01)
-5. PLAN-CORE-5 (WS-01)
-6. PLAN-CORE-6 (WS-01)
-7. PLAN-API-1 (WS-01)
-8. PLAN-CORE-7 (WS-01)
+1. PLAN-UI-2 (WS-02)
+2. PLAN-UI-3 (WS-02)
+3. PLAN-CORE-4 (WS-01)
+4. PLAN-CORE-5 (WS-01)
+5. PLAN-CORE-6 (WS-01)
+6. PLAN-API-1 (WS-01)
+7. PLAN-CORE-7 (WS-01)
 
 ## Ordered Queue
 
 | # | Plan | Workstream | Status | Surface (expected) | Lane |
 |---|------|------------|--------|--------------------|------|
 | 1 | PLAN-UI-1 | WS-02 | running | AGENTS.md; README.adoc; doc/README.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/base/; ui/package-lock.json; ui/package.json; ui/pom.xml; ui/workflow/ | plan-marshall |
-| 2 | PLAN-CORE-2 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
+| 2 | PLAN-CORE-2 | WS-01 | running | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 3 | PLAN-UI-2 | WS-02 | staged | doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/base/; ui/package-lock.json | plan-marshall |
 | 4 | PLAN-CORE-3 | WS-01 | parked | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 5 | PLAN-UI-3 | WS-02 | staged | AGENTS.md; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/package-lock.json; ui/pom.xml; ui/workflow/ | plan-marshall |

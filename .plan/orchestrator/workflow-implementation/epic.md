@@ -64,9 +64,9 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Queue annotations
 
-- Running since 2026-12-24 (operator): PLAN-UI-1. Its spec is not edited while it runs.
+- Running since 2026-12-24 (operator): PLAN-UI-1 and PLAN-CORE-2. Their specs are not edited while they run.
 - PLAN-CORE-1 — landed 2026-12-24 with pull request 22 (`landings/PLAN-CORE-1.md`).
-- PLAN-CORE-2 — may run beside PLAN-UI-1: they share only `open-points.adoc` and `plan.adoc`. The operator accepts the
+- PLAN-CORE-2 — runs beside PLAN-UI-1: they share only `open-points.adoc` and `plan.adoc`. The operator accepts the
   overlap of the Java line with the `ui/` line; the second to land merges `main` first. Its deliverable 6 came from the
   landing of PLAN-CORE-1. Every other staged row waits for a row of this epic (`corpus dependencies`).
 - PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
