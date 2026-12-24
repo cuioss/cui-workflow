@@ -44,8 +44,8 @@ import java.util.ResourceBundle;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.Timer;
 import java.util.UUID;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
@@ -107,10 +107,12 @@ class BoundaryRulesTest {
     @ArchTest
     static final ArchRule noEffect = noClasses()
             .should().dependOnClassesThat().resideInAnyPackage("java.io..", "java.net..", "java.nio.channels..",
-            "java.nio.file..")
+            "java.nio.file..", "java.util.concurrent..", "java.lang.ref..")
             .orShould().dependOnClassesThat().areAssignableTo(Thread.class)
-            .orShould().dependOnClassesThat().areAssignableTo(Executor.class)
-            .orShould().dependOnClassesThat().belongToAnyOf(Runtime.class, ProcessBuilder.class)
+            .orShould().dependOnClassesThat().belongToAnyOf(Runtime.class, ProcessBuilder.class, Timer.class)
+            .orShould().accessTargetWhere(targetIs("a method that runs on other threads",
+            target -> target.getName().startsWith("parallel")
+                    && target.getOwner().getPackageName().startsWith("java.util")))
             .orShould().accessTargetWhere(targetIs("a part of System that reaches outside the call",
             target -> target.getOwner().isEquivalentTo(System.class)
                     && !HARMLESS_SYSTEM_METHODS.contains(target.getName())))
