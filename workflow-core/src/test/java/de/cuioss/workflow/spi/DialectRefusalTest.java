@@ -22,16 +22,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.testdialect.CallsParcelsOnly;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -46,30 +50,55 @@ import de.cuioss.workflow.testdialect.WordsClause;
 @DisplayName("A dialect is refused")
 class DialectRefusalTest {
 
-    private final Dialect.Builder<Order, Notice> builder = NeutralDialect.create().toBuilder();
+    /** An atom that has nothing but its names. */
+    private record NamedAtom(String id, @Nullable String keyword) implements GuardAtom<Order> {
+
+        @Override
+        public Optional<String> alias() {
+            return Optional.ofNullable(keyword);
+        }
+
+        @Override
+        public Set<String> reasonKeys() {
+            return Set.of();
+        }
+
+        @Override
+        public Grant evaluate(Order order, Arguments args, Instance instance) {
+            return new Grant.Held();
+        }
+    }
+
+    private final Dialect.Builder<Order, Notice> builder = neutral();
 
     @TestFactory
-    @DisplayName("Two parts with one id, one keyword or one alias are one finding, which names it")
+    @DisplayName("Two parts with one id, one keyword, one rule or one alias are one finding, which names it")
     Stream<DynamicTest> shouldRefuseSharedName() {
+        var atom = new NamedAtom("order.any", null);
+        var words = Words.builder().scope("shop", Scope.Terminal.OPTIONAL, true)
+                .scope("shop", Scope.Terminal.REQUIRED, true).build();
+
         return Stream.of(
-                refusal("an atom", builder().atom(new OrderPaid()), Dialect.Builder.DUPLICATE_ID, "order.paid"),
-                refusal("an action", builder().action(new OrderShip()), Dialect.Builder.DUPLICATE_ID, "order.ship"),
-                refusal("a step kind", builder().stepKind(new TimerStep()), Dialect.Builder.DUPLICATE_ID, "timer"),
-                refusal("a clause, also at another place", builder().clause(clause("with")),
+                refusal("an atom", neutral().atom(atom).atom(atom), Dialect.Builder.DUPLICATE_ID, "order.any"),
+                refusal("an action", neutral().action(new OrderShip()), Dialect.Builder.DUPLICATE_ID, "order.ship"),
+                refusal("a step kind", neutral().stepKind(new TimerStep()), Dialect.Builder.DUPLICATE_ID, "timer"),
+                refusal("a clause, also at another place", neutral().clause(clause("with")),
                         Dialect.Builder.DUPLICATE_ID, "with"),
-                refusal("a scope", builder().words(Words.builder().scope("shop", Scope.Terminal.OPTIONAL, true)
-                        .scope("shop", Scope.Terminal.REQUIRED, true).build()), Dialect.Builder.DUPLICATE_ID, "shop"),
-                refusal("a clause and a step kind", builder().clause(clause("timer")),
-                        Dialect.Builder.KEYWORD_CLASH, "timer"));
+                refusal("a check", neutral().ruleSet(List.of(new CallsParcelsOnly())), Dialect.Builder.DUPLICATE_ID,
+                        "shop.calls-parcels-only"),
+                refusal("a scope", neutral().words(words), Dialect.Builder.DUPLICATE_ID, "shop"),
+                refusal("a clause and a step kind", neutral().clause(clause("timer")),
+                        Dialect.Builder.KEYWORD_CLASH, "timer"),
+                refusal("an alias of two atoms", neutral().atom(new NamedAtom("order.settled", "paid")),
+                        Dialect.Builder.KEYWORD_CLASH, "paid"));
     }
 
     @Test
-    @DisplayName("Two atoms with one alias are a clash of keywords beside the id they share")
-    void shouldRefuseSharedAlias() {
-        var findings = findingsOf(builder.atom(new OrderPaid()));
+    @DisplayName("A builder whose replacement failed stays refused, also when the part is added later")
+    void shouldStayRefusedAfterFailedReplacement() {
+        var failed = Dialect.<Order, Notice>builder().replaceAtom(new OrderPaid()).atom(new OrderPaid());
 
-        assertEquals(List.of(Dialect.Builder.DUPLICATE_ID, Dialect.Builder.KEYWORD_CLASH),
-                findings.stream().map(Finding::rule).toList());
+        assertEquals(List.of(Dialect.Builder.UNKNOWN_ID), findingsOf(failed).stream().map(Finding::rule).toList());
     }
 
     @Test
@@ -126,7 +155,7 @@ class DialectRefusalTest {
         assertTrue(defect.getMessage().contains(Dialect.Builder.DUPLICATE_ID + ": More than one action is named"));
     }
 
-    private static Dialect.Builder<Order, Notice> builder() {
+    private static Dialect.Builder<Order, Notice> neutral() {
         return NeutralDialect.create().toBuilder();
     }
 
@@ -142,7 +171,12 @@ class DialectRefusalTest {
     }
 
     private static DynamicTest refusal(String part, Dialect.Builder<Order, Notice> builder, String rule, String name) {
-        return dynamicTest(part, () -> assertTrue(findingsOf(builder).stream()
-                .anyMatch(finding -> rule.equals(finding.rule()) && finding.message().contains("'" + name + "'"))));
+        return dynamicTest(part, () -> {
+            var findings = findingsOf(builder);
+
+            assertAll(
+                    () -> assertEquals(List.of(rule), findings.stream().map(Finding::rule).toList()),
+                    () -> assertTrue(findings.getFirst().message().contains("'" + name + "'")));
+        });
     }
 }

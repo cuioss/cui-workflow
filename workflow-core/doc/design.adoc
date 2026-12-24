@@ -557,10 +557,10 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 [[boundary]]
 == How the boundary is kept
 
-The first four checks are built, and of the fifth the half on checked exceptions. The parts of a dialect that do not fit
-together end in findings, which the tests of `spi` show. They run in every build of the
+The first four checks are built, and of the fifth the half on checked exceptions. They run in every build of the
 module and hold for every package from its first type: the closed list is an enforcer rule in `workflow-core/pom.xml`,
-and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and `ClientTermAbsenceTest`. The other checks
+and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and `ClientTermAbsenceTest`. That the parts of
+a dialect which do not fit together end in findings is shown by the tests of `spi`. The other checks
 come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
 
 [cols="1,1,1",options="header"]

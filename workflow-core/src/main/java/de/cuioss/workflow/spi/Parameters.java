@@ -25,6 +25,10 @@ import de.cuioss.workflow.model.ParamValue;
  * What the actor sent with an act, read by name. Name and type were checked against the declaration of the act before
  * the call, so a wrong access is a programming error of the client and no refusal.
  *
+ * <p>The exception is a parameter whose type is a word of the dialect
+ * ({@link de.cuioss.workflow.model.ParameterType.OfDialect}): the core does not know which values it admits, so the
+ * actor may have sent any. An action looks at such a value in {@link #values()} before it relies on its form.
+ *
  * @param values the values, by name and in the order in which they were sent
  * @since 0.1.0
  */

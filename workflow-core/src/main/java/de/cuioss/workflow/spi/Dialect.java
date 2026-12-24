@@ -220,7 +220,7 @@ public final class Dialect<S, E> {
      */
     public static final class Builder<S, E> {
 
-        /** The rule of a finding: two parts of one kind have the same id or keyword. */
+        /** The rule of a finding: two parts of one kind have the same id, keyword or rule. */
         public static final String DUPLICATE_ID = "dialect.duplicate-id";
 
         /** The rule of a finding: one keyword names two parts that a text could not tell apart. */
@@ -361,9 +361,9 @@ public final class Dialect<S, E> {
         /**
          * Builds the dialect. The builder can be used on; a dialect that was built does not change with it.
          *
-         * <p>The parts are refused when two of one kind share an id or a keyword, when a clause and a step kind share a
-         * keyword, when two atoms share an alias, when a part to replace was not there, and when an option is out of
-         * range. The keywords of the text format itself are not compared.
+         * <p>The parts are refused when two of one kind share an id, a keyword or a rule, when a clause and a step kind
+         * share a keyword, when two atoms share an alias, when a part to replace was not there, and when an option is out
+         * of range. A builder whose replacement failed stays refused. The keywords of the text format itself are not compared.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -374,6 +374,7 @@ public final class Dialect<S, E> {
             reportRepeated(names(stepKinds, StepKind::keyword), DUPLICATE_ID, "step kind", findings);
             reportRepeated(names(atoms, GuardAtom::id), DUPLICATE_ID, "atom", findings);
             reportRepeated(names(actions, Action::id), DUPLICATE_ID, "action", findings);
+            reportRepeated(names(checks, Check::rule), DUPLICATE_ID, "check", findings);
             reportRepeated(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), KEYWORD_CLASH,
                     "alias of an atom", findings);
             reportSharedKeywords(findings);

@@ -53,7 +53,7 @@ it is ready to start; `CORE-3` waits for the rewritten Artifact Flow specificati
 [[open]]
 == Open decisions
 
-Three decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+Four decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -85,6 +85,14 @@ knows the places.
 for (xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind]). No result says "entered, and waiting", which a step that awaits an event has to say, with
 its effects. Either the runtime takes a step with awaited events to rest and does not route the outcome of `enter`, or the
 result gains a third case. `CORE-5` settles it, because the runtime is what reads the answer.
+
+|O4
+|Where the model holds the frontmatter of a unit
+|A dialect names the keys (`Words.frontmatterKeys`), and their checks are the client's
+(xref:../../workflow-core/doc/design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]). `Unit` has the clauses of the header and no part named for the
+frontmatter, which the printer has to write back (WFC-D6) and the description of a unit reads (`displayName`, `icon`).
+Either a line is a clause of the header with its key as the keyword, or `Unit` gains a part. `CORE-3` settles it, with the
+parser that reads the lines.
 
 |===
 

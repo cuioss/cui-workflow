@@ -22,8 +22,13 @@ import java.util.Map;
 import de.cuioss.workflow.model.ArgValue;
 
 /**
- * The arguments that a guard atom or an action is called with, read by name. Name and type were checked against the
- * declaration before the call, so a wrong access is a programming error of the client and no refusal.
+ * The arguments that a guard atom or an action is called with, read by name: those written at the atom or the action,
+ * and those of the called unit in which it stands. Where both have one name, the one written at the atom or the action
+ * is held.
+ *
+ * <p>Name and type were checked against the declaration before the call, so a wrong access is a programming error of the
+ * client and no refusal. An argument whose type is a word of the dialect was bound by the {@link InputResolver} of the
+ * dialect, and is what that returned.
  *
  * @param values the values, by name and in the order in which they were bound
  * @since 0.1.0

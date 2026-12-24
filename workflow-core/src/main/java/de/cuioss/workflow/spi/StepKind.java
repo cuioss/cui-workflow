@@ -68,6 +68,9 @@ public interface StepKind<S, E> {
     /**
      * Does what entering the state asks for.
      *
+     * <p>For a step that awaits events the contract is not settled yet: no result says that the step was entered and now
+     * rests.
+     *
      * @param step     the body
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands

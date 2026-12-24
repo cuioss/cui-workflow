@@ -139,7 +139,7 @@ test dialect, which uses every extension point (WFC-Q5)
 |`dsl`: lexer, parser, printer and findings, from pm's donor code; clauses and step-kind bodies are kept and printed
 back unread (WFC-D1, -D4, -D6, -E2). A dialect whose clause, step kind or alias takes a keyword of the format is refused
 |CORE-2; the rewritten Artifact Flow specification of pm
-|settles O2: the parts of a unit that carry a location
+|settles O2: the parts of a unit that carry a location; settles O4: where the frontmatter is held
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
 |open
 

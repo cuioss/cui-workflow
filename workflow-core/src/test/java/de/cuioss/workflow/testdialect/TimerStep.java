@@ -32,7 +32,8 @@ import de.cuioss.workflow.spi.StepKind;
 
 /**
  * The step kind {@code timer}, written {@code timer} or {@code timer <name>}: it notifies on entering, awaits the event
- * {@code elapsed} and then answers {@code expired}.
+ * {@code elapsed} and answers {@code expired}. Entering answers {@code expired} too, its only outcome, because no result
+ * says that a step rests.
  */
 public final class TimerStep implements StepKind<Order, Notice> {
 

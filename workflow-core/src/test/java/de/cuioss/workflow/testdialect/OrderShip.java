@@ -22,6 +22,7 @@ import java.util.Map;
 
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.spi.Action;
@@ -31,7 +32,8 @@ import de.cuioss.workflow.spi.Parameters;
 
 /**
  * The action {@code order.ship}: takes an address, a type of the dialect, and an optional note, and answers
- * {@code shipped} with a {@link Notice}.
+ * {@code shipped} with a {@link Notice}. The core cannot check an address, so an actor who sends none in the form of a text
+ * gets no outcome.
  */
 public final class OrderShip implements Action<Order, Notice> {
 
@@ -53,8 +55,11 @@ public final class OrderShip implements Action<Order, Notice> {
 
     @Override
     public ActionResult<Notice> run(Order order, Arguments args, Parameters params, Instance instance, Instant now) {
+        if (!(params.values().get("to") instanceof ParamValue.TextValue(var to))) {
+            return new ActionResult.Unsettled<>("the address is no text");
+        }
         var note = params.has("note") ? ": " + params.text("note") : "";
         return new ActionResult.Outcome<>("shipped",
-                List.of(new Notice("shipped to " + params.text("to") + " at " + now + note)));
+                List.of(new Notice("shipped to " + to + " at " + now + note)));
     }
 }

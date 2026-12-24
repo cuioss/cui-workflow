@@ -29,7 +29,7 @@ import java.util.Map;
  * @param scope      the scope of the unit, a word of the dialect
  * @param type       the type of the unit, a word of the dialect
  * @param header     the clauses of the dialect in the header
- * @param inputs     the inputs that a call of the unit has to bind
+ * @param inputs     the inputs that a call of the unit binds, or the dialect where the call does not
  * @param entries    the ids of the states at which a caller can enter, by the name of the entry and in the order of
  *                   the text
  * @param exits      the exits through which the unit returns to a caller, in the order of the text; empty for a unit

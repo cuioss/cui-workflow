@@ -171,6 +171,7 @@ class NeutralDialectTest {
     void shouldShip() {
         var ship = dialect.action("order.ship").orElseThrow();
         var to = Map.<String, ParamValue>of("to", new ParamValue.TextValue("Rome"));
+        var number = Map.<String, ParamValue>of("to", new ParamValue.IntValue(1));
         var toWithNote = Map.<String, ParamValue>of("to", new ParamValue.TextValue("Rome"),
                 "note", new ParamValue.TextValue("soon"));
 
@@ -178,6 +179,8 @@ class NeutralDialectTest {
                 () -> assertEquals(
                         new ActionResult.Outcome<>("shipped", List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z"))),
                         ship.run(order(Payment.PAID, 1), NO_ARGUMENTS, new Parameters(to), INSTANCE, Instant.EPOCH)),
+                () -> assertInstanceOf(ActionResult.Unsettled.class, ship.run(order(Payment.PAID, 1), NO_ARGUMENTS,
+                        new Parameters(number), INSTANCE, Instant.EPOCH)),
                 () -> assertEquals(new ActionResult.Outcome<>("shipped",
                                 List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z: soon"))),
                         ship.run(order(Payment.PAID, 1), NO_ARGUMENTS, new Parameters(toWithNote), INSTANCE,

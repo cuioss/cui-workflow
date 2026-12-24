@@ -118,7 +118,7 @@ class DialectTest {
     @DisplayName("Its parts are listed in the order in which they were added, and the lists cannot be changed")
     void shouldListPartsInOrder() {
         var atoms = neutral.atoms();
-        var checks = neutral.checks();
+        var lists = List.of(neutral.clauses(), neutral.stepKinds(), atoms, neutral.actions(), neutral.checks());
 
         assertAll(
                 () -> assertEquals(List.of("about", "with", "logs", "reads"),
@@ -127,8 +127,8 @@ class DialectTest {
                 () -> assertEquals(List.of("order.pack", "order.ship"),
                         neutral.actions().stream().map(Action::id).toList()),
                 () -> assertEquals(List.of("timer"), neutral.stepKinds().stream().map(StepKind::keyword).toList()),
-                () -> assertThrows(UnsupportedOperationException.class, atoms::clear),
-                () -> assertThrows(UnsupportedOperationException.class, checks::clear));
+                () -> assertAll(lists.stream().map(list ->
+                        () -> assertThrows(UnsupportedOperationException.class, list::clear))));
     }
 
     @Test

@@ -153,8 +153,9 @@ everything it works on comes in with the call.
 |===
 
 `Arguments` and `Parameters` are read with a typed accessor (`intValue("approvals")`, `text("note")`): the verifier has
-already checked name and type, so a wrong access is a programming error in the client, not a refusal. A value that may
-be left out is asked for with `has`.
+already checked name and type, so a wrong access is a programming error in the client, not a refusal. The exception is a
+parameter whose type is a word of the dialect: the core does not know which values it admits, so the action looks at
+the value first. A value that may be left out is asked for with `has`.
 
 [[step-kind]]
 === A step kind
@@ -255,7 +256,7 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |When |Check |Result on failure
 
 |`build()`
-|no two atoms, actions, step kinds, clauses or scopes share an id or a keyword, no clause shares its keyword with a step
+|no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause shares its keyword with a step
 kind, and no two atoms share an alias; an atom or an action to replace is there; every option is in its range
 |findings; no dialect
 
