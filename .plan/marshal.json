@@ -172,7 +172,7 @@
     "effort": {},
     "epic_md_warn_bytes": 80000,
     "parallelization_scope": 1,
-    "use_worktree": false
+    "use_worktree": true
   },
   "build": {
     "queue": {
@@ -191,6 +191,12 @@
           "build_class": "verify"
         }
       ]
+    }
+  },
+  "credentials_config": {
+    "workflow-integration-sonar": {
+      "organization": "cuioss-github",
+      "project_key": "cuioss_cui-workflow"
     }
   },
   "interaction_mode": "advanced",
@@ -284,11 +290,5 @@
     },
     "provisioned_version": "0.1.2312",
     "config_seed_fingerprint": "a39c97b8"
-  },
-  "credentials_config": {
-    "workflow-integration-sonar": {
-      "organization": "cuioss-github",
-      "project_key": "cuioss_cui-workflow"
-    }
   }
 }

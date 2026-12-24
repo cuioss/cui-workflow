@@ -87,6 +87,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-24 — A task that waits for a task of this epic is `staged` and blocked by its declared dependency. A task that
   waits for another repository is `parked`, because the scripts cannot see that dependency.
 - 2026-12-24 — The ledger is tracked by git without its logs, as in the sibling repositories.
+- 2026-12-24 — The ledger is worked on in the shared worktree (`orchestrator.use_worktree: true`) and reaches `main` through
+  the `land` verb only (operator).
 
 ## Open Defects
 
