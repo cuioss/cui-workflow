@@ -14,14 +14,19 @@
     <description>The user interface modules of cui-workflow: one Node project, the npm workspace of this directory, with the packages ui-base and workflow-ui. Maven drives it in a full build; a developer works inside it with npm. It publishes nothing yet.</description>
     <properties>
         <!-- The module produces no artifact that a host could use yet. The packages will reach a host as a Maven
-             artifact that holds them built (doc/concepts/decisions.adoc, Q24; plan task U3). Until then it is kept
-             out of every deployment.
+             artifact that holds them built. Until then it is kept out of every deployment.
              maven.deploy.skip is the skip of maven-deploy-plugin
              (https://maven.apache.org/plugins/maven-deploy-plugin/deploy-mojo.html#skip); the skip of
              central-publishing-maven-plugin, which deploys in this build, is set on the plugin below. -->
         <maven.deploy.skip>true</maven.deploy.skip>
-        <!-- No source yet, so nothing to analyse. Removed with the first source (plan task U0). -->
-        <sonar.skip>true</sonar.skip>
+        <!-- What Sonar analyses: the sources of both packages, not their configuration. A module of packaging pom has
+             no default source directory, so the paths are named. Tests stand beside the sources; test support is in
+             src/test of a package. -->
+        <sonar.sources>base/src,workflow/src</sonar.sources>
+        <sonar.tests>base/src,workflow/src</sonar.tests>
+        <sonar.test.inclusions>**/*.test.ts,**/src/test/**</sonar.test.inclusions>
+        <!-- Written by the profiles sonar and coverage below. -->
+        <sonar.javascript.lcov.reportPaths>base/coverage/lcov.info,workflow/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
         <!-- One switch per npm script, as in the web apps of Audit Notary and pm. A value is required: the skip of
              the npm goal defaults to ${skip.npm}, the switch of npm ci (frontend-maven-plugin 2.0.2,
              https://github.com/eirslett/frontend-maven-plugin/blob/frontend-plugins-2.0.2/frontend-maven-plugin/src/main/java/com/github/eirslett/maven/plugins/frontend/mojo/NpmMojo.java). -->
@@ -124,4 +129,47 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- Both profiles run the package tests with their coverage in place of the plain run, so that the tests run
+             once and the default build measures nothing. The first is the local measurement, the second is what CI
+             builds the analysis with (verify -Psonar). The other half of both is in cui-java-parent. -->
+        <profile>
+            <id>coverage</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>npm-test</id>
+                                <configuration>
+                                    <arguments>run test:coverage</arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>sonar</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>npm-test</id>
+                                <configuration>
+                                    <arguments>run test:coverage</arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
