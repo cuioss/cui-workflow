@@ -15,7 +15,9 @@ stated. State: 2026-12-24.
 * *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules, the Maven
 module `ui` with the two npm package skeletons, and the documentation. No type and no test exists.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
-epics (`.plan/orchestrator/`, without its logs) are part of the repository. The
+epics (`.plan/orchestrator/`, without its logs) are part of the repository. The ledger is worked on in a worktree of its
+own, `.plan/local/worktrees/_orchestrator` on the branch `chore/orchestrator-ledger`, and reaches `main` only through
+`/plan-marshall:plan-orchestrator land`; the copy in any other checkout is not edited. The
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
 `module-tests` resolves on no module yet; once the first test exists, run `architecture discover --force` and check
 that it does.
