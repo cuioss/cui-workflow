@@ -107,13 +107,13 @@ class BoundaryRulesTest {
     @ArchTest
     static final ArchRule noEffect = noClasses()
             .should().dependOnClassesThat().resideInAnyPackage("java.io..", "java.net..", "java.nio.channels..",
-                    "java.nio.file..")
+            "java.nio.file..")
             .orShould().dependOnClassesThat().areAssignableTo(Thread.class)
             .orShould().dependOnClassesThat().areAssignableTo(Executor.class)
             .orShould().dependOnClassesThat().belongToAnyOf(Runtime.class, ProcessBuilder.class)
             .orShould().accessTargetWhere(targetIs("a part of System that reaches outside the call",
-                    target -> target.getOwner().isEquivalentTo(System.class)
-                            && !HARMLESS_SYSTEM_METHODS.contains(target.getName())))
+            target -> target.getOwner().isEquivalentTo(System.class)
+                    && !HARMLESS_SYSTEM_METHODS.contains(target.getName())))
             .because("the core returns values and acts on nothing");
 
     @ArchTest
