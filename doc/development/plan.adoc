@@ -27,9 +27,8 @@ READMEs, xref:../README.adoc[the index], xref:README.adoc[Development],
 xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository], and `AGENTS.md`).
 
 *Build files.* A build file cites nothing of the documentation (`AGENTS.md`, _Documentation_). The comments of
-`pom.xml` and `ui/pom.xml` still do, with names of decisions and tasks that no page uses any more. They are not
-corrected on their own, because any change of a POM runs the full build: `CORE-1` takes them out of `pom.xml` and
-`UI-1` out of `ui/pom.xml`, the first tasks that change those files.
+`ui/pom.xml` still do, with names of decisions and tasks that no page uses any more. They are not corrected on their
+own, because any change of a POM runs the full build: `UI-1`, the first task that changes the file, takes them out.
 
 *The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `UI-5` deletes
 xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and `REL-1` deletes
@@ -89,8 +88,8 @@ Nothing else has to be decided or approved before a task starts:
 
 * *The dependencies* the pages name are approved (ADR-0012): `cui-java-tools`, and as test dependencies
 `cui-test-generator` and ArchUnit (`archunit-junit5`), in the versions `cui-java-bom` manages. Each is declared by the
-task that first uses it: `CORE-1` declares ArchUnit, `CORE-2` the test generator, and the first class that logs
-`cui-java-tools`.
+task that first uses it: `workflow-core` declares ArchUnit, `CORE-2` declares the test generator, and the first class
+that logs `cui-java-tools`.
 * *The tools of the two packages under `ui/`* are approved (ADR-0009): the list in
 xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. `UI-1` adds them. That Maven drives npm, and
 with which plugin, is decided and built (ADR-0009).
@@ -125,7 +124,7 @@ state, and the term-absence test (WFC-B1, WFC-B4, WFC-B5, WFC-B7, WFC-B8)
 |—
 |the checks run in `./mvnw clean verify` and fail on a planted violation; the first Sonar analysis of Java source has come from CI
 (xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository])
-|open
+|landed, pull request 22
 
 |CORE-2
 |`spi`: the dialect and its builder, guard atom, action, clause, check, words, options, input resolver, and the step
@@ -140,7 +139,7 @@ test dialect, which uses every extension point (WFC-Q5)
 |`dsl`: lexer, parser, printer and findings, from pm's donor code; clauses and step-kind bodies are kept and printed
 back unread (WFC-D1, -D4, -D6, -E2)
 |CORE-2; the rewritten Artifact Flow specification of pm
-|—
+|settles O2: the parts of a unit that carry a location
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
 |open
 

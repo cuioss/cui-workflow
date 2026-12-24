@@ -9,7 +9,8 @@ specifics.
 and editing workflows. A workflow is a state machine written as a text unit (suffix `.cwf`); a client supplies a
 dialect, and the engine knows no client.
 
-**Current state:** set up, nothing built. The modules are empty structures. Start at the documentation index
+**Current state:** the package `model` of `workflow-core` is built, with the checks of the module's boundary. Every other
+package and module is an empty structure. Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
 `<module>/doc/`. Read the decision records (`doc/adr/`, listed in the index) before changing the architecture. What is open and
@@ -94,8 +95,8 @@ everything, so keep a change of documentation free of other files.
 - **The pages in `doc/clients/` leave,** and the records in `doc/adr/clients/` with them. A client's pages move to
   its own repository when its first step is staged there; nothing new about a client's own code is added here.
 - **A build file cites no page, section or identifier of the documentation;** the documentation cites the build
-  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). The
-  two POMs still cite the documentation: `CORE-1` and `UI-1` take that out when they change them.
+  file. A renamed page or identifier must not change a build file, because that runs the full build (_Build_). `ui/pom.xml`
+  still cites the documentation: `UI-1` takes that out when it changes the file.
 - **A section is cited by its anchor, never by a number.** A heading carries no typed number: `:sectnums:` numbers
   the rendered page. A heading that is cited carries an anchor on the line above it, a short lower-case name taken
   from its title and unique on its page (`[[runtime]]`). Another page cites it as

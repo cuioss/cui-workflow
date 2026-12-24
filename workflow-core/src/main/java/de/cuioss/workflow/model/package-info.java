@@ -14,8 +14,14 @@
  * limitations under the License.
  */
 /**
- * The parsed workflow unit and its parts: states, entries, exits, routes, guards and the instance of a running unit.
- * Pure data; depends on nothing else of the module.
+ * The definition, the instance and the event: the {@link de.cuioss.workflow.model.Unit} with its states, acts, guards
+ * and routes, the {@link de.cuioss.workflow.model.Instance} of a running unit, and the
+ * {@link de.cuioss.workflow.model.Event} that moves it on. Pure data; depends on nothing else of the module.
+ *
+ * <p>Data is a record and a closed choice is a sealed interface of records. A record copies the collections it is given,
+ * so it never changes, and a map keeps the order of its entries. A record checks no value: whether a unit is valid is
+ * decided by the verification, which answers with findings and not with an exception. No component is {@code null}
+ * unless it is marked {@code @Nullable}.
  */
 @NullMarked
 package de.cuioss.workflow.model;

@@ -63,8 +63,8 @@ What fails a test is a client's, and reaches the core through the dialect (<<dia
                                                               └──────────────────────────────┘
 ....
 
-*Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]. Each is to be checked by a build rule or a
-test (<<boundary,How the boundary is kept>>); none exists yet, because each is built with the first code it guards. In one line each:
+*Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]. Each is checked by a build rule or a
+test. Those on dependencies, package arrows, reflection, clock, static state, effects, checked exceptions and client nouns are built; the others come with the package they need (<<boundary,How the boundary is kept>>). In one line each:
 
 ....
  WFC-B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      WFC-B5 no time and no id of its own
@@ -556,23 +556,28 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 [[boundary]]
 == How the boundary is kept
 
+The first four checks are built, and of the fifth the half on checked exceptions. They run in every build of the
+module and hold for every package from its first type: the closed list is an enforcer rule in `workflow-core/pom.xml`,
+and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and `ClientTermAbsenceTest`. The other checks
+come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
+
 [cols="1,1,1",options="header"]
 |===
 |Check |Where |Catches
 
-|The dependency list is closed: JDK, jspecify, cui-java-tools; lombok provided
+|The dependency list is closed: JDK, jspecify, cui-java-tools; lombok provided. A transitive dependency counts; one of test scope does not, because it reaches no client
 |the core's build (enforcer)
 |WFC-B1; with it the first half of WFC-B3: a type of a client cannot be imported
 
-|Package arrows of <<packages,Packages>>; no cycle
+|Package arrows of <<packages,Packages>>; no cycle; no class outside these packages
 |ArchUnit in the core
 |<<packages,Packages>>
 
-|No `java.lang.reflect`, no `Instant.now()`, no `Random`, no `System` clock, no static mutable field
+|No `java.lang.reflect`, no look into a `Class`, no `ServiceLoader`; no `Instant.now()`, no `Clock`, no `System` clock; no `Random`, no random UUID; no static field whose value can change; no file, network, thread, process or `System.out`. A method reference counts as a call
 |ArchUnit in the core
 |WFC-B4, WFC-B5, WFC-B7
 
-|No client noun in a type, method or constant name: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. Package names are not checked, so `.model` (<<packages,Packages>>) stands
+|No client noun in the name of a type, a method or a field: plan, phase, job, model, role, question, task, review, document, release, finalize, git, right, step-up. A name is compared word by word, and a word by its beginning, so `tasks` is found and `digit` is not. Package names are not checked, so `.model` (<<packages,Packages>>) stands
 |a term-absence test in the core
 |WFC-B8; with it the second half of WFC-B3: a contract of a client that is copied in brings its nouns
 

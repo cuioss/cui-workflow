@@ -1,0 +1,75 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.model;
+
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * The type of a declared parameter. The choice is closed. An actor sends a value of any of them, a {@link ParamValue}. A
+ * unit text can write out a value of an enumeration, an integer and a list of values of an enumeration, an
+ * {@link ArgValue}.
+ *
+ * @since 0.1.0
+ */
+public sealed interface ParameterType {
+
+    /**
+     * A type that is no list, and so can be the type of the elements of one.
+     */
+    sealed interface Scalar extends ParameterType {
+    }
+
+    /**
+     * A free text.
+     *
+     * @param bounds the bounds of the length, or {@code null} when the declaration names none
+     */
+    record TextType(@Nullable Bounds bounds) implements Scalar {
+    }
+
+    /**
+     * An integer.
+     *
+     * @param bounds the bounds of the number, or {@code null} when the declaration names none
+     */
+    record IntType(@Nullable Bounds bounds) implements Scalar {
+    }
+
+    /**
+     * One of a closed list of values.
+     *
+     * @param values the admitted values, in the order of the declaration
+     */
+    record EnumType(List<String> values) implements Scalar {
+
+        /**
+         * Copies the list.
+         */
+        public EnumType {
+            values = List.copyOf(values);
+        }
+    }
+
+    /**
+     * A list whose elements are all of one type.
+     *
+     * @param elementType the type of the elements
+     */
+    record ListType(Scalar elementType) implements ParameterType {
+    }
+}
