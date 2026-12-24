@@ -21,15 +21,15 @@ Accepted
 == Context
 
 No dependency is added without the owner's approval. The core is held to depend on no client and on no Git, YAML,
-JSON, CDI or Quarkus library (WFC-B1), so every dependency it does take is a decision. The pages name libraries that
+JSON, CDI or Quarkus library (WFC-B1), so every dependency it does take is a decision. The pages name a library that
 no POM declares yet, and the repository exists to be depended on: each client gains an edge onto it.
 
 == Decision
 
 The dependencies below are approved, in the versions `cui-java-bom` manages. The Jakarta REST API is the exception:
 the parent does not manage it, and the root `pom.xml` sets its version, 4.0.0. The modules declare JSpecify, Lombok,
-JUnit and, in `workflow-api`, the Jakarta REST API; `workflow-core` declares ArchUnit as well. The two others are
-declared in a module by the task that first uses them.
+JUnit and, in `workflow-api`, the Jakarta REST API; `workflow-core` declares ArchUnit and `cui-test-generator` as
+well. `cui-java-tools` is declared in a module by the task that first uses it.
 
 [cols="1,1,2",options="header"]
 |===
@@ -56,7 +56,7 @@ declared in a module by the task that first uses them.
 |`CuiLogger`, which the library demands of every module that logs (GDR-GEN-4)
 
 |`cui-test-generator`
-|test; not declared yet
+|test, in `workflow-core`
 |the tests, as the rules of the cuioss libraries ask (xref:../development/rollout.adoc#home[Rollout: Home])
 
 |ArchUnit, as `archunit-junit5`

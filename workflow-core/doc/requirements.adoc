@@ -161,6 +161,9 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 [[extension]]
 == Extension
 
+The dialect and its contracts are built: the package `spi` (xref:types.adoc#spi[Types of `workflow-core`: `spi`]). What parses, verifies and
+runs with a dialect comes with the packages of its own.
+
 [cols="1,1,1,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
@@ -222,7 +225,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 These are requirements, and each is checked by a build rule or a test. The checks of WFC-B1, WFC-B3, WFC-B4, WFC-B5,
 WFC-B7 and WFC-B8 run in every build of the module, and so does the part of WFC-B6 that a declaration shows: no public
 method declares a checked exception. The rest of WFC-B4 and WFC-B6, that equal calls give equal results and that a
-refusal ends in a value, is tested with the packages that run and that refuse. WFC-B2 is checked in each client's repository. Which check
+refusal ends in a value, is tested with the packages that run and that refuse; that a refused dialect ends in findings is
+tested with `spi`. WFC-B2 is checked in each client's repository. Which check
 stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]. The other pages cite the rules by number.
 
 [cols="1,1,1",options="header"]
@@ -265,6 +269,8 @@ stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the 
 
 [[build]]
 == Build, quality and release
+
+Of WFC-Q5 the neutral test dialect is built, in the tests of the module; the conformance kit is not.
 
 [cols="1,1,1,1",options="header"]
 |===

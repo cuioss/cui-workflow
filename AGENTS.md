@@ -9,8 +9,8 @@ specifics.
 and editing workflows. A workflow is a state machine written as a text unit (suffix `.cwf`); a client supplies a
 dialect, and the engine knows no client.
 
-**Current state:** the package `model` of `workflow-core` is built, with the checks of the module's boundary. Every other
-package and module is an empty structure. Start at the documentation index
+**Current state:** the packages `model` and `spi` of `workflow-core` are built, with the checks of the module's boundary. Every
+other package and module is an empty structure. Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
 `<module>/doc/`. Read the decision records (`doc/adr/`, listed in the index) before changing the architecture. What is open and

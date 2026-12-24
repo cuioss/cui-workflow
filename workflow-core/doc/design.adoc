@@ -88,8 +88,8 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |Concept |The core models |The core does not model
 
 |*Unit*
-|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) and whether required; start state; states; migrations
-|what a unit is _for_: pm's six unit types, the origin (default, machine, project), the author, the icon; pm's four slot-bound input types (`text`, `+commit_message+`, `path`, `+list<path>+`) and its `slot` declarations, which are dialect words read by the input resolver
+|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) or of a type the dialect names, and whether required; start state; states; migrations
+|what a unit is _for_: pm's six unit types, the origin (default, machine, project), the author, the icon; pm's four slot-bound input types (`text`, `+commit_message+`, `path`, `+list<path>+`) and its `slot` declarations, which are dialect words read by the input resolver. The core keeps the word of such a type and its argument and reads neither
 
 |*Scope*
 |two traits of a unit: whether it must, may or must not have a terminal, and whether it is callable
@@ -100,11 +100,11 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |jobs, model calls, questions
 
 |*Act*
-|relation, form (`submit` or `noop`), id, typed parameters (text, int, enum, list; optional or required), guard, action, routes
+|relation, form (`submit` or `noop`), id, typed parameters (text, int, enum, list, or a type the dialect names; optional or required), guard, action, routes
 |step-up, right, finalize: clauses a dialect adds (<<dialect,The dialect>>); pm's parameter type `+schema[…]+` and its entity placeholder `+id:<entity>+`: dialect words
 
 |*Guard*
-|a tree of `and`, `or`, `not` over atoms; the result held, not held (reason key), undecided (detail). Under `and`, the first not-held atom gives the reason
+|a tree of `and`, `or`, `not` over atoms; the result held, not held (reason key), undecided (detail). Under `and`, the first not-held atom gives the reason. Beside the tree, the clauses the dialect puts on a guard
 |any atom; `+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+` become pm's atoms
 
 |*Route*
@@ -302,7 +302,8 @@ A client hands the core one object, its *dialect*. Parser, printer, verifier, ru
 is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
 JVM (git-forms' own, the same with Audit Notary's rule set, the neutral test dialect) and WFC-B4 allows no state between
 calls. A client may assemble its dialect as it likes, a service loader or generated code included; reading
-annotations at run time is excluded by WFC-B7. The Java types are xref:types.adoc[Types of `workflow-core`].
+annotations at run time is excluded by WFC-B7. It is built: the package `spi`
+(xref:types.adoc#spi[Types of `workflow-core`: `spi`]), with a neutral test dialect in the tests of the module that uses every part below.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -319,7 +320,7 @@ annotations at run time is excluded by WFC-B7. The Java types are xref:types.ado
 |on an act: `with right=…`, `with step-up`, `with finalize`
 
 |*Step kinds*
-|a state body of the client's: its keyword, how it parses and prints, the events it awaits, what entering it does, how an event becomes an outcome, its outcome set for the verifier, its shape in a diagram
+|a state body of the client's: its keyword, the check of its tokens, which the core keeps and prints back, the events it awaits, what entering it does, how an event becomes an outcome, its outcome set for the verifier, its shape in a diagram
 |`job`, `job llm`, `+composite_job+`, `question` with the events job settled, tasks settled, question resolved, time elapsed
 |none
 
@@ -447,7 +448,7 @@ document profile to it. Audit Notary writes no dialect of its own.
 ....
  de.cuioss.workflow
    .model      the definition and the instance: records only          ◄── depends on nothing
-   .spi        the dialect and its parts                              ◄── model
+   .spi        the dialect and its parts, findings                    ◄── model
    .dsl        lexer, parser, printer, refusals                       ◄── model, spi
    .verify     checks, the verifier, verified units                   ◄── model, spi
    .runtime    start, advance, offer, normalise; Step, Offer, Refusal ◄── model, spi, verify
@@ -556,7 +557,8 @@ three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, t
 [[boundary]]
 == How the boundary is kept
 
-The first four checks are built, and of the fifth the half on checked exceptions. They run in every build of the
+The first four checks are built, and of the fifth the half on checked exceptions. The parts of a dialect that do not fit
+together end in findings, which the tests of `spi` show. They run in every build of the
 module and hold for every package from its first type: the closed list is an enforcer rule in `workflow-core/pom.xml`,
 and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and `ClientTermAbsenceTest`. The other checks
 come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
