@@ -27,7 +27,7 @@ final class ClientTerms {
 
     /** The nouns, in the form {@link #wordsOf(String)} gives a name: each word in lower case after a blank. */
     private static final Pattern CLIENT_TERM = Pattern.compile(
-            " (plan|phase|job|model|role|question|task|review|document|release|finali[sz]e|git|right|step up)");
+            " (plan|phase|job|model|role|question|task|review|document|release|finali[sz]e|git|right|step ?up(?![a-z]))");
 
     private static final Pattern WORD_START =
             Pattern.compile("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|[_$-]+");

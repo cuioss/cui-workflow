@@ -21,6 +21,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import com.tngtech.archunit.base.HasDescription;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMember;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -34,7 +35,7 @@ import java.util.function.Function;
 
 /**
  * No client noun names a type, a method or a field of the core (WFC-B8). The names of packages are not checked:
- * {@code model} is one of them.
+ * {@code model} is one of them. Nor is what the compiler adds, because it names a field after the package too.
  */
 @DisplayName("No client noun names a type, a method or a field of the core")
 @AnalyzeClasses(locations = CoreClasses.class)
@@ -46,7 +47,7 @@ class ClientTermAbsenceTest {
 
     @ArchTest
     static final ArchRule noMemberNamesAClientTerm =
-            members().should(haveNoClientTermIn("name", JavaMember::getName));
+            members().that().doNotHaveModifier(JavaModifier.SYNTHETIC).should(haveNoClientTermIn("name", JavaMember::getName));
 
     private static <T extends HasDescription> ArchCondition<T> haveNoClientTermIn(String what, Function<T, String> name) {
         return new ArchCondition<>("have no client noun in the " + what) {

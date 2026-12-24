@@ -409,7 +409,8 @@ record StageFinding(String stage, String rule, Severity severity, String resourc
 ----
 
 ** `Structures` is pm's `WorkflowStructure`, which already holds each state's first line and its transitions with a
-state or an exit as target.
+state or an exit as target. Where the line of a route and the last line of a state come from is open: O2 of
+xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
 ** `Catalogues` derives a block for every keyword of the grammar and for every clause, atom, action, relation and
 callable unit of the dialect, with the template that inserts it. What it cannot derive a dialect adds:
 `Dialect.Builder.blocks(BlockSource)` (pm: its roles and declarable parameters). A block has no text: its

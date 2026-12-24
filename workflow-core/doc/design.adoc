@@ -64,7 +64,7 @@ What fails a test is a client's, and reaches the core through the dialect (<<dia
 ....
 
 *Boundary rules.* WFC-B1 to WFC-B8 are requirements of the core and are stated in xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]. Each is checked by a build rule or a
-test. Those on dependencies, package arrows, reflection, clock, static state, checked exceptions and client nouns are built; the others come with the package they need (<<boundary,How the boundary is kept>>). In one line each:
+test. Those on dependencies, package arrows, reflection, clock, static state, effects, checked exceptions and client nouns are built; the others come with the package they need (<<boundary,How the boundary is kept>>). In one line each:
 
 ....
  WFC-B1 no client, Git, YAML, JSON, CDI or Quarkus dependency      WFC-B5 no time and no id of its own
@@ -573,7 +573,7 @@ come with the package they need (xref:../../doc/development/plan.adoc#engine[Imp
 |ArchUnit in the core
 |<<packages,Packages>>
 
-|No `java.lang.reflect`, no look into a `Class`, no `ServiceLoader`; no `Instant.now()`, no `Clock`, no `System` clock; no `Random`, no random UUID; no static mutable field. A method reference counts as a call
+|No `java.lang.reflect`, no look into a `Class`, no `ServiceLoader`; no `Instant.now()`, no `Clock`, no `System` clock; no `Random`, no random UUID; no static field whose value can change; no file, network, thread, process or `System.out`. A method reference counts as a call
 |ArchUnit in the core
 |WFC-B4, WFC-B5, WFC-B7
 

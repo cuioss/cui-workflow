@@ -20,8 +20,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * The type of a declared parameter. The choice is closed. A value of it is a {@link ParamValue} when an actor sends it
- * with an act, and an {@link ArgValue} when a unit text writes it out.
+ * The type of a declared parameter. The choice is closed. An actor sends a value of any of them, a {@link ParamValue}. A
+ * unit text can write out a value of an enumeration, an integer and a list of values of an enumeration, an
+ * {@link ArgValue}.
  *
  * @since 0.1.0
  */

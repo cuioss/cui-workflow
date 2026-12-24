@@ -22,7 +22,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.AccessTarget;
 import com.tngtech.archunit.core.domain.JavaAccess;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -35,28 +34,27 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 import org.junit.jupiter.api.DisplayName;
 
-import java.lang.reflect.Field;
 import java.time.Clock;
 import java.time.InstantSource;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
+import java.util.ResourceBundle;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.UUID;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 
 /**
  * What the core never does, checked on every class of the module: it uses no reflection (WFC-B7), draws no time and no
- * id (WFC-B5), keeps nothing between two calls (WFC-B4), and declares no checked exception on a public method
- * (WFC-B6).
+ * id (WFC-B5), keeps nothing in a static field and acts on nothing outside the call (WFC-B4), and declares no checked
+ * exception on a public method (WFC-B6).
  */
-@DisplayName("The core uses no reflection, clock, random source or static state")
+@DisplayName("The core uses no reflection, clock or random source, and has no static state and no effect")
 @AnalyzeClasses(locations = CoreClasses.class)
 class BoundaryRulesTest {
 
@@ -64,10 +62,19 @@ class BoundaryRulesTest {
     private static final Set<String> HARMLESS_CLASS_METHODS =
             Set.of("cast", "desiredAssertionStatus", "getName", "getSimpleName", "getTypeName", "isInstance");
 
+    /** The methods of {@link System} that touch nothing outside the call. */
+    private static final Set<String> HARMLESS_SYSTEM_METHODS = Set.of("arraycopy", "identityHashCode", "lineSeparator");
+
+    /** What a class holds in a constant to log a fault with. */
+    private static final Set<String> LOGGING_TYPES =
+            Set.of("de.cuioss.tools.logging.CuiLogger", "de.cuioss.tools.logging.LogRecord");
+
     @ArchTest
     static final ArchRule noReflection = noClasses()
             .should().dependOnClassesThat().resideInAnyPackage("java.lang.reflect..", "java.lang.invoke..")
             .orShould().dependOnClassesThat().areAssignableTo(ServiceLoader.class)
+            .orShould().dependOnClassesThat().areAssignableTo(ClassLoader.class)
+            .orShould().dependOnClassesThat().areAssignableTo(ResourceBundle.class)
             .orShould().accessTargetWhere(targetIs("a method that looks into a class",
             target -> target.getOwner().isEquivalentTo(Class.class)
                     && !HARMLESS_CLASS_METHODS.contains(target.getName())))
@@ -75,7 +82,10 @@ class BoundaryRulesTest {
 
     @ArchTest
     static final ArchRule noClock = noClasses()
-            .should().dependOnClassesThat().belongToAnyOf(Clock.class, InstantSource.class, Date.class, Calendar.class)
+            .should().dependOnClassesThat().areAssignableTo(InstantSource.class)
+            .orShould().dependOnClassesThat().areAssignableTo(Clock.class)
+            .orShould().dependOnClassesThat().areAssignableTo(Date.class)
+            .orShould().dependOnClassesThat().areAssignableTo(Calendar.class)
             .orShould().accessTargetWhere(targetIs("a method that reads the clock",
             target -> target.getOwner().getPackageName().startsWith("java.time") && "now".equals(target.getName())
                     || target.getOwner().isEquivalentTo(System.class)
@@ -89,9 +99,22 @@ class BoundaryRulesTest {
             .orShould().dependOnClassesThat().belongToAnyOf(ThreadLocalRandom.class, SplittableRandom.class)
             .orShould().accessTargetWhere(targetIs("a method that draws a random value",
             target -> target.getOwner().isEquivalentTo(UUID.class) && "randomUUID".equals(target.getName())
+                    || target.getOwner().isEquivalentTo(Collections.class) && "shuffle".equals(target.getName())
                     || Set.of("java.lang.Math", "java.lang.StrictMath").contains(target.getOwner().getName())
                     && "random".equals(target.getName())))
             .because("equal arguments give equal results, and an id comes in with the call");
+
+    @ArchTest
+    static final ArchRule noEffect = noClasses()
+            .should().dependOnClassesThat().resideInAnyPackage("java.io..", "java.net..", "java.nio.channels..",
+                    "java.nio.file..")
+            .orShould().dependOnClassesThat().areAssignableTo(Thread.class)
+            .orShould().dependOnClassesThat().areAssignableTo(Executor.class)
+            .orShould().dependOnClassesThat().belongToAnyOf(Runtime.class, ProcessBuilder.class)
+            .orShould().accessTargetWhere(targetIs("a part of System that reaches outside the call",
+                    target -> target.getOwner().isEquivalentTo(System.class)
+                            && !HARMLESS_SYSTEM_METHODS.contains(target.getName())))
+            .because("the core returns values and acts on nothing");
 
     @ArchTest
     static final ArchRule noStaticMutableField = fields().that().areStatic()
@@ -111,45 +134,17 @@ class BoundaryRulesTest {
                 access -> predicate.test(access.getTarget()));
     }
 
-    /**
-     * A constant is final and its value cannot change. That is known of a primitive, a string, a pattern, an enum and a
-     * record by the type; of a collection it is asked of the value itself, because the declared type does not tell.
-     */
     private static ArchCondition<JavaField> beConstant() {
         return new ArchCondition<>("be final and hold a value that cannot change") {
             @Override
             public void check(JavaField field, ConditionEvents events) {
                 var constant = field.getModifiers().contains(JavaModifier.FINAL)
-                        && (isImmutable(field.getRawType()) || holdsImmutableCollection(field));
+                        && (LOGGING_TYPES.contains(field.getRawType().getName())
+                        || ConstantValues.isConstant(ConstantValues.valueOf(field.reflect(), null)));
                 events.add(new SimpleConditionEvent(field, constant, field.getDescription() + " is "
                         + (constant ? "a constant" : "static and can change") + " in " + field.getSourceCodeLocation()));
             }
         };
-    }
-
-    private static boolean isImmutable(JavaClass type) {
-        return type.isPrimitive() || type.isEnum() || type.isRecord()
-                || type.isEquivalentTo(String.class) || type.isEquivalentTo(Pattern.class);
-    }
-
-    /** The {@code copyOf} methods return their argument when it is one of the immutable collections of the JDK. */
-    private static boolean holdsImmutableCollection(JavaField field) {
-        var value = valueOf(field.reflect());
-        return switch (value) {
-            case List<?> list -> List.copyOf(list) == value;
-            case Set<?> set -> Set.copyOf(set) == value;
-            case Map<?, ?> map -> Map.copyOf(map) == value;
-            case null, default -> false;
-        };
-    }
-
-    private static Object valueOf(Field field) {
-        try {
-            field.setAccessible(true);
-            return field.get(null);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("The value of " + field + " cannot be read", e);
-        }
     }
 
     private static ArchCondition<JavaCodeUnit> declareNoCheckedException() {

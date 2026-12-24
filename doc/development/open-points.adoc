@@ -53,7 +53,7 @@ landed, and both are ready to start. The dependencies of the Java modules and th
 [[open]]
 == Open decisions
 
-One decision is open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+Two decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -69,6 +69,14 @@ checked by hand before a pull request, with `verify-links` of `pm-documents:ref-
 `CLAUDE.md`). It reports a page that does not exist and an anchor that its page does not define. It runs through
 the executor `.plan/execute-script.py`, which is not part of the repository (<<state,State of the repository>>), so
 CI cannot run it as it is.
+
+|O2
+|Which parts of a unit carry a `Location` beside those that have one, and whether a state carries its last line
+|In `model` a unit, a state, an act, a clause, a token and the declaration of an input have a location; a route, a
+guard atom, the call of an action and a migration have none. A finding names a line and a column (WFC-D4), and the
+description of a unit gives a line for each route and the last line of each state
+(xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]). `CORE-3` settles it, because the parser is what
+knows the places.
 
 |===
 

@@ -31,14 +31,14 @@ class ClientTermsTest {
     @TestFactory
     @DisplayName("A client noun is found in every form a Java name gives it")
     Stream<DynamicTest> shouldFindClientTerm() {
-        return Stream.of("Plan", "taskList", "MAX_PHASES", "openTasks", "stepUp", "STEP_UP", "isFinalized", "GITRef",
+        return Stream.of("Plan", "taskList", "MAX_PHASES", "openTasks", "stepUp", "STEP_UP", "Stepup", "stepUpRequired", "isFinalized", "GITRef",
                 "DocumentView").map(name -> dynamicTest(name, () -> assertTrue(ClientTerms.isNamedBy(name))));
     }
 
     @TestFactory
     @DisplayName("A word that only contains the letters of a client noun is not found")
     Stream<DynamicTest> shouldNotFindClientTermInsideAWord() {
-        return Stream.of("digit", "copyright", "Explanation", "Step", "stepOut", "<init>")
+        return Stream.of("digit", "copyright", "Explanation", "Step", "stepOut", "stepUpdate", "<init>")
                 .map(name -> dynamicTest(name, () -> assertFalse(ClientTerms.isNamedBy(name))));
     }
 }
