@@ -12,22 +12,22 @@ stated. State: 2026-12-24.
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the two empty Java modules, the Maven
-module `ui` with the two npm package skeletons, and the documentation. No type and no test exists.
+* *Built:* the repository, its settings, branch protection and merge queue, the package `model` of `workflow-core` with
+its tests and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the two
+npm package skeletons, and the documentation.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
 epics (`.plan/orchestrator/`, without its logs) are part of the repository. The ledger is worked on in a worktree of its
 own, `.plan/local/worktrees/_orchestrator` on the branch `chore/orchestrator-ledger`, and reaches `main` only through
 `/plan-marshall:plan-orchestrator land`; the copy in any other checkout is not edited. The
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
-`module-tests` resolves on no module yet; once the first test exists, run `architecture discover --force` and check
-that it does.
-* *Sonar is switched on and has analysed no Java source.* `sonar.enabled` is `true`, and the SonarCloud project
+`module-tests` resolves on `workflow-core`. On another module it does once the module has its first test and
+`architecture discover --force` has run.
+* *Sonar is switched on and analyses the Java sources.* `sonar.enabled` is `true`, and the SonarCloud project
 `cuioss_cui-workflow` is in the organization `cuioss-github` with `main` as its main branch. CI analyses a pull
-request that changes any file outside the documentation, and the quality gate passes (seen on 2026-12-23 on a pull
-request that changed a comment in two POMs); the build skips `sonar-build` for a change of documentation only. No Java source exists yet, so the
-first pull request with Java code is the test of the analysis itself. No analysis of `main` has come yet: the README
-of `cui-java-module-template` ("After creating the repository") warns that a first analysis can end with the
-quality gate `NONE`; re-running the job is its remedy.
+request that changes any file outside the documentation (seen with Java sources on 2026-12-24, on pull request 22); the
+build skips `sonar-build` for a change of documentation only. The README of `cui-java-module-template` ("After creating
+the repository") warns that the first analysis of `main` can end with the quality gate `NONE`; re-running the job is
+its remedy.
 * *`ui/` is wired into the build and builds nothing yet.* It is a Maven module that holds the npm workspace, as the
 web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
 scripts of both packages. The packages have no source, no script and no development dependency, so the scripts
@@ -46,8 +46,8 @@ xref:rollout.adoc#order[Rollout: Order], and xref:rollout-ui.adoc#order[Rollout 
 and it names for each task what it waits for and what it shows.
 
 The work is planned in the orchestrator epic `workflow-implementation` of this repository
-(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task; `CORE-1` and `UI-1` wait for nothing and
-are ready to start. The dependencies of the Java modules and the tools of the two packages under `ui/` are approved
+(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task; what `CORE-2` and `UI-1` wait for has
+landed, and both are ready to start. The dependencies of the Java modules and the tools of the two packages under `ui/` are approved
 (ADR-0012, ADR-0009).
 
 [[open]]

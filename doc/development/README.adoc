@@ -24,8 +24,9 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 |Module |State
 
 |`workflow-core`
-|An empty structure: the packages `model`, `spi`, `dsl`, `verify`, `runtime`, `diagram` and `describe` with their
-descriptions. The module descriptor exports nothing yet: a package is exported when it has its first type
+|The package `model` is built and exported, and the checks of the module's boundary run in its build
+(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The packages `spi`, `dsl`, `verify`, `runtime`, `diagram` and
+`describe` hold their descriptions only: a package is exported when it has its first type
 
 |`workflow-api`
 |An empty structure with the dependency on the Jakarta REST API

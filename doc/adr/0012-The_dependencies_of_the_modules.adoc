@@ -28,8 +28,8 @@ no POM declares yet, and the repository exists to be depended on: each client ga
 
 The dependencies below are approved, in the versions `cui-java-bom` manages. The Jakarta REST API is the exception:
 the parent does not manage it, and the root `pom.xml` sets its version, 4.0.0. The modules declare JSpecify, Lombok,
-JUnit and, in `workflow-api`, the Jakarta REST API. The three others are declared in a module by the task that first
-uses them.
+JUnit and, in `workflow-api`, the Jakarta REST API; `workflow-core` declares ArchUnit as well. The two others are
+declared in a module by the task that first uses them.
 
 [cols="1,1,2",options="header"]
 |===
@@ -60,12 +60,14 @@ uses them.
 |the tests, as the rules of the cuioss libraries ask (xref:../development/rollout.adoc#home[Rollout: Home])
 
 |ArchUnit, as `archunit-junit5`
-|test; not declared yet
+|test, in `workflow-core`
 |the package arrows and the boundary rules as tests (xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept])
 
 |===
 
-* *The core takes no Jackson, no YAML, no JGit, no Quarkus and no CDI.* Persisting the status is the client's.
+* *The core takes no Jackson, no YAML, no JGit, no Quarkus and no CDI.* Persisting the status is the client's. The build
+of `workflow-core` refuses every dependency that is not on this list, a transitive one too; those of test scope are held
+to the list by review.
 * *The clients' new edges are approved with the repository:* pm-workflow → `workflow-core`; git-forms →
 `workflow-core`; Audit Notary → `git-forms` and `workflow-core`. They are what the repository exists for, so they
 need no separate approval here. Each repository records its edge under its own rule when its step declares it (the

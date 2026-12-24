@@ -219,8 +219,11 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 [[boundary]]
 == Boundary
 
-These are requirements, and each is to be checked by a build rule or a test. None of these checks exists yet: the
-module has no code, and each check is built with the first code it guards (xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The other pages cite them by number.
+These are requirements, and each is checked by a build rule or a test. The checks of WFC-B1, WFC-B3, WFC-B4, WFC-B5,
+WFC-B7 and WFC-B8 run in every build of the module, and so does the part of WFC-B6 that a declaration shows: no public
+method declares a checked exception. The rest of WFC-B4 and WFC-B6, that equal calls give equal results and that a
+refusal ends in a value, is tested with the packages that run and that refuse. WFC-B2 is checked in each client's repository. Which check
+stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]. The other pages cite the rules by number.
 
 [cols="1,1,1",options="header"]
 |===

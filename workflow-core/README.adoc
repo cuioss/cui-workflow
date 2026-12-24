@@ -4,7 +4,8 @@ The workflow engine. It reads a workflow unit (a text file with the suffix `.cwf
 the grammar and a client's dialect, offers and performs acts on an instance, renders diagrams, and describes a unit, a
 dialect and a validation as records for a user interface. It knows no client: a client supplies a dialect.
 
-*State:* an empty structure; nothing is built.
+*State:* the package `model` is built: the records of a unit, of an instance and of an event, with their Javadoc. The
+checks that keep the boundary of the module run in its build. The other packages are empty.
 
 == Documentation
 

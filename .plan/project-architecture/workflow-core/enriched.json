@@ -15,7 +15,7 @@
       "description": "The .cwf text format: reading text into the model and writing it back."
     },
     "workflow-core/src/main/java/de/cuioss/workflow/model": {
-      "description": "The parsed unit and its parts; pure data, depends on nothing else of the module."
+      "description": "The definition, the instance and the event as records; pure data, depends on nothing else of the module."
     },
     "workflow-core/src/main/java/de/cuioss/workflow/runtime": {
       "description": "Offering and performing acts on an instance."
@@ -26,7 +26,7 @@
   },
   "purpose": "library",
   "purpose_reasoning": "jar, engine without runtime of its own",
-  "responsibility": "The workflow engine: reads a .cwf unit into a model, verifies it against the grammar and a client's dialect, offers and performs acts, renders diagrams and describes units for a user interface. Nothing is built yet.",
+  "responsibility": "The workflow engine: reads a .cwf unit into a model, verifies it against the grammar and a client's dialect, offers and performs acts, renders diagrams and describes units for a user interface. Built: the package model and the boundary checks.",
   "responsibility_reasoning": "workflow-core/README.adoc",
   "skills_by_profile": {
     "implementation": {
