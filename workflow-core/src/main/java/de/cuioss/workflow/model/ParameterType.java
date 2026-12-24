@@ -15,9 +15,9 @@
  */
 package de.cuioss.workflow.model;
 
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * The type of a declared parameter. The choice is closed. A value of it is a {@link ParamValue} when an actor sends it

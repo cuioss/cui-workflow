@@ -15,9 +15,9 @@
  */
 package de.cuioss.workflow.model;
 
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * What an actor can do while an instance rests in a {@link StateBody.Wait} state.
@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * @since 0.1.0
  */
 public record Act(String relation, Form form, String id, List<ParameterDeclaration> parameters, @Nullable Guard guard,
-        ActionCall action, List<Route> routes, List<Clause> clauses, Location location) {
+                  ActionCall action, List<Route> routes, List<Clause> clauses, Location location) {
 
     /**
      * Copies the lists.

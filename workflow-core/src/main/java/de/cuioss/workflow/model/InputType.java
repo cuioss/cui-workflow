@@ -15,9 +15,9 @@
  */
 package de.cuioss.workflow.model;
 
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * The type of an input of a unit. The choice is closed: these are the types whose values a unit text can write out,

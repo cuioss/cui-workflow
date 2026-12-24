@@ -37,6 +37,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+
 import de.cuioss.workflow.CoreClasses;
 
 /**
@@ -70,7 +71,7 @@ class CollectionComponentsTest {
     @DisplayName("Every list and every map of a record of the model has its case above")
     void shouldCoverEveryCollectionOfTheModel() {
         var components = new ClassFileImporter().importLocations(new CoreClasses().get(getClass())).stream()
-                .filter(type -> type.isRecord() && type.getPackageName().equals("de.cuioss.workflow.model"))
+                .filter(type -> type.isRecord() && "de.cuioss.workflow.model".equals(type.getPackageName()))
                 .flatMap(type -> Arrays.stream(type.reflect().getRecordComponents()))
                 .filter(component -> List.class.equals(component.getType()) || Map.class.equals(component.getType()))
                 .map(component -> nameOf(component.getDeclaringRecord()) + "." + component.getName())

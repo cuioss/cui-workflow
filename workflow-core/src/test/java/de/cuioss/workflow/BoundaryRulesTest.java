@@ -69,17 +69,17 @@ class BoundaryRulesTest {
             .should().dependOnClassesThat().resideInAnyPackage("java.lang.reflect..", "java.lang.invoke..")
             .orShould().dependOnClassesThat().areAssignableTo(ServiceLoader.class)
             .orShould().accessTargetWhere(targetIs("a method that looks into a class",
-                    target -> target.getOwner().isEquivalentTo(Class.class)
-                            && !HARMLESS_CLASS_METHODS.contains(target.getName())))
+            target -> target.getOwner().isEquivalentTo(Class.class)
+                    && !HARMLESS_CLASS_METHODS.contains(target.getName())))
             .because("a client's native image has nothing to register for the core");
 
     @ArchTest
     static final ArchRule noClock = noClasses()
             .should().dependOnClassesThat().belongToAnyOf(Clock.class, InstantSource.class, Date.class, Calendar.class)
             .orShould().accessTargetWhere(targetIs("a method that reads the clock",
-                    target -> target.getOwner().getPackageName().startsWith("java.time") && target.getName().equals("now")
-                            || target.getOwner().isEquivalentTo(System.class)
-                            && Set.of("currentTimeMillis", "nanoTime").contains(target.getName())))
+            target -> target.getOwner().getPackageName().startsWith("java.time") && "now".equals(target.getName())
+                    || target.getOwner().isEquivalentTo(System.class)
+                    && Set.of("currentTimeMillis", "nanoTime").contains(target.getName())))
             .because("the time comes in with the call");
 
     @ArchTest
@@ -88,9 +88,9 @@ class BoundaryRulesTest {
             .orShould().dependOnClassesThat().areAssignableTo(Random.class)
             .orShould().dependOnClassesThat().belongToAnyOf(ThreadLocalRandom.class, SplittableRandom.class)
             .orShould().accessTargetWhere(targetIs("a method that draws a random value",
-                    target -> target.getOwner().isEquivalentTo(UUID.class) && target.getName().equals("randomUUID")
-                            || Set.of("java.lang.Math", "java.lang.StrictMath").contains(target.getOwner().getName())
-                            && target.getName().equals("random")))
+            target -> target.getOwner().isEquivalentTo(UUID.class) && "randomUUID".equals(target.getName())
+                    || Set.of("java.lang.Math", "java.lang.StrictMath").contains(target.getOwner().getName())
+                    && "random".equals(target.getName())))
             .because("equal arguments give equal results, and an id comes in with the call");
 
     @ArchTest

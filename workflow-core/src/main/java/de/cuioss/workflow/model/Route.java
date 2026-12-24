@@ -15,9 +15,9 @@
  */
 package de.cuioss.workflow.model;
 
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Where an outcome leads.
