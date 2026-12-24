@@ -16,7 +16,7 @@
 package de.cuioss.workflow.model;
 
 /**
- * An input that a unit declares. A call of the unit writes a value out for it.
+ * An input that a unit declares. A call of the unit writes a value out for it, or the dialect binds it.
  *
  * @param name     the name of the input
  * @param type     the type of the input

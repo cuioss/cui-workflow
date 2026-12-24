@@ -34,7 +34,7 @@ import java.util.List;
  * @since 0.1.0
  */
 public record Act(String relation, Form form, String id, List<ParameterDeclaration> parameters, @Nullable Guard guard,
-                  ActionCall action, List<Route> routes, List<Clause> clauses, Location location) {
+ActionCall action, List<Route> routes, List<Clause> clauses, Location location) {
 
     /**
      * Copies the lists.

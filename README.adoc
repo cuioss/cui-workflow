@@ -16,8 +16,8 @@ Three clients are planned: pm-workflow (the donor of the engine's code),
 https://github.com/cuioss/git-document-repository[git-document-repository] (`git-forms`) and
 https://github.com/cuioss/Audit-Notary[Audit Notary].
 
-*State: the first package is built.* `workflow-core` holds the model of a workflow and the checks of its boundary; every
-other package and module is an empty structure. The requirements and the design are written.
+*State: the first two packages are built.* `workflow-core` holds the model of a workflow, the dialect through which a
+client extends it, and the checks of its boundary; every other package and module is an empty structure. The requirements and the design are written.
 Start at the documentation index link:doc/README.adoc[`doc/README.adoc`].
 
 == Modules

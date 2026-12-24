@@ -1,0 +1,193 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.spi;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The closed vocabularies of a dialect. A unit text uses no other word in these places.
+ *
+ * @param scopes          the scopes of a unit
+ * @param unitTypes       the types of a unit
+ * @param relations       the relations of an act to its state
+ * @param frontmatterKeys the keys of the frontmatter
+ * @param inputTypes      the types of an input beyond those of the core, such as {@code path}
+ * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}
+ * @param placeholders    the words that can stand for an object of the client in the id of an act, such as {@code item} in
+ *                        {@code pack:<item>}
+ * @param reserved        the words that a unit must not use as a name
+ * @since 0.1.0
+ */
+public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Set<String> frontmatterKeys,
+Set<String> inputTypes, Set<String> parameterTypes, Set<String> placeholders,
+Set<String> reserved) {
+
+    /**
+     * Copies the collections and keeps their order.
+     */
+    public Words {
+        scopes = List.copyOf(scopes);
+        unitTypes = copyOf(unitTypes);
+        relations = copyOf(relations);
+        frontmatterKeys = copyOf(frontmatterKeys);
+        inputTypes = copyOf(inputTypes);
+        parameterTypes = copyOf(parameterTypes);
+        placeholders = copyOf(placeholders);
+        reserved = copyOf(reserved);
+    }
+
+    /**
+     * {@return a builder that holds no word}
+     */
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /**
+     * Finds a scope.
+     *
+     * @param word the word of the scope
+     * @return the scope, or empty when the dialect has no such word
+     */
+    public Optional<Scope> scope(String word) {
+        return scopes.stream().filter(scope -> scope.word().equals(word)).findFirst();
+    }
+
+    private static Set<String> copyOf(Set<String> words) {
+        return Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(words)));
+    }
+
+    /**
+     * Collects the words of a dialect. Each method adds to what was named before.
+     */
+    public static final class Builder {
+
+        private final List<Scope> scopes = new ArrayList<>();
+        private final Set<String> unitTypes = new LinkedHashSet<>();
+        private final Set<String> relations = new LinkedHashSet<>();
+        private final Set<String> frontmatterKeys = new LinkedHashSet<>();
+        private final Set<String> inputTypes = new LinkedHashSet<>();
+        private final Set<String> parameterTypes = new LinkedHashSet<>();
+        private final Set<String> placeholders = new LinkedHashSet<>();
+        private final Set<String> reserved = new LinkedHashSet<>();
+
+        private Builder() {
+        }
+
+        /**
+         * Adds a scope.
+         *
+         * @param word     the word, as a unit text writes it
+         * @param terminal whether a unit of this scope has a terminal state
+         * @param callable whether another unit can call a unit of this scope
+         * @return this builder
+         */
+        public Builder scope(String word, Scope.Terminal terminal, boolean callable) {
+            scopes.add(new Scope(word, terminal, callable));
+            return this;
+        }
+
+        /**
+         * Adds types of a unit.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder unitTypes(String... words) {
+            Collections.addAll(unitTypes, words);
+            return this;
+        }
+
+        /**
+         * Adds relations of an act to its state.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder relations(String... words) {
+            Collections.addAll(relations, words);
+            return this;
+        }
+
+        /**
+         * Adds keys of the frontmatter.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder frontmatterKeys(String... words) {
+            Collections.addAll(frontmatterKeys, words);
+            return this;
+        }
+
+        /**
+         * Adds types of an input.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder inputTypes(String... words) {
+            Collections.addAll(inputTypes, words);
+            return this;
+        }
+
+        /**
+         * Adds types of a parameter.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder parameterTypes(String... words) {
+            Collections.addAll(parameterTypes, words);
+            return this;
+        }
+
+        /**
+         * Adds words that can stand for an object of the client in the id of an act.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder placeholders(String... words) {
+            Collections.addAll(placeholders, words);
+            return this;
+        }
+
+        /**
+         * Adds words that a unit must not use as a name.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder reserved(String... words) {
+            Collections.addAll(reserved, words);
+            return this;
+        }
+
+        /**
+         * {@return the words named so far}
+         */
+        public Words build() {
+            return new Words(scopes, unitTypes, relations, frontmatterKeys, inputTypes, parameterTypes, placeholders,
+                    reserved);
+        }
+    }
+}
