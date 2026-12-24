@@ -110,7 +110,7 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-5-core-runtime.md
 ```
 
 ## Write-Boundary

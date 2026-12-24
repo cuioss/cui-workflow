@@ -1,1 +1,1 @@
-PLAN-CORE-1 and PLAN-UI-1 are emitted as /land-spec calls (effort=high; the form for every plan, see epic.md Decisions); record each once the operator confirms its start. Then next: PLAN-CORE-2 after PLAN-CORE-1, PLAN-UI-2 after PLAN-UI-1
+PLAN-CORE-1 and PLAN-UI-1 are running since 2026-12-24 (operator); do not edit their specs. When one lands, drain the inbox with analyze, then next: PLAN-CORE-2 after PLAN-CORE-1, PLAN-UI-2 after PLAN-UI-1. Hand-off form: /land-spec <spec>

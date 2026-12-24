@@ -107,7 +107,7 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-2-ui-base-viewer-controls.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-2-ui-base-viewer-controls.md
 ```
 
 ## Write-Boundary

@@ -107,7 +107,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-7-conformance-kit.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-7-conformance-kit.md
 ```
 
 ## Write-Boundary

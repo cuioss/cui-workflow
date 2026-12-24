@@ -105,7 +105,7 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-4-core-verify.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-4-core-verify.md
 ```
 
 ## Write-Boundary

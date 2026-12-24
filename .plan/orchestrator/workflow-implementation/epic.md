@@ -64,7 +64,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Queue annotations
 
-- Ready: PLAN-CORE-1 and PLAN-UI-1. They wait for nothing. Every other staged row waits for a row of this epic, which its
+- Running since 2026-12-24 (operator): PLAN-CORE-1 and PLAN-UI-1. Their specs are not edited while they run. Every other staged row waits for a row of this epic, which its
   spec declares and `corpus dependencies` reports as blocked.
 - PLAN-CORE-1, PLAN-UI-1 — may run side by side. They share no source and no build file, only the status pages: README.adoc,
   AGENTS.md, doc/README.adoc, doc/development/README.adoc, open-points.adoc and plan.adoc. The operator
@@ -90,9 +90,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-24 — The ledger is worked on in the shared worktree (`orchestrator.use_worktree: true`) and reaches `main` through
   the `land` verb only (operator).
 - 2026-12-24 — *Every hand-off is a `/land-spec` call* (operator), now and for all coming plans:
-  `/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-<task>-<slug>.md effort=high`. `next` emits this form and
-  not `/plan-marshall task=…`, whatever the row's `lane` says. The user starts it. The effort is that of the plans in
-  `git-document-repository`. PLAN-REL-1 is the exception: `/release` only.
+  `/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-<task>-<slug>.md`, without `effort=`. `next` emits this form and
+  not `/plan-marshall task=…`, whatever the row's `lane` says. The user starts it. PLAN-REL-1 is the exception: `/release` only.
 
 ## Open Defects
 

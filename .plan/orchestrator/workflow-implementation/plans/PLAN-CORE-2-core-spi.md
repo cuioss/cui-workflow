@@ -112,7 +112,7 @@ In ADR-0012 that `cui-test-generator` is not declared yet.
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-2-core-spi.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-CORE-2-core-spi.md
 ```
 
 ## Write-Boundary

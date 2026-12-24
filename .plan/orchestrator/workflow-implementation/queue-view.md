@@ -4,32 +4,33 @@
 
 ## START HERE
 
-**Resume anchor**: PLAN-CORE-1 and PLAN-UI-1 are emitted as /land-spec calls (effort=high; the form for every plan, see epic.md Decisions); record each once the operator confirms its start. Then next: PLAN-CORE-2 after PLAN-CORE-1, PLAN-UI-2 after PLAN-UI-1
+**Resume anchor**: PLAN-CORE-1 and PLAN-UI-1 are running since 2026-12-24 (operator); do not edit their specs. When one lands, drain the inbox with analyze, then next: PLAN-CORE-2 after PLAN-CORE-1, PLAN-UI-2 after PLAN-UI-1. Hand-off form: /land-spec <spec>
 **Phase**: orchestrating
 **Archived**: 0 rows in queue/archive/, 0 files in plans/archive/ and 0 charters in workstreams/archive/
+**Running**:
+- PLAN-CORE-1 (WS-01)
+- PLAN-UI-1 (WS-02)
 **Parked**:
 - PLAN-CORE-3 (WS-01)
 - PLAN-UI-4 (WS-02)
 - PLAN-UI-5 (WS-02)
 - PLAN-REL-1 (WS-03)
 **Queue** (staged, in order):
-1. PLAN-CORE-1 (WS-01)
-2. PLAN-UI-1 (WS-02)
-3. PLAN-CORE-2 (WS-01)
-4. PLAN-UI-2 (WS-02)
-5. PLAN-UI-3 (WS-02)
-6. PLAN-CORE-4 (WS-01)
-7. PLAN-CORE-5 (WS-01)
-8. PLAN-CORE-6 (WS-01)
-9. PLAN-API-1 (WS-01)
-10. PLAN-CORE-7 (WS-01)
+1. PLAN-CORE-2 (WS-01)
+2. PLAN-UI-2 (WS-02)
+3. PLAN-UI-3 (WS-02)
+4. PLAN-CORE-4 (WS-01)
+5. PLAN-CORE-5 (WS-01)
+6. PLAN-CORE-6 (WS-01)
+7. PLAN-API-1 (WS-01)
+8. PLAN-CORE-7 (WS-01)
 
 ## Ordered Queue
 
 | # | Plan | Workstream | Status | Surface (expected) | Lane |
 |---|------|------------|--------|--------------------|------|
-| 1 | PLAN-CORE-1 | WS-01 | staged | .plan/project-architecture/; AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; pom.xml; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
-| 2 | PLAN-UI-1 | WS-02 | staged | AGENTS.md; README.adoc; doc/README.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/base/; ui/package-lock.json; ui/package.json; ui/pom.xml; ui/workflow/ | plan-marshall |
+| 1 | PLAN-CORE-1 | WS-01 | running | .plan/project-architecture/; AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; pom.xml; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
+| 2 | PLAN-UI-1 | WS-02 | running | AGENTS.md; README.adoc; doc/README.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/base/; ui/package-lock.json; ui/package.json; ui/pom.xml; ui/workflow/ | plan-marshall |
 | 3 | PLAN-CORE-2 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 4 | PLAN-UI-2 | WS-02 | staged | doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; ui/base/; ui/package-lock.json | plan-marshall |
 | 5 | PLAN-CORE-3 | WS-01 | parked | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |

@@ -119,7 +119,7 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-5-workflow-ui-editor.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-5-workflow-ui-editor.md
 ```
 
 ## Write-Boundary

@@ -108,7 +108,7 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 The project skill `.claude/skills/land-spec/SKILL.md`, started by the user only:
 
 ```text
-/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-3-workflow-ui-viewer.md effort=high
+/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-UI-3-workflow-ui-viewer.md
 ```
 
 ## Write-Boundary
