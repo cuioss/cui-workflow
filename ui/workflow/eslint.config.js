@@ -6,6 +6,10 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
+/** A dynamic import whose target is not one string: no pattern can say where it leads. */
+const HIDDEN_TARGET =
+  'ImportExpression > :not(Literal, TemplateLiteral[expressions.length=0]).source';
+
 /**
  * Refuses to import what a pattern matches, in every form an import has: `no-restricted-imports` reads
  * neither a dynamic import nor a type import.
@@ -18,9 +22,10 @@ function refuseImports(...patterns) {
     'no-restricted-imports': ['error', { patterns }],
     'no-restricted-syntax': [
       'error',
+      { selector: HIDDEN_TARGET, message: 'Write the target of the import out as one string.' },
       ...patterns.flatMap(({ regex, message }) => [
         { selector: `:matches(ImportExpression, TSImportType) Literal[value=/${regex}/]`, message },
-        { selector: `ImportExpression TemplateElement[value.raw=/${regex}/]`, message },
+        { selector: `ImportExpression TemplateElement[value.cooked=/${regex}/]`, message },
       ]),
     ],
   };

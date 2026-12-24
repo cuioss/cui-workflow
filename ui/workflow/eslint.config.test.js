@@ -49,6 +49,18 @@ describe('the import rule of the viewer', () => {
     expect(rules).toEqual([rule]);
   });
 
+  it.each([
+    ['a sum', "export const a = () => import('../edi' + 'tor/a.js');\n"],
+    ['a name', "const a = '../editor/a.js';\nexport const b = () => import(a);\n"],
+    ['a filled template', 'export const a = (name: string) => import(`../${name}/a.js`);\n'],
+    ['an escaped template', 'export const a = () => import(`../\\x65ditor/a.js`);\n'],
+    ['escaped test support', 'export const a = () => import(`../../t\\x65st/a.js`);\n'],
+  ])('refuses a dynamic import that hides its target: %s', async (_, code) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([
+      'no-restricted-syntax',
+    ]);
+  });
+
   it('refuses the editor in a component of the viewer', async () => {
     const code = '<script lang="ts">\n  import \'../editor/a.js\';\n</script>\n';
 

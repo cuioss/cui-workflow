@@ -28,7 +28,8 @@ function textOf(source) {
 
 /**
  * An ESLint rule that says where an import may lead. It reads static and dynamic imports,
- * `export … from` and type imports.
+ * `export … from` and type imports. A dynamic import whose target is not written out is refused, because
+ * nobody can say where it leads.
  *
  * - `directory`: no path leaves it. A path is resolved from the file it stands in, so the rule holds
  *   at every depth and for every way to write the path.
@@ -56,6 +57,7 @@ export const importBoundary = {
     messages: {
       leaves: "The import '{{text}}' leaves the directory '{{directory}}'.",
       package: "The package '{{text}}' is not imported here.",
+      hidden: 'Write the target of the import out as one string.',
     },
   },
   create(context) {
@@ -97,7 +99,13 @@ export const importBoundary = {
       ImportDeclaration: (node) => check(node.source),
       ExportNamedDeclaration: (node) => check(node.source),
       ExportAllDeclaration: (node) => check(node.source),
-      ImportExpression: (node) => check(node.source),
+      ImportExpression: (node) => {
+        if (textOf(node.source) === undefined) {
+          context.report({ node: node.source, messageId: 'hidden' });
+        } else {
+          check(node.source);
+        }
+      },
       TSImportType: (node) => check(node.source ?? node.argument?.literal ?? node.argument),
     };
   },

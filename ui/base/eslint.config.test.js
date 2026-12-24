@@ -34,6 +34,14 @@ describe('the import rule of the package', () => {
     expect(await rulesReported('src/lib/planted.test.ts', code)).toEqual([RULE]);
   });
 
+  it.each([
+    ['a sum', "export const a = () => import('../../../other/' + 'a.js');\n"],
+    ['a name', "const a = './a.js';\nexport const b = () => import(a);\n"],
+    ['a filled template', 'export const a = (name: string) => import(`./${name}.js`);\n'],
+  ])('refuses an import it cannot read: %s', async (_, code) => {
+    expect(await rulesReported('src/lib/planted.ts', code)).toEqual([RULE]);
+  });
+
   it('refuses a path that leaves the package in a component', async () => {
     const code = '<script lang="ts">\n  import \'../../../other/a.js\';\n</script>\n';
 
