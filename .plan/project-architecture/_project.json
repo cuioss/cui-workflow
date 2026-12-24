@@ -21,7 +21,7 @@
       }
     },
     "cui-workflow-ui-npm": {
-      "description": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). No source, no script and no development dependency yet.",
+      "description": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). Built: the tools and the scripts of both packages, and one function in each.",
       "generation": {
         "by": "architecture",
         "tree_sha": "8b8936483cd74fdcdcf9742078c96612a0d136bb4a3998a1082ca59092aac180"

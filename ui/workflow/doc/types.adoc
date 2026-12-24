@@ -11,7 +11,7 @@ How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Sve
 the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`] is the Java
 side of the contract.
 
-*Status: a proposal.* Nothing here is built. Where this page and xref:design.adoc[Design of `workflow-ui`]
+*Status: a proposal,* but for what <<package,The package>> names as built. Where this page and xref:design.adoc[Design of `workflow-ui`]
 disagree, xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRail`, `OutlineTree`, `WorkflowValidationResults`, `WorkflowIcon`
 and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 
@@ -27,7 +27,8 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
  │   ├── editor/     UnitEditor · BlockPalette · AboutPanel · UnitList · Intake · TextDiff
  │   │               frontmatter.ts · lineDiff.ts · validation.svelte.ts · draft.svelte.ts
  │   └── example/    the neutral dialect: structures, a catalogue, validations (JSON), for tests
- └── src/pages/                     example pages for the gates; not packaged
+ ├── src/pages/                     example pages for the gates; not packaged
+ └── src/test/                      test support; not packaged
 ....
 
 [source,json]
@@ -41,7 +42,12 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 }
 ----
 
-A lint rule keeps the viewer free of the editor (WFU-C7): `+viewer/**+` may import `contract/` and `ui-base` only.
+*Built so far:* the configuration of the package and its scripts, and in `viewer/` the function `stateAtLine`, which
+finds the state a line of the text belongs to. The entry `./viewer` is the one entry of `exports` that exists; each
+other one comes with what it names.
+
+The viewer imports `contract/` and `ui-base` only, and a lint rule keeps it free of the editor (WFU-C7): nothing outside
+`editor/` imports from there.
 The client for the REST interface is in `contract/` for the same reason: both parts use it (ADR-0011).
 
 [[contract]]
@@ -106,7 +112,7 @@ display strings) is served by its mock only (xref:../../../doc/evidence/current-
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
 (`+outcomes: string[]+`). Routes as data are what makes a target a link (WFU-V3).
-* *`lastLine`* lets the text pane show a state's lines and the cursor find its state without a parse (WFU-V8).
+* *`lastLine`* lets the text pane show a state's lines and the cursor find its state without a parse (WFU-V8); `stateAtLine` of the viewer does the second.
 
 [[viewer]]
 == The viewer

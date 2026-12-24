@@ -11,7 +11,7 @@
   "key_packages": {},
   "purpose": "library",
   "purpose_reasoning": "ui/package.json, doc/development/rollout-ui.adoc section 1",
-  "responsibility": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). No source, no script and no development dependency yet.",
+  "responsibility": "The Node side of ui/: the npm workspace with the packages @cuioss/ui-base (ui/base) and @cuioss/workflow-ui (ui/workflow). Built: the tools and the scripts of both packages, and one function in each.",
   "responsibility_reasoning": "ui/package.json, doc/development/rollout-ui.adoc section 1",
   "skills_by_profile": {},
   "skills_by_profile_reasoning": "",
