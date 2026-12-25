@@ -7,13 +7,13 @@
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
-stated. State: 2026-12-25.
+stated. State: 2026-12-26.
 
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the packages `model` and `spi` of `workflow-core`
-with their tests, a neutral test dialect and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
+* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi` and `dsl` of `workflow-core`
+with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
@@ -55,7 +55,7 @@ tools of the two packages under `ui/` are approved and installed (ADR-0009).
 [[open]]
 == Open decisions
 
-Four decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+Two decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -72,29 +72,12 @@ checked by hand before a pull request, with `verify-links` of `pm-documents:ref-
 the executor `.plan/execute-script.py`, which is not part of the repository (<<state,State of the repository>>), so
 CI cannot run it as it is.
 
-|O2
-|Which parts of a unit carry a `Location` beside those that have one, and whether a state carries its last line
-|In `model` a unit, a state, an act, a clause, a token and the declarations of an input and of an exit have a location; a
-route, a guard atom, the call of an action, a migration and the body of a step kind have none. A step kind checks its body
-alone, so a body without a token leaves its finding no place. A finding names a line and a column (WFC-D4), and the
-description of a unit gives a line for each route and the last line of each state
-(xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]). `CORE-3` settles it, because the parser is what
-knows the places.
-
 |O3
 |How entering a state of a step kind says that the step now rests
 |`StepKind.enter` answers with an `ActionResult`, which is an outcome or none, and `awaitedEvents` names what a step waits
 for (xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind]). No result says "entered, and waiting", which a step that awaits an event has to say, with
 its effects. Either the runtime takes a step with awaited events to rest and does not route the outcome of `enter`, or the
 result gains a third case. `CORE-5` settles it, because the runtime is what reads the answer.
-
-|O4
-|Where the model holds the frontmatter of a unit
-|A dialect names the keys (`Words.frontmatterKeys`), and their checks are the client's
-(xref:../../workflow-core/doc/design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]). `Unit` has the clauses of the header and no part named for the
-frontmatter, which the printer has to write back (WFC-D6) and the description of a unit reads (`displayName`, `icon`).
-Either a line is a clause of the header with its key as the keyword, or `Unit` gains a part. `CORE-3` settles it, with the
-parser that reads the lines.
 
 |===
 

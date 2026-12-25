@@ -4,9 +4,11 @@ The workflow engine. It reads a workflow unit (a text file with the suffix `.cwf
 the grammar and a client's dialect, offers and performs acts on an instance, renders diagrams, and describes a unit, a
 dialect and a validation as records for a user interface. It knows no client: a client supplies a dialect.
 
-*State:* two packages are built, with their Javadoc: `model`, the records of a unit, of an instance and of an event, and
-`spi`, the dialect and what a client implements for it. The tests hold a neutral dialect that uses every part of `spi`.
-The checks that keep the boundary of the module run in its build. The other packages are empty.
+*State:* three packages are built, with their Javadoc: `model`, the records of a unit, of an instance and of an event;
+`spi`, the dialect and what a client implements for it; and `dsl`, the parser and the printer of the text format, with
+the findings that refuse a text. The tests hold a neutral dialect that uses every part of `spi`, and its unit texts,
+well-formed and malformed (`src/test/resources/units`). The checks that keep the boundary of the module run in its
+build. The other packages are empty.
 
 == Documentation
 

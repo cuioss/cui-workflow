@@ -10,7 +10,7 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
 name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
-*Status:* the packages `model` and `spi` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
+*Status:* the packages `model`, `spi` and `dsl` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
@@ -42,7 +42,7 @@ act.
 
 |print
 |`+UnitPrinter.print(Unit unit, Dialect<?, ?> dialect)+`
-|the text; `print(parse(text)) = text` (WFC-D6)
+|the text, in the one form of the printer; for a text in that form `print(parse(text)) = text` (WFC-D6)
 
 |verify
 |`+Verifier.verify(Collection<Unit> units, Dialect<?, ?> dialect)+`
@@ -96,7 +96,7 @@ depends on nothing else of the core.
 |Part |Types
 
 |The definition
-|`Unit`, `UnitRef`, `InputDeclaration` with `InputType`, `ExitDeclaration`, `State` with `StateBody`, `Act` with `Form` and
+|`Unit`, `UnitRef`, `Field`, `InputDeclaration` with `InputType`, `ExitDeclaration`, `State` with `StateBody`, `Act` with `Form` and
 `ParameterDeclaration`, `ParameterType` and its `Bounds`, `Guard` with its `Expression`, `ActionCall`, `Route`, `OutcomeClass`, `Migration`
 
 |What the core keeps unread
@@ -116,6 +116,52 @@ depends on nothing else of the core.
 
 |===
 
+[[places]]
+=== Where a part stands
+
+A `Location` is a resource, a line and a column, both counted from 1. The parser gives one to every part that a finding
+or the description of a unit points at:
+
+[cols="1,3",options="header"]
+|===
+|Part |Its place
+
+|`Unit`
+|the line `workflow` of its header
+
+|`Field`, `InputDeclaration`, `ExitDeclaration`
+|the line of the frontmatter, at its first column; an input stands at its field `input`
+
+|`State`
+|its line `state`, and beside it `lastLine`: the last line that belongs to the state
+
+|`Act`, `Route`, `Migration`
+|the first token of its line
+
+|`StateBody.Step`
+|the keyword of the step kind, so that a finding about a body without a token has a place
+
+|`Guard.Atom`, `ActionCall`
+|the first token of the atom and of the id of the action
+
+|`Clause`, `Token`
+|the keyword of the clause, and each token
+
+|===
+
+A declared parameter, a written-out argument, an entry, the start state and the bodies `auto`, `call` and the wait for
+an act carry none: a finding about one of them names the act, the atom or the action, the state, or the unit.
+
+[[frontmatter]]
+=== The frontmatter
+
+`Unit.frontmatter` holds every line between the two `---` of a unit text as a `Field`: its key, its value without the
+quotes, and its place, in the order of the text. It is what the printer writes back (WFC-D6). The core reads four keys
+from it into parts of their own, `type` into `Unit.type`, `exit` into `Unit.exits`, and `input` with `+input_type+` into
+`Unit.inputs`; the fields of these keys stay in the list, so a unit that is put together in code names them in both
+places. Every other key is one the dialect names (`Words.frontmatterKeys`), and what it means is the client's, as is
+what the description of a unit shows of it (<<describe,`verify`, `diagram`, `describe`>>).
+
 [[spi]]
 == `spi`: what a client implements
 
@@ -130,6 +176,10 @@ everything it works on comes in with the call.
 
 |The dialect
 |`Dialect` with its `Builder`; `Built`, a dialect or the findings that refuse it; `Words` with `Scope`; `Options`
+
+|The keywords of the text format
+|`Keywords`: the words that open a statement of a unit text or stand in one. It is a type of `spi`, which may not name
+`dsl`, because the builder of a dialect compares its parts with them
 
 |A guard atom
 |`GuardAtom`, `Grant`, and `Arguments`, which it reads by name
@@ -182,6 +232,37 @@ the reserved words. *`Options`* holds call depth, chain limit, size bounds and t
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
 (`InputType.OfDialect`, `ParameterType.OfDialect`). No unit text writes out a value of such an input: the input resolver
 binds it, as a text or a list of texts.
+
+[[dsl]]
+== `dsl`: the text format
+
+Built: the package `de.cuioss.workflow.dsl`, described by its Javadoc
+(`workflow-core/src/main/java/de/cuioss/workflow/dsl/`). It depends on <<model,`model`>> and <<spi,`spi`>>. The format
+itself is in xref:design.adoc#format[Design of `workflow-core`: The text format].
+
+[cols="1,3",options="header"]
+|===
+|Part |Types
+
+|Reading
+|`UnitParser.parse(resource, text, dialect)` answers with `Parsed`, a closed choice: `Ready`, the unit with the warnings
+of the dialect's checks, or `Refused`, the findings
+
+|Writing
+|`UnitPrinter.print(unit, dialect)`. It checks nothing: it writes the unit it is given
+
+|The rules of a finding
+|`ParseRules`, the ids of the rules that the parser reports. A finding of a clause or of a step kind carries the
+dialect's own rule
+
+|The format
+|`TextFormat`: the version of the format that a unit names in its header, and the suffix `.cwf` (WFC-D7)
+
+|===
+
+The lexer, the reader of the frontmatter and the readers of the grammar are classes of the package
+`de.cuioss.workflow.dsl.internal`, which the module does not export. The `Token` of a clause is a type of
+<<model,`model`>>.
 
 [[binding]]
 == Binding: how a name in the text reaches a class
@@ -256,8 +337,9 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |When |Check |Result on failure
 
 |`build()`
-|no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause shares its keyword with a step
-kind, and no two atoms share an alias; an atom or an action to replace is there; every option is in its range
+|no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause is the first word of a step
+kind, and no two atoms share an alias; no clause, no first word of a step kind and no alias is a keyword of the text
+format (`Keywords`); an atom or an action to replace is there; every option is in its range
 |findings; no dialect
 
 |verify (the generic rule "binding")
@@ -312,9 +394,8 @@ record Refusal(Code code, @Nullable String reason, String detail) {
 `Event` is a type of <<model,`model`>>. `+Step<E>+` is as in xref:design.adoc#runtime[Design of `workflow-core`: The runtime]. `Migrated` mirrors `Offered`: an `Instance`, or `NoMigration`.
 
 [[describe]]
-== `dsl`, `verify`, `diagram`, `describe`
+== `verify`, `diagram`, `describe`
 
-* *`dsl`* exports `UnitParser`, `UnitPrinter` and `Parsed`. The lexer is internal; the `Token` it makes is a type of <<model,`model`>>.
 * *`verify`* exports `Verifier`, `Verification` and `VerifiedUnits`; the `Finding` it reports is a type of <<spi,`spi`>>. The
 generic checks are internal classes, one per rule id.
 * *`diagram`* exports `Diagrams` (Mermaid and terminal text) and the neutral layout graph. A step kind contributes
@@ -354,8 +435,9 @@ record StageFinding(String stage, String rule, Severity severity, String resourc
 ----
 
 ** `Structures` is pm's `WorkflowStructure`, which already holds each state's first line and its transitions with a
-state or an exit as target. Where the line of a route and the last line of a state come from is open: O2 of
-xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
+state or an exit as target. The line of a route is that of `Route.location`, and the lines of a state are those of
+`State.location` and `State.lastLine` (<<places,Where a part stands>>). What it shows of the frontmatter it reads from
+`Unit.frontmatter` (<<frontmatter,The frontmatter>>).
 ** `Catalogues` derives a block for every keyword of the grammar and for every clause, atom, action, relation and
 callable unit of the dialect, with the template that inserts it. What it cannot derive a dialect adds:
 `Dialect.Builder.blocks(BlockSource)` (pm: its roles and declarable parameters). The builder gains the method with
@@ -370,18 +452,21 @@ and `Stage` are not shown). Where the two sides differed, the records are the co
 [[lands]]
 == Where each requirement lands
 
-The types of <<model,`model`>> and <<spi,`spi`>> are built. The others, those of `dsl`, `verify`, `runtime`, `diagram` and
-`describe`, are not.
+The types of <<model,`model`>>, <<spi,`spi`>> and <<dsl,`dsl`>> are built. The others, those of `verify`, `runtime`,
+`diagram` and `describe`, are not.
 
 [cols="1,1",options="header"]
 |===
 |Requirement (xref:requirements.adoc[Requirements of `workflow-core`]) |Type
 
-|WFC-D1 to -D4, -D6, -D7
-|`UnitParser`, `UnitPrinter`, `Finding`, `Verifier`
+|WFC-D1, -D4, -D6
+|`UnitParser` with `Parsed` and `ParseRules`, `UnitPrinter`, `Finding`; for the rules beyond the grammar `Verifier`
 
-|WFC-D2
-|`Unit`, `State`, `Act`, `Guard`, `ActionCall`, `StateBody.Call`, `InputDeclaration`, `ExitDeclaration`
+|WFC-D2, -D3
+|`Unit`, `State`, `Act`, `Guard`, `ActionCall`, `StateBody.Call`, `InputDeclaration`, `ExitDeclaration`; `Verifier`
+
+|WFC-D7
+|`TextFormat`
 
 |WFC-D5
 |`Migration`, `Runtime.normalise`
@@ -408,7 +493,7 @@ The types of <<model,`model`>> and <<spi,`spi`>> are built. The others, those of
 |`Check`, `UnitLookup`, `Finding`
 
 |WFC-E1 to -E3
-|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `StepKind`, `InputResolver`, `ClauseSpec`, `Clause`
+|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `InputResolver`, `ClauseSpec`, `Clause` with `Token`
 
 |WFC-E4
 |`GuardAtom`, `Action`: the core's own contracts, which pm adapts its `Primitive` to
