@@ -8,21 +8,22 @@ The Java line of the repository: the engine built package by package along its a
 
 ## Scope
 
-- In scope: `workflow-core`, `workflow-api`, the root `pom.xml`
+- In scope: `workflow-core`, `workflow-api`, the root `pom.xml`; the Java versions of CI (PLAN-CI-1)
 - Out of scope: everything under `ui/` except the recorded example that `API-1` writes; the release (WS-03); the clients' moves `PM-1` and `LIB-1`
 
 ## Plans
 
 | Plan | Status | Notes |
 |------|--------|-------|
-| PLAN-CORE-1-core-model | staged | `model` and the frame of the boundary checks |
-| PLAN-CORE-2-core-spi | staged | `spi`, the dialect |
+| PLAN-CORE-1-core-model | shipped | `model` and the frame of the boundary checks |
+| PLAN-CORE-2-core-spi | shipped | `spi`, the dialect |
 | PLAN-CORE-3-core-dsl | parked | `dsl`, the text format |
 | PLAN-CORE-4-core-verify | staged | `verify`, the verifier |
 | PLAN-CORE-5-core-runtime | staged | `runtime`, the interpreter |
 | PLAN-CORE-6-core-diagram | staged | `diagram`, the renderings |
 | PLAN-API-1-describe-and-api | staged | `describe` and `workflow-api` |
 | PLAN-CORE-7-conformance-kit | staged | the conformance kit and the module documents |
+| PLAN-CI-1-java-27 | staged | Java 27 back in the CI matrix; not a task of `plan.adoc` |
 
 ## Sequencing and Surface Notes
 

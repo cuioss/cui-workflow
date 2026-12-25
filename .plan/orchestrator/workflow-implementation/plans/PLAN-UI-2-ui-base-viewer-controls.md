@@ -68,7 +68,8 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 - Runes only; `svelte` is the only peer and there is no runtime dependency.
 - A host keeps its own controls beside the base (UIB-D1): no control needs a host to replace one of its own, and the catalogue shows each in both hosts' looks.
 - The base grows only by a control a second user needs (UIB-S1): nothing beyond the eight controls and their mechanisms is built.
-- The gates use the approved tools only. A gate that needs a tool beyond ADR-0009 (axe and a browser are not on the list) is a question to the owner before it is added.
+- The owner approved two more development dependencies of `ui/base` on 2026-12-25, for the gates of the catalogue: `@axe-core/playwright` ^4.14 and `@playwright/test` ^1.50, the ranges both hosts use. This task declares them and adds them to the list in `rollout-ui.adoc#modules`. Any other tool is a question to the owner before it is added.
+- The gates run in the full build and on CI. Where the browser comes from there is part of this task; `.github/project.yml` and the workflows are not touched for it without asking.
 - The word "workflow" occurs nowhere in `ui/base/src`.
 - Dependencies: only those of ADR-0012 and the tools of ADR-0009, each declared by the task that first uses it. Anything
   else needs the owner's approval first.
@@ -80,8 +81,10 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 
 ## Claim Labels
 
-- OBSERVED: the approved list names no axe package and no browser driver, while the gates ask for axe checks, forced colours, 200 % text and the phone width — read at `doc/development/rollout-ui.adoc` § `The approved tools`
-- HYPOTHESIS: the gates can be met with jsdom and the approved tools — confirm/refute at `ui/base/doc/types.adoc` § `Tests and gates` (verify-at-outline; if refuted, ask the owner before anything is installed)
+- OBSERVED: both hosts run these gates with `@axe-core/playwright` ^4.14.0 and `@playwright/test` ^1.50.0 — read at `pm-web-e2e/package.json` of `pm-mcp-clients` at `4d4c56ba` and `web-e2e/package.json` of `Audit-Notary` at `f1d2ea7`
+- HYPOTHESIS: the full build can install the browser through npm in `ui/pom.xml`, on a developer machine and on the CI runner — confirm/refute at `ui/pom.xml` § `frontend-maven-plugin` (verify-at-outline; if refuted, ask the owner)
+- OBSERVED: Stylelint refuses hexadecimal and named colours in every `.css` file under `ui/base/src`, and a host's token file belongs in `src/test`; it needs an exception there — read at `ui/base/stylelint.config.js` § `rules` at `0034e1a`
+- OBSERVED: the import rule of `ui/base` reads imports of `.js`, `.ts` and `.svelte` files only; `@import` and `url()` of a style can leave the package unseen, and this task brings the first styles — read at `ui/base/eslint/importBoundary.js` § `create` at `0034e1a`
 - OBSERVED: the donors' token files are `pm-web-app/src/styles/tokens.css` in `pm-mcp-clients` at `4d4c56ba` and `web-app/src/styles/tokens.css` in `Audit-Notary` at `6420ab5` — listed with `git ls-files` on 2026-12-24
 - HYPOTHESIS: the 64 token names and 44 structure values of the evidence still hold at the donors' current commits — confirm/refute at `pm-web-app/src/styles/tokens.css` of `pm-mcp-clients` § `:root` (verify-at-outline)
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
@@ -91,6 +94,7 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 
 - OBSERVED: `ui/base/`
 - OBSERVED: `ui/package-lock.json`
+- OBSERVED: `ui/pom.xml`
 - OBSERVED: `doc/development/rollout-ui.adoc`
 - OBSERVED: `doc/development/README.adoc`
 - OBSERVED: `doc/development/plan.adoc`

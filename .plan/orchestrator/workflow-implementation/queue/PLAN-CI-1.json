@@ -1,11 +1,11 @@
 {
-  "id": "PLAN-CORE-2",
-  "slug": "core-spi",
+  "id": "PLAN-CI-1",
+  "slug": "java-27",
   "workstream": "WS-01",
   "status": "staged",
   "lane": "plan-marshall",
   "plan_marshall_plan_id": "",
   "pr": "",
   "landing": "",
-  "seq": 3
+  "seq": 15
 }

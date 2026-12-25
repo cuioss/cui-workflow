@@ -31,6 +31,9 @@ Read before starting, all in this repository unless said otherwise:
 4. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
+5. The arguments of an atom and of an action are told apart by where they come from: the values the text writes at the atom or action, the arguments of the called unit, and what an actor sends. `Action` and `Arguments` of `spi` say it, the check "binding" holds a unit to it, and the pages say the same.
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
 
 ### Pages this task rewrites
 
@@ -55,6 +58,7 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 - P2 is settled as far as the core's own fixtures go; pm's fixtures decide it in `PM-1`
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- a test shows that on a verified unit no typed accessor of `Arguments` throws for a declared name, also when the called unit has an input of the same name and another type; and an action that takes a written argument can be used by an act without the act asking the actor for it
 
 ## Standing Constraints
 
@@ -78,6 +82,9 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 
 - OBSERVED: the donor is one class, `WorkflowValidator`, beside `UnitGraph` and `TransitionFuzzer`, in `pm-workflow/src/main/java/de/planmarshall/workflow/verify/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
 - HYPOTHESIS: the validator splits into checks without changing a verdict (P2) — confirm/refute at `WorkflowValidator.java` of `pm-mcp-core` § `WorkflowValidator` (verify-at-outline)
+- OBSERVED: `Arguments` merges the values written at an atom or action with those of the called unit under one name, and its Javadoc says that name and type were checked; the types page checks the written ones only, so `intValue` can throw on a verified unit — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Arguments.java` § `Arguments` at `0034e1a`
+- OBSERVED: `Action.parameters()` is the one list for the written arguments and for what the actor sends, and every act declares equal ones; an action that takes a written argument therefore asks the actor for it as well — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Action.java` § `parameters` at `0034e1a`
+- OBSERVED: `StepKind.outcomes` names outcomes without a class, while check 9 wants a class for every outcome — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/StepKind.java` § `outcomes` at `0034e1a`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
