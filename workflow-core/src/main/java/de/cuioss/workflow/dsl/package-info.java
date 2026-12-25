@@ -15,6 +15,13 @@
  */
 /**
  * The text format of a workflow unit ({@code .cwf}): reading a text into the model and writing the model back.
+ * {@link de.cuioss.workflow.dsl.UnitParser} reads a text into a {@link de.cuioss.workflow.model.Unit} or answers with
+ * findings ({@link de.cuioss.workflow.dsl.Parsed}), whose rules are {@link de.cuioss.workflow.dsl.ParseRules}, and
+ * {@link de.cuioss.workflow.dsl.UnitPrinter} writes a unit as the text that the parser reads back.
+ *
+ * <p>Both take the dialect, which names the words of the text and checks the clauses and the bodies of the step kinds,
+ * which the core keeps and does not read. An expected refusal is a value and never an exception. No parameter or result
+ * is {@code null}.
  */
 @NullMarked
 package de.cuioss.workflow.dsl;

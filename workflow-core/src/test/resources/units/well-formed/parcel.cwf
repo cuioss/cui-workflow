@@ -1,0 +1,21 @@
+---
+type: parcel
+name: Parcel
+input: weight
+input_type: int
+exit: delivered
+exit: lost
+---
+workflow shop.parcel version 12 format 1
+scope parcel
+entry main -> sent
+entry retry -> sent.again
+
+state sent
+    auto order.ship
+        shipped -> delivered
+
+state sent.again
+    call shop.parcel(weight = 1)
+        delivered -> delivered
+        lost -> lost

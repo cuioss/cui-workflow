@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.model;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.Map;
 
@@ -54,11 +56,13 @@ public sealed interface StateBody {
      * Calls another unit and goes on when it has ended.
      *
      * @param unit   the id of the called unit
-     * @param entry  the name of the entry of the called unit
+     * @param entry  the name of the entry of the called unit, or {@code null} when the text names none, which a unit
+     *               with one entry admits
      * @param args   the arguments that the text writes out, by name and in the order of the text
      * @param routes where each exit of the called unit leads
      */
-    record Call(String unit, String entry, Map<String, ArgValue> args, List<Route> routes) implements StateBody {
+    record Call(String unit, @Nullable String entry, Map<String, ArgValue> args, List<Route> routes)
+            implements StateBody {
 
         /**
          * Copies the map, which keeps its order, and the list.
@@ -87,11 +91,12 @@ public sealed interface StateBody {
     /**
      * A body of a kind that the dialect defines. The core keeps the tokens and asks the dialect what they mean.
      *
-     * @param kind   the keyword of the step kind
-     * @param tokens the tokens of the body, in the order of the text
-     * @param routes where each outcome of the step leads
+     * @param kind     the keyword of the step kind
+     * @param tokens   the tokens of the body after the keyword, in the order of the text
+     * @param routes   where each outcome of the step leads
+     * @param location where the keyword stands, so that a finding about a body without a token has a place
      */
-    record Step(String kind, List<Token> tokens, List<Route> routes) implements StateBody {
+    record Step(String kind, List<Token> tokens, List<Route> routes, Location location) implements StateBody {
 
         /**
          * Copies the lists.

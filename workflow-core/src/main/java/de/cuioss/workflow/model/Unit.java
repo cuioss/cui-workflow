@@ -24,23 +24,28 @@ import java.util.Map;
  * <p>A unit is what was read from a text. That it holds together (its targets exist, its outcomes are routed) is not
  * said here but by the verification.
  *
- * @param ref        the id and the version of the unit
- * @param format     the version of the text format
- * @param scope      the scope of the unit, a word of the dialect
- * @param type       the type of the unit, a word of the dialect
- * @param header     the clauses of the dialect in the header
- * @param inputs     the inputs that a call of the unit binds, or the dialect where the call does not
- * @param entries    the ids of the states at which a caller can enter, by the name of the entry and in the order of
- *                   the text
- * @param exits      the exits through which the unit returns to a caller, in the order of the text; empty for a unit
- *                   that ends without returning
- * @param start      the id of the state in which the unit starts
- * @param states     the states, in the order of the text
- * @param migrations the moves out of removed states
- * @param location   where the unit starts
+ * @param ref         the id and the version of the unit
+ * @param format      the version of the text format
+ * @param scope       the scope of the unit, a word of the dialect
+ * @param type        the type of the unit, a word of the dialect
+ * @param frontmatter the fields with which the text opens, in the order of the text. The printer writes them as they
+ *                    stand here: {@code type}, {@code inputs} and {@code exits} say what the parser read from the
+ *                    fields {@code type}, {@code input} with {@code input_type}, and {@code exit}, and a unit that
+ *                    is built and not parsed names them in both places. Every other field is the dialect's
+ * @param header      the clauses of the dialect in the header
+ * @param inputs      the inputs that a call of the unit binds, or the dialect where the call does not
+ * @param entries     the ids of the states at which a caller can enter, by the name of the entry and in the order of
+ *                    the text
+ * @param exits       the exits through which the unit returns to a caller, in the order of the text; empty for a unit
+ *                    that ends without returning
+ * @param start       the id of the state in which the unit starts; in a unit that binds entries, the state of its
+ *                    first entry
+ * @param states      the states, in the order of the text
+ * @param migrations  the moves out of removed states
+ * @param location    where the header of the unit starts, the line {@code workflow} below its frontmatter
  * @since 0.1.0
  */
-public record Unit(UnitRef ref, int format, String scope, String type, List<Clause> header,
+public record Unit(UnitRef ref, int format, String scope, String type, List<Field> frontmatter, List<Clause> header,
 List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
 String start, List<State> states, List<Migration> migrations, Location location) {
 
@@ -48,6 +53,7 @@ String start, List<State> states, List<Migration> migrations, Location location)
      * Copies the lists, and the map, which keeps its order.
      */
     public Unit {
+        frontmatter = List.copyOf(frontmatter);
         header = List.copyOf(header);
         inputs = List.copyOf(inputs);
         entries = OrderedMaps.copyOf(entries);

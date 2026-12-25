@@ -223,7 +223,10 @@ public final class Dialect<S, E> {
         /** The rule of a finding: two parts of one kind have the same id, keyword or rule. */
         public static final String DUPLICATE_ID = "dialect.duplicate-id";
 
-        /** The rule of a finding: one keyword names two parts that a text could not tell apart. */
+        /**
+         * The rule of a finding: one keyword names two parts that a text could not tell apart, or a part and a keyword
+         * of the text format.
+         */
         public static final String KEYWORD_CLASH = "dialect.keyword-clash";
 
         /** The rule of a finding: a part is to be replaced that the builder does not hold. */
@@ -362,8 +365,9 @@ public final class Dialect<S, E> {
          * Builds the dialect. The builder can be used on; a dialect that was built does not change with it.
          *
          * <p>The parts are refused when two of one kind share an id, a keyword or a rule, when a clause and a step kind
-         * share a keyword, when two atoms share an alias, when a part to replace was not there, and when an option is out
-         * of range. A builder whose replacement failed stays refused. The keywords of the text format itself are not compared.
+         * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
+         * of the {@link Keywords} of the text format, when a part to replace was not there, and when an option is out of
+         * range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -378,6 +382,7 @@ public final class Dialect<S, E> {
             reportRepeated(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), KEYWORD_CLASH,
                     "alias of an atom", findings);
             reportSharedKeywords(findings);
+            reportKeywordsOfTheFormat(findings);
             reportOptions(findings);
             return findings.isEmpty() ? new Built.Ready<>(new Dialect<>(this)) : new Built.Refused<>(findings);
         }
@@ -394,11 +399,29 @@ public final class Dialect<S, E> {
         }
 
         private void reportSharedKeywords(List<Finding> findings) {
-            var kinds = names(stepKinds, StepKind::keyword);
+            var kinds = names(stepKinds, kind -> firstWordOf(kind.keyword()));
             names(clauses, ClauseSpec::keyword).stream().filter(kinds::contains).distinct()
                     .map(keyword -> Finding.ofDialect(KEYWORD_CLASH,
-                            "A clause and a step kind are both named '" + keyword + "'"))
+                            "A clause and a step kind both start with '" + keyword + "'"))
                     .forEach(findings::add);
+        }
+
+        private void reportKeywordsOfTheFormat(List<Finding> findings) {
+            reportTaken(names(clauses, ClauseSpec::keyword), "clause", findings);
+            reportTaken(names(stepKinds, kind -> firstWordOf(kind.keyword())), "step kind", findings);
+            reportTaken(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), "alias of an atom", findings);
+        }
+
+        private static void reportTaken(List<String> names, String kind, List<Finding> findings) {
+            names.stream().filter(Keywords.ALL::contains).distinct()
+                    .map(name -> Finding.ofDialect(KEYWORD_CLASH,
+                            "The " + kind + " '" + name + "' takes a keyword of the text format"))
+                    .forEach(findings::add);
+        }
+
+        private static String firstWordOf(String keyword) {
+            var end = keyword.indexOf(' ');
+            return end < 0 ? keyword : keyword.substring(0, end);
         }
 
         private void reportOptions(List<Finding> findings) {

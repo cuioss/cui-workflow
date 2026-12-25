@@ -20,11 +20,12 @@ import java.util.Map;
 /**
  * The call of an action of the dialect, named by its id.
  *
- * @param id   the id of the action
- * @param args the arguments that the text writes out, by name and in the order of the text
+ * @param id       the id of the action
+ * @param args     the arguments that the text writes out, by name and in the order of the text
+ * @param location where the id of the action stands
  * @since 0.1.0
  */
-public record ActionCall(String id, Map<String, ArgValue> args) {
+public record ActionCall(String id, Map<String, ArgValue> args, Location location) {
 
     /**
      * Copies the map and keeps its order.

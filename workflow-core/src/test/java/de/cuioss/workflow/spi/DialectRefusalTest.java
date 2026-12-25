@@ -17,6 +17,7 @@ package de.cuioss.workflow.spi;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -35,7 +36,9 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
@@ -70,7 +73,77 @@ class DialectRefusalTest {
         }
     }
 
+    /** A step kind that has nothing but its keyword. */
+    private record NamedStep(String keyword) implements StepKind<Order, Notice> {
+
+        @Override
+        public List<Finding> check(StateBody.Step step) {
+            return List.of();
+        }
+
+        @Override
+        public Set<String> outcomes(StateBody.Step step) {
+            return Set.of();
+        }
+
+        @Override
+        public Set<String> awaitedEvents(StateBody.Step step) {
+            return Set.of();
+        }
+
+        @Override
+        public ActionResult<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+            return new ActionResult.Unsettled<>("a step kind of a test");
+        }
+
+        @Override
+        public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
+            return new ActionResult.Unsettled<>("a step kind of a test");
+        }
+
+        @Override
+        public DiagramShape shape(StateBody.Step step) {
+            return new DiagramShape(keyword, keyword);
+        }
+    }
+
     private final Dialect.Builder<Order, Notice> builder = neutral();
+
+    @TestFactory
+    @DisplayName("A clause, the first word of a step kind and an alias that take a keyword of the text format are refused")
+    Stream<DynamicTest> shouldRefuseKeywordOfTheFormat() {
+        return Keywords.ALL.stream().sorted().flatMap(keyword -> Stream.of(
+                refusal("the clause " + keyword, neutral().clause(clause(keyword)), Dialect.Builder.KEYWORD_CLASH,
+                        keyword),
+                refusal("the step kind " + keyword, neutral().stepKind(new NamedStep(keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the step kind " + keyword + " long", neutral().stepKind(new NamedStep(keyword + " long")),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the alias " + keyword, neutral().atom(new NamedAtom("order.any", keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword)));
+    }
+
+    @Test
+    @DisplayName("The keywords of the text format are the reserved words and the word entry")
+    void shouldNameKeywords() {
+        var positional = new java.util.TreeSet<>(Keywords.ALL);
+        positional.removeAll(Keywords.RESERVED);
+
+        assertAll(
+                () -> assertEquals(Set.of(Keywords.ENTRY), positional),
+                () -> assertTrue(Keywords.ALL.containsAll(Keywords.RESERVED)),
+                () -> assertTrue(Keywords.RESERVED.containsAll(Set.of(Keywords.WORKFLOW, Keywords.STATE, Keywords.LINK,
+                        Keywords.GUARD, Keywords.DO, Keywords.PREDICATE))));
+    }
+
+    @Test
+    @DisplayName("A step kind may share a later word with the text format, and a word that only starts like a keyword")
+    void shouldAcceptKeywordElsewhere() {
+        var built = neutral().stepKind(new NamedStep("pause state")).stepKind(new NamedStep("states"))
+                .clause(clause("automatic")).build();
+
+        assertInstanceOf(Built.Ready.class, built);
+    }
 
     @TestFactory
     @DisplayName("Two parts with one id, one keyword, one rule or one alias are one finding, which names it")
@@ -90,6 +163,8 @@ class DialectRefusalTest {
                 refusal("a scope", neutral().words(words), Dialect.Builder.DUPLICATE_ID, "shop"),
                 refusal("a clause and a step kind", neutral().clause(clause("timer")),
                         Dialect.Builder.KEYWORD_CLASH, "timer"),
+                refusal("a clause and the first word of a step kind", neutral().stepKind(new NamedStep("about now")),
+                        Dialect.Builder.KEYWORD_CLASH, "about"),
                 refusal("an alias of two atoms", neutral().atom(new NamedAtom("order.settled", "paid")),
                         Dialect.Builder.KEYWORD_CLASH, "paid"));
     }

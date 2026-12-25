@@ -22,14 +22,15 @@ import java.util.List;
 /**
  * Where an outcome leads.
  *
- * @param outcome the outcome that takes this route
- * @param target  the id of the next state, or the name of an exit of the unit
- * @param guard   the condition of the route when the outcome has a pair of routes, one under a guard and one under its
- *                negation; {@code null} for the only route of an outcome
- * @param clauses the clauses of the dialect on the route
+ * @param outcome  the outcome that takes this route
+ * @param target   the id of the next state, or the name of an exit of the unit
+ * @param guard    the condition of the route when the outcome has a pair of routes, one under a guard and one under its
+ *                 negation; {@code null} for the only route of an outcome
+ * @param clauses  the clauses of the dialect on the route
+ * @param location where the route starts
  * @since 0.1.0
  */
-public record Route(String outcome, String target, @Nullable Guard guard, List<Clause> clauses) {
+public record Route(String outcome, String target, @Nullable Guard guard, List<Clause> clauses, Location location) {
 
     /**
      * Copies the list.

@@ -1,0 +1,21 @@
+---
+type: order
+---
+workflow notes version 2 format 1
+scope shop
+about a.b:c (x, y) [1..2]
+about Mixed-Case 007 a/b?
+start open
+
+state open
+    about(tight)
+    link next go [noop] ()
+        guard paid
+        reads a|b
+        reads <x> = y
+        with one
+        with two -> three
+        do order.pack
+            packed -> open
+                logs a
+                logs b.c
