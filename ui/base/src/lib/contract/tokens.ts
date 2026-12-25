@@ -90,65 +90,126 @@ const ROOT = ':root';
 /** A comment of a style sheet. */
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 
+/** A string of a style sheet, which may hold a brace, a comma or a semicolon that is text. */
+const STRING = /"[^"\n]*"|'[^'\n]*'/g;
+
 /** The name a declaration of a custom property starts with. */
 const DECLARED = /(?:^|[;{\s])(--[\w-]+)\s*:/g;
 
+/** The characters that give a style sheet its structure. */
+const STRUCTURE = /[{};,]/g;
+
+/** The at-rules whose content holds for every window, so a rule inside one counts as one outside. */
+const TRANSPARENT = /^@(?:layer|supports)\b/;
+
 /**
- * Reads the rules of a style sheet that stand at its top level: a rule inside `@media` or another
- * at-rule holds for some windows only and defines nothing a theme can rely on.
- *
- * @param css the style sheet, without comments
- * @returns the custom properties each selector declares, in the order of the file
+ * @param selector a selector as a file or a caller writes it
+ * @returns the selector with single quotes and single spaces, so that two spellings of one are equal
  */
-function topLevelRules(css: string): Map<string, Set<string>> {
-  const rules = new Map<string, Set<string>>();
+function spelled(selector: string): string {
+  return selector.replaceAll('"', "'").replaceAll(/\s+/g, ' ').trim();
+}
+
+/**
+ * @param text a list, as a selector list is one
+ * @returns its members: the parts between the commas that stand in no bracket
+ */
+function members(text: string): string[] {
+  const parts: string[] = [];
   let depth = 0;
   let start = 0;
-  let selector = '';
-  for (let index = 0; index < css.length; index += 1) {
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text.charAt(index);
+    if (char === '(' || char === '[') {
+      depth += 1;
+    } else if (char === ')' || char === ']') {
+      depth -= 1;
+    } else if (char === ',' && depth === 0) {
+      parts.push(text.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map(spelled).filter((part) => part !== '');
+}
+
+/**
+ * @param css a part of a style sheet
+ * @param open the place of an opening brace in it
+ * @returns the place of the brace that closes it, the end of the text when none does
+ */
+function closing(css: string, open: number): number {
+  let depth = 0;
+  for (let index = open; index < css.length; index += 1) {
     const char = css.charAt(index);
     if (char === '{') {
-      if (depth === 0) {
-        selector = css.slice(start, index).trim();
-        start = index + 1;
-      }
       depth += 1;
-    } else if (char === '}' && depth > 0) {
+    } else if (char === '}') {
       depth -= 1;
       if (depth === 0) {
-        if (!selector.startsWith('@')) {
-          const names = rules.get(selector) ?? new Set<string>();
-          for (const match of css.slice(start, index).matchAll(DECLARED)) {
-            names.add(match[1] as string);
-          }
-          rules.set(selector, names);
-        }
-        start = index + 1;
+        return index;
       }
     }
   }
-  return rules;
+  return css.length;
+}
+
+/**
+ * Reads the rules of a style sheet that hold for every window: those at its top level and those
+ * inside `@layer` and `@supports`. A rule inside `@media` or another at-rule holds for some windows
+ * only and defines nothing a theme can rely on.
+ *
+ * @param css the style sheet, without comments and without a character of structure in a string
+ * @param rules the custom properties each selector declares, to which the rules of `css` are added
+ */
+function readRules(css: string, rules: Map<string, Set<string>>): void {
+  let start = 0;
+  for (let open = css.indexOf('{'); open !== -1; open = css.indexOf('{', start)) {
+    const close = closing(css, open);
+    // What stands before the brace, after the last statement without a block (`@import …;`).
+    const prelude = css.slice(start, open).split(/[;}]/).pop()?.trim() ?? '';
+    const body = css.slice(open + 1, close);
+    if (TRANSPARENT.test(prelude)) {
+      readRules(body, rules);
+    } else if (!prelude.startsWith('@')) {
+      const names = [...body.matchAll(DECLARED)].map((match) => match[1] as string);
+      for (const selector of members(prelude)) {
+        rules.set(selector, new Set([...(rules.get(selector) ?? []), ...names]));
+      }
+    }
+    start = close + 1;
+  }
 }
 
 /**
  * For a host's own test: the names of the contract its token file leaves undefined.
  *
- * The file is read as text. A theme is a selector of the file's top level; it has what it declares
- * itself and what `:root` declares. Without `themes`, every top-level selector that declares a custom
+ * The file is read as text. A theme is a selector of a rule that holds for every window: one at the
+ * file's top level or inside `@layer` or `@supports`, not one inside `@media`. Each selector of a list
+ * is a theme of its own. A theme has what it declares itself and what `:root` declares; quotes and
+ * spaces in its name do not matter. Without `themes`, every such selector that declares a custom
  * property is a theme.
  *
+ * The text is not parsed as a browser parses it: a selector is taken as it is written, so `html` and
+ * `:root[data-theme='dark']` are themes of their own and not the root, and a nested rule is read as
+ * part of the rule around it.
+ *
  * @param css the text of the host's token file
- * @param themes the selectors to check, written as in the file
+ * @param themes the selectors to check
  * @returns the missing names by theme; a theme that lacks none is left out, so a complete file gives `{}`
  */
 export function missingTokens(css: string, themes?: readonly string[]): Record<string, string[]> {
-  const rules = topLevelRules(css.replace(COMMENT, ''));
+  const rules = new Map<string, Set<string>>();
+  const text = css
+    .replaceAll(COMMENT, '')
+    .replaceAll(STRING, (string) => string.replaceAll(STRUCTURE, ' '));
+  readRules(text, rules);
   const root = rules.get(ROOT) ?? new Set<string>();
   const declaring = [...rules].filter(([, names]) => names.size > 0).map(([selector]) => selector);
   const checked = themes ?? (declaring.length > 0 ? declaring : [ROOT]);
   const missing: Record<string, string[]> = {};
   for (const theme of checked) {
-    const own = rules.get(theme) ?? new Set<string>();
+    const own = rules.get(spelled(theme)) ?? new Set<string>();
     const lacking = TOKEN_CONTRACT.filter((name) => !root.has(name) && !own.has(name));
     if (lacking.length > 0) {
       missing[theme] = lacking;

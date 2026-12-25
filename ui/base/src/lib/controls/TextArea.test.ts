@@ -44,7 +44,8 @@ describe('TextArea', () => {
     render(TextArea, { label: 'Note', required: true, error: 'Write a note' });
     const area = screen.getByRole('textbox');
 
-    expect(area).toHaveAttribute('aria-required', 'true');
+    expect(area).toBeRequired();
+    expect((area as HTMLTextAreaElement).required).toBe(true);
     expect(area).toHaveAttribute('aria-invalid', 'true');
     expect(area).toHaveAccessibleDescription('Write a note');
   });
@@ -63,6 +64,15 @@ describe('TextArea', () => {
     expect(area.readOnly).toBe(true);
     expect(area.value).toBe('Kept');
     expect(area).toHaveAccessibleDescription('Released');
+  });
+
+  it('keeps the states its caller sets where it sets none itself', () => {
+    render(TextArea, { label: 'Note', 'aria-invalid': 'true', 'aria-disabled': 'true' });
+    const area = screen.getByRole('textbox');
+
+    expect(area).toHaveAttribute('aria-invalid', 'true');
+    expect(area).toHaveAttribute('aria-disabled', 'true');
+    expect(area).not.toBeRequired();
   });
 
   it('passes the native attributes through and keeps its class beside the caller’s', () => {

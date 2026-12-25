@@ -47,7 +47,7 @@ export function styleOf(component: string): string {
  * @returns the text without its comments
  */
 export function withoutComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return css.replaceAll(/\/\*[\s\S]*?\*\//g, '');
 }
 
 /** The two hosts' token files, by the name of the host. */

@@ -2,6 +2,7 @@
  * The portal: moves an element that lies over the page (a dialog, a menu) out of the place it was
  * written in, so that no ancestor clips it or stacks above it.
  */
+import type { Attachment } from 'svelte/attachments';
 
 /**
  * The nearest ancestor that carries a theme of its own (`data-theme`), the document body when none
@@ -18,22 +19,33 @@ export function themeScope(node: HTMLElement): HTMLElement {
 }
 
 /**
- * Moves an element to a target, by default its theme scope, and keeps the focus it holds. Written as
- * an action: `use:portal`, or with a target `use:portal={element}`.
+ * Moves an element to a target, by default its theme scope, and keeps the focus it holds.
  *
  * @param node the element to move
  * @param target where it goes; without one, its theme scope
- * @returns the handle of the action, whose `destroy` removes the element
+ * @returns a function that removes the element
  */
-export function portal(node: HTMLElement, target?: HTMLElement): { destroy(): void } {
+export function place(node: HTMLElement, target?: HTMLElement): () => void {
   const focused = document.activeElement;
   (target ?? themeScope(node)).appendChild(node);
   if (focused instanceof HTMLElement && node.contains(focused)) {
     focused.focus();
   }
-  return {
-    destroy() {
-      node.remove();
-    },
-  };
+  return () => node.remove();
+}
+
+/**
+ * The portal as an attachment: `{@attach portal()}`, or with a target `{@attach portal(element)}`.
+ * The element moves when it is attached and is removed when it is detached.
+ *
+ * The element is the only one of its block (`{#if open}<div {@attach portal()}>…</div>{/if}`). Svelte
+ * removes a block from its first node to its last by following the next sibling (`remove_effect_dom`
+ * in `internal/client/reactivity/effects.js`, Svelte 5.63.0), so a moved element with others beside
+ * it in the block would take its new neighbours with it and leave the old ones behind.
+ *
+ * @param target where the element goes; without one, its theme scope
+ * @returns the attachment
+ */
+export function portal(target?: HTMLElement): Attachment<HTMLElement> {
+  return (node) => place(node, target);
 }

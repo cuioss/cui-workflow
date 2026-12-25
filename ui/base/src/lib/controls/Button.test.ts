@@ -133,6 +133,14 @@ describe('Button', () => {
     expect(onclick).not.toHaveBeenCalled();
   });
 
+  it('keeps the states its caller sets where it sets none itself', () => {
+    render(Button, { children, 'aria-disabled': 'true', 'aria-busy': 'true' });
+    const button = screen.getByRole('button');
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
   it('passes the native attributes through and keeps its own classes beside the caller’s', () => {
     render(Button, {
       children,

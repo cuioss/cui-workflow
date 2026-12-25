@@ -35,7 +35,7 @@ function rootValues(css: string): Map<string, string> {
   return new Map(
     [...root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [
       match[1] as string,
-      (match[2] as string).replace(/\s+/g, ' ').trim(),
+      (match[2] as string).replaceAll(/\s+/g, ' ').trim(),
     ]),
   );
 }
@@ -143,6 +143,37 @@ describe('missingTokens', () => {
       @media (max-width: 767px) { :root { --space-1: 0; } }`;
 
     expect(missingTokens(css)).toEqual({ ':root': ['--space-1'] });
+  });
+
+  it('reads each selector of a list as a theme, and the root among them', () => {
+    const css = `:root, [data-theme='light'] { ${TOKEN_CONTRACT.map((name) => `${name}: 0;`).join(' ')} }
+      .dark, :is(.night, .dim) { --color-brand: 1; }`;
+
+    expect(missingTokens(css)).toEqual({});
+    expect(missingTokens(complete.replace('--color-brand: 0;', '') + css.split('\n')[1])).toEqual({
+      ':root': ['--color-brand'],
+    });
+  });
+
+  it('counts what a layer or a supports rule declares, which hold for every window', () => {
+    const css = `${complete.replace('--space-1: 0;', '').replace('--space-2: 0;', '')}
+      @layer tokens { :root { --space-1: 0; } }
+      @supports (color: oklch(0 0 0)) { @media (min-width: 1px) { :root { --space-2: 0; } } }
+      @import url('other.css');`;
+
+    expect(missingTokens(css)).toEqual({ ':root': ['--space-2'] });
+  });
+
+  it('reads a brace inside a string as text', () => {
+    const css = `:root { --quote-open: "{"; --quote-close: '}'; } ${complete}`;
+
+    expect(missingTokens(css)).toEqual({});
+  });
+
+  it('finds a theme whatever quotes and spaces name it', () => {
+    const css = `${complete.replace('--color-brand: 0;', '')} [data-theme="dark"]  .panel { --color-brand: 1; }`;
+
+    expect(missingTokens(css, ["[data-theme='dark'] .panel"])).toEqual({});
   });
 
   it('reports the whole contract for a file without a rule', () => {

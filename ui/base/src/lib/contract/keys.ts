@@ -15,6 +15,8 @@ export interface KeyBinding {
   alt?: boolean;
   /** Whether Control is held. */
   ctrl?: boolean;
+  /** Whether Meta is held: the Command key, the Windows key. */
+  meta?: boolean;
   /** Whether Shift is held. */
   shift?: boolean;
   /** What the shortcut does, in the words of the person, for the host's help. */
@@ -43,15 +45,41 @@ const PORT = Symbol('keys');
  */
 function matches(event: KeyboardEvent, binding: KeyBinding): boolean {
   return (
+    typeof event.key === 'string' &&
     event.key.toLowerCase() === binding.key.toLowerCase() &&
     event.altKey === (binding.alt ?? false) &&
     event.ctrlKey === (binding.ctrl ?? false) &&
+    event.metaKey === (binding.meta ?? false) &&
     event.shiftKey === (binding.shift ?? false)
   );
 }
 
 /**
- * Binds a shortcut to its element alone: it runs while the focus is in the element.
+ * @param event a key that went down
+ * @param binding a shortcut
+ * @returns whether the key belongs to a text the person writes: it is part of a composition, or the
+ *   shortcut has neither Control nor Alt nor Meta and the key went down in a place that takes text
+ */
+function writes(event: KeyboardEvent, binding: KeyBinding): boolean {
+  if (event.isComposing) {
+    return true;
+  }
+  if (binding.alt || binding.ctrl || binding.meta) {
+    return false;
+  }
+  const target = event.target;
+  return (
+    target instanceof HTMLElement &&
+    (target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLSelectElement ||
+      target.closest('[contenteditable]:not([contenteditable="false"])') !== null)
+  );
+}
+
+/**
+ * Binds a shortcut to its element alone: it runs while the focus is in the element. A shortcut without
+ * Control, Alt or Meta does not run while the person writes in a field of the element.
  *
  * @param scope the element the shortcut belongs to
  * @param binding the shortcut
@@ -59,7 +87,7 @@ function matches(event: KeyboardEvent, binding: KeyBinding): boolean {
  */
 export function bindKey(scope: HTMLElement, binding: KeyBinding): () => void {
   const onKeydown = (event: KeyboardEvent): void => {
-    if (matches(event, binding)) {
+    if (matches(event, binding) && !writes(event, binding)) {
       event.preventDefault();
       binding.run();
     }

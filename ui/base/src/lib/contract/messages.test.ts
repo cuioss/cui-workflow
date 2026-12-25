@@ -13,7 +13,7 @@ const control = createRawSnippet(() => ({ render: () => '<input />' }));
 
 describe('the texts of the base', () => {
   it('have the same keys in English and German, all under base.', () => {
-    expect(Object.keys(german).sort()).toEqual(Object.keys(english).sort());
+    expect(new Set(Object.keys(german))).toEqual(new Set(Object.keys(english)));
     expect(BASE_KEYS).toEqual(Object.keys(english));
     expect(BASE_KEYS.every((key) => key.startsWith('base.'))).toBe(true);
     expect(BASE_KEYS.length).toBeGreaterThan(0);

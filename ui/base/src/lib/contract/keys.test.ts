@@ -51,6 +51,48 @@ describe('bindKey', () => {
     expect(left).toBe(true);
   });
 
+  it('takes Meta as a modifier of its own', async () => {
+    const plain = vi.fn();
+    const withMeta = vi.fn();
+    const scope = scopeInPage();
+    bindKey(scope, { key: 's', label: 'Search', run: plain });
+    bindKey(scope, { key: 's', meta: true, label: 'Save', run: withMeta });
+
+    await fireEvent.keyDown(scope, { key: 's', metaKey: true });
+
+    expect(plain).not.toHaveBeenCalled();
+    expect(withMeta).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a key without Control, Alt or Meta to a text being written, and takes one with', async () => {
+    const plain = vi.fn();
+    const withAlt = vi.fn();
+    const scope = scopeInPage();
+    scope.innerHTML = '<textarea></textarea><input /><div contenteditable="true"></div>';
+    bindKey(scope, { key: 's', label: 'Search', run: plain });
+    bindKey(scope, altO(withAlt));
+
+    for (const editor of scope.children) {
+      expect(await fireEvent.keyDown(editor, { key: 's' })).toBe(true);
+      await fireEvent.keyDown(editor, { key: 'o', altKey: true });
+    }
+    await fireEvent.keyDown(scope, { key: 's', isComposing: true });
+
+    expect(plain).not.toHaveBeenCalled();
+    expect(withAlt).toHaveBeenCalledTimes(3);
+  });
+
+  it('ignores a key event that names no key', () => {
+    const run = vi.fn();
+    const scope = scopeInPage();
+    bindKey(scope, altO(run));
+    const event = new KeyboardEvent('keydown', { altKey: true, bubbles: true });
+    Object.defineProperty(event, 'key', { value: undefined });
+
+    expect(() => scope.dispatchEvent(event)).not.toThrow();
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it('hears a key only inside its element, and no longer once it is removed', async () => {
     const run = vi.fn();
     const scope = scopeInPage();

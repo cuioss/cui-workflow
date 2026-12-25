@@ -8,7 +8,7 @@
    * A text area that cannot be used now for a reason (`disabledReason`) stays focusable and readable,
    * takes no input and says the reason under itself. The native `disabled` is for one without a reason.
    */
-  interface Props extends Omit<HTMLTextareaAttributes, 'value' | 'children'> {
+  interface Props extends Omit<HTMLTextareaAttributes, 'value' | 'children' | 'id' | 'required'> {
     /** The label. */
     label: string;
     /** One sentence of help under the control. */
@@ -56,9 +56,9 @@
       {rows}
       class={['text-area', monospace && 'text-area--monospace', className]}
       readonly={disabledReason ? true : readonly}
-      aria-required={required ? 'true' : undefined}
-      aria-invalid={error ? 'true' : undefined}
-      aria-disabled={disabledReason ? 'true' : undefined}
+      {required}
+      aria-invalid={error ? 'true' : rest['aria-invalid']}
+      aria-disabled={disabledReason ? 'true' : rest['aria-disabled']}
       aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') ||
         undefined}
       bind:value

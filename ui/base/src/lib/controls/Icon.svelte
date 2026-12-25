@@ -53,10 +53,23 @@
     vertical-align: -0.125em;
   }
 
-  /* Forced colours replace a background; the opt-out keeps the colour of the text, which the system has set. */
+  /*
+   * Forced colours replace a background with the colour of the canvas, which would hide the mask: the
+   * icon opts out and is painted in the system's colour of text. A browser that knows
+   * `preserve-parent-color` gives the icon the forced colour of what holds it, so the icon of a button
+   * has the colour of the button's label (both seen in the gates, in the Chromium of Playwright).
+   */
   @media (forced-colors: active) {
     .ui-icon {
       forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    @supports (forced-color-adjust: preserve-parent-color) {
+      .ui-icon {
+        forced-color-adjust: preserve-parent-color;
+        background-color: currentcolor;
+      }
     }
   }
 </style>

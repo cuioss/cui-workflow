@@ -46,19 +46,19 @@ export function styleTargetsLeaving(css: string, file: string, directory: string
  */
 export function literalTexts(component: string): string[] {
   let markup = component
-    .replace(/<script[\s\S]*?<\/script>/g, '')
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
+    .replaceAll(/<script[\s\S]*?<\/script>/g, '')
+    .replaceAll(/<style[\s\S]*?<\/style>/g, '')
+    .replaceAll(/<!--[\s\S]*?-->/g, '');
   // The innermost braces first, until none is left: an expression may hold braces of its own.
   for (let before = ''; before !== markup;) {
     before = markup;
-    markup = markup.replace(/\{[^{}]*\}/g, '');
+    markup = markup.replaceAll(/\{[^{}]*\}/g, '');
   }
   const attributes = [
     ...markup.matchAll(
       /\s(?:aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext|title|placeholder|alt)="([^"]*)"/g,
     ),
   ].map((match) => match[1] as string);
-  const texts = markup.replace(/<[^>]*>/g, '\n').split('\n');
+  const texts = markup.replaceAll(/<[^>]*>/g, '\n').split('\n');
   return [...attributes, ...texts].map((text) => text.trim()).filter((text) => /\p{L}/u.test(text));
 }

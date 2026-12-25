@@ -47,18 +47,18 @@ describe('portal', () => {
     document.body.innerHTML = '';
   });
 
-  it('moves the node under its theme scope and removes it when the action is destroyed', () => {
+  it('moves the node under its theme scope and removes it when it is detached', () => {
     const host = append('<section data-theme="dark"><div id="slot"></div></section>');
     const section = host.querySelector<HTMLElement>('section') as HTMLElement;
     const slot = host.querySelector<HTMLElement>('#slot') as HTMLElement;
     const node = document.createElement('div');
     slot.appendChild(node);
 
-    const action = portal(node);
+    const detach = portal()(node);
 
     expect(node.parentElement).toBe(section);
 
-    action.destroy();
+    detach?.();
 
     expect(node.parentElement).toBeNull();
   });
@@ -71,7 +71,7 @@ describe('portal', () => {
     const node = document.createElement('div');
     slot.appendChild(node);
 
-    portal(node, target);
+    portal(target)(node);
 
     expect(node.parentElement).toBe(target);
   });
@@ -82,7 +82,7 @@ describe('portal', () => {
     const button = host.querySelector<HTMLButtonElement>('#inner') as HTMLButtonElement;
     button.focus();
 
-    portal(slot);
+    portal()(slot);
 
     expect(document.activeElement).toBe(button);
   });

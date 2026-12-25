@@ -17,7 +17,7 @@ describe('the catalogue', () => {
       .filter((file) => file.endsWith('.svelte'))
       .map((file) => file.slice(file.lastIndexOf('/') + 1, -'.svelte'.length));
 
-    expect([...shown].sort()).toEqual([...built].sort());
+    expect(new Set(shown)).toEqual(new Set(built));
     expect(built).toHaveLength(8);
   });
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { TOKEN_CONTRACT } from '../src/lib/contract/tokens.js';
 
 /**
  * The gates of the catalogue: every control passes the checks both hosts run on their own pages, in
@@ -124,10 +125,16 @@ for (const host of HOSTS) {
       }) => {
         await open(page, host, theme);
 
-        const brand = await computed(page.locator('html'), '--color-brand');
+        const empty = await page.locator('main').evaluate(
+          (main, names) => {
+            const style = getComputedStyle(main);
+            return names.filter((name) => style.getPropertyValue(name).trim() === '');
+          },
+          [...TOKEN_CONTRACT],
+        );
         const mask = await computed(page.locator('.field-error .ui-icon').first(), 'mask-image');
 
-        expect(brand.trim()).not.toBe('');
+        expect(empty).toEqual([]);
         expect(mask).toMatch(/^url\(/);
       });
 
@@ -202,7 +209,7 @@ for (const host of HOSTS) {
               // A radio button is read, not seen: its option draws the focus.
               const drawn = active.closest('.segmented__option') ?? active;
               const style = getComputedStyle(drawn);
-              return `${drawn.className.split(' ')[0]}: ${style.outlineStyle} ${style.outlineWidth}`;
+              return `${drawn.className.split(' ')[0]}: ${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`;
             });
             if (outline === null) {
               break;
@@ -212,9 +219,14 @@ for (const host of HOSTS) {
 
           // Every button, the group of options as one stop, every text area and the input of the field.
           expect(outlines.length).toBeGreaterThan(20);
+          // Outside forced colours the outline of a control is transparent, which is `rgba(0, 0, 0, 0)`.
+          // The one element without a class is the plain input of the catalogue, with the browser's outline.
           expect(
-            outlines.filter((outline) => !/: (?:solid 2px|auto \d+px)$/.test(outline)),
+            outlines.filter(
+              (outline) => !/^(?:\S+: solid 2px|: auto 1px) rgb\(\d+, \d+, \d+\)$/.test(outline),
+            ),
           ).toEqual([]);
+          expect(outlines.filter((outline) => outline.startsWith(': '))).toHaveLength(1);
           expect(outlines.filter((outline) => outline.startsWith('btn:')).length).toBeGreaterThan(
             15,
           );
@@ -242,6 +254,25 @@ for (const host of HOSTS) {
           );
           expect(await computed(page.getByRole('button', { name: 'Disabled' }), 'color')).toBe(
             await systemColour(page, 'GrayText'),
+          );
+        });
+
+        test('paints an icon in the colour the system gives the text around it', async ({
+          page,
+        }) => {
+          await open(page, host, theme);
+          const inButton = page.locator('.btn:not(.btn--unavailable):not(:disabled) .ui-icon');
+          const inError = page.locator('.field-error .ui-icon').first();
+          const inState = page.locator('.status .ui-icon').first();
+
+          expect(await computed(inButton.first(), 'background-color')).toBe(
+            await systemColour(page, 'ButtonText'),
+          );
+          expect(await computed(inError, 'background-color')).toBe(
+            await systemColour(page, 'CanvasText'),
+          );
+          expect(await computed(inState, 'background-color')).toBe(
+            await systemColour(page, 'CanvasText'),
           );
         });
       });

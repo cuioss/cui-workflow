@@ -32,9 +32,24 @@
   let { options, selected, label, onSelect }: Props = $props();
 
   const name = uniqueId('segment');
+
+  let group: HTMLElement | undefined = $state();
+
+  /**
+   * Tells the caller the choice of the person, then shows the choice of the caller: the browser has
+   * checked the option that was pressed, which is wrong when the caller does not follow.
+   *
+   * @param id the option the person chose
+   */
+  function choose(id: string): void {
+    onSelect(id);
+    for (const input of group?.querySelectorAll('input') ?? []) {
+      input.checked = input.value === selected;
+    }
+  }
 </script>
 
-<div class="segmented" role="radiogroup" aria-label={label}>
+<div class="segmented" role="radiogroup" aria-label={label} bind:this={group}>
   {#each options as option (option.id)}
     <label class={['segmented__option', option.id === selected && 'segmented__option--chosen']}>
       <input
@@ -43,7 +58,7 @@
         {name}
         value={option.id}
         checked={option.id === selected}
-        onchange={() => onSelect(option.id)}
+        onchange={() => choose(option.id)}
       />
       {#if option.icon}<Icon name={option.icon} size={16} />{/if}
       <span>{option.label}</span>

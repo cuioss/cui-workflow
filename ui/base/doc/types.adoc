@@ -71,14 +71,16 @@ host's choice; a host that sets every token itself imports nothing.
 `TOKEN_CONTRACT`, which is all 64, the type `TokenName`, and `missingTokens`.
 
 * *The 64 names* are the custom properties the donor's designer reads and both hosts define
-(xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]; measured again at
+(xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]; measured at
 `pm-mcp-clients` `4d4c56ba` and `Audit-Notary` `f1d2ea7`). The list grows with a control and never silently: a test
 of the base fails when a control, a mechanism or `structure.css` reads a token that is not in it.
 * *`missingTokens(css, themes?)`* reads a token file as text and answers the names it leaves undefined, by theme. A
-theme is a selector of the file's top level and has what it declares itself and what `:root` declares; a
-declaration inside `@media` does not count. Without `themes` every top-level selector that declares a custom
-property is checked. A complete file gives `{}`, so a host's token test is
-`expect(missingTokens(css)).toEqual({})`. Both hosts' files pass it.
+theme is a selector of a rule that holds for every window, each selector of a list for itself, and has what it
+declares itself and what `:root` declares. A rule inside `@layer` or `@supports` counts; one inside `@media` does
+not. Without `themes` every such selector that declares a custom property is checked. A complete file gives `{}`,
+so a host's token test is `expect(missingTokens(css)).toEqual({})`. Both hosts' files pass it. The file is read as
+text and not as a browser reads it: a selector is taken as it is written, so `html` or `:root[data-theme='dark']`
+is a theme of its own and not the root.
 
 [[messages]]
 == The message port
@@ -115,8 +117,9 @@ with the control that needs it.
 * *`keys()` without a host* answers a registry whose `register(scope, binding)` is `bindKey`: it listens on `scope`,
 so the shortcut runs while the focus is inside. With a host it is the host's registry, which may refuse a conflict,
 show the shortcut in its help and scope it as its own rules ask. Each host's `shortcuts.ts` gets a thin adapter;
-neither is replaced (UIB-A4). A binding matches its key with exactly its modifiers; letters are compared without
-regard to case.
+neither is replaced (UIB-A4). A binding matches its key with exactly its modifiers (Alt, Control, Meta, Shift);
+letters are compared without regard to case. A binding without Alt, Control or Meta does not run while the person
+writes in a field of the scope.
 * *`icons()`* asks the host's resolver first and then the glyphs of the base, so a control of the base is drawn in
 a host that does not know its glyphs, and a host may answer a name under `base.` with a drawing of its own.
 * *The base ships the glyphs its own controls draw:* today `base.error`, for `FieldError`. A glyph comes with the
@@ -131,9 +134,21 @@ security policy forbids `data:` for images answers the name itself.
 *The mechanisms* are `src/lib/mechanism/`: `uniqueId` (`ids.ts`), `portal` and `themeScope` (`portal.ts`),
 `overlay` with `OverlayOptions` (`overlay.ts`) and `stripControlSequences` (`safeText.ts`).
 
-`overlay(node, options)` is an action and the one implementation of: move the element to its theme scope, set the
-layer token (`--layer-dialog` when modal, `--layer-menu` otherwise), move the focus in, trap it when modal, return
-it to the opener, close on Escape and on a press outside. None of the eight controls opens an overlay; `Dialog`,
+`overlay(options)` is an attachment (`{@attach overlay({ modal: true, onClose })}`) and the one implementation of:
+move the element to its theme scope, set the layer token (`--layer-dialog` when modal, `--layer-menu` otherwise),
+move the focus in, trap it when modal, return it to the opener if the overlay still holds it, close on Escape and
+on a press outside. `portal(target?)` is the attachment that only moves. Both are attachments and not actions,
+because Svelte 5.63.0 warns that actions are deprecated (`action_deprecated` of its compiler).
+
+* *Overlays lie on one another,* a menu on a dialog: only the one opened last hears Escape, the Tab key and a press
+outside. The keys are heard on the document, so they work when the focus has left the overlay; an Escape that a
+control inside has taken (`preventDefault`) or that belongs to a composition does not close.
+* *A stop of the Tab key* is what is shown and in the order of the Tab key; a group of radio buttons is one stop.
+* *The element is the only one of its block* (`{#if open}<div {@attach overlay(…)}>…</div>{/if}`): Svelte removes a
+block from its first node to its last by following the next sibling (`remove_effect_dom`, Svelte 5.63.0), which a
+moved element with others beside it would lead astray.
+
+None of the eight controls opens an overlay; `Dialog`,
 `ConfirmDialog`, `RowMenu` and `ActMenu` will use it. `SelectField` has no popup of its own: pm's is a native
 `+<select>+`.
 
@@ -157,16 +172,16 @@ documentation comment on every prop. In one line each:
 |`count`, `label` (the accessible name), `+tone?: 'neutral' \| 'attention'+`
 
 |`SegmentedControl`
-|`+options: {id, label, icon?}[]+`, `selected`, `label`, `onSelect`
+|`+options: {id, label, icon?}[]+`, `selected`, `label`, `onSelect`; the chosen option is always the one `selected` names, also when the caller does not follow a choice
 
 |`Field`
 |`label`, `help?`, `error?`, `required?`, `mark?`, `disabledReason?`, `+children: Snippet<[{id, describedBy}]>+`
 
 |`FieldError`
-|`message`, `id`
+|`message?`, `id?`
 
 |`TextArea`
-|the props of `Field` without `children`, `value` (bindable), `rows?`, `monospace?`, `element` (bindable), and the native attributes of a text area
+|the props of `Field` without `children`, `value?` (bindable), `rows?`, `monospace?`, `element?` (bindable), and the native attributes of a text area but `id`, which the field makes
 
 |===
 

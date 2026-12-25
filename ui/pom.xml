@@ -24,9 +24,9 @@
         <sonar.sources>base/src,workflow/src</sonar.sources>
         <sonar.tests>base/src,workflow/src</sonar.tests>
         <sonar.test.inclusions>**/*.test.ts,**/src/test/**</sonar.test.inclusions>
-        <!-- Written by the profiles sonar and coverage below. -->
         <!-- The entry of the catalogue of ui-base runs in a browser only: the gates open it, no unit test does. -->
         <sonar.coverage.exclusions>base/src/catalogue/main.ts</sonar.coverage.exclusions>
+        <!-- Written by the profiles sonar and coverage below. -->
         <sonar.javascript.lcov.reportPaths>base/coverage/lcov.info,workflow/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
         <!-- One switch per npm script, as in the web apps of Audit Notary and pm. A value is required: the skip of
              the npm goal defaults to ${skip.npm}, the switch of npm ci (frontend-maven-plugin 2.0.2,

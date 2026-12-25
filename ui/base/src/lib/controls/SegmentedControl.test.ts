@@ -54,10 +54,30 @@ describe('SegmentedControl', () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('text');
   });
 
+  it('keeps the choice of its caller when the caller does not follow a click', async () => {
+    const user = userEvent.setup();
+    render(SegmentedControl, {
+      options: OPTIONS,
+      selected: 'flow',
+      label: 'View',
+      onSelect: vi.fn(),
+    });
+
+    await user.click(screen.getByText('Text'));
+
+    expect(screen.getByRole('radio', { name: 'Flow' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Text' })).not.toBeChecked();
+  });
+
   it('is one stop of the Tab key, and the arrow keys move the choice inside it', async () => {
     const user = userEvent.setup();
-    const onSelect = vi.fn();
-    render(SegmentedControl, { options: OPTIONS, selected: 'flow', label: 'View', onSelect });
+    const onSelect = vi.fn((id: string) => void view.rerender({ selected: id }));
+    const view = render(SegmentedControl, {
+      options: OPTIONS,
+      selected: 'flow',
+      label: 'View',
+      onSelect,
+    });
 
     await user.tab();
     expect(screen.getByRole('radio', { name: 'Flow' })).toHaveFocus();

@@ -92,8 +92,8 @@
       disabledReason && 'btn--unavailable',
       className,
     ]}
-    aria-disabled={busy || disabledReason ? 'true' : undefined}
-    aria-busy={busy ? 'true' : undefined}
+    aria-disabled={busy || disabledReason ? 'true' : rest['aria-disabled']}
+    aria-busy={busy ? 'true' : rest['aria-busy']}
     aria-describedby={describedBy}
     onclick={handleClick}
   >
