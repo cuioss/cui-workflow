@@ -26,7 +26,7 @@ Where this page and xref:design.adoc[Design of `ui-base`] disagree, xref:design.
 
 ....
  ui/base/                           the package @cuioss/ui-base, in the workspace and Maven module ui/
- ├── package.json                   peer: svelte ^5; no dependency but the development tools
+ ├── package.json                   peer: svelte ^5.29; no dependency but the development tools
  ├── eslint/                        the import rule; the other configuration stands beside package.json
  ├── src/lib/
  │   ├── contract/   tokens.ts · structure.css · messages.ts · keys.ts · icons.ts
@@ -139,8 +139,13 @@ move the element under the body with the theme of its scope, set the layer token
 opened from a modal overlay, `--layer-menu` otherwise), move the focus in, trap it and take the page behind out of
 use (`inert`) when modal, return the focus to the opener if the overlay still holds it, close on Escape and on a
 press outside. `portal(target?)` is the attachment that only moves. Both are attachments and not actions,
-because Svelte 5.63.0 warns that actions are deprecated (`action_deprecated` of its compiler).
+because Svelte 5.63.0 warns that actions are deprecated (`action_deprecated` of its compiler). Attachments exist
+from Svelte 5.29.0 (the first version whose package exports `svelte/attachments`), which is therefore the least
+version of the peer.
 
+* *While a modal overlay is open, `inert` on the children of the body is the overlay's.* What was out of use
+before stays so. A host that takes a child of the body out of use meanwhile loses that when the overlays change or
+close: it takes a part inside that child, or waits for the overlay to close.
 * *Overlays lie on one another,* a menu on a dialog: only the one opened last hears Escape and a press outside.
 The Tab key stays in the modal overlay opened last and in those that lie on it, so a menu on a dialog shares the
 dialog's boundary. The keys are heard on the document, so they work when the focus has left the overlay; an Escape that a
@@ -148,7 +153,7 @@ control inside has taken (`preventDefault`) or that belongs to a composition doe
 * *A stop of the Tab key* is what a person can reach (enabled, shown, in use) and what is in the order of the Tab
 key, a place that takes text included (one inside another is part of it, unless a part that takes none lies
 between; a `contenteditable` that says neither inherits); a group of radio buttons is one stop,
-and a positive `tabindex` comes first.
+the checked one if a person can reach it, and a positive `tabindex` comes first.
 * *The element is the only one of its block* (`{#if open}<div {@attach overlay(…)}>…</div>{/if}`): Svelte removes a
 block from its first node to its last by following the next sibling (`remove_effect_dom`, Svelte 5.63.0), which a
 moved element with others beside it would lead astray.

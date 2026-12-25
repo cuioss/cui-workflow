@@ -418,6 +418,38 @@ describe('overlay', () => {
     expect(document.activeElement).toBe(item);
   });
 
+  it('stops at the radio button that can be used when the checked one of its group cannot', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button>' +
+        '<input type="radio" name="g" checked disabled><input type="radio" name="g" id="free">' +
+        '<fieldset disabled><input type="radio" name="h" checked></fieldset>' +
+        '<input type="radio" name="h" id="other"></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(document.getElementById('other'));
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(document.getElementById('free'));
+  });
+
+  it('gives the page back when a dialog left it without its handle and its menu stays', async () => {
+    const { node, opener } = page(
+      '<button id="opener">Open</button><div id="overlay"><button>More</button></div>' +
+        '<div id="menu"><button>Item</button></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+    overlay(document.getElementById('menu') as HTMLElement, { modal: false, onClose: vi.fn() });
+    expect(opener.hasAttribute('inert')).toBe(true);
+
+    node.remove();
+    await Promise.resolve();
+
+    expect(opener.hasAttribute('inert')).toBe(false);
+  });
+
   it('keeps the Tab key in a dialog and the menu that lies on it', async () => {
     const user = userEvent.setup();
     const { node } = page(

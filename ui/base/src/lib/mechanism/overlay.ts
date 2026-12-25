@@ -106,12 +106,25 @@ let watch: MutationObserver | undefined;
 
 /**
  * Takes the page behind the topmost modal overlay out of use, and gives back what an earlier call
- * took. The overlays opened after that one lie on it and stay in use. Called whenever the list of
+ * took. The overlays opened after that one lie on it and stay in use. An overlay that left the page
+ * without its handle is forgotten first, and with the last one the listeners leave the document.
+ * Called whenever the list of
  * open overlays changes.
  */
 function isolate(): void {
+  // An overlay that left the page without its handle is forgotten, wherever it lies in the list.
+  for (const gone of OPEN.filter((open) => !open.node.isConnected)) {
+    OPEN.splice(OPEN.indexOf(gone), 1);
+  }
   for (const element of INERT.splice(0)) {
     element.removeAttribute('inert');
+  }
+  if (OPEN.length === 0) {
+    document.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('pointerdown', onPointerdown, true);
+    watch?.disconnect();
+    watch = undefined;
+    return;
   }
   const modal = OPEN.map((open) => open.modal).lastIndexOf(true);
   if (modal === -1) {
@@ -199,7 +212,11 @@ function isStop(element: HTMLElement, all: HTMLElement[]): boolean {
   return (
     !isRadio(element) ||
     element.checked ||
-    !all.some((other) => sameGroup(element, other) && (other as HTMLInputElement).checked)
+    // A checked one that cannot be reached does not stand for its group.
+    !all.some(
+      (other) =>
+        sameGroup(element, other) && (other as HTMLInputElement).checked && isReachable(other),
+    )
   );
 }
 
@@ -251,7 +268,7 @@ function keepInside(nodes: HTMLElement[], event: KeyboardEvent): void {
 }
 
 /**
- * Takes an overlay off the list, and the listeners off the document with the last one.
+ * Takes an overlay off the list.
  *
  * @param open the overlay
  * @returns whether it was on the list
@@ -263,12 +280,6 @@ function forget(open: Open): boolean {
   }
   OPEN.splice(index, 1);
   isolate();
-  if (OPEN.length === 0) {
-    document.removeEventListener('keydown', onKeydown);
-    document.removeEventListener('pointerdown', onPointerdown, true);
-    watch?.disconnect();
-    watch = undefined;
-  }
   return true;
 }
 
@@ -277,13 +288,10 @@ function forget(open: Open): boolean {
  *   that it hears nothing and is not kept.
  */
 function top(): Open | undefined {
-  for (let open = OPEN.at(-1); open !== undefined; open = OPEN.at(-1)) {
-    if (open.node.isConnected) {
-      return open;
-    }
-    forget(open);
+  if (OPEN.some((open) => !open.node.isConnected)) {
+    isolate();
   }
-  return undefined;
+  return OPEN.at(-1);
 }
 
 /**

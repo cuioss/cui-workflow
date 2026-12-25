@@ -20,7 +20,7 @@ and the wire types of `api/client.ts`) were read at `pm-mcp-clients` `cec6bcba`.
 
 ....
  ui/workflow/                       the package @cuioss/workflow-ui, in the workspace and Maven module ui/
- ├── package.json                   peers: svelte ^5, @cuioss/ui-base
+ ├── package.json                   peers: svelte ^5.29, @cuioss/ui-base
  ├── src/lib/
  │   ├── contract/   types.ts · client.ts · messages/en.json · messages/de.json · icons/ (the generic kinds)
  │   ├── viewer/     UnitFlow · UnitOutline · UnitView · UnitText · Findings · WorkflowIcon · model.ts

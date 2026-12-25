@@ -39,7 +39,7 @@
     "gates": "npm run catalogue:build && playwright test"
   },
   "peerDependencies": {
-    "svelte": "^5.0.0"
+    "svelte": "^5.29.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

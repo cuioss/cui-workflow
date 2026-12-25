@@ -3,8 +3,11 @@ import path from 'node:path';
 /** What a style imports by a string. */
 const IMPORTED = /@import\s+["']([^"']+)/gi;
 
-/** What a style loads by `url()`, in an import or in a declaration. */
-const ADDRESSED = /url\(\s*["']?([^"')\s]+)/gi;
+/**
+ * What a style loads by `url()`, in an import or in a declaration: in quotes the whole text between
+ * them, brackets and spaces included, and without quotes what stands before the bracket.
+ */
+const ADDRESSED = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))/gi;
 
 /** A comment of a style, which may stand between the parts of a rule. */
 const COMMENT = /\/\*[\s\S]*?\*\//g;
@@ -38,7 +41,7 @@ const ELSEWHERE = /^(?:[a-z][a-z0-9+.-]*:|\/)/i;
 export function styleTargetsLeaving(css: string, file: string, directory: string): string[] {
   const style = css.replaceAll(COMMENT, ' ');
   const targets = [...style.matchAll(IMPORTED), ...style.matchAll(ADDRESSED)].map(
-    (match) => match[1] as string,
+    (match) => match[1] ?? match[2] ?? match[3] ?? '',
   );
   return targets.filter((target) => {
     // An address a control sets at run time comes through a custom property and is the host's.

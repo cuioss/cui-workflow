@@ -93,6 +93,20 @@ describe('Button', () => {
     expect(button).toHaveFocus();
   });
 
+  it('stays in the order of the Tab key while it is busy, also when it is disabled as well', async () => {
+    const user = userEvent.setup();
+    const onclick = vi.fn();
+    render(Button, { children, onclick, busy: true, disabled: true });
+    const button = screen.getByRole('button');
+
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.click(button);
+    expect(onclick).not.toHaveBeenCalled();
+  });
+
   it('keeps its label while it is busy, shows the spinner in place of the icon and ignores activation', async () => {
     const user = userEvent.setup();
     const onclick = vi.fn();

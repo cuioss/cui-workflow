@@ -22,7 +22,8 @@
    * A button that cannot be used now for a reason (`disabledReason`) stays in the tab order, says so to
    * assistive technology (`aria-disabled`), ignores activation and shows the reason beneath itself; the
    * reason is also its description. A busy button keeps its label beside the spinner, stays focusable
-   * and ignores activation until the act has run. The native `disabled` is for an act without a reason.
+   * and ignores activation until the act has run. The native `disabled` is for an act without a reason,
+   * and yields to both: a button with a reason or a busy one stays in the tab order.
    */
   interface Props extends Omit<HTMLButtonAttributes, 'children'> {
     /** The variant. */
@@ -92,7 +93,7 @@
       disabledReason && 'btn--unavailable',
       className,
     ]}
-    disabled={disabledReason ? undefined : rest.disabled}
+    disabled={busy || disabledReason ? undefined : rest.disabled}
     aria-disabled={busy || disabledReason ? 'true' : rest['aria-disabled']}
     aria-busy={busy ? 'true' : rest['aria-busy']}
     aria-describedby={describedBy}

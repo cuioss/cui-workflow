@@ -51,6 +51,14 @@ describe('the boundary of the package', () => {
     ['an address with a scheme of its own', 'a { background: url(//example.org/a.svg); }'],
     ['an import behind a comment', '@import /**/ "https://example.org/a.css";'],
     ['an address in capitals', 'a { background: URL("https://example.org/a.svg"); }'],
+    [
+      'an address in quotes with a bracket in it',
+      'a { background: url("assets)/../../../../../other/a.svg"); }',
+    ],
+    [
+      'an address in quotes with a space in it',
+      "a { background: url('../../../../my files/a.svg'); }",
+    ],
   ])('finds %s in a style', (_, css) => {
     const file = path.join(LIB, 'controls', 'Planted.svelte');
 

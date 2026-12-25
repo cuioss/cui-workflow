@@ -297,6 +297,12 @@ describe('missingTokens', () => {
     expect(missingTokens(css, ['.dark\u00a0mode'])).toEqual({});
   });
 
+  it('takes a name inside the value of another for no declaration', () => {
+    const css = complete.replace('--space-1: 0;', '--example: var(--unused, --space-1: 0);');
+
+    expect(missingTokens(css)).toEqual({ ':root': ['--space-1'] });
+  });
+
   it('keeps a no-break space at the end of a selector', () => {
     const css = `${complete.replace('--color-brand: 0;', '')} .dark\u00a0 { --color-brand: 1; }`;
 

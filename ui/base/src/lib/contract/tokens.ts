@@ -93,8 +93,11 @@ const COMMENT = /\/\*[\s\S]*?\*\//g;
 /** A string of a style sheet, which may hold a brace, a comma or a semicolon that is text. */
 const STRING = /"[^"\n]*"|'[^'\n]*'/g;
 
-/** The name a declaration of a custom property starts with. */
-const DECLARED = /(?:^|[;{\s])(--[\w-]+)\s*:/g;
+/**
+ * The name a declaration of a custom property starts with: at the start of a block or after the
+ * declaration before it, so that a name inside the value of another declares nothing.
+ */
+const DECLARED = /(?:^|[;{])\s*(--[\w-]+)\s*:/g;
 
 /** The characters that give a style sheet its structure. */
 const STRUCTURE = /[{};,]/g;
