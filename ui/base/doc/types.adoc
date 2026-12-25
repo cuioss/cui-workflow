@@ -7,12 +7,13 @@
 
 xref:../../../doc/README.adoc[cui-workflow documentation] » `ui-base`
 
-How the specification of xref:design.adoc[Design of `ui-base`] becomes a Svelte package: its layout, its ports, and the interface of its controls.
+How the specification of xref:design.adoc[Design of `ui-base`] is a Svelte package: its layout, its ports, and the interface of its controls.
 xref:requirements.adoc[Requirements of `ui-base`] states what the base must do.
 
-*Status: a proposal,* but for what <<package,The package>> names as built. Where this page and xref:design.adoc[Design of `ui-base`]
-disagree, xref:design.adoc[Design of `ui-base`] holds. The interfaces of pm's and Audit Notary's controls were read as far as xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] says; a control
-whose interface is given here without that reading is marked.
+*Status.* The contract, the mechanisms and eight of the nineteen controls are built: for them this page points to the
+source, whose documentation comments state each type and each prop. The interfaces of the other eleven controls are
+a proposal, settled when each is ported (ADR-0008); <<controls,The overlay mechanism and the controls>> marks them.
+Where this page and xref:design.adoc[Design of `ui-base`] disagree, xref:design.adoc[Design of `ui-base`] holds.
 
 *Conventions* (xref:requirements.adoc#technology[Requirements of `ui-base`: Technology]):
 
@@ -28,32 +29,37 @@ whose interface is given here without that reading is marked.
  ├── package.json                   peer: svelte ^5; no dependency but the development tools
  ├── eslint/                        the import rule; the other configuration stands beside package.json
  ├── src/lib/
- │   ├── contract/   tokens.ts · messages.ts · keys.ts · icons.ts · messages/en.json · messages/de.json
- │   ├── mechanism/  ids.ts · portal.ts · overlay.svelte.ts · safeText.ts
- │   ├── controls/   Button.svelte · Dialog.svelte · … (19) · each with its test
+ │   ├── contract/   tokens.ts · structure.css · messages.ts · keys.ts · icons.ts
+ │   │               messages/en.json · messages/de.json · glyphs/error.svg
+ │   ├── mechanism/  ids.ts · portal.ts · overlay.ts · safeText.ts
+ │   ├── controls/   Icon · Button · StatusLabel · CountBadge · SegmentedControl · TextArea · Field · FieldError
+ │   │               (.svelte), each with its test
  │   └── index.ts    the named exports
- ├── src/catalogue/                 the catalogue pages; not packaged
- └── src/test/                      the two hosts' token files as test data, with source and commit; test support
+ ├── src/catalogue/                 the catalogue page; not packaged
+ ├── src/test/                      test support; tokens/ holds the two hosts' token files as test data, each with
+ │                                  its source and commit
+ ├── gates/                         the gates of the catalogue (Playwright)
+ └── catalogue.config.ts · playwright.config.ts
 ....
-
-*Built so far:* the configuration of the package and its scripts, `mechanism/ids.ts` with `uniqueId`, and `index.ts`,
-which exports it. The entry `.` is the one entry of `exports` that exists; each other one comes with what it names.
 
 [source,json]
 ----
 "exports": {
   ".":             { "types": "./dist/index.d.ts", "svelte": "./dist/index.js" },
   "./controls/*":  { "types": "./dist/controls/*.svelte.d.ts", "svelte": "./dist/controls/*.svelte" },
-  "./tokens":      "./dist/contract/tokens.js",
+  "./tokens":      { "types": "./dist/contract/tokens.d.ts", "default": "./dist/contract/tokens.js" },
   "./structure.css": "./dist/contract/structure.css",
   "./messages/*":  "./dist/contract/messages/*.json"
 }
 ----
 
-* *`./structure.css`* holds the 44 structure values both hosts share in every theme: space 10, text 8, line height 8,
-layer 5, radius 4, weight 3, control 2, duration 2, ease 1, focus 1 (measured at the commits of
-xref:../../../doc/development/open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]). No colour, font or
-breakpoint value is in it (UIB-L1), although eleven more values are equal in both hosts today. Importing it is the
+* *`.`* exports everything by name: the contract, the mechanisms and the eight controls (`src/lib/index.ts`).
+`./controls/*` gives a host one control without the others.
+* *`./structure.css`* holds the 44 structure values both hosts have in `:root`: space 10, text 8, line height 8,
+layer 5, radius 4, weight 3, control 2, duration 2, ease 1, focus 1. A test compares each with both hosts' token
+files (`contract/tokens.test.ts`). No colour, font or breakpoint value is in it (UIB-L1). It also sets the two
+durations to zero for reduced motion, as both hosts do, and the height of a control to 44 px below a width of
+768 px; Audit Notary's file raises it for a coarse pointer as well, which stays that host's. Importing the file is the
 host's choice; a host that sets every token itself imports nothing.
 * *Built with the Svelte packaging tool* (`@sveltejs/package`), one of the approved tools
 (xref:../../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]).
@@ -61,102 +67,115 @@ host's choice; a host that sets every token itself imports nothing.
 [[tokens]]
 == The token contract
 
-[source,ts]
-----
-// contract/tokens.ts
-export const STRUCTURE_TOKENS = ['--space-1', '--space-2', /* … */ '--control-height', '--layer-popup'] as const;
-export const COLOUR_TOKENS    = ['--color-surface', '--color-text', '--color-danger', /* … */] as const;
-export const FONT_TOKENS      = ['--font-sans', '--font-mono'] as const;
-export const TOKEN_CONTRACT   = [...STRUCTURE_TOKENS, ...COLOUR_TOKENS, ...FONT_TOKENS] as const;
+`src/lib/contract/tokens.ts`: the lists `STRUCTURE_TOKENS` (34 names), `COLOUR_TOKENS` (27) and `FONT_TOKENS` (3),
+`TOKEN_CONTRACT`, which is all 64, the type `TokenName`, and `missingTokens`.
 
-/** For a host's own test: the names its token file leaves undefined, per theme selector. */
-export function missingTokens(css: string, themes?: readonly string[]): Record<string, string[]>;
-----
-
-* *The first list is the 64 names of xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]*, sorted into the three groups. It grows with a control and never
-silently: a test of the base fails when a control reads a token that is not in the list.
-* *`missingTokens`* reads a token file as text. A host calls it in the token test it already has.
+* *The 64 names* are the custom properties the donor's designer reads and both hosts define
+(xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side]; measured again at
+`pm-mcp-clients` `4d4c56ba` and `Audit-Notary` `f1d2ea7`). The list grows with a control and never silently: a test
+of the base fails when a control, a mechanism or `structure.css` reads a token that is not in it.
+* *`missingTokens(css, themes?)`* reads a token file as text and answers the names it leaves undefined, by theme. A
+theme is a selector of the file's top level and has what it declares itself and what `:root` declares; a
+declaration inside `@media` does not count. Without `themes` every top-level selector that declares a custom
+property is checked. A complete file gives `{}`, so a host's token test is
+`expect(missingTokens(css)).toEqual({})`. Both hosts' files pass it.
 
 [[messages]]
 == The message port
 
-[source,ts]
-----
-// contract/messages.ts
-export type Messages = (key: string, params?: Record<string, string | number>) => string;
+`src/lib/contract/messages.ts`: the type `Messages`, `setMessages`, `messages`, `defaultMessages` and `BASE_KEYS`.
 
-export function setMessages(messages: Messages): void;     // the host, once, at its root component
-export function messages(): Messages;                      // a control, in its script
-export const BASE_KEYS: readonly string[];                 // every key under `base.` a host should answer
-----
-
-* *Svelte context carries it*, so two roots on one page (a host and the catalogue) do not share one.
+* *Svelte context carries it*, so two roots on one page (a host and the catalogue) do not share one. The host
+calls `setMessages(t)` while its root component is set up.
+* *A control reads the port once, in its script, and calls what it got where the text stands:*
+`const text = messages()` and, in the markup or a derived value, `text('base.field.required')`. The read cannot move
+into the markup, because Svelte reads a context while a component is set up ("Must be called during component
+initialisation", the documentation comment of `getContext` in Svelte 5.63.0).
 * *A host with a store* passes a function that reads it as a reactive value:
-`+const text = fromStore(t); setMessages((k, p) => text.current(k, p))+` (`fromStore` of `svelte/store`, read in
-Svelte 5.63.0). Both hosts have such a store (`t`, a derived store), and neither re-renders from its root when the
-locale changes: only what reads the store follows. So a control calls `messages()` in its markup or in a derived
-value, never once in its script, and its texts follow a switch. The port stays a plain function, because a store in
-an interface is against UIB-X1. That a text does follow a switch shows with the first control that has a text of its
-own (P7 of xref:../../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
-* *The fallback* is the shipped English JSON, then the key itself.
+`+const text = fromStore(t); setMessages((k, p) => text.current(k, p))+` (`fromStore` of `svelte/store`, Svelte
+5.63.0). Both hosts have such a store (`t`, a derived store), and neither re-renders from its root when the locale
+changes: only what reads the store follows. The port stays a plain function, because a store in an interface is
+against UIB-X1.
+* *A text follows a switch of language.* `Field` is the first control with a text of its own, the mark of a required
+field. A test renders it below a host with such a store and switches the locale: the mark changes from the English
+to the German text without a new render of the control (`contract/messages.test.ts`). The catalogue shows the same
+with its language switch.
+* *The fallback* is `defaultMessages`: the shipped English text, then the key itself. `{name}` in a text stands for
+the parameter of that name.
+* *`BASE_KEYS`* is every key under `base.` a host should answer. Today it is `base.field.required`; a key comes
+with the control that needs it.
 
 [[keys-icons]]
 == The key port and the icon port
 
-[source,ts]
-----
-// contract/keys.ts
-export interface KeyBinding { key: string; alt?: boolean; ctrl?: boolean; shift?: boolean;
-                              label: string; run: () => void; }
-export interface KeyRegistry { register(scope: HTMLElement, binding: KeyBinding): () => void; }
+`src/lib/contract/keys.ts`: `KeyBinding`, `KeyRegistry`, `setKeyRegistry`, `keys` and `bindKey`.
+`src/lib/contract/icons.ts`: `IconResolver`, `setIcons`, `icons`, `baseIcons` and `BASE_ICONS`.
 
-export function setKeyRegistry(registry: KeyRegistry): void;        // the host; optional
-export function bindKey(scope: HTMLElement, binding: KeyBinding): () => void;   // a view of a package
-
-// contract/icons.ts
-export type IconResolver = (id: string) => string | undefined;      // the URL of the icon's SVG
-export function setIcons(resolver: IconResolver): void;             // the host, once
-----
-
-* *`bindKey` without a registry* listens on `scope`. With one it hands the binding to the host, which may refuse
-a conflict, show the shortcut in its help and scope it as its own rules ask. Each host's `shortcuts.ts` gets a
-thin adapter; neither is replaced (UIB-A4).
-* *`Icon` draws a mask* in `currentColor` from the URL the resolver returns, as both hosts' `Icon` do today. The
-base ships the handful of glyphs its own controls need (close, chevron, check, more); a host's resolver may
-answer those ids itself.
+* *Both ports are read like the message port:* `keys()` and `icons()` while a component is set up.
+* *`keys()` without a host* answers a registry whose `register(scope, binding)` is `bindKey`: it listens on `scope`,
+so the shortcut runs while the focus is inside. With a host it is the host's registry, which may refuse a conflict,
+show the shortcut in its help and scope it as its own rules ask. Each host's `shortcuts.ts` gets a thin adapter;
+neither is replaced (UIB-A4). A binding matches its key with exactly its modifiers; letters are compared without
+regard to case.
+* *`icons()`* asks the host's resolver first and then the glyphs of the base, so a control of the base is drawn in
+a host that does not know its glyphs, and a host may answer a name under `base.` with a drawing of its own.
+* *The base ships the glyphs its own controls draw:* today `base.error`, for `FieldError`. A glyph comes with the
+control that needs it. Its address is written as `new URL('./glyphs/error.svg', import.meta.url)`; Vite 8.4.6 writes
+a file of that size into the address as a `data:` URL (seen in the package's tests), so a host whose content
+security policy forbids `data:` for images answers the name itself.
+* *`Icon` draws a mask* in `currentColor` from the URL the resolver returns, as both hosts' `Icon` do.
 
 [[controls]]
 == The overlay mechanism and the controls
 
-[source,ts]
-----
-// mechanism/overlay.svelte.ts
-export interface OverlayOptions { opener?: HTMLElement | null; modal: boolean; onClose: () => void;
-                                  closeOnOutside?: boolean; }
-export function overlay(node: HTMLElement, options: OverlayOptions): { destroy(): void };   // an attachment
-----
+*The mechanisms* are `src/lib/mechanism/`: `uniqueId` (`ids.ts`), `portal` and `themeScope` (`portal.ts`),
+`overlay` with `OverlayOptions` (`overlay.ts`) and `stripControlSequences` (`safeText.ts`).
 
-One implementation of: move focus in, trap it when modal, return it to the opener, Escape, outside click, the
-portal and the layer token. `Dialog`, `ConfirmDialog`, `RowMenu` and `ActMenu` use it. `SelectField` has no popup of its own: pm's is a native
+`overlay(node, options)` is an action and the one implementation of: move the element to its theme scope, set the
+layer token (`--layer-dialog` when modal, `--layer-menu` otherwise), move the focus in, trap it when modal, return
+it to the opener, close on Escape and on a press outside. None of the eight controls opens an overlay; `Dialog`,
+`ConfirmDialog`, `RowMenu` and `ActMenu` will use it. `SelectField` has no popup of its own: pm's is a native
 `+<select>+`.
 
-*The interfaces.* Each control is one `interface Props`. The ones that carry a decision:
+*The eight controls that are built.* Each is one `interface Props` in its file under `src/lib/controls/`, with a
+documentation comment on every prop. In one line each:
+
+[cols="1,3",options="header"]
+|===
+|Control |Interface
+
+|`Icon`
+|`name`, `+size?: 16 \| 20 \| 24+`, `label?`
+
+|`Button`
+|`+variant?: 'primary' \| 'secondary' \| 'ghost' \| 'danger'+`, `+size?: 'sm' \| 'md' \| 'lg'+`, `icon?`, `busy?`, `disabledReason?`, `+reasonAlign?: 'start' \| 'end'+`, `shortcut?`, `children`, and the native attributes of a button
+
+|`StatusLabel`
+|`+tone?: 'neutral' \| 'running' \| 'attention' \| 'danger' \| 'success'+`, `label`, `glyph?`
+
+|`CountBadge`
+|`count`, `label` (the accessible name), `+tone?: 'neutral' \| 'attention'+`
+
+|`SegmentedControl`
+|`+options: {id, label, icon?}[]+`, `selected`, `label`, `onSelect`
+
+|`Field`
+|`label`, `help?`, `error?`, `required?`, `mark?`, `disabledReason?`, `+children: Snippet<[{id, describedBy}]>+`
+
+|`FieldError`
+|`message`, `id`
+
+|`TextArea`
+|the props of `Field` without `children`, `value` (bindable), `rows?`, `monospace?`, `element` (bindable), and the native attributes of a text area
+
+|===
+
+What was settled as each was ported is in xref:design.adoc#controls[Design of `ui-base`: Where each control comes from].
+
+*The eleven controls that are not built.* A proposal, written from the role each has in the designer:
 
 [source,ts]
 ----
-// Button
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-interface Props extends Omit<HTMLButtonAttributes, 'children'> {
-  variant?: ButtonVariant;            // default 'secondary'
-  size?: 'sm' | 'md' | 'lg';          // from pm
-  icon?: string;                      // an icon id
-  busy?: boolean;                     // pm's `loading`
-  disabledReason?: string | null;     // focusable, aria-disabled, the reason shown and described
-  reasonAlign?: 'start' | 'end';      // from Audit Notary
-  shortcut?: string;                  // shown beside the label; binding it is the view's (bindKey)
-  children: Snippet;
-}
-
 // Dialog
 interface Props { open: boolean; title: string; size?: 'sm' | 'md' | 'lg'; opener?: HTMLElement | null;
                   onClose: () => void; children: Snippet; actions?: Snippet; }
@@ -166,11 +185,6 @@ interface TabItem { id: string; label: string; count?: number; countLabel?: stri
                     disabledReason?: string | null; }
 interface Props { items: TabItem[]; selected: string; label: string; onSelect: (id: string) => void;
                   panel: Snippet<[TabItem]>; }
-
-// Field (the frame every input sits in)
-interface Props { label: string; help?: string; error?: string | null; required?: boolean;
-                  mark?: string;      // a word beside the field, part of its description (Audit Notary)
-                  children: Snippet<[{ id: string; describedBy: string }]>; }
 
 // RowMenu
 interface RowMenuItem { id: string; label: string; icon?: string; danger?: boolean;
@@ -191,26 +205,14 @@ interface Props { items: RowMenuItem[]; label: string; }
 |`ActMenu`
 |a `Button` that opens the items of a `RowMenu`
 
-|`SegmentedControl`
-|`+options: {id, label, icon?}[]+`, `selected`, `label`, `onSelect`
-
 |`RadioGroup`
 |`+options: {id, label, help?, disabledReason?}[]+`, `selected`, `label`, `onSelect`
 
 |`SelectField`
 |`Field` props, `+options: {id, label}[]+`, `value`, `onChange`
 
-|`TextField`, `TextArea`
-|`Field` props, `value` (bindable), the native attributes; `TextArea` adds `rows`, `monospace?`
-
-|`FieldError`
-|`message`, `id`
-
-|`StatusLabel`
-|`+tone: 'neutral' \| 'running' \| 'attention' \| 'danger' \| 'success'+`, `label`, `glyph?`
-
-|`CountBadge`
-|`count`, `label` (for assistive technology)
+|`TextField`
+|`Field` props, `value` (bindable), the native attributes
 
 |`Marker`
 |`+kind: 'recommended' \| 'default' \| 'this_one'+`, `label?`: the mark of one option among several, as in pm, where `RadioGroup` uses it
@@ -218,17 +220,11 @@ interface Props { items: RowMenuItem[]; label: string; }
 |`EmptyState`
 |`title`, `text?`, `figure?: Snippet`, `actions?: Snippet`
 
-|`Icon`
-|`id`, `+size?: 16 \| 20 \| 24+`, `label?`
-
 |===
 
-Read against the sources: `Button` (the four variants are the same in both hosts), `StatusLabel`'s tones, `Marker`
-(pm) and of `Tabs` the item's `id`, `label`, `count` and `countLabel` (pm). Three interfaces differ from the donor's
-on purpose or by oversight, which is settled when the control is ported: the prop of `Icon` is `name` in both hosts and `id` here; pm's tab
-item has `attention`, `panelId` and `tabId` and no `disabledReason`, and its props are `tabs` and `active`; pm's
-`StatusLabel` has `fixed` and no `glyph`. The others
-are written from the role each has in the designer and are settled when the control is ported (ADR-0008).
+Read against the sources: `Marker` (pm) and of `Tabs` the item's `id`, `label`, `count` and `countLabel` (pm). pm's
+tab item has `attention`, `panelId` and `tabId` and no `disabledReason`, and its props are `tabs` and `active`; that
+is settled when `Tabs` is ported.
 
 [[tests]]
 == Tests and gates
@@ -238,27 +234,31 @@ are written from the role each has in the designer and are settled when the cont
 |Check |Where |What
 
 |unit tests
-|beside each control
+|beside each control, each port and each mechanism
 |props, keyboard, focus, `disabledReason`, the texts through the port
 
 |the token test
-|`contract/tokens.test.ts`
-|every `+var(--…)+` in `controls/` and `mechanism/` is in the contract or set by the control itself
+|`src/lib/contract/tokens.test.ts`
+|every `+var(--…)+` under `src/lib` is in the contract or set by the control itself; a control's style writes no length but a hairline of 1 px or 2 px; both hosts' token files define the whole contract; `structure.css` ships the values both hosts have
 
 |the literal test
-|the package
-|no text a person reads in a `.svelte` file outside a prop default that is a key
+|`src/package.test.ts`
+|no component under `src/lib` writes a text a person reads, in its markup or in an attribute that is read or shown
 
 |the boundary
-|`eslint.config.js` with `eslint.config.test.js` (built), and a test of the package
-|no import leaves `ui/base`, and `src/lib` imports nothing but itself and `svelte`: an ESLint rule; the word "workflow" occurs nowhere: the test
+|`eslint.config.js` with `eslint.config.test.js`, and `src/package.test.ts`
+|no import leaves `ui/base`, and `src/lib` imports nothing but itself and `svelte`: an ESLint rule, which reads scripts. No `@import` and no `url()` of a style leaves the package, and the word "workflow" occurs nowhere under `src`: the test
+
+|the style rules
+|`stylelint.config.js` with `stylelint.config.test.js`
+|no literal colour in a style, but in the copies of the hosts' token files under `src/test/tokens/`; the focus ring is never switched off
 
 |the catalogue gates
-|the package's own build
-|axe, forced colours, 200 % text, the phone width: once per host token set
+|`gates/catalogue.spec.ts`, run by `npm run gates` and by the full build
+|once per host token set and theme: axe, forced colours, 200 % text, the phone width (xref:design.adoc#technology[Design of `ui-base`: Technology and the catalogue])
 
 |a host's token test
 |each host
-|`missingTokens(itsTokenFile)` is empty
+|`missingTokens(itsTokenFile)` is `{}`
 
 |===

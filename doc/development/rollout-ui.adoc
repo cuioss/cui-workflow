@@ -28,8 +28,10 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
 ....
  ui/
  ├── pom.xml              cui-workflow-ui, packaging pom: frontend-maven-plugin installs Node and npm into target/
- │                        and runs  npm ci · run build · run test:ci · run lint · run check
- ├── package.json         the workspace: each of its scripts runs the script of the same name in both packages
+ │                        and runs  npm ci · run build · run test:ci · run gates:install · run gates · run lint
+ │                        · run check
+ ├── package.json         the workspace: each of its scripts runs the script of the same name in each package
+ │                        that has it
  ├── package-lock.json    the one lock file; the full build installs exactly it
  ├── base/                ui-base, the package @cuioss/ui-base
  └── workflow/            workflow-ui, the package @cuioss/workflow-ui
@@ -37,7 +39,9 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
        ├── svelte.config.js      runes only
        ├── tsconfig.json · vite.config.ts · eslint.config.js · stylelint.config.js · .prettierrc
        ├── eslint/               the import rule of ui-base (in ui/base only)
-       └── src/lib/              the source; `build` writes it to dist/
+       ├── src/lib/              the source; `build` writes it to dist/
+       └── src/catalogue/ · gates/ · catalogue.config.ts · playwright.config.ts
+                                 the catalogue of ui-base and its gates (in ui/base only)
 ....
 
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
@@ -47,6 +51,9 @@ tests.
 * *What each script does,* in both packages alike: `build` runs `svelte-package`; `test` and `test:ci` run Vitest in
 jsdom; `lint` runs ESLint, Stylelint and the check of Prettier, and a warning fails it; `check` runs `svelte-check`
 over the components and the TypeScript files.
+* *The gates of `ui-base`* are two scripts more, in that package only: `gates:install` downloads the headless Chromium
+of Playwright into the cache of the user, and `gates` builds the catalogue and runs the gates against it
+(xref:../../ui/base/doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]).
 * *Each package holds its whole configuration,* and the two repeat each other in most of it. A file both share would
 stand outside `ui/base`, and `ui-base` could not move out with its directory alone.
 * *The two import rules are in the ESLint configuration* of the package each concerns, and a test beside it plants the
@@ -55,11 +62,12 @@ but `src/lib` and `svelte`. In `ui/workflow` nothing outside `src/lib/editor/` i
 reach it through a module both use either (WFU-C7). Both refuse a dynamic import whose target is not written out as one
 string, because no rule can say where it leads.
 * *From outside, in a full build:* `./mvnw clean verify` builds the Java modules and then `ui`. `-DskipTests` skips
-the package tests as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck` and `-Dskip.npm.build` skip one script each.
+the package tests and the gates as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck`, `-Dskip.npm.build` and
+`-Dskip.npm.gates` skip one script each. The gates run in the phase `integration-test`, after the package tests.
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
 * *Coverage and Sonar:* the Maven profiles `coverage` and `sonar` run `test:coverage` in place of `test:ci`, and a
 package below 80 % fails. Sonar analyses the TypeScript files under `src` of both packages
-and reads the two reports. It analyses no `.svelte` file (seen on 2026-12-24, on pull request 24), so the lint and the
+and reads the two reports; the entry of the catalogue, which only a browser runs, is left out of the coverage. It analyses no `.svelte` file (seen on 2026-12-24, on pull request 24), so the lint and the
 tests are what checks a component; the paths are properties of
 `ui/pom.xml`.
 * *One Maven module for both packages,* because npm links `workflow-ui` to `ui-base` through the workspace and
@@ -69,8 +77,9 @@ installs both from one lock file. `ui-base` stays a package of its own inside it
 the host's Maven build unpacks (ADR-0010). Until there is something to pack, the module is kept out of every deployment
 (`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is in
 <<publishing,Publishing>>.
-* *The sources so far* are one function for each package: `uniqueId` in `ui-base`, and `stateAtLine` in the viewer of
-`workflow-ui`. No control and no component is built.
+* *The sources so far:* in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, with the
+catalogue (xref:../../ui/base/doc/types.adoc#package[Types of `ui-base`: The package]); in `workflow-ui` one function, `stateAtLine` in the viewer,
+and no component.
 
 *The approved tools* (ADR-0009) are the development dependencies both web apps use (their `package.json` at the commits
 of xref:open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]), in their version ranges; where the two
@@ -88,6 +97,9 @@ differ, pm's newer range is taken.
 
 |lint and format
 |`eslint` and `@eslint/js` ^9, `typescript-eslint` ^8.74, `globals` ^15, `eslint-config-prettier` ^10, `eslint-plugin-security` ^3, `prettier` ^3, `prettier-plugin-svelte` ^3, `stylelint` ^17, `postcss-html` ^2, and `eslint-plugin-svelte` ^3, which neither web app has: with it ESLint reads `.svelte` files, and the two import rules (no path leaves `ui/base`; the viewer is free of the editor) are ESLint rules
+
+|the gates of the catalogue, in `ui-base` only
+|`@playwright/test` ^1.50 and `@axe-core/playwright` ^4.14, the ranges both web apps use in their end-to-end modules (`pm-web-e2e/package.json` of `pm-mcp-clients` at `4d4c56ba`, `web-e2e/package.json` of `Audit-Notary` at `f1d2ea7`)
 
 |not taken
 |`@sveltejs/kit` and `@sveltejs/adapter-static`: the packages are libraries without routes. Both web apps run Vitest through SvelteKit's Vite plugin; the packages use the plugin of `@sveltejs/vite-plugin-svelte` directly, and `check` has no `svelte-kit sync`

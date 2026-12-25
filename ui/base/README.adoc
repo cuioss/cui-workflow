@@ -4,14 +4,21 @@ The technical base of the user interface: general controls, the mechanisms under
 names. It knows how a control behaves; the host supplies how it looks and what it says. It imports nothing of this
 repository and names no workflow, so that it can move to a repository of its own later.
 
-*State:* the tools and the scripts of the package are complete, and the first mechanism is built: `uniqueId`
-(`src/lib/mechanism/ids.ts`). No control, no port and no token contract is built.
+*State:* the contract (the token names with `missingTokens` and `structure.css`, the message, key and icon ports),
+the mechanisms (ids, portal, overlay rules, safe text) and eight controls are built: `Icon`, `Button`, `StatusLabel`,
+`CountBadge`, `SegmentedControl`, `TextArea`, `Field` and `FieldError`. The catalogue shows each of them in the token
+sets of both hosts, and the gates run against it. The other eleven controls are not built.
 
 == Build
 
 `npm run build`, `npm test`, `npm run lint` and `npm run check` in this directory, after `npm install` in `ui/`.
 xref:../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules] says
 what each script runs.
+
+* `npm run catalogue` serves the catalogue for a look; `?host=audit-notary&theme=dark` in its address chooses the
+token set and the theme.
+* `npm run gates:install` downloads the headless Chromium of Playwright once, and `npm run gates` builds the
+catalogue and runs the gates against it (xref:doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]).
 
 == Documentation
 

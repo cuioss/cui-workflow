@@ -14,7 +14,8 @@ stated. State: 2026-12-24.
 
 * *Built:* the repository, its settings, branch protection and merge queue, the packages `model` and `spi` of `workflow-core`
 with their tests, a neutral test dialect and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
-tools and the first functions of its two npm packages, and the documentation.
+tools of its two npm packages, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
+`workflow-ui` its first function, and the documentation.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
 epics (`.plan/orchestrator/`, without its logs) are part of the repository. The ledger is worked on in a worktree of its
 own, `.plan/local/worktrees/_orchestrator` on the branch `chore/orchestrator-ledger`, and reaches `main` only through
@@ -30,8 +31,9 @@ the repository") warns that the first analysis of `main` can end with the qualit
 its remedy.
 * *`ui/` is built and tested with the Java modules.* It is a Maven module that holds the npm workspace, as the
 web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
-scripts of both packages. Their tools are installed, and each package has its first function with its tests; no
-control and no component is built. CI builds the module and analyses its sources with Sonar, and the snapshot
+scripts of both packages, and the gates of the catalogue of `ui-base` in a headless browser that the build
+downloads (xref:../../ui/base/doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]). `ui-base` has eight of its nineteen
+controls; `workflow-ui` has its first function and no component. CI builds the module and analyses its sources with Sonar, and the snapshot
 deployment of `main` skips it (seen on 2026-12-23, after the merge of pull request 9).
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
@@ -144,11 +146,6 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |`npm ci` accepts a host's lock file when the unpacked snapshot has changed
 |`PM-2`
 |nothing is designed for that case (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing])
-
-|P7
-|a control's text follows a switch of language when it is read through the message port
-|`UI-2`, with the first control that has a text of its own
-|nothing is designed for that case (xref:../../ui/base/doc/types.adoc#messages[Types of `ui-base`: The message port])
 
 |===
 
