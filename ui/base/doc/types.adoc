@@ -141,11 +141,13 @@ use (`inert`) when modal, return the focus to the opener if the overlay still ho
 press outside. `portal(target?)` is the attachment that only moves. Both are attachments and not actions,
 because Svelte 5.63.0 warns that actions are deprecated (`action_deprecated` of its compiler).
 
-* *Overlays lie on one another,* a menu on a dialog: only the one opened last hears Escape, the Tab key and a press
-outside. The keys are heard on the document, so they work when the focus has left the overlay; an Escape that a
+* *Overlays lie on one another,* a menu on a dialog: only the one opened last hears Escape and a press outside.
+The Tab key stays in the modal overlay opened last and in those that lie on it, so a menu on a dialog shares the
+dialog's boundary. The keys are heard on the document, so they work when the focus has left the overlay; an Escape that a
 control inside has taken (`preventDefault`) or that belongs to a composition does not close.
 * *A stop of the Tab key* is what a person can reach (enabled, shown, in use) and what is in the order of the Tab
-key, a place that takes text included (one inside another is part of it); a group of radio buttons is one stop,
+key, a place that takes text included (one inside another is part of it, unless a part that takes none lies
+between); a group of radio buttons is one stop,
 and a positive `tabindex` comes first.
 * *The element is the only one of its block* (`{#if open}<div {@attach overlay(…)}>…</div>{/if}`): Svelte removes a
 block from its first node to its last by following the next sibling (`remove_effect_dom`, Svelte 5.63.0), which a

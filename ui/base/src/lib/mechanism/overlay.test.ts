@@ -372,6 +372,43 @@ describe('overlay', () => {
     expect(document.activeElement).toBe(editor);
   });
 
+  it('stops at a place that takes text of its own inside a part that takes none', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button><div contenteditable="true">' +
+        '<div contenteditable="false"><span id="inner" contenteditable="true">Inner</span></div>' +
+        '</div></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    await user.tab({ shift: true });
+
+    expect(document.activeElement).toBe(document.getElementById('inner'));
+  });
+
+  it('keeps the Tab key in a dialog and the menu that lies on it', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<button id="opener">Open</button><div id="overlay"><button id="more">More</button></div>' +
+        '<div id="menu"><button id="item">Item</button></div>',
+    );
+    const more = document.getElementById('more') as HTMLElement;
+    const item = document.getElementById('item') as HTMLElement;
+    overlay(node, { modal: true, onClose: vi.fn() });
+    overlay(document.getElementById('menu') as HTMLElement, { modal: false, onClose: vi.fn() });
+
+    item.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(more);
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(item);
+
+    document.body.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(more);
+  });
+
   it('stops at a place that takes text inside another one when it has a tab index', async () => {
     const user = userEvent.setup();
     const { node } = page(

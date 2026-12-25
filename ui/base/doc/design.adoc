@@ -92,7 +92,7 @@ registry, a theme switch, and every control only one host has a use for.
 * *A control's style reads tokens and nothing else* (UIB-L1). A value that is not a token is a relation between
 tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode, or a length relative to the text or
 to the box around (`em`, `%`), or the hairline of a border or an outline (1 px or 2 px), or the size of one pixel
-of an element that is read and not seen. A test refuses any other length in a control's style: an absolute one,
+of an element that is read and not seen (its rule clips it away, `clip-path: inset(50%)`). A test refuses any other length in a control's style: an absolute one,
 one of the root's font size and one of the window. The one width a control writes out is
 in a media condition: below 768 px, where both hosts' token files raise the height of a control, a small button and
 an option of a segmented control take that full height.

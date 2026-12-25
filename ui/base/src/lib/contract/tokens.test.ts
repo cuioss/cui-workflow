@@ -41,11 +41,29 @@ function rootValues(css: string): Map<string, string> {
   );
 }
 
-/** A length that is no relation: an absolute one, one of the root's font or one of the window. */
-const FIXED_LENGTH = /(?<![\w.-])\d*\.?\d+(?:px|rem|pt|pc|cm|mm|in|q|vw|vh|vi|vb|vmin|vmax)\b/gi;
+/**
+ * A length that is no relation, with its sign: an absolute one, one of the root's font or one of the
+ * window, the small, large and dynamic one included.
+ */
+const FIXED_LENGTH =
+  /(?<![\w.-])[-+]?\d*\.?\d+(?:px|pt|pc|cm|mm|in|q|r(?:em|lh|ex|ch|ic|cap)|[sld]?v(?:w|h|i|b|min|max))\b/gi;
 
-/** The properties that may draw a hairline. */
-const DRAWS_A_LINE = /^(?:border|outline)/;
+/** The properties that may draw a hairline: a border or an outline, but not a corner or a gap. */
+const DRAWS_A_LINE = /^(?:border|outline)(?!.*(?:radius|spacing|image))/;
+
+/** What makes a rule one for an element that is read and not seen. */
+const CLIPPED = /clip-path\s*:\s*inset\(\s*50%\s*\)/;
+
+/**
+ * @param style a style
+ * @param index a place in it
+ * @returns the block around the place: from the brace that opens before it to the one that closes
+ *   after it
+ */
+function blockAt(style: string, index: number): string {
+  const end = style.indexOf('}', index);
+  return style.slice(style.lastIndexOf('{', index) + 1, end === -1 ? style.length : end);
+}
 
 /** The properties that give an element its size, which is one pixel for what is read and not seen. */
 const SIZES = /^(?:inline|block)-size$/;
@@ -53,16 +71,16 @@ const SIZES = /^(?:inline|block)-size$/;
 /**
  * @param style the style of a control, without comments
  * @returns the lengths it writes that are neither a token nor a relation, each with its property:
- *   every fixed length, but 1px and 2px of a border or an outline and the size of 1px of an element
- *   that is read and not seen. A length relative to the text (`em`) or to the box around (`%`) is a
- *   relation.
+ *   every fixed length, but 1px and 2px of a border or an outline and the size of 1px in a rule that
+ *   clips its element away, which is read and not seen. A length relative to the text (`em`) or to
+ *   the box around (`%`) is a relation.
  */
 function fixedLengths(style: string): string[] {
   return [...style.matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)].flatMap((match) => {
     const property = match[1] as string;
     const allowed = [
       ...(DRAWS_A_LINE.test(property) ? ['1px', '2px'] : []),
-      ...(SIZES.test(property) ? ['1px'] : []),
+      ...(SIZES.test(property) && CLIPPED.test(blockAt(style, match.index)) ? ['1px'] : []),
     ];
     return ((match[2] as string).match(FIXED_LENGTH) ?? [])
       .filter((length) => !allowed.includes(length))
@@ -125,12 +143,28 @@ describe('the token contract', () => {
       ['width: 10vw', 'margin: 0.5rem'],
     ],
     ['a length inside a relation', 'a { inset: calc(var(--space-1) + 3PX); }', ['inset: 3PX']],
+    ['a length below zero', 'a { margin: -2px; }', ['margin: -2px']],
+    [
+      'a length of the window as it is now, at its smallest or at its largest',
+      'a { height: 100dvh; min-height: 50svh; max-width: 80lvw; }',
+      ['height: 100dvh', 'min-height: 50svh', 'max-width: 80lvw'],
+    ],
+    ['a corner that is no line', 'a { border-radius: 2px; }', ['border-radius: 2px']],
+    ['the size of one pixel of what is seen', 'a { inline-size: 1px; }', ['inline-size: 1px']],
+    [
+      'the size of one pixel beside a rule that is clipped',
+      'a { clip-path: inset(50%); } b { block-size: 1px; }',
+      ['block-size: 1px'],
+    ],
   ])('refuses %s in a style', (_, style, found) => {
     expect(fixedLengths(style)).toEqual(found);
   });
 
   it.each([
-    ['the size of what is read and not seen', 'a { inline-size: 1px; block-size: 1px; }'],
+    [
+      'the size of what is read and not seen',
+      'a { inline-size: 1px; block-size: 1px; clip-path: inset(50%); }',
+    ],
     [
       'a hairline of a border or an outline',
       'a { border: 1px solid; outline-offset: 2px; border-block-end-width: 2px; }',
@@ -261,6 +295,13 @@ describe('missingTokens', () => {
 
     expect(missingTokens(css, ['.dark mode'])).toEqual({ '.dark mode': ['--color-brand'] });
     expect(missingTokens(css, ['.dark\u00a0mode'])).toEqual({});
+  });
+
+  it('keeps a no-break space at the end of a selector', () => {
+    const css = `${complete.replace('--color-brand: 0;', '')} .dark\u00a0 { --color-brand: 1; }`;
+
+    expect(missingTokens(css, ['.dark'])).toEqual({ '.dark': ['--color-brand'] });
+    expect(missingTokens(css, ['.dark\u00a0'])).toEqual({});
   });
 
   it('finds a theme whatever quotes and spaces name it', () => {

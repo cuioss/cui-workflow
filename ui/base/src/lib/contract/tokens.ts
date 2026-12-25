@@ -182,7 +182,7 @@ function readRules(css: string, rules: Map<string, Set<string>>): void {
   for (let open = css.indexOf('{'); open !== -1; open = css.indexOf('{', start)) {
     const close = closing(css, open);
     // What stands before the brace, after the last statement without a block (`@import …;`).
-    const prelude = css.slice(start, open).split(/[;}]/).pop()?.trim() ?? '';
+    const prelude = (css.slice(start, open).split(/[;}]/).pop() ?? '').replaceAll(AT_THE_ENDS, '');
     const body = css.slice(open + 1, close);
     if (TRANSPARENT.test(prelude)) {
       readRules(body, rules);

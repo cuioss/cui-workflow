@@ -127,11 +127,11 @@ function isReachable(element: HTMLElement): boolean {
     return false;
   }
   // A place that takes text inside another one is part of it and no stop of its own, unless it has
-  // a tab index.
+  // a tab index. Inside a part that takes no text it is a place of its own again.
   if (
     element.hasAttribute('contenteditable') &&
     !element.hasAttribute('tabindex') &&
-    (element.parentElement?.closest(EDITOR) ?? null) !== null
+    element.parentElement?.closest('[contenteditable]')?.matches(EDITOR) === true
   ) {
     return false;
   }
@@ -167,12 +167,16 @@ function isStop(element: HTMLElement, all: HTMLElement[]): boolean {
 }
 
 /**
- * @param node the overlay
- * @returns the elements inside it at which the Tab key stops, in the order the key takes them: those
- *   with a positive `tabindex` by its value, then the others in the order of the document
+ * @param nodes overlays: a modal one and those that lie on it
+ * @returns the elements inside them at which the Tab key stops, in the order the key takes them:
+ *   those with a positive `tabindex` by its value, then the others in the order of the document
  */
-function stopsIn(node: HTMLElement): HTMLElement[] {
-  const all = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)];
+function stopsIn(nodes: HTMLElement[]): HTMLElement[] {
+  const all = nodes
+    .flatMap((node) => [...node.querySelectorAll<HTMLElement>(FOCUSABLE)])
+    .sort((one, other) =>
+      one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
   const stops = all.filter((element) => isStop(element, all));
   const early = stops
     .filter((element) => tabOrder(element) > 0)
@@ -181,14 +185,15 @@ function stopsIn(node: HTMLElement): HTMLElement[] {
 }
 
 /**
- * Keeps the Tab key inside the overlay: from its last stop to its first, and back, and into it when
- * the focus is outside.
+ * Keeps the Tab key inside a modal overlay and those that lie on it: from the last stop to the first,
+ * and back, and into them when the focus is outside.
  *
- * @param node the overlay
+ * @param nodes the modal overlay and those opened after it; the last one is the top
  * @param event the Tab key that went down
  */
-function keepInside(node: HTMLElement, event: KeyboardEvent): void {
-  const stops = stopsIn(node);
+function keepInside(nodes: HTMLElement[], event: KeyboardEvent): void {
+  const node = nodes.at(-1) as HTMLElement;
+  const stops = stopsIn(nodes);
   const first = stops[0];
   const last = stops.at(-1);
   if (first === undefined || last === undefined) {
@@ -198,7 +203,10 @@ function keepInside(node: HTMLElement, event: KeyboardEvent): void {
   }
   const active = document.activeElement;
   const edge = event.shiftKey ? first : last;
-  const outside = active === null || active === node || !node.contains(active);
+  const outside =
+    active === null ||
+    nodes.includes(active as HTMLElement) ||
+    !nodes.some((one) => one.contains(active));
   if (outside || active === edge || sameGroup(active, edge)) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();
@@ -242,7 +250,7 @@ function top(): Open | undefined {
 }
 
 /**
- * Escape and the Tab key of the top overlay. Heard on the document, so that they work when the focus
+ * Escape of the top overlay, and the Tab key of the modal one opened last. Heard on the document, so that they work when the focus
  * has left the overlay, and after its content, so that a control inside can take Escape for itself.
  * An Escape that closes is marked as taken (`defaultPrevented`) for a listener of the host.
  *
@@ -256,8 +264,15 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault();
     open.onClose();
-  } else if (event.key === 'Tab' && open.modal) {
-    keepInside(open.node, event);
+  } else if (event.key === 'Tab') {
+    // The boundary is the modal overlay opened last: a menu that lies on it shares it.
+    const modal = OPEN.map((one) => one.modal).lastIndexOf(true);
+    if (modal !== -1) {
+      keepInside(
+        OPEN.slice(modal).map((one) => one.node),
+        event,
+      );
+    }
   }
 }
 
@@ -297,7 +312,7 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
   if (!node.hasAttribute('tabindex')) {
     node.tabIndex = -1;
   }
-  (stopsIn(node)[0] ?? node).focus();
+  (stopsIn([node])[0] ?? node).focus();
   if (!node.contains(document.activeElement)) {
     node.focus();
   }
