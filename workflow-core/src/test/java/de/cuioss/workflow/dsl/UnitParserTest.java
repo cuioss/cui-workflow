@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.DisplayName;
@@ -43,6 +44,7 @@ import de.cuioss.workflow.model.Migration;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.ParameterType;
+import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
@@ -102,7 +104,7 @@ class UnitParserTest {
     @DisplayName("A clause of the header and a migration stand where the text has them")
     void shouldReadHeaderClausesAndMigrations() {
         assertAll(
-                () -> assertEquals(List.of("about orders of the shop"), order.header().stream().map(this::written).toList()),
+                () -> assertEquals(List.of("about orders of the shop"), order.header().stream().map(UnitParserTest::written).toList()),
                 () -> assertEquals(at(20, 1), order.header().getFirst().location()),
                 () -> assertEquals(List.of(new Migration("packed", "open", at(22, 1)),
                         new Migration("old.draft", "closed", at(23, 1))), order.migrations()));
@@ -125,16 +127,16 @@ class UnitParserTest {
         assertAll(
                 () -> assertEquals(List.of("next", Form.NOOP, "pack", List.of(), at(27, 5)),
                         List.of(act.relation(), act.form(), act.id(), act.parameters(), act.location())),
-                () -> assertEquals("and(order.paid@28:15, order.filled@28:24)", shape(act.guard().expression())),
-                () -> assertEquals(List.of("reads stock.level"), act.guard().clauses().stream().map(this::written).toList()),
-                () -> assertEquals(List.of("with care"), act.clauses().stream().map(this::written).toList()),
+                () -> assertEquals("and(order.paid@28:15, order.filled@28:24)", shape(guardOf(act).expression())),
+                () -> assertEquals(List.of("reads stock.level"), guardOf(act).clauses().stream().map(UnitParserTest::written).toList()),
+                () -> assertEquals(List.of("with care"), act.clauses().stream().map(UnitParserTest::written).toList()),
                 () -> assertEquals(List.of("order.pack", Map.of(), at(31, 12)),
                         List.of(act.action().id(), act.action().args(), act.action().location())),
                 () -> assertEquals(List.of("packed -> packing @32:13", "empty -> closed @33:13"),
-                        act.routes().stream().map(UnitParserTest::written).toList()),
-                () -> assertEquals("not(order.paid@34:27)", shape(route.guard().expression())),
-                () -> assertEquals(List.of("reads the-ledger"), route.guard().clauses().stream().map(this::written).toList()),
-                () -> assertEquals(List.of("logs empty order"), route.clauses().stream().map(this::written).toList()));
+                        act.routes().stream().map(UnitParserTest::routed).toList()),
+                () -> assertEquals("not(order.paid@34:27)", shape(guardOf(route).expression())),
+                () -> assertEquals(List.of("reads the-ledger"), guardOf(route).clauses().stream().map(UnitParserTest::written).toList()),
+                () -> assertEquals(List.of("logs empty order"), route.clauses().stream().map(UnitParserTest::written).toList()));
     }
 
     @Test
@@ -174,9 +176,9 @@ class UnitParserTest {
     void shouldReadGroupedGuard() {
         assertAll(
                 () -> assertEquals("and(or(order.paid@41:16, order.filled@41:24), not(and(order.paid@41:68, order.paid@41:77)))",
-                        shape(acts("open").get(2).guard().expression())),
+                        shape(guardOf(acts("open").get(2)).expression())),
                 () -> assertEquals("or(order.paid@54:19, and(order.paid@54:27, not(order.paid@54:40)))",
-                        shape(step("waiting").routes().getFirst().guard().expression())));
+                        shape(guardOf(step("waiting").routes().getFirst()).expression())));
     }
 
     @Test
@@ -188,14 +190,14 @@ class UnitParserTest {
         assertAll(
                 () -> assertEquals(List.of("order.pack", at(47, 10)), List.of(auto.action().id(), auto.action().location())),
                 () -> assertEquals(List.of("packed -> waiting @48:9", "empty -> closed @49:9"),
-                        auto.routes().stream().map(UnitParserTest::written).toList()),
+                        auto.routes().stream().map(UnitParserTest::routed).toList()),
                 () -> assertEquals(List.of("timer", List.of(new Token("pause", at(52, 11))), at(52, 5)),
                         List.of(step("waiting").kind(), step("waiting").tokens(), step("waiting").location())),
                 () -> assertEquals(List.of("parcel", "main"), List.of(call.unit(), call.entry())),
                 () -> assertEquals(Map.of("speed", new ArgValue.EnumValue("fast"), "stops", new ArgValue.EnumList(List.of()),
                         "weight", new ArgValue.IntValue(0)), call.args()),
                 () -> assertEquals(List.of("delivered -> closed @58:9", "lost -> lost @59:9"),
-                        call.routes().stream().map(UnitParserTest::written).toList()));
+                        call.routes().stream().map(UnitParserTest::routed).toList()));
     }
 
     @Test
@@ -205,7 +207,7 @@ class UnitParserTest {
 
         assertAll(
                 () -> assertEquals(new StateBody.Terminal("done", OutcomeClass.SUCCESS), closed.body()),
-                () -> assertEquals(List.of("about the end"), closed.clauses().stream().map(this::written).toList()));
+                () -> assertEquals(List.of("about the end"), closed.clauses().stream().map(UnitParserTest::written).toList()));
     }
 
     @Test
@@ -243,12 +245,12 @@ class UnitParserTest {
     void shouldDefaultForm() {
         var sale = Fixtures.wellFormed("sale");
 
-        var without = Fixtures.unit("sale.cwf", sale.replace("go [noop] ()", "go ()"));
-        var with = Fixtures.unit("sale.cwf", sale.replace("go [noop] ()", "go (note: text)"));
+        var bare = Fixtures.unit("sale.cwf", sale.replace("go [noop] ()", "go ()"));
+        var declaring = Fixtures.unit("sale.cwf", sale.replace("go [noop] ()", "go (note: text)"));
 
         assertAll(
-                () -> assertEquals(Form.NOOP, actsOf(without, "open").getFirst().form()),
-                () -> assertEquals(Form.SUBMIT, actsOf(with, "open").getFirst().form()));
+                () -> assertEquals(Form.NOOP, actsOf(bare, "open").getFirst().form()),
+                () -> assertEquals(Form.SUBMIT, actsOf(declaring, "open").getFirst().form()));
     }
 
     @Test
@@ -262,7 +264,7 @@ class UnitParserTest {
 
         assertAll(
                 () -> assertEquals("state.timer", act.action().id()),
-                () -> assertEquals("paid.state@10:15", shape(act.guard().expression())));
+                () -> assertEquals("paid.state@10:15", shape(guardOf(act).expression())));
     }
 
     @Test
@@ -275,7 +277,7 @@ class UnitParserTest {
         var findings = Fixtures.refusal("sale.cwf", sale.replace("guard paid", "guard (" + deepest + ")"));
 
         assertAll(
-                () -> assertEquals("order.paid@10:47", shape(actsOf(unit, "open").getFirst().guard().expression())),
+                () -> assertEquals("order.paid@10:47", shape(guardOf(actsOf(unit, "open").getFirst()).expression())),
                 () -> assertEquals(List.of(ParseRules.STRUCTURE + " sale.cwf:10:47"),
                         findings.stream().map(Fixtures::place).toList()));
     }
@@ -311,13 +313,21 @@ class UnitParserTest {
         return unit.states().stream().filter(state -> state.id().equals(id)).findFirst().orElseThrow();
     }
 
-    /** A clause as its keyword and its tokens with a blank between each two. */
-    private String written(Clause clause) {
+    private static Guard guardOf(Act act) {
+        return Objects.requireNonNull(act.guard(), "the act has a guard");
+    }
+
+    private static Guard guardOf(Route route) {
+        return Objects.requireNonNull(route.guard(), "the route has a guard");
+    }
+
+    /** A clause as its keyword and its tokens with a blank between each two, an id without one. */
+    private static String written(Clause clause) {
         return clause.keyword() + clause.tokens().stream().map(Token::text)
                 .collect(Collectors.joining(" ", " ", "")).replace(" . ", ".");
     }
 
-    private static String written(de.cuioss.workflow.model.Route route) {
+    private static String routed(Route route) {
         return route.outcome() + " -> " + route.target() + " @" + route.location().line() + ":"
                 + route.location().column();
     }

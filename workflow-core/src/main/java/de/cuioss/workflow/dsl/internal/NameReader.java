@@ -159,8 +159,7 @@ public final class NameReader {
         var what = zeroAllowed ? "an integer" : "a positive integer";
         var token = line.next(what);
         var text = token.text();
-        var zero = "0".equals(text);
-        if (token.kind() != Lexeme.Kind.NUMBER || zero && !zeroAllowed || !zero && text.charAt(0) == '0') {
+        if (token.kind() != Lexeme.Kind.NUMBER || !isWrittenAsAsked(text, zeroAllowed)) {
             throw context.expected(what, token);
         }
         try {
@@ -193,6 +192,11 @@ public final class NameReader {
         } while (line.consumeIf(COMMA));
         line.expect(CLOSE_ARGUMENTS);
         return arguments;
+    }
+
+    /** Tells whether digits stand as the format asks: zero where it is allowed, and no zero before another number. */
+    private static boolean isWrittenAsAsked(String digits, boolean zeroAllowed) {
+        return "0".equals(digits) ? zeroAllowed : digits.charAt(0) != '0';
     }
 
     private ArgValue argValue(LineCursor line) {

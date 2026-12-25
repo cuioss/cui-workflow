@@ -82,10 +82,8 @@ public final class BodyParser {
     private final NameReader names;
     private final TypeReader types;
     private final GuardReader guards;
-    private final List<Lexer.Line> lines;
-    private final int bodyLine;
+    private final Statements statements;
     private final List<Finding> findings;
-    private int index;
 
     /**
      * Starts before the first line of a body.
@@ -100,8 +98,7 @@ public final class BodyParser {
         this.names = new NameReader(context);
         this.types = new TypeReader(context, names);
         this.guards = new GuardReader(context, names);
-        this.lines = lines;
-        this.bodyLine = bodyLine;
+        this.statements = new Statements(context, lines, bodyLine);
         this.findings = findings;
     }
 
@@ -114,7 +111,7 @@ public final class BodyParser {
      * @throws Refusal at the first place where the body leaves the grammar
      */
     public Unit parse(Frontmatter frontmatter, Declarations declarations) {
-        var header = statement(Keywords.WORKFLOW, "the header 'workflow <id> version <n> format <n>'");
+        var header = statements.statement(Keywords.WORKFLOW, "the header 'workflow <id> version <n> format <n>'");
         var location = context.location(header.first());
         var id = names.dottedName(header, "the id of the unit");
         header.expect(Keywords.VERSION);
@@ -144,13 +141,13 @@ public final class BodyParser {
     }
 
     private String scope() {
-        if (!nextStatementIs(Keywords.SCOPE)) {
-            throw hasLine()
-                    ? context.refuse(ParseRules.MISSING_SCOPE, firstOfNextLine(),
-                            "The unit names no scope; found '" + context.echo(firstOfNextLine().text()) + "'")
-                    : refuseAtEnd(ParseRules.MISSING_SCOPE, "The unit names no scope");
+        if (!statements.nextIs(Keywords.SCOPE)) {
+            throw statements.hasNext()
+                    ? context.refuse(ParseRules.MISSING_SCOPE, statements.first(),
+                            "The unit names no scope; found '" + context.echo(statements.first().text()) + "'")
+                    : statements.refuseAtEnd(ParseRules.MISSING_SCOPE, "The unit names no scope");
         }
-        var line = nextLine();
+        var line = statements.next();
         line.expect(Keywords.SCOPE);
         var scope = names.word(line, "a scope");
         if (context.dialect().words().scope(scope.text()).isEmpty()) {
@@ -162,18 +159,18 @@ public final class BodyParser {
 
     /** Reads the {@code start} line or the entries, of which a unit has one or the other, and returns the start state. */
     private String start(Map<String, String> entries) {
-        if (nextStatementIs(Keywords.START)) {
-            var line = nextLine();
+        if (statements.nextIs(Keywords.START)) {
+            var line = statements.next();
             line.expect(Keywords.START);
             var state = names.dottedName(line, THE_ID_OF_A_STATE);
             line.expectEnd();
             refuseBoth(Keywords.ENTRY);
             return state;
         }
-        if (!nextStatementIs(Keywords.ENTRY)) {
-            throw expected("the line 'start <state>' or a line 'entry <name> -> <state>'");
+        if (!statements.nextIs(Keywords.ENTRY)) {
+            throw statements.expected("the line 'start <state>' or a line 'entry <name> -> <state>'");
         }
-        while (nextStatementIs(Keywords.ENTRY)) {
+        while (statements.nextIs(Keywords.ENTRY)) {
             entry(entries);
         }
         refuseBoth(Keywords.START);
@@ -181,14 +178,14 @@ public final class BodyParser {
     }
 
     private void refuseBoth(String other) {
-        if (nextStatementIs(other)) {
-            throw context.refuse(ParseRules.STRUCTURE, firstOfNextLine(),
+        if (statements.nextIs(other)) {
+            throw context.refuse(ParseRules.STRUCTURE, statements.first(),
                     "A unit has a line 'start' or binds its entries, never both");
         }
     }
 
     private void entry(Map<String, String> entries) {
-        var line = nextLine();
+        var line = statements.next();
         line.expect(Keywords.ENTRY);
         var name = names.word(line, "the name of an entry");
         line.expect(ARROW);
@@ -201,8 +198,8 @@ public final class BodyParser {
 
     private List<Migration> migrations() {
         var migrations = new ArrayList<Migration>();
-        while (nextStatementIs(Keywords.MIGRATE)) {
-            var line = nextLine();
+        while (statements.nextIs(Keywords.MIGRATE)) {
+            var line = statements.next();
             var keyword = line.expect(Keywords.MIGRATE);
             var from = names.dottedName(line, THE_ID_OF_A_STATE);
             line.expect(ARROW);
@@ -217,7 +214,7 @@ public final class BodyParser {
         var states = new ArrayList<State>();
         var ids = new HashSet<String>();
         do {
-            var line = statement(Keywords.STATE, "a state");
+            var line = statements.statement(Keywords.STATE, "a state");
             var keyword = line.first();
             var at = line.hasNext() ? line.peek() : keyword;
             var id = names.dottedName(line, THE_ID_OF_A_STATE);
@@ -228,8 +225,8 @@ public final class BodyParser {
             line.expectEnd();
             var clauses = clauses(Place.STATE);
             var body = terminal != null ? terminal : body();
-            states.add(new State(id, body, clauses, context.location(keyword), lines.get(index - 1).number()));
-        } while (hasLine());
+            states.add(new State(id, body, clauses, context.location(keyword), statements.lastLine()));
+        } while (statements.hasNext());
         return states;
     }
 
@@ -256,23 +253,23 @@ public final class BodyParser {
 
     private StateBody body() {
         var what = "the body of a state (auto, call, link or a step of the dialect)";
-        if (!hasLine()) {
-            throw expected(what);
+        if (!statements.hasNext()) {
+            throw statements.expected(what);
         }
-        if (nextStatementIs(Keywords.AUTO)) {
+        if (statements.nextIs(Keywords.AUTO)) {
             return auto();
         }
-        if (nextStatementIs(Keywords.CALL)) {
+        if (statements.nextIs(Keywords.CALL)) {
             return call();
         }
-        if (nextStatementIs(Keywords.LINK)) {
+        if (statements.nextIs(Keywords.LINK)) {
             return new StateBody.Wait(acts());
         }
-        return step(stepKind().orElseThrow(() -> expected(what)));
+        return step(stepKind().orElseThrow(() -> statements.expected(what)));
     }
 
     private StateBody auto() {
-        var line = nextLine();
+        var line = statements.next();
         line.expect(Keywords.AUTO);
         var action = actionCall(line);
         line.expectEnd();
@@ -280,7 +277,7 @@ public final class BodyParser {
     }
 
     private StateBody call() {
-        var line = nextLine();
+        var line = statements.next();
         line.expect(Keywords.CALL);
         var unit = names.dottedName(line, "the id of a unit");
         var entry = line.consumeIf(Keywords.ENTRY) ? names.word(line, "the name of an entry").text() : null;
@@ -291,7 +288,7 @@ public final class BodyParser {
 
     /** Finds the step kind whose keyword opens the next line; of two that fit, the one with more words. */
     private Optional<String> stepKind() {
-        var tokens = lines.get(index).tokens();
+        var tokens = statements.tokens();
         return context.dialect().stepKinds().stream().map(StepKind::keyword)
                 .filter(keyword -> opens(keyword, tokens))
                 .max(Comparator.comparingInt(keyword -> wordsOf(keyword).length));
@@ -319,7 +316,7 @@ public final class BodyParser {
     }
 
     private StateBody step(String keyword) {
-        var line = nextLine();
+        var line = statements.next();
         var first = line.first();
         Arrays.stream(wordsOf(keyword)).forEach(line::expect);
         var step = new StateBody.Step(keyword, tokens(line), routes(), context.location(first));
@@ -331,12 +328,12 @@ public final class BodyParser {
         var acts = new ArrayList<Act>();
         do {
             acts.add(act());
-        } while (nextStatementIs(Keywords.LINK));
+        } while (statements.nextIs(Keywords.LINK));
         return acts;
     }
 
     private Act act() {
-        var line = nextLine();
+        var line = statements.next();
         var keyword = line.expect(Keywords.LINK);
         var relation = names.word(line, "a relation");
         if (!context.dialect().words().relations().contains(relation.text())) {
@@ -346,9 +343,9 @@ public final class BodyParser {
         var form = form(line);
         var parameters = parameters(line);
         line.expectEnd();
-        var guard = nextStatementIs(Keywords.GUARD) ? guard() : null;
+        var guard = statements.nextIs(Keywords.GUARD) ? guard() : null;
         var clauses = clauses(Place.ACT);
-        var action = statement(Keywords.DO, "the action of the act, 'do <action>'");
+        var action = statements.statement(Keywords.DO, "the action of the act, 'do <action>'");
         var call = actionCall(action);
         action.expectEnd();
         return new Act(relation.text(), form != null ? form : formOf(parameters), id, parameters, guard, call,
@@ -414,7 +411,7 @@ public final class BodyParser {
 
     /** Reads the line of a guard and the clauses of the dialect that belong to it. */
     private Guard guard() {
-        var line = nextLine();
+        var line = statements.next();
         line.expect(Keywords.GUARD);
         var expression = guards.expression(line);
         line.expectEnd();
@@ -432,18 +429,18 @@ public final class BodyParser {
     }
 
     private List<Route> routes() {
-        if (!nextIsRoute()) {
-            throw expected(A_ROUTE);
+        if (!statements.nextIsRoute()) {
+            throw statements.expected(A_ROUTE);
         }
         var routes = new ArrayList<Route>();
-        while (nextIsRoute()) {
-            var line = nextLine();
+        while (statements.nextIsRoute()) {
+            var line = statements.next();
             var at = line.first();
             var outcome = names.name(line, AN_OUTCOME);
             line.expect(ARROW);
             var target = names.dottedName(line, "the id of a state or the name of an exit");
             line.expectEnd();
-            var guard = nextStatementIs(Keywords.GUARD) ? guard() : null;
+            var guard = statements.nextIs(Keywords.GUARD) ? guard() : null;
             routes.add(new Route(outcome, target, guard, clauses(Place.ROUTE), context.location(at)));
         }
         return routes;
@@ -461,7 +458,7 @@ public final class BodyParser {
     /** Reads the next line, which the caller has seen to be a clause of the dialect. */
     private Clause clause(Place place) {
         var spec = nextClause().orElseThrow();
-        var line = nextLine();
+        var line = statements.next();
         var keyword = line.expect(spec.keyword());
         if (!spec.places().contains(place)) {
             throw context.refuse(ParseRules.CLAUSE_PLACE, keyword,
@@ -484,10 +481,10 @@ public final class BodyParser {
 
     /** Finds the clause that the next line opens. A line whose second token is an arrow is a route and no clause. */
     private Optional<ClauseSpec> nextClause() {
-        if (!hasLine() || nextIsRoute() || firstOfNextLine().kind() != Lexeme.Kind.WORD) {
+        if (!statements.hasNext() || statements.nextIsRoute() || statements.first().kind() != Lexeme.Kind.WORD) {
             return Optional.empty();
         }
-        return context.dialect().clause(firstOfNextLine().text());
+        return context.dialect().clause(statements.first().text());
     }
 
     /** Takes what is left of a line as tokens that the core keeps and does not read. */
@@ -506,54 +503,5 @@ public final class BodyParser {
     private Refusal unknown(Lexeme word, String vocabulary) {
         return context.refuse(ParseRules.UNKNOWN_WORD, word,
                 "'" + context.echo(word.text()) + "' is no " + vocabulary + " of the dialect");
-    }
-
-    private boolean hasLine() {
-        return index < lines.size();
-    }
-
-    private Lexeme firstOfNextLine() {
-        return lines.get(index).tokens().getFirst();
-    }
-
-    private boolean nextStatementIs(String keyword) {
-        return hasLine() && firstOfNextLine().is(keyword) && !nextIsRoute();
-    }
-
-    private boolean nextIsRoute() {
-        if (!hasLine()) {
-            return false;
-        }
-        var tokens = lines.get(index).tokens();
-        return tokens.size() >= 2 && tokens.get(1).is(ARROW);
-    }
-
-    private LineCursor nextLine() {
-        return new LineCursor(lines.get(index++), context);
-    }
-
-    /** Takes the next line, which has to open with the keyword, and returns it with the keyword taken. */
-    private LineCursor statement(String keyword, String what) {
-        if (!nextStatementIs(keyword)) {
-            throw expected(what);
-        }
-        var line = nextLine();
-        line.expect(keyword);
-        return line;
-    }
-
-    /** Refuses the next line, or the end of the unit, where the grammar asks for something else. */
-    private Refusal expected(String what) {
-        return hasLine() ? context.expected(what, firstOfNextLine())
-                : refuseAtEnd(ParseRules.STRUCTURE, "Expected " + what + " but the unit ends");
-    }
-
-    /** Refuses the end of the unit: just after its last token, which in a body without a token is the frontmatter's. */
-    private Refusal refuseAtEnd(String rule, String message) {
-        if (lines.isEmpty()) {
-            return new Refusal(rule, bodyLine - 1, FrontmatterReader.DELIMITER.length() + 1, message);
-        }
-        var last = lines.getLast();
-        return new Refusal(rule, last.number(), last.tokens().getLast().endColumn(), message);
     }
 }

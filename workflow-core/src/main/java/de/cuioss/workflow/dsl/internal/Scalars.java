@@ -44,8 +44,17 @@ public final class Scalars {
      *         {@link #INDICATORS}, and holds neither {@code ": "} nor {@code " #"}
      */
     public static boolean isPlain(String value) {
-        return !value.isEmpty() && value.charAt(0) != ' ' && value.charAt(value.length() - 1) != ' '
-                && INDICATORS.indexOf(value.charAt(0)) < 0 && !value.contains(": ") && !value.contains(" #");
+        return !value.isEmpty() && !hasBlankAround(value) && INDICATORS.indexOf(value.charAt(0)) < 0
+                && !holdsSeparator(value);
+    }
+
+    private static boolean hasBlankAround(String value) {
+        return value.charAt(0) == ' ' || value.charAt(value.length() - 1) == ' ';
+    }
+
+    /** Tells whether a value holds what ends a plain value: the start of a mapping or of a comment. */
+    private static boolean holdsSeparator(String value) {
+        return value.contains(": ") || value.contains(" #");
     }
 
     /**

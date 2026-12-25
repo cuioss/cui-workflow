@@ -18,6 +18,7 @@ package de.cuioss.workflow.dsl;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -175,7 +176,7 @@ class TextFuzzTest {
 
     private static List<Finding> assertRefused(String text) {
         var parsed = assertAnswered(text);
-        assertTrue(parsed instanceof Parsed.Refused, () -> "The text was read into a unit:\n" + text);
+        assertInstanceOf(Parsed.Refused.class, parsed, () -> "The text was read into a unit:\n" + text);
         return parsed.findings();
     }
 

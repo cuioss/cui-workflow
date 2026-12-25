@@ -220,11 +220,11 @@ public final class UnitPrinter {
 
     private static String value(ArgValue value) {
         return switch (value) {
-            case ArgValue.EnumValue(var text) -> text;
+            case ArgValue.EnumValue written -> written.value();
             case ArgValue.IntValue(var number) -> String.valueOf(number);
-            case ArgValue.EnumList(var values) -> list(values);
-            case ArgValue.TextValue(var text) -> text;
-            case ArgValue.TextList(var values) -> list(values);
+            case ArgValue.EnumList written -> list(written.values());
+            case ArgValue.TextValue bound -> bound.value();
+            case ArgValue.TextList bound -> list(bound.values());
         };
     }
 

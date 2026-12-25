@@ -17,6 +17,7 @@ package de.cuioss.workflow.dsl;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -191,9 +192,10 @@ class UnitParserRefusalTest {
         var dialect = Fixtures.dialect().toBuilder().clause(new WarningClause("legacy")).build().orElseThrow();
 
         var parsed = UnitParser.parse(RESOURCE, sale.replace("state open", "state open\n    legacy"), dialect);
+        var ready = assertInstanceOf(Parsed.Ready.class, parsed);
 
         assertAll(
-                () -> assertTrue(parsed instanceof Parsed.Ready(var unit, var _) && "sale".equals(unit.ref().id())),
+                () -> assertEquals("legacy", ready.unit().states().getFirst().clauses().getFirst().keyword()),
                 () -> assertEquals(List.of("shop.old-clause sale.cwf:9:5"),
                         parsed.findings().stream().map(Fixtures::place).toList()),
                 () -> assertEquals(List.of(Severity.WARNING), parsed.findings().stream().map(Finding::severity).toList()));

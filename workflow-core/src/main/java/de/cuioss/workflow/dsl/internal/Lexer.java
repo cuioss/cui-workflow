@@ -117,7 +117,7 @@ public final class Lexer {
         if (isLowerCase(first) && word.chars().noneMatch(Lexer::isUpperCase)) {
             return Lexeme.Kind.WORD;
         }
-        return isLowerCase(first) || isUpperCase(first) ? Lexeme.Kind.VALUE : Lexeme.Kind.INVALID;
+        return isLetter(first) ? Lexeme.Kind.VALUE : Lexeme.Kind.INVALID;
     }
 
     private static int skipBlanks(String text, int position) {
@@ -139,8 +139,11 @@ public final class Lexer {
      * @return whether it is a letter or a digit of ASCII, {@code _} or {@code -}
      */
     public static boolean isWordCharacter(char character) {
-        return isLowerCase(character) || isUpperCase(character) || isDigit(character) || character == '_'
-                || character == '-';
+        return isLetter(character) || isDigit(character) || character == '_' || character == '-';
+    }
+
+    private static boolean isLetter(int character) {
+        return isLowerCase(character) || isUpperCase(character);
     }
 
     private static boolean isLowerCase(int character) {
