@@ -76,12 +76,13 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 ## Claim Labels
 
 - OBSERVED: `release.current-version` is `0.1.0` already — read at `.github/project.yml` § `current-version`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:10 current-version 0.1.0
+  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:10 current-version 0.1.0; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - OBSERVED: the plan row does not name `UI-3`, although P5 is to be shown by this task and needs the attached file that `UI-3` builds — read at `doc/development/plan.adoc` § `REL-1`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan.adoc:343 names CORE-7, API-1, PM-1, LIB-1 and no UI-3; open-points.adoc:141-144 P5 unchanged. UI-3 has landed, so nothing waits for it any more
+  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan.adoc:343 names CORE-7, API-1, PM-1, LIB-1 and no UI-3; open-points.adoc:141-144 P5 unchanged. UI-3 has landed, so nothing waits for it any more; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - HYPOTHESIS: `UI-3` has landed before this task starts, so that P5 can be answered — confirm/refute at `ui/pom.xml` § `skipPublishing` (verify-at-outline; if it has not, P5 stays open and the next release answers it)
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan.adoc:226 UI-3 landed, pull request 35; ui/pom.xml has neither switch and attaches the JAR at :254-271
+  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan.adoc:226 UI-3 landed, pull request 35; ui/pom.xml has neither switch and attaches the JAR at :254-271; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - OBSERVED: `UI-3` has landed (pull request 35, `96ee358`): `ui/pom.xml` has neither `maven.deploy.skip` nor `skipPublishing`, and the snapshot of `main` carries `cui-workflow-ui` with the classifier `packages`. A release therefore publishes a third coordinate, `de.cuioss:cui-workflow-ui`, which the row of `REL-1` in the plan does not name, and the runbook's list of coordinates takes it. `ui/workflow/stage.js` gives both npm packages the Maven version without `-SNAPSHOT`, so the snapshots carry `0.1.0` already — read at `ui/pom.xml` § `pack-packages` at `96ee358`
+  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/pom.xml:254-271 pack-packages, no deploy switch; snapshot metadata of cui-workflow-ui carries the classifier packages; ui/workflow/stage.js:86 strips -SNAPSHOT; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

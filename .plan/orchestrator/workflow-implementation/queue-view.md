@@ -4,26 +4,26 @@
 
 ## START HERE
 
-**Resume anchor**: PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1, PLAN-CI-1, PLAN-UI-2 and PLAN-UI-3 landed. Nothing runs and nothing is emittable: PLAN-CORE-3 stays parked until WFP-13 and the Java line waits behind it; PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients; PLAN-REL-1 is /release only. At each landing and at each resume: re-read WFP-13, PM-2, PM-1, LIB-1 and Adoptium, then next. Hand-off form: /land-spec <spec>
+**Resume anchor**: PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1, PLAN-CI-1, PLAN-UI-2 and PLAN-UI-3 landed. PLAN-CORE-3 is emitted (2026-12-25) and waits for the operator's start: WFP-13 is done (plan-marshall-documentation cbf3e5a). The rest of the Java line waits behind it; PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients, whose orchestrator has an inbox message for it; PLAN-REL-1 is /release only. handle-open is mid-walk: three items are still to be put to the operator (REL-1's third coordinate, the JSON of the API-1 test, Adoptium). When the operator confirms the start: transition PLAN-CORE-3 to running. When it lands: analyze, then next. At each landing and at each resume: re-read PM-2, PM-1, LIB-1 and Adoptium. Hand-off form: /land-spec <spec>
 **Phase**: orchestrating
 **Archived**: 6 rows in queue/archive/, 6 files in plans/archive/ and 0 charters in workstreams/archive/
 **Parked**:
-- PLAN-CORE-3 (WS-01)
 - PLAN-UI-4 (WS-02)
 - PLAN-UI-5 (WS-02)
 - PLAN-REL-1 (WS-03)
 **Queue** (staged, in order):
-1. PLAN-CORE-4 (WS-01)
-2. PLAN-CORE-5 (WS-01)
-3. PLAN-CORE-6 (WS-01)
-4. PLAN-API-1 (WS-01)
-5. PLAN-CORE-7 (WS-01)
+1. PLAN-CORE-3 (WS-01)
+2. PLAN-CORE-4 (WS-01)
+3. PLAN-CORE-5 (WS-01)
+4. PLAN-CORE-6 (WS-01)
+5. PLAN-API-1 (WS-01)
+6. PLAN-CORE-7 (WS-01)
 
 ## Ordered Queue
 
 | # | Plan | Workstream | Status | Surface (expected) | Lane |
 |---|------|------------|--------|--------------------|------|
-| 1 | PLAN-CORE-3 | WS-01 | parked | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
+| 1 | PLAN-CORE-3 | WS-01 | staged | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 2 | PLAN-CORE-4 | WS-01 | staged | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/de/cuioss/workflow/verify/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 3 | PLAN-CORE-5 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/runtime/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 4 | PLAN-CORE-6 | WS-01 | staged | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/src/main/java/de/cuioss/workflow/diagram/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |

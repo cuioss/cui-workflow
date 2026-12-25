@@ -79,9 +79,9 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: every push to `main` that changes code deploys the snapshots — read at `.github/project.yml` § `enable-snapshot-deploy`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:17 enable-snapshot-deploy true; the run after pull request 35 deployed the snapshots
+  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:17 enable-snapshot-deploy true; the run after pull request 35 deployed the snapshots; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - HYPOTHESIS: the deployment takes the attached test jar without a change of `.github/project.yml` — confirm/refute at `workflow-core/pom.xml` § `build`, with the deployment run (verify-at-outline)
-  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a deployment run; workflow-core/pom.xml:44-81 has no test-jar execution yet. The attached packages JAR of ui did go out with the snapshot of 2026-12-25
+  - verdict: unverifiable | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a deployment run; workflow-core/pom.xml:44-81 has no test-jar execution yet. The attached packages JAR of ui did go out with the snapshot of 2026-12-25; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
