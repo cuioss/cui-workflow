@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-UI-2",
+  "slug": "ui-base-viewer-controls",
+  "workstream": "WS-02",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "ui-2-ui-base-viewer-controls",
+  "pr": "29",
+  "landing": "landings/PLAN-UI-2.md",
+  "seq": 4
+}

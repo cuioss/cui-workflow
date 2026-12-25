@@ -19,7 +19,7 @@ Read before starting, all in this repository unless said otherwise:
 
 ## Deliverables
 
-1. The overlays and menus on the one overlay mechanism: `Dialog`, `ConfirmDialog`, `RowMenu`, `ActMenu`.
+1. The overlays and menus on the one overlay mechanism: `Dialog`, `ConfirmDialog`, `RowMenu`, `ActMenu`. Before the first of them is built, the Tab boundary of a modal overlay knows every element the key stops at: `<details><summary>`, an `iframe` and media controls are missing today and cannot be reached (landing of PLAN-UI-2, L3-2).
    - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
    - Persona: implementer
 2. The fields, choices, acts and marks: `TextField`, `SelectField`, `RadioGroup`, `Tabs`, `IconButton`, `Marker`, `EmptyState`.
@@ -51,6 +51,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - the package's tests and gates pass in both token sets
 - the boundary test finds no import that leaves `ui/base` and no "workflow"
 - the interfaces of the eleven controls are settled and written (ADR-0008)
+- a test fails when the Tab key in a modal overlay passes over a `<summary>`, an `iframe` or a media element with controls
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
 
@@ -70,6 +71,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 - OBSERVED: the 19 controls are listed by role, and eight of them are built by `UI-2` — read at `ui/base/doc/design.adoc` § `What is in it`
 - HYPOTHESIS: the code of each control comes from the host the table names — confirm/refute at `ui/base/doc/design.adoc` § `Where each control comes from`, against the donor's source (verify-at-outline)
+- OBSERVED: the list of what can take the focus in an overlay names links, buttons, inputs, selects, text areas, `tabindex` and `contenteditable`, and nothing else — read at `ui/base/src/lib/mechanism/overlay.ts` § `FOCUSABLE` at `f7f2959`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

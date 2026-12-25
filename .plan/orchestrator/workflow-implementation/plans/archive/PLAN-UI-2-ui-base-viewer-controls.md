@@ -83,12 +83,16 @@ P7 leaves the table _What only building shows_ of `open-points.adoc`, with its a
 
 - OBSERVED: both hosts run these gates with `@axe-core/playwright` ^4.14.0 and `@playwright/test` ^1.50.0 — read at `pm-web-e2e/package.json` of `pm-mcp-clients` at `4d4c56ba` and `web-e2e/package.json` of `Audit-Notary` at `f1d2ea7`
 - HYPOTHESIS: the full build can install the browser through npm in `ui/pom.xml`, on a developer machine and on the CI runner — confirm/refute at `ui/pom.xml` § `frontend-maven-plugin` (verify-at-outline; if refuted, ask the owner)
+  - verdict: corroborated | checked_at: f7f2959 | by: workflow-implementation/analyze | rescoped: n/a | evidence: ui/pom.xml executions gates:install (pre-integration-test) and gates (integration-test); the checks build (25) and build (27) of pull request 29 passed at cf6272e
 - OBSERVED: Stylelint refuses hexadecimal and named colours in every `.css` file under `ui/base/src`, and a host's token file belongs in `src/test`; it needs an exception there — read at `ui/base/stylelint.config.js` § `rules` at `0034e1a`
+  - verdict: corroborated | checked_at: f7f2959 | by: workflow-implementation/analyze | rescoped: n/a | evidence: ui/base/stylelint.config.js § overrides: the colour rules are off for src/test/tokens/*.css only; stylelint.config.test.js plants both cases
 - OBSERVED: the import rule of `ui/base` reads imports of `.js`, `.ts` and `.svelte` files only; `@import` and `url()` of a style can leave the package unseen, and this task brings the first styles — read at `ui/base/eslint/importBoundary.js` § `create` at `0034e1a`
+  - verdict: corroborated | checked_at: f7f2959 | by: workflow-implementation/analyze | rescoped: n/a | evidence: ui/base/eslint/importBoundary.js § create reads script imports only; src/test/boundary.ts § styleTargetsLeaving now reads @import and url()
 - OBSERVED: the donors' token files are `pm-web-app/src/styles/tokens.css` in `pm-mcp-clients` at `4d4c56ba` and `web-app/src/styles/tokens.css` in `Audit-Notary` at `6420ab5` — listed with `git ls-files` on 2026-12-24
 - HYPOTHESIS: the 64 token names and 44 structure values of the evidence still hold at the donors' current commits — confirm/refute at `pm-web-app/src/styles/tokens.css` of `pm-mcp-clients` § `:root` (verify-at-outline)
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
+  - verdict: contradicted | checked_at: f7f2959 | by: workflow-implementation/analyze | rescoped: no | evidence: ui/base/stylelint.config.js and ui/base/eslint/importBoundary.js do not exist at 2a3ffec; they came with 0034e1a, where both statements hold. The spec is landed, so nothing is left to re-scope
 
 ## Expected Surface
 
