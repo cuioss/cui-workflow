@@ -43,11 +43,10 @@ that changes documentation only skips the build and the deployment. No release e
 
 The tasks, their order and what each one waits for are in xref:plan.adoc[Implementation Plan]. It is derived from
 xref:rollout.adoc#order[Rollout: Order], and xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order],
-and it names for each task what it waits for and what it shows.
+and it names for each task what it waits for, what it shows and its state.
 
 The work is planned in the orchestrator epic `workflow-implementation` of this repository
-(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task. What `UI-2` waits for has landed, and
-it is ready to start; `CORE-3` waits for the rewritten Artifact Flow specification of pm alone. The dependencies of the Java modules are approved (ADR-0012), and the
+(`.plan/orchestrator/workflow-implementation/`). It holds a spec for each task. The dependencies of the Java modules are approved (ADR-0012), and the
 tools of the two packages under `ui/` are approved and installed (ADR-0009).
 
 [[open]]

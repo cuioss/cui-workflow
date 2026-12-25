@@ -156,9 +156,11 @@ although every step succeeded, and the command after it is then not run: read th
    Before every run of this gate, `git fetch origin main` and merge it when it moved as gate 6 says, so that one run of
    the builds covers your change and the merge.
 2. Have one fresh agent, with `plan-marshall:persona-code-reviewer` loaded, check the diff against every "Done when" and
-   against the Sonar rules gate 5 lists as shown by no local build. When the change adds state that is kept from one
-   call to the next, ask it also for every place that state is dropped or rebuilt, and for what each leaves behind when
-   a call ends early. It reports and does not edit. Fix what holds.
+   against the Sonar rules gate 5 lists as shown by no local build. When the change adds a rule that refuses something
+   (lint, an architecture test, a validation), ask it also for inputs that mean the same and pass: another case or unit,
+   an escape, a computed value. Each is planted in a test, and seen to pass the rule before the fix. When the
+   change adds state that is kept from one call to the next, ask it also for every place that state is dropped or
+   rebuilt, and for what each leaves behind when a call ends early. It reports and does not edit. Fix what holds.
 3. Open the pull request (`ci pr create`). The body lists each "Done when" with its evidence. Wait for the checks (`ci
    checks wait --timeout 540`; an answer of `deadline_exceeded` with `last_status: pending` is no failure, the checks
    take longer than one wait: call it again). A check that failed for a reason outside the change, as a download from
@@ -235,8 +237,9 @@ although every step succeeded, and the command after it is then not run: read th
          make them one test, or give each the shape its case needs.
 6. If `origin/main` moved in a path outside `.plan/orchestrator/`, or the pull request reports a conflict, merge it into
    the branch and pass gates 1 and 3 to 5 again. A move confined to the orchestrator ledger needs no merge: it brings no
-   source, and the merge queue builds the merge. Then `ci pr merge-queue --pr-number <N>` and
-   `ci pr wait-for-queue-settle --pr-number <N> --timeout 540`, until it settles `merged`. A `settle: timeout` with the
+   source, and the merge queue builds the merge. Look at `main` also while a check waits for a service that is down:
+   another pull request may have brought the way around it, and the merge then takes it over. Then
+   `ci pr merge-queue --pr-number <N>` and `ci pr wait-for-queue-settle --pr-number <N> --timeout 540`, until it settles `merged`. A `settle: timeout` with the
    pull request still in the queue is no failure, another pull request may be ahead of it: call it again. Confirm with
    `ci pr view` that the state reads `merged` with a merge commit. If the queue drops it, find out why, fix it, pass the
    gates again and enqueue again.
