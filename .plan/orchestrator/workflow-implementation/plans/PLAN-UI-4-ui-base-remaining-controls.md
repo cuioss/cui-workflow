@@ -75,7 +75,8 @@ is set to `started` with this spec when the work starts, and to `landed` with th
   - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: design.adoc:253-285 is a proposal per control; the pm files exist in pm-web-app; the Audit-Notary host is not readable here
 - OBSERVED: the list of what can take the focus in an overlay names links, buttons, inputs, selects, text areas, `tabindex` and `contenteditable`, and nothing else — read at `ui/base/src/lib/mechanism/overlay.ts` § `FOCUSABLE` at `f7f2959`
   - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/lib/mechanism/overlay.ts:52; pull request 35 did not touch the file
-- OBSERVED: `UI-3` changed `CountBadge` (the tone `attention` carries a dot) and tightened the checks every control passes: the test of literal texts reads single-quoted attributes, the test of styles reads a style with a comment, and the catalogue has a gate under forced colours — read at `ui/base/src/test/sources.ts` § `literalTexts` at `96ee358`
+- OBSERVED: `UI-3` changed `CountBadge` (the tone `attention` carries a dot) and tightened the checks every control passes: the test of literal texts reads single-quoted attributes, the test of styles reads a style with a comment, and the catalogue has a gate under forced colours — read at `ui/base/src/test/boundary.ts` § `literalTexts` at `96ee358`
+  - verdict: corroborated | checked_at: ffe8065 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: git show 96ee358 -- ui/base/src/test/boundary.ts: literalTexts reads single-quoted and unquoted attribute values; CountBadge.svelte and gates/catalogue.spec.ts changed in the same commit
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

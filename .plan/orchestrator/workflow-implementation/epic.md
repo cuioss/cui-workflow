@@ -61,8 +61,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - Landed, each with its record in `landings/`: PLAN-CORE-1 (pull request 22), PLAN-CORE-2 (25), PLAN-UI-1 (24), PLAN-CI-1 (30),
   PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
 - PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 — each waits for a row of this epic (`corpus dependencies`).
-- PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
-  rewritten at `1ce4931`, read 2026-12-25 at the landing of PLAN-UI-3: the section still names one registry and no public artifact. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
+- PLAN-CORE-3 — staged again since 2026-12-25: pm's Artifact Flow specification is rewritten (WFP-13, pull request 290 of
+  `plan-marshall-documentation`, merge `cbf3e5a`). PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
   of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
@@ -97,11 +97,27 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-25 — The two majors, the test that cannot fail and the false claim of the landing of PLAN-UI-3 are appended to
   PLAN-UI-5 as deliverables 7 to 10 (operator). The plan then holds ten, over the cap of six. The alternatives were a new
   plan PLAN-UI-6, emitted at once, and the record alone. The viewer therefore reaches `PM-2` as it is.
+- 2026-12-25 — A landing message that lacks `total_tokens` alone is accepted (orchestrator, `handle-open`, confidence 88
+  against 80). The runbook writes `unknown` because the lane cannot measure it (`.claude/skills/land-spec/SKILL.md`, the
+  landing step), and `analyze` records that as an unobserved fact. Each such message is named in its landing record and no
+  longer added to the open defect. A message that lacks another key is a defect as before.
+- 2026-12-25 — The count of review-body findings is not this epic's to fix (orchestrator, `handle-open`, confidence 85
+  against 80): `review-gate` answered 0 for pull request 35 while its first review body holds architecture findings. Each
+  lane keeps counting by hand, and each landing adds its pair of numbers to the watch. Follow-up, the operator's: report
+  the defect to the plan-marshall plugin; no plan of this epic is staged for it.
+- 2026-12-25 — WFP-13 is done, in the orchestrator's session and without a bot review (operator, `handle-open` item 1):
+  the Artifact Flow of `plan-marshall-documentation` gained the statement _What leaves the product_ (pull request 290, merge
+  `cbf3e5a`, link check `BROKEN LINKS 0`). It is an exception to "orchestrate, never implement", as PLAN-CI-1 was.
+  PLAN-CORE-3 is staged again. The alternatives were to keep waiting, to unpark PLAN-UI-4 without `PM-2`, and to lift the
+  block without the rewrite.
+- 2026-12-25 — `PM-2` is not implemented from here (operator): the orchestrator of `pm-mcp-clients` gets an inbox message
+  with the artifact, the task and the known defects of the viewer, and schedules it.
 
 ## Open Defects
 
 - Each of the five landing messages so far is incomplete for `total_tokens` alone, which is `unknown` because the lane
   measures none (`history.md:112-114`).
+  [decided 2026-12-25: accepted, see Decisions, "A landing message that lacks `total_tokens` alone"]
 
 ## Watches
 
@@ -110,7 +126,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
   and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
   includes it (P5 expects that it does)
-- The three external waits of the parked rows (see Queue annotations) — re-check at each landing
+- The external waits of the parked rows (see Queue annotations): `PM-2` for PLAN-UI-4 and PLAN-UI-5, `PM-1` and `LIB-1` for
+  PLAN-REL-1 — re-check at each landing. `PM-2`: a message with what it needs is queued in the inbox of the epic
+  `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there
+  [keep: open_item — the three waits are open and are read again at each landing]
+  [decided 2026-12-25: the wait for WFP-13 is retired, see Decisions, "WFP-13 is done"]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
   names Java 27 releases as affected, tell the operator at once
   (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
@@ -119,5 +139,6 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3):
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
+  [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]
 
 <!-- condensed: history.md -->

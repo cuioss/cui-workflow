@@ -58,7 +58,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Standing Constraints
 
-- *Blocked:* no work starts, and no donor code is pushed to any branch of this public repository, before pm's Artifact Flow specification is rewritten (WFP-13, ADR-0003).
+- *The precondition is met:* pm's Artifact Flow specification is rewritten (WFP-13, ADR-0003), with pull request 290 of `plan-marshall-documentation`, merge `cbf3e5a`. `doc/development/plan.adoc`, the paragraph before _The engine_, still states it as a precondition to come: the pages of this task say that it is met.
 - Every moved file gets the Apache-2.0 header, and pm's nouns leave it: the term-absence test covers the moved code.
 - The donor is read again at its current commit before anything is built on it.
 - The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
@@ -76,8 +76,8 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Claim Labels
 
-- OBSERVED: on 2026-12-24 the specification is not rewritten: at `8e18e3b` it says that every artifact goes to the GitHub Packages registry "and to no other place" — read at `doc/specification/module-structure.adoc` of `plan-marshall-documentation` § `Artifact Flow`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan-marshall-documentation origin/main 1ce4931, doc/specification/module-structure.adoc:93 still says One registry and to no other place (read 2026-12-25)
+- OBSERVED: the specification is rewritten: at `cbf3e5a` its statement _What leaves the product_ says that the generic half of the workflow engine is the module `workflow-core` of `cuioss/cui-workflow`, published under Apache-2.0 on Maven Central, and that the one-registry rule holds for the artifacts of the product — read at `doc/specification/module-structure.adoc` of `plan-marshall-documentation` § `Artifact Flow`
+  - verdict: corroborated | checked_at: ffe8065 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan-marshall-documentation main cbf3e5a (pull request 290), doc/specification/module-structure.adoc:94 What leaves the product; the claim text was rewritten to the new state on 2026-12-25
 - OBSERVED: the donor classes are `WorkflowLexer`, `WorkflowParser` and `WorkflowPrinter` in `pm-workflow/src/main/java/de/planmarshall/workflow/dsl/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
   - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: git ls-tree in pm-mcp-core shows the three classes under pm-workflow dsl at e763c0d37 and at 19bd9a945; the parser gained a secret parameter type since
 - HYPOTHESIS: lexer, parser core and printer come over largely as they are — confirm/refute at `WorkflowParser.java` of `pm-mcp-core` § `WorkflowParser` (verify-at-outline)
@@ -91,6 +91,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - HYPOTHESIS: `InputType.OfDialect` can hold `list<path>`, and a step kind can have a keyword of two words (`job llm`) — confirm/refute at `workflow-core/src/main/java/de/cuioss/workflow/model/InputType.java` § `OfDialect` (verify-at-outline)
   - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/InputType.java:77 OfDialect(word, argument) and spi/StepKind.java:42 keyword() are free strings; the unbuilt parser needs the longest match for job llm
 - OBSERVED: `WorkflowParser` imports about 25 types of pm's `ast` and `ReservedKeywords`, and pm's keyword `job llm` is two tokens beside `job`, so the parser needs the longest match — read at `WorkflowParser.java` of `pm-mcp-core` § `WorkflowParser` at `19bd9a945`
+  - verdict: corroborated | checked_at: ffe8065 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945 WorkflowParser.java: 26 imports of the ast package, :44 ReservedKeywords, :499 KEYWORD_JOB followed by KEYWORD_LLM
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -111,7 +112,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Dependencies and Sequencing
 
 - Depends on: PLAN-CORE-2
-- Waits outside this epic for: the rewritten Artifact Flow specification of pm (WFP-13), in `plan-marshall-documentation`. The row is parked until it has landed there.
+- Waited outside this epic for: the rewritten Artifact Flow specification of pm (WFP-13), which landed in `plan-marshall-documentation` on 2026-12-25 (`cbf3e5a`). Nothing outside this epic is waited for.
 - Overlaps with: every other plan of this epic in `doc/development/plan.adoc` and `doc/development/open-points.adoc`
 - Adjacent to: none
 
