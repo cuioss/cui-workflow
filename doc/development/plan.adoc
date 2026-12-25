@@ -23,8 +23,8 @@ task starts and when it lands; the spec and the detail of the run are the epic's
 *What every task leaves behind.* The pages of what it builds say afterwards what is built: the task rewrites the
 sections of the requirements and the design it touches, replaces a section of a types page by a pointer to the
 Javadoc of the package it built, and removes each statement that nothing is built which it makes untrue (the
-READMEs, xref:../README.adoc[the index], xref:README.adoc[Development],
-xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository], and `AGENTS.md`).
+README of its module, xref:README.adoc[Development] and
+xref:open-points.adoc#state[Open Points and Where to Continue: State of the repository]).
 
 *The evidence pages.* Two of the three are deleted by the task that finishes what they measure: `UI-5` deletes
 xref:../evidence/current-state-ui.adoc[Current State of the User Interface], and `REL-1` deletes

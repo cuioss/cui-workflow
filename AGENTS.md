@@ -9,9 +9,8 @@ specifics.
 and editing workflows. A workflow is a state machine written as a text unit (suffix `.cwf`); a client supplies a
 dialect, and the engine knows no client.
 
-**Current state:** the packages `model` and `spi` of `workflow-core` are built, with the checks of the module's boundary. The two
-packages under `ui/` have their tools, their scripts and one function each, and no component. Every other package and
-module is an empty structure. Start at the documentation index
+**Current state:** what is built is stated in
+[`doc/development/open-points.adoc`, _State of the repository_](doc/development/open-points.adoc#state). Start at the documentation index
 [`doc/README.adoc`](doc/README.adoc): the decision records in `doc/adr/`, the evidence they rest on in `doc/evidence/`,
 the clients in `doc/clients/`, the rollout in `doc/development/`, and each module's requirements and design in
 `<module>/doc/`. Read the decision records (`doc/adr/`, listed in the index) before changing the architecture. What is open and
@@ -66,6 +65,10 @@ everything, so keep a change of documentation free of other files.
 
 - **Never add a dependency without the owner's approval.** The approved ones are in the root `pom.xml`; the decision
   they rest on is ADR-0012. The approved development dependencies of the two Svelte packages are the list in [`doc/development/rollout-ui.adoc`, _The repository gains three modules_](doc/development/rollout-ui.adoc#modules); all are installed.
+- **Check a version before you propose it for approval,** also in a spec: it must run on the Node or Java of the build,
+  and bring no known advisory. For npm, in an empty directory under `.plan/temp/` with a minimal `package.json` and
+  the Node of the build (`ui/target/node`): `npm install --package-lock-only --engine-strict <package>@<range> …` for
+  all of them together, then `npm audit`. It installs nothing, and it fails on a wrong engine and on an advisory.
 - **The boundary rules of the core are requirements** (`workflow-core/doc/requirements.adoc`, WFC-B1 to WFC-B8):
   `workflow-core` depends on no client and on no Git, YAML, JSON, CDI or Quarkus library. `workflow-api` alone
   carries the Jakarta REST API.
@@ -93,6 +96,9 @@ everything, so keep a change of documentation free of other files.
 - **A task that lands rewrites the pages of what it built.** The requirements and the design say afterwards what is
   built, a section of a types page gives way to a pointer to the Javadoc, and each statement that nothing is built
   goes when it stops being true (`doc/development/plan.adoc`, _What every task leaves behind_).
+- **What is built is stated once for the repository,** in `doc/development/open-points.adoc`, _State of the repository_,
+  and for a module in its `README.adoc` and its row in `doc/development/README.adoc`. This file, the root `README.adoc`
+  and `doc/README.adoc` link there and do not repeat it: tasks that run at the same time would change the same lines.
 - **`doc/evidence/` is dated and not kept current.** A page there is deleted by the task the plan names for it, which
   first rewrites every statement that cites the page. The plan names none for the research, which stays.
 - **The pages in `doc/clients/` leave,** and the records in `doc/adr/clients/` with them. A client's pages move to
