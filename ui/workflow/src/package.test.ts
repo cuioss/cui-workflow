@@ -306,6 +306,9 @@ describe('the texts of the package', () => {
     expect(literalTexts("<button aria-label='Open {label}'>{label}</button>")).toEqual(['Open']);
     expect(literalTexts("<button aria-label='{label}'>{label}</button>")).toEqual([]);
     expect(literalTexts('<button aria-label="{label}">{label}</button>')).toEqual([]);
+    expect(literalTexts('<button aria-label="{name({ value: count })}">{label}</button>')).toEqual(
+      [],
+    );
     expect(literalTexts("<p>{text('workflow.flow.here')} → {target}</p>")).toEqual([]);
   });
 });

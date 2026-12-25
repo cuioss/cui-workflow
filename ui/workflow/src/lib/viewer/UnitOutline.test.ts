@@ -490,7 +490,55 @@ describe('UnitOutline', () => {
 
     render(UnitOutline, { structure: twice, label });
 
-    expect(shown().filter((id) => id === 'state:accepted')).toHaveLength(2);
+    expect(shown().filter((id) => /^state:accepted(?:#2)?$/.test(id ?? ''))).toEqual([
+      'state:accepted',
+      'state:accepted#2',
+    ]);
+    expect(new Set(shown()).size).toBe(shown().length);
+  });
+
+  it('draws a unit that names an entry, an exit and an act twice', () => {
+    const [first, ...others] = structure.states;
+    const [entry] = structure.entries;
+    const [exit] = structure.exits;
+    const [act] = first?.acts ?? [];
+    const twice = {
+      ...structure,
+      entries: [entry, entry],
+      exits: [exit, exit],
+      states: [{ ...first, acts: [act, act] }, ...others],
+    } as typeof structure;
+
+    render(UnitOutline, { structure: twice, label });
+
+    expect(new Set(shown()).size).toBe(shown().length);
+    expect(shown()).toEqual(
+      expect.arrayContaining([
+        `entry:${entry?.name}#2`,
+        `exit:${exit?.name}#2`,
+        `state:${first?.id}:act:${act?.id}#2`,
+      ]),
+    );
+  });
+
+  it('keeps the focus and one stop of the Tab key on a repeated state when a row comes in above it', async () => {
+    const [first] = structure.states;
+    const twice = {
+      ...structure,
+      states: [first, first, ...structure.states.slice(1)],
+    } as typeof structure;
+    const { rerender } = render(UnitOutline, { structure: twice, label, onOpenState: vi.fn() });
+    const repeated = row('state:accepted#2');
+    repeated.focus();
+    await tick();
+
+    await rerender({ decorations: { accepted: { opens: true } } });
+
+    expect(row('state:accepted:open')).toBeInTheDocument();
+    expect(row('state:accepted#2:open')).toBeInTheDocument();
+    expect(row('state:accepted#2')).toBe(repeated);
+    expect(repeated).toHaveFocus();
+    expect(document.querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1);
   });
 
   it('says of a state whether it is selected, and nothing of a row that cannot be', () => {

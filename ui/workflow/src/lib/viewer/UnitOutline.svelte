@@ -59,15 +59,6 @@
     }),
   );
   let visible = $derived(visibleRows(rows, closed));
-  /**
-   * A key for each row, so that a row keeps its element when another comes in above it. It is the id
-   * of the row, and for an id a unit has twice, which only the verifier refuses, the id with its place.
-   */
-  let keys = $derived(
-    visible.map((row, place) =>
-      visible.findIndex((each) => each.id === row.id) === place ? row.id : `${row.id}#${place}`,
-    ),
-  );
   /** The units above this one: the host's way back, or what the frames of the instance say. */
   let above = $derived(
     path.length > 0
@@ -254,7 +245,7 @@
   <UnitPath {path} {above} name={unitName(structure)} />
 
   <ul class="unit-outline" role="tree" aria-label={label} bind:this={tree}>
-    {#each visible as row, place (keys[place])}
+    {#each visible as row (row.id)}
       <li
         class={[
           'unit-outline__row',

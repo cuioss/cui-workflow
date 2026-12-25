@@ -13,6 +13,20 @@ const ADDRESSED = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))/gi;
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 
 /**
+ * @param value a quoted value of an attribute, or none
+ * @returns what it writes out: the value without its expressions, also one that holds braces itself
+ */
+function written(value: string | undefined): string | undefined {
+  let text = value;
+  let before: string | undefined;
+  while (text !== before) {
+    before = text;
+    text = text?.replaceAll(/\{[^{}]*\}/g, ' ');
+  }
+  return text?.trim();
+}
+
+/**
  * A value of an attribute a person reads or hears: in double or single quotes, without quotes, or an
  * expression that is nothing but a string.
  */
@@ -72,11 +86,7 @@ export function literalTexts(component: string): string[] {
     .replaceAll(/<!--[\s\S]*?-->/g, '');
   const attributes = [...markup.matchAll(READ_VALUE)].map(
     // A quoted value may hold expressions: what stands between them is written out.
-    (match) =>
-      (match[1] ?? match[2])?.replaceAll(/\{[^{}]*\}/g, ' ').trim() ??
-      match[3] ??
-      match[4]?.slice(1, -1) ??
-      '',
+    (match) => written(match[1] ?? match[2]) ?? match[3] ?? match[4]?.slice(1, -1) ?? '',
   );
   markup = markup.replaceAll(WRITTEN, (_, string: string) => string.slice(1, -1));
   // The innermost braces first, until none is left: an expression may hold braces of its own.

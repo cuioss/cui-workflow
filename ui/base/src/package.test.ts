@@ -149,6 +149,10 @@ describe('the texts of the package', () => {
     ['a name from a prop', '<span aria-label={label} role="img"></span>'],
     ['a name from a prop in single quotes', '<span aria-label=\'{label}\' role="img"></span>'],
     ['a name from a prop in double quotes', '<span aria-label="{label}" role="img"></span>'],
+    [
+      'a name an expression with braces builds',
+      '<span aria-label="{name({ value: count })}"></span>',
+    ],
     ['a class written as an expression', "<p class={'note'}>{label}</p>"],
     ['a word chosen for a class', "<p class={[size === 'sm' && 'small']}>{label}</p>"],
     ['a template with a value', '<p>{`${count} of ${total}`}</p>'],

@@ -305,15 +305,16 @@ export function stateOfTarget(structure: Structure, target: RouteTarget): string
 /**
  * @param structure the structure of a unit
  * @param state a state of it
+ * @param parent the id of the row of the state
  * @param context what the rows are built from
  * @returns the rows below the state: its acts or its action, its call, its routes and its findings
  */
 function rowsBelow(
   structure: Structure,
   state: StructureState,
+  parent: string,
   context: OutlineContext,
 ): OutlineRow[] {
-  const parent = `state:${state.id}`;
   const below = { parent, level: 3, expandable: false };
   const rows: OutlineRow[] = state.acts.map((act) => ({
     ...below,
@@ -408,11 +409,16 @@ export function outlineRows(structure: Structure, context: OutlineContext): Outl
       expandable: false,
     });
   }
+  // A unit may name a state twice, which only the verifier refuses: each row has an id of its own.
+  const drawn = new Map<string, number>();
   for (const state of structure.states) {
-    const below = rowsBelow(structure, state, context);
+    const times = (drawn.get(state.id) ?? 0) + 1;
+    drawn.set(state.id, times);
+    const id = times === 1 ? `state:${state.id}` : `state:${state.id}#${times}`;
+    const below = rowsBelow(structure, state, id, context);
     rows.push(
       {
-        id: `state:${state.id}`,
+        id,
         parent: unit,
         level: 2,
         kind: 'state',
@@ -439,7 +445,13 @@ export function outlineRows(structure: Structure, context: OutlineContext): Outl
       expandable: false,
     });
   }
-  return rows;
+  // The same holds for an entry, an exit and an act that a unit names twice: none of them has rows below.
+  const ids = new Map<string, number>();
+  return rows.map((row) => {
+    const times = (ids.get(row.id) ?? 0) + 1;
+    ids.set(row.id, times);
+    return times === 1 ? row : { ...row, id: `${row.id}#${times}` };
+  });
 }
 
 /**
