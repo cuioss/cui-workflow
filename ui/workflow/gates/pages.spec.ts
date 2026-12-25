@@ -152,6 +152,33 @@ for (const host of HOSTS) {
         expect(await axeViolations(page)).toEqual([]);
       });
 
+      test('draw the bar of the host in the outline as in the flow', async ({ page }) => {
+        await open(page, host, theme);
+        const viewer = page.locator('[data-example="viewer"]');
+        const states = ['accepted', 'in-transit', 'priced'];
+        const bars = (found: (id: string) => Locator) =>
+          Promise.all(
+            states.map(
+              async (id) =>
+                `${await computed(found(id), 'border-left-style')} ${await computed(found(id), 'border-left-color')}`,
+            ),
+          );
+
+        const flow = await bars((id) => viewer.locator(`.unit-flow [data-state="${id}"]`));
+        await viewer.locator('.segmented__option', { hasText: 'Outline' }).click();
+        const outline = await bars((id) => viewer.locator(`[data-row="state:${id}"]`));
+
+        // The two states the host gave a bar have the bar of the flow, and each bar is its own.
+        expect(outline.slice(0, 2)).toEqual(flow.slice(0, 2));
+        expect(new Set(outline).size).toBe(3);
+        expect(outline[1]).toContain('dashed');
+
+        // A selected state is framed and keeps its bar.
+        await viewer.locator('[data-row="state:accepted"]').click();
+        const selected = await bars((id) => viewer.locator(`[data-row="state:${id}"]`));
+        expect(selected.slice(0, 2)).toEqual(outline.slice(0, 2));
+      });
+
       test('keep every component inside the window and every label whole at 200 % text size', async ({
         page,
       }) => {

@@ -321,32 +321,6 @@
     cursor: pointer;
   }
 
-  /* The bar of the host at the start of a state, as the flow draws it. */
-  .unit-outline__row[class*='unit-outline__row--bar-'] {
-    border-inline-start: 3px solid var(--color-neutral);
-  }
-
-  .unit-outline__row--bar-success {
-    border-inline-start-color: var(--color-success);
-  }
-
-  .unit-outline__row--bar-running {
-    border-inline-start-color: var(--color-running);
-  }
-
-  .unit-outline__row--bar-danger {
-    border-inline-start-color: var(--color-danger);
-  }
-
-  .unit-outline__row--bar-attention {
-    border-inline-start-color: var(--color-attention);
-  }
-
-  .unit-outline__row--bar-not_taken {
-    border-inline-start-style: dashed;
-    color: var(--color-text-secondary);
-  }
-
   .unit-outline__row:hover {
     background-color: var(--color-bg-subtle);
   }
@@ -356,6 +330,33 @@
     border-color: var(--color-brand);
     background-color: var(--color-brand-subtle);
     font-weight: var(--weight-semibold);
+  }
+
+  /* The bar of the host at the start of a state, as the flow draws it. A tone is written with the row, so
+     that it is as specific as the bar it colours, and after the selected row, which keeps its bar. */
+  .unit-outline__row[class*='unit-outline__row--bar-'] {
+    border-inline-start: 3px solid var(--color-neutral);
+  }
+
+  .unit-outline__row.unit-outline__row--bar-success {
+    border-inline-start-color: var(--color-success);
+  }
+
+  .unit-outline__row.unit-outline__row--bar-running {
+    border-inline-start-color: var(--color-running);
+  }
+
+  .unit-outline__row.unit-outline__row--bar-danger {
+    border-inline-start-color: var(--color-danger);
+  }
+
+  .unit-outline__row.unit-outline__row--bar-attention {
+    border-inline-start-color: var(--color-attention);
+  }
+
+  .unit-outline__row.unit-outline__row--bar-not_taken {
+    border-inline-start-style: dashed;
+    color: var(--color-text-secondary);
   }
 
   /* The transparent outline stays for forced colours, which drop the ring and paint the outline. */
