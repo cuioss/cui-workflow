@@ -137,7 +137,7 @@ back unread (WFC-D1, -D4, -D6, -E2). A dialect whose clause, step kind or alias 
 |CORE-2; the rewritten Artifact Flow specification of pm
 |settles O2: the parts of a unit that carry a location; settles O4: where the frontmatter is held
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
-|open
+|started, `PLAN-CORE-3`
 
 |CORE-4
 |`verify`: the verifier, the generic checks as one class per rule id, rule sets of a client, verified units
