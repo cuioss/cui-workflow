@@ -206,16 +206,27 @@ function readRules(css: string, rules: Map<string, Set<string>>): void {
     if (TRANSPARENT.test(prelude)) {
       readRules(body, rules);
     } else if (!prelude.startsWith('@')) {
-      // A string is a value: what looks like a declaration inside one declares nothing.
-      const names = [...body.replaceAll(STRING, '""').matchAll(DECLARED)].map(
-        (match) => match[1] as string,
-      );
+      const names = [...withoutValues(body).matchAll(DECLARED)].map((match) => match[1] as string);
       for (const selector of members(prelude)) {
         rules.set(selector, new Set([...(rules.get(selector) ?? []), ...names]));
       }
     }
     start = close + 1;
   }
+}
+
+/**
+ * @param body the declarations of a rule
+ * @returns the declarations without what only a value holds: the text of a string and what stands
+ *   in brackets, the innermost first. What looks like a declaration there declares nothing.
+ */
+function withoutValues(body: string): string {
+  let rest = body.replaceAll(STRING, '""');
+  for (let before = ''; before !== rest;) {
+    before = rest;
+    rest = rest.replaceAll(/\([^()]*\)/g, ' ');
+  }
+  return rest;
 }
 
 /**

@@ -299,8 +299,13 @@ describe('missingTokens', () => {
 
   it('takes a name inside the value of another for no declaration', () => {
     const css = complete.replace('--space-1: 0;', '--example: var(--unused, --space-1: 0);');
+    const nested = complete.replace(
+      '--space-1: 0;',
+      '--example: var(--unused, calc(1px); --space-1: 0);',
+    );
 
     expect(missingTokens(css)).toEqual({ ':root': ['--space-1'] });
+    expect(missingTokens(nested)).toEqual({ ':root': ['--space-1'] });
   });
 
   it('keeps a no-break space at the end of a selector', () => {
