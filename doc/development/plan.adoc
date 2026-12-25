@@ -214,7 +214,7 @@ xref:../../ui/base/doc/design.adoc[Design of `ui-base`], xref:../../ui/base/doc/
 language (xref:../../ui/base/doc/types.adoc#messages[Types of `ui-base`: The message port])
 |the package's tests and gates pass in both token sets; the boundary test finds no import that leaves `ui/base` and
 no "workflow"
-|started, spec `PLAN-UI-2` of the epic `workflow-implementation`
+|landed, pull request 29
 
 |UI-3
 |`workflow-ui/viewer`: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText`, `Findings`, the contract types and the

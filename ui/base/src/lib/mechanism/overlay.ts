@@ -108,7 +108,7 @@ function stopsIn(node: HTMLElement): HTMLElement[] {
 function keepInside(node: HTMLElement, event: KeyboardEvent): void {
   const stops = stopsIn(node);
   const first = stops[0];
-  const last = stops[stops.length - 1];
+  const last = stops.at(-1);
   if (first === undefined || last === undefined) {
     event.preventDefault();
     node.focus();
