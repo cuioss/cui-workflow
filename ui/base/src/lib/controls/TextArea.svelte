@@ -57,6 +57,7 @@
       class={['text-area', monospace && 'text-area--monospace', className]}
       readonly={disabledReason ? true : readonly}
       {required}
+      disabled={disabledReason ? undefined : rest.disabled}
       aria-invalid={error ? 'true' : rest['aria-invalid']}
       aria-disabled={disabledReason ? 'true' : rest['aria-disabled']}
       aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') ||

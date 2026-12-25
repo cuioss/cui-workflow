@@ -47,7 +47,7 @@ describe('portal', () => {
     document.body.innerHTML = '';
   });
 
-  it('moves the node under its theme scope and removes it when it is detached', () => {
+  it('moves the node to the body with the theme of its scope and removes it when it is detached', () => {
     const host = append('<section data-theme="dark"><div id="slot"></div></section>');
     const section = host.querySelector<HTMLElement>('section') as HTMLElement;
     const slot = host.querySelector<HTMLElement>('#slot') as HTMLElement;
@@ -56,11 +56,27 @@ describe('portal', () => {
 
     const detach = portal()(node);
 
-    expect(node.parentElement).toBe(section);
+    expect(node.parentElement).toBe(document.body);
+    expect(node.dataset.theme).toBe(section.dataset.theme);
 
     detach?.();
 
     expect(node.parentElement).toBeNull();
+  });
+
+  it('keeps a theme the node names itself, and takes none where no scope has one', () => {
+    const host = append(
+      '<section data-theme="dark"><div id="own" data-theme="light"></div></section><div id="plain"></div>',
+    );
+    const own = host.querySelector<HTMLElement>('#own') as HTMLElement;
+    const plain = host.querySelector<HTMLElement>('#plain') as HTMLElement;
+
+    portal()(own);
+    portal()(plain);
+
+    expect(own.dataset.theme).toBe('light');
+    expect(plain.dataset.theme).toBeUndefined();
+    expect(plain.parentElement).toBe(document.body);
   });
 
   it('takes the target the caller names', () => {

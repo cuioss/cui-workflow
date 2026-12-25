@@ -40,6 +40,35 @@ function rootValues(css: string): Map<string, string> {
   );
 }
 
+/** A length that is no relation: an absolute one, one of the root's font or one of the window. */
+const FIXED_LENGTH = /(?<![\w.-])\d*\.?\d+(?:px|rem|pt|pc|cm|mm|in|q|vw|vh|vi|vb|vmin|vmax)\b/gi;
+
+/** The properties that may draw a hairline. */
+const DRAWS_A_LINE = /^(?:border|outline)/;
+
+/** The properties that give an element its size, which is one pixel for what is read and not seen. */
+const SIZES = /^(?:inline|block)-size$/;
+
+/**
+ * @param style the style of a control, without comments
+ * @returns the lengths it writes that are neither a token nor a relation, each with its property:
+ *   every fixed length, but 1px and 2px of a border or an outline and the size of 1px of an element
+ *   that is read and not seen. A length relative to the text (`em`) or to the box around (`%`) is a
+ *   relation.
+ */
+function fixedLengths(style: string): string[] {
+  return [...style.matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)].flatMap((match) => {
+    const property = match[1] as string;
+    const allowed = [
+      ...(DRAWS_A_LINE.test(property) ? ['1px', '2px'] : []),
+      ...(SIZES.test(property) ? ['1px'] : []),
+    ];
+    return ((match[2] as string).match(FIXED_LENGTH) ?? [])
+      .filter((length) => !allowed.includes(length))
+      .map((length) => `${property}: ${length}`);
+  });
+}
+
 describe('the token contract', () => {
   it('names 64 tokens, each once, in three groups', () => {
     expect(TOKEN_CONTRACT).toHaveLength(64);
@@ -71,14 +100,54 @@ describe('the token contract', () => {
   it('is all a control takes a length from: its style writes no length but a hairline', () => {
     const controls = READERS.filter((file) => file.endsWith('.svelte'));
     const literals = controls.flatMap((file) =>
-      [...withoutComments(styleOf(textOf(file))).matchAll(/:\s*([^;{}]+);/g)]
-        .flatMap((match) => (match[1] as string).match(/\b\d*\.?\d+(?:px|rem|pt|cm|mm)\b/g) ?? [])
-        .filter((length) => length !== '1px' && length !== '2px')
-        .map((length) => `${nameOf(file)}: ${length}`),
+      fixedLengths(withoutComments(styleOf(textOf(file)))).map(
+        (length) => `${nameOf(file)}: ${length}`,
+      ),
     );
 
     expect(controls).toHaveLength(8);
     expect(literals).toEqual([]);
+  });
+
+  it.each([
+    ['a length of its own', 'a { padding: 4px; }', ['padding: 4px']],
+    [
+      'a hairline where no line is drawn',
+      'a { padding: 2px; gap: 1px }',
+      ['padding: 2px', 'gap: 1px'],
+    ],
+    ['a thick line', 'a { border: 3px solid; }', ['border: 3px']],
+    ['a small box', 'a { inline-size: 2px; }', ['inline-size: 2px']],
+    [
+      'a length of the window or of the root',
+      'a { width: 10vw; margin: 0.5rem; }',
+      ['width: 10vw', 'margin: 0.5rem'],
+    ],
+    ['a length inside a relation', 'a { inset: calc(var(--space-1) + 3PX); }', ['inset: 3PX']],
+  ])('refuses %s in a style', (_, style, found) => {
+    expect(fixedLengths(style)).toEqual(found);
+  });
+
+  it.each([
+    ['the size of what is read and not seen', 'a { inline-size: 1px; block-size: 1px; }'],
+    [
+      'a hairline of a border or an outline',
+      'a { border: 1px solid; outline-offset: 2px; border-block-end-width: 2px; }',
+    ],
+    [
+      'a token and a relation between tokens',
+      'a { padding: var(--space-2); gap: calc(var(--space-1) * 2); }',
+    ],
+    [
+      'a length relative to the text or the box',
+      'a { vertical-align: -0.125em; inline-size: 100%; }',
+    ],
+    [
+      'a number that is no length',
+      'a { flex: 1 1 0; opacity: 0.5; line-height: 1.5; z-index: 2; }',
+    ],
+  ])('accepts %s in a style', (_, style) => {
+    expect(fixedLengths(style)).toEqual([]);
   });
 });
 
@@ -155,10 +224,11 @@ describe('missingTokens', () => {
     });
   });
 
-  it('counts what a layer or a supports rule declares, which hold for every window', () => {
+  it('counts what a layer declares, and not what holds on a condition', () => {
     const css = `${complete.replace('--space-1: 0;', '').replace('--space-2: 0;', '')}
       @layer tokens { :root { --space-1: 0; } }
-      @supports (color: oklch(0 0 0)) { @media (min-width: 1px) { :root { --space-2: 0; } } }
+      @supports (unknown-property: 1) { :root { --space-2: 0; } }
+      @layer tokens { @media (min-width: 1px) { :root { --space-2: 0; } } }
       @import url('other.css');`;
 
     expect(missingTokens(css)).toEqual({ ':root': ['--space-2'] });
@@ -168,6 +238,21 @@ describe('missingTokens', () => {
     const css = `:root { --quote-open: "{"; --quote-close: '}'; } ${complete}`;
 
     expect(missingTokens(css)).toEqual({});
+  });
+
+  it('does not read a declaration out of a string', () => {
+    const css = complete.replace('--space-1: 0;', '--example: "example --space-1: 0";');
+
+    expect(missingTokens(css)).toEqual({ ':root': ['--space-1'] });
+  });
+
+  it('keeps the spaces inside a quoted value of a selector', () => {
+    const css = `${complete.replace('--color-brand: 0;', '')} [data-theme='dark\u00a0mode'] { --color-brand: 1; }`;
+
+    expect(missingTokens(css, ["[data-theme='dark mode']"])).toEqual({
+      "[data-theme='dark mode']": ['--color-brand'],
+    });
+    expect(missingTokens(css, ['[data-theme="dark\u00a0mode"]'])).toEqual({});
   });
 
   it('finds a theme whatever quotes and spaces name it', () => {

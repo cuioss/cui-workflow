@@ -1,7 +1,8 @@
 /**
  * The overlay rules, in one place: what a dialog, a menu and a popup do with the focus and with the
- * ways to leave them. An overlay moves to its theme scope, takes the focus, keeps it inside while it
- * is modal, closes on Escape and on a press outside, and gives the focus back to what opened it.
+ * ways to leave them. An overlay moves under the body, takes the focus, keeps it inside while it is
+ * modal, closes on Escape and on a press outside, and gives the focus back to what opened it. While
+ * a modal overlay is open, the page behind it is out of use (`inert`).
  *
  * Overlays can lie on one another: a menu opened from a dialog. The one opened last is the top, and
  * only the top hears Escape, the Tab key and a press outside.
@@ -13,7 +14,10 @@ import { place } from './portal.js';
 export interface OverlayOptions {
   /** What opened the overlay and gets the focus back; without it, the element that had the focus. */
   opener?: HTMLElement | null;
-  /** Whether the page behind cannot be used: the focus then stays inside, and the layer is the dialog's. */
+  /**
+   * Whether the page behind cannot be used: it is then out of use (`inert`) for as long as the overlay
+   * is open, the focus stays inside, and the layer is the dialog's.
+   */
   modal: boolean;
   /**
    * Called when the person leaves the overlay; the caller then removes it. It can be called more than
@@ -41,10 +45,33 @@ interface Open {
 /** The overlays that are open, in the order they were opened. */
 const OPEN: Open[] = [];
 
+/** What the overlays took out of use, so that it can be given back. */
+const INERT: Element[] = [];
+
 /** What can take the focus inside an overlay, before the ones that are no stop of the Tab key are left out. */
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
-  'textarea:not([disabled]), [tabindex]';
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]';
+
+/**
+ * Takes the page behind the topmost modal overlay out of use, and gives back what an earlier call
+ * took. The overlays opened after that one lie on it and stay in use. Called whenever the list of
+ * open overlays changes.
+ */
+function isolate(): void {
+  for (const element of INERT.splice(0)) {
+    element.removeAttribute('inert');
+  }
+  const modal = OPEN.map((open) => open.modal).lastIndexOf(true);
+  if (modal === -1) {
+    return;
+  }
+  const inUse = new Set<Element>(OPEN.slice(modal).map((open) => open.node));
+  for (const element of document.body.children) {
+    if (!inUse.has(element) && !element.hasAttribute('inert')) {
+      element.setAttribute('inert', '');
+      INERT.push(element);
+    }
+  }
+}
 
 /**
  * @param element an element
@@ -70,13 +97,45 @@ function sameGroup(one: Element | null, other: Element | null): boolean {
 }
 
 /**
+ * @param element an element
+ * @returns its place in the order of the Tab key as its `tabindex` gives it: negative for none, zero
+ *   for the order of the document, which is also the place of an element without the attribute
+ */
+function tabOrder(element: Element): number {
+  const order = Number.parseInt(element.getAttribute('tabindex') ?? '0', 10);
+  return Number.isNaN(order) ? 0 : order;
+}
+
+/**
+ * @param element an element
+ * @returns whether a person can reach it: it is enabled, in use and shown
+ */
+function isReachable(element: HTMLElement): boolean {
+  if (element.matches(':disabled') || element.closest('[hidden], [inert]') !== null) {
+    return false;
+  }
+  if (element.getAttribute('contenteditable') === 'false') {
+    return false;
+  }
+  if (getComputedStyle(element).visibility === 'hidden') {
+    return false;
+  }
+  for (let part: Element | null = element; part !== null; part = part.parentElement) {
+    if (getComputedStyle(part).display === 'none') {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * @param element an element that can take the focus
  * @param all every such element of the overlay
- * @returns whether the Tab key stops at it: it is shown, not taken out of the order, and of a group of
- *   radio buttons with a checked one it is the checked one
+ * @returns whether the Tab key stops at it: a person can reach it, it is not taken out of the order,
+ *   and of a group of radio buttons with a checked one it is the checked one
  */
 function isStop(element: HTMLElement, all: HTMLElement[]): boolean {
-  if (element.tabIndex < 0 || element.closest('[hidden], [inert]') !== null) {
+  if (tabOrder(element) < 0 || !isReachable(element)) {
     return false;
   }
   if (element instanceof HTMLInputElement && element.type === 'hidden') {
@@ -91,11 +150,16 @@ function isStop(element: HTMLElement, all: HTMLElement[]): boolean {
 
 /**
  * @param node the overlay
- * @returns the elements inside it at which the Tab key stops, in the order of the document
+ * @returns the elements inside it at which the Tab key stops, in the order the key takes them: those
+ *   with a positive `tabindex` by its value, then the others in the order of the document
  */
 function stopsIn(node: HTMLElement): HTMLElement[] {
   const all = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  return all.filter((element) => isStop(element, all));
+  const stops = all.filter((element) => isStop(element, all));
+  const early = stops
+    .filter((element) => tabOrder(element) > 0)
+    .sort((one, other) => tabOrder(one) - tabOrder(other));
+  return [...early, ...stops.filter((element) => tabOrder(element) === 0)];
 }
 
 /**
@@ -135,6 +199,7 @@ function forget(open: Open): boolean {
     return false;
   }
   OPEN.splice(index, 1);
+  isolate();
   if (OPEN.length === 0) {
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('pointerdown', onPointerdown, true);
@@ -206,7 +271,9 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
   const focused = active instanceof HTMLElement && active !== document.body ? active : null;
   const opener = options.opener ?? focused;
   const remove = place(node);
-  node.style.zIndex = modal ? 'var(--layer-dialog)' : 'var(--layer-menu)';
+  // A menu opened from a dialog lies on it: it has the dialog's layer and stands after it in the page.
+  const onDialog = modal || OPEN.some((open) => open.modal);
+  node.style.zIndex = onDialog ? 'var(--layer-dialog)' : 'var(--layer-menu)';
   if (!node.hasAttribute('tabindex')) {
     node.tabIndex = -1;
   }
@@ -221,6 +288,7 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
     document.addEventListener('pointerdown', onPointerdown, true);
   }
   OPEN.push(open);
+  isolate();
 
   return () => {
     if (!forget(open)) {

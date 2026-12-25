@@ -21,8 +21,12 @@
 
   const resolve = icons();
 
-  /** The characters that would end the quoted URL of the mask. */
-  const UNSAFE = /["\\\n\r]/g;
+  /**
+   * The characters that would end the quoted URL of the mask: the quote, the backslash and the line
+   * breaks, of which a form feed is one for a style sheet (CSS Syntax Module Level 3, 3.3
+   * _Preprocessing the input stream_).
+   */
+  const UNSAFE = /["\\\n\r\f]/g;
 
   let url = $derived(name ? resolve(name)?.replace(UNSAFE, encodeURIComponent) : undefined);
 </script>

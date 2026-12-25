@@ -66,6 +66,12 @@ describe('TextArea', () => {
     expect(area).toHaveAccessibleDescription('Released');
   });
 
+  it('stays focusable with a reason although its caller disables it as well', () => {
+    render(TextArea, { label: 'Note', disabled: true, disabledReason: 'Released' });
+
+    expect(screen.getByRole('textbox')).toBeEnabled();
+  });
+
   it('keeps the states its caller sets where it sets none itself', () => {
     render(TextArea, { label: 'Note', 'aria-invalid': 'true', 'aria-disabled': 'true' });
     const area = screen.getByRole('textbox');

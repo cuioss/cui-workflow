@@ -44,13 +44,13 @@ describe('Icon', () => {
 
   it('draws the icon the host resolves, and keeps its address inside the quotes of the mask', () => {
     const { container } = renderBelow(
-      { icons: (name: string) => (name === 'host.save' ? '/icons/a"b\\c.svg' : undefined) },
+      { icons: (name: string) => (name === 'host.save' ? '/icons/a"b\\c\fd.svg' : undefined) },
       Icon,
       { name: 'host.save' },
     );
 
     expect((iconIn(container) as HTMLElement).style.getPropertyValue('--ui-icon-url')).toBe(
-      'url("/icons/a%22b%5Cc.svg")',
+      'url("/icons/a%22b%5Cc%0Cd.svg")',
     );
   });
 

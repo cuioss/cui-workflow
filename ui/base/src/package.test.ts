@@ -49,6 +49,8 @@ describe('the boundary of the package', () => {
     ['an address at the root of the host', 'a { background: url(/assets/a.svg); }'],
     ['an address above the package', "a { mask-image: url('../../../../other/a.svg'); }"],
     ['an address with a scheme of its own', 'a { background: url(//example.org/a.svg); }'],
+    ['an import behind a comment', '@import /**/ "https://example.org/a.css";'],
+    ['an address in capitals', 'a { background: URL("https://example.org/a.svg"); }'],
   ])('finds %s in a style', (_, css) => {
     const file = path.join(LIB, 'controls', 'Planted.svelte');
 
@@ -91,6 +93,9 @@ describe('the texts of the package', () => {
     ['a name for assistive technology', '<button aria-label="Close">{x}</button>', ['Close']],
     ['a placeholder', '<input placeholder="Search" />', ['Search']],
     ['a word after an expression that holds braces', "<p>{t('k', { n: 1 })} left</p>", ['left']],
+    ['a word written as an expression', "<p>{'Close'}</p>", ['Close']],
+    ['a word in a template without a value', '<p>{`Close`}</p>', ['Close']],
+    ['a name written as an expression', '<button aria-label={"Close"}>{x}</button>', ['Close']],
   ])('finds %s', (_, markup, found) => {
     expect(literalTexts(`<script>let x = 'not this';</script>${markup}<style>p{}</style>`)).toEqual(
       found,
@@ -101,6 +106,8 @@ describe('the texts of the package', () => {
     ['a text from a prop', '<p class="note">{label}</p>'],
     ['a text from the port', "<p>{text('base.field.required')}</p>"],
     ['a name from a prop', '<span aria-label={label} role="img"></span>'],
+    ['a class written as an expression', "<p class={'note'}>{label}</p>"],
+    ['a word chosen for a class', "<p class={[size === 'sm' && 'small']}>{label}</p>"],
     ['a comment', '<!-- One structure with and without a reason. --><p>{reason}</p>'],
     ['signs without a letter', '<span>{count} / {total}</span>'],
   ])('accepts %s', (_, markup) => {

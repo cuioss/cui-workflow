@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { HOSTS, THEMES } from '../src/catalogue/choice.js';
 import { TOKEN_CONTRACT } from '../src/lib/contract/tokens.js';
 
 /**
@@ -16,8 +17,15 @@ const BUILT = path.resolve(import.meta.dirname, '..', '.catalogue');
 /** The address the built files are answered under: no server listens there. */
 const ORIGIN = 'http://catalogue.test';
 
-const HOSTS = ['pm-web-app', 'audit-notary'];
-const THEMES = ['light', 'dark'];
+/** The colours of the system a browser may give an outline under forced colours. */
+const SYSTEM_COLOURS = [
+  'CanvasText',
+  'ButtonText',
+  'FieldText',
+  'Highlight',
+  'LinkText',
+  'ButtonBorder',
+];
 
 /** The least edge of a target on a phone, in CSS pixels, as both hosts' token files set it. */
 const PHONE_TARGET = 44;
@@ -219,12 +227,16 @@ for (const host of HOSTS) {
 
           // Every button, the group of options as one stop, every text area and the input of the field.
           expect(outlines.length).toBeGreaterThan(20);
-          // Outside forced colours the outline of a control is transparent, which is `rgba(0, 0, 0, 0)`.
-          // The one element without a class is the plain input of the catalogue, with the browser's outline.
+          // Outside forced colours the outline of a control is transparent; here it has a colour of the
+          // system. The one element without a class is the plain input of the catalogue, with the
+          // browser's outline.
+          const palette = await Promise.all(SYSTEM_COLOURS.map((name) => systemColour(page, name)));
           expect(
-            outlines.filter(
-              (outline) => !/^(?:\S+: solid 2px|: auto 1px) rgb\(\d+, \d+, \d+\)$/.test(outline),
-            ),
+            outlines.filter((outline) => {
+              const [, line, colour] = /^\S*: (solid 2px|auto 1px) (rgb.*)$/.exec(outline) ?? [];
+              const expected = outline.startsWith(': ') ? 'auto 1px' : 'solid 2px';
+              return line !== expected || colour === undefined || !palette.includes(colour);
+            }),
           ).toEqual([]);
           expect(outlines.filter((outline) => outline.startsWith(': '))).toHaveLength(1);
           expect(outlines.filter((outline) => outline.startsWith('btn:')).length).toBeGreaterThan(

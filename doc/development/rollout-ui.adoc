@@ -33,15 +33,15 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
  ├── package.json         the workspace: each of its scripts runs the script of the same name in each package
  │                        that has it
  ├── package-lock.json    the one lock file; the full build installs exactly it
- ├── base/                ui-base, the package @cuioss/ui-base
+ ├── base/                ui-base, the package @cuioss/ui-base: the files listed under workflow/, and
+ │     ├── eslint/               its import rule
+ │     └── src/catalogue/ · gates/ · catalogue.config.ts · playwright.config.ts
+ │                               its catalogue and the gates of the catalogue
  └── workflow/            workflow-ui, the package @cuioss/workflow-ui
        ├── package.json          its scripts, its development dependencies, what it exports
        ├── svelte.config.js      runes only
        ├── tsconfig.json · vite.config.ts · eslint.config.js · stylelint.config.js · .prettierrc
-       ├── eslint/               the import rule of ui-base (in ui/base only)
-       ├── src/lib/              the source; `build` writes it to dist/
-       └── src/catalogue/ · gates/ · catalogue.config.ts · playwright.config.ts
-                                 the catalogue of ui-base and its gates (in ui/base only)
+       └── src/lib/              the source; `build` writes it to dist/
 ....
 
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
@@ -63,7 +63,9 @@ reach it through a module both use either (WFU-C7). Both refuse a dynamic import
 string, because no rule can say where it leads.
 * *From outside, in a full build:* `./mvnw clean verify` builds the Java modules and then `ui`. `-DskipTests` skips
 the package tests and the gates as it skips JUnit; `-Dskip.lint`, `-Dskip.typecheck`, `-Dskip.npm.build` and
-`-Dskip.npm.gates` skip one script each. The gates run in the phase `integration-test`, after the package tests.
+`-Dskip.npm.gates` skip one script each, but the last, which skips both scripts of the gates: `gates:install`
+(phase `pre-integration-test`), so no browser is downloaded, and `gates` (phase `integration-test`, after the
+package tests).
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
 * *Coverage and Sonar:* the Maven profiles `coverage` and `sonar` run `test:coverage` in place of `test:ci`, and a
 package below 80 % fails. Sonar analyses the TypeScript files under `src` of both packages

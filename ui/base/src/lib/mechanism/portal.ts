@@ -1,17 +1,18 @@
 /**
  * The portal: moves an element that lies over the page (a dialog, a menu) out of the place it was
- * written in, so that no ancestor clips it or stacks above it.
+ * written in and under the body, so that no ancestor clips it or stacks above it. The element takes
+ * the theme of the place it was written in with it.
  */
 import type { Attachment } from 'svelte/attachments';
 
 /**
  * The nearest ancestor that carries a theme of its own (`data-theme`), the document body when none
  * does. An overlay opened inside a themed section keeps that section's palette. The document element
- * is not such a scope: a host sets the theme of the whole page there, so an overlay of the page
- * lands under the body and takes the theme of the document.
+ * is not such a scope: a host sets the theme of the whole page there, which an overlay under the
+ * body has anyway.
  *
  * @param node the element about to be moved
- * @returns the element it belongs under
+ * @returns the element whose theme it has
  */
 export function themeScope(node: HTMLElement): HTMLElement {
   const themed = node.parentElement?.closest<HTMLElement>('[data-theme]') ?? null;
@@ -19,15 +20,23 @@ export function themeScope(node: HTMLElement): HTMLElement {
 }
 
 /**
- * Moves an element to a target, by default its theme scope, and keeps the focus it holds.
+ * Moves an element to a target, by default the body, and keeps the focus it holds. An element that
+ * goes to the body from a themed section and names no theme itself gets the `data-theme` of that
+ * section, so that it keeps the section's palette outside it.
  *
  * @param node the element to move
- * @param target where it goes; without one, its theme scope
+ * @param target where it goes; without one, the body
  * @returns a function that removes the element
  */
 export function place(node: HTMLElement, target?: HTMLElement): () => void {
   const focused = document.activeElement;
-  (target ?? themeScope(node)).appendChild(node);
+  if (target === undefined) {
+    const theme = themeScope(node).dataset.theme;
+    if (theme !== undefined && node.dataset.theme === undefined) {
+      node.dataset.theme = theme;
+    }
+  }
+  (target ?? document.body).appendChild(node);
   if (focused instanceof HTMLElement && node.contains(focused)) {
     focused.focus();
   }
@@ -43,7 +52,7 @@ export function place(node: HTMLElement, target?: HTMLElement): () => void {
  * in `internal/client/reactivity/effects.js`, Svelte 5.63.0), so a moved element with others beside
  * it in the block would take its new neighbours with it and leave the old ones behind.
  *
- * @param target where the element goes; without one, its theme scope
+ * @param target where the element goes; without one, the body
  * @returns the attachment
  */
 export function portal(target?: HTMLElement): Attachment<HTMLElement> {

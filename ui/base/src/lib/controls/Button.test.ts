@@ -133,6 +133,12 @@ describe('Button', () => {
     expect(onclick).not.toHaveBeenCalled();
   });
 
+  it('stays focusable with a reason although its caller disables it as well', () => {
+    render(Button, { children, disabled: true, disabledReason: 'Released' });
+
+    expect(screen.getByRole('button')).toBeEnabled();
+  });
+
   it('keeps the states its caller sets where it sets none itself', () => {
     render(Button, { children, 'aria-disabled': 'true', 'aria-busy': 'true' });
     const button = screen.getByRole('button');

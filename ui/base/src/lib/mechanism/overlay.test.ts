@@ -13,8 +13,13 @@ import { overlay as overlaid, type OverlayOptions } from './overlay.js';
  */
 function overlay(node: HTMLElement, options: OverlayOptions): { destroy: () => void } {
   const detach = overlaid(options)(node);
-  return { destroy: () => detach?.() };
+  const handle = { destroy: () => detach?.() };
+  ATTACHED.push(handle);
+  return handle;
 }
+
+/** What the tests attached, so that each test starts without an open overlay. */
+const ATTACHED: { destroy: () => void }[] = [];
 
 /**
  * @param html the content of the page
@@ -35,16 +40,20 @@ const DIALOG =
 
 describe('overlay', () => {
   afterEach(() => {
+    for (const handle of ATTACHED.splice(0)) {
+      handle.destroy();
+    }
     document.body.innerHTML = '';
   });
 
-  it('moves to its theme scope, takes the layer of a dialog and the focus', () => {
+  it('moves to the body with the theme of its scope, takes the layer of a dialog and the focus', () => {
     const { node, opener } = page(DIALOG);
     opener.focus();
 
     overlay(node, { modal: true, onClose: vi.fn() });
 
-    expect(node.parentElement).toBe(document.querySelector('section'));
+    expect(node.parentElement).toBe(document.body);
+    expect(node.dataset.theme).toBe('dark');
     expect(node.style.zIndex).toBe('var(--layer-dialog)');
     expect(document.activeElement).toBe(document.getElementById('first'));
   });
@@ -112,11 +121,14 @@ describe('overlay', () => {
     const onClose = vi.fn();
     const outer = vi.fn();
     const { node } = page(DIALOG);
-    document.addEventListener('keydown', (event) => outer(event.key, event.defaultPrevented));
+    const hear = (event: KeyboardEvent): void => void outer(event.key, event.defaultPrevented);
     overlay(node, { modal: true, onClose });
+    // A listener of the host on the window hears the key after the overlay, whenever it was added.
+    globalThis.addEventListener('keydown', hear);
 
     await fireEvent.keyDown(document.getElementById('first') as HTMLElement, { key: 'Escape' });
     await fireEvent.keyDown(document.getElementById('first') as HTMLElement, { key: 'a' });
+    globalThis.removeEventListener('keydown', hear);
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(outer.mock.calls).toEqual([
@@ -309,6 +321,117 @@ describe('overlay', () => {
     expect(later.isConnected).toBe(true);
     expect(document.getElementById('after')).not.toBeNull();
     expect(document.activeElement).toBe(document.getElementById('opener'));
+  });
+
+  it('stops at what the person can reach: not at what a style hides or a field set disables', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button><button id="last">Two</button>' +
+        '<button style="display: none">Gone</button><span style="display: none"><button>In it</button></span>' +
+        '<button style="visibility: hidden">Unseen</button>' +
+        '<fieldset disabled><button>Off</button></fieldset><button disabled tabindex="0">Off too</button></div>' +
+        '<button id="outside">Outside</button>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    (document.getElementById('last') as HTMLElement).focus();
+    await user.tab();
+
+    expect(document.activeElement).toBe(document.getElementById('first'));
+  });
+
+  it('stops at a place that takes text without a tab index', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><div id="editor" contenteditable="true"></div>' +
+        '<div contenteditable="true" tabindex="-1"></div><div contenteditable="false"></div>' +
+        '<button id="last">Two</button></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    (document.getElementById('last') as HTMLElement).focus();
+    await user.tab();
+
+    expect(document.activeElement).toBe(document.getElementById('editor'));
+  });
+
+  it('follows the order of the Tab key: a positive tab index first', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="a">A</button><button id="b" tabindex="1">B</button>' +
+        '<button id="c">C</button></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+    expect(document.activeElement).toBe(document.getElementById('b'));
+
+    (document.getElementById('c') as HTMLElement).focus();
+    await user.tab();
+    expect(document.activeElement).toBe(document.getElementById('b'));
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(document.getElementById('c'));
+  });
+
+  it('takes the page behind a modal overlay out of use, whatever a press outside does', () => {
+    const { node, opener } = page(`${DIALOG}<p id="was" inert>Out before</p>`);
+    const outside = document.getElementById('outside') as HTMLElement;
+    const was = document.getElementById('was') as HTMLElement;
+
+    const handle = overlay(node, { modal: true, onClose: vi.fn(), closeOnOutside: false });
+    expect([opener, outside, was].map((element) => element.hasAttribute('inert'))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(node.hasAttribute('inert')).toBe(false);
+
+    handle.destroy();
+    expect([opener, outside, was].map((element) => element.hasAttribute('inert'))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it('leaves the page in use behind an overlay that is not modal', () => {
+    const { node, opener } = page(DIALOG);
+
+    overlay(node, { modal: false, onClose: vi.fn() });
+
+    expect(opener.hasAttribute('inert')).toBe(false);
+    expect(node.style.zIndex).toBe('var(--layer-menu)');
+  });
+
+  it('lays a menu on its dialog, and keeps the page out of use for as long as a modal overlay is open', () => {
+    const { node, opener } = page(
+      '<button id="opener">Open</button><div id="overlay"><button>More</button></div>' +
+        '<div id="menu"><button>Item</button></div><div id="second"><button>Sure</button></div>',
+    );
+    const menu = document.getElementById('menu') as HTMLElement;
+    const second = document.getElementById('second') as HTMLElement;
+    const dialog = overlay(node, { modal: true, onClose: vi.fn() });
+
+    const popup = overlay(menu, { modal: false, onClose: vi.fn() });
+    expect(menu.style.zIndex).toBe('var(--layer-dialog)');
+    expect([
+      opener.hasAttribute('inert'),
+      node.hasAttribute('inert'),
+      menu.hasAttribute('inert'),
+    ]).toEqual([true, false, false]);
+    popup.destroy();
+
+    const confirm = overlay(second, { modal: true, onClose: vi.fn() });
+    expect([
+      opener.hasAttribute('inert'),
+      node.hasAttribute('inert'),
+      second.hasAttribute('inert'),
+    ]).toEqual([true, true, false]);
+
+    dialog.destroy();
+    expect([opener.hasAttribute('inert'), second.hasAttribute('inert')]).toEqual([true, false]);
+
+    confirm.destroy();
+    expect(opener.hasAttribute('inert')).toBe(false);
   });
 
   it('hears nothing for an overlay that left the page without its handle', async () => {

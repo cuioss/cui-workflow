@@ -92,6 +92,7 @@
       disabledReason && 'btn--unavailable',
       className,
     ]}
+    disabled={disabledReason ? undefined : rest.disabled}
     aria-disabled={busy || disabledReason ? 'true' : rest['aria-disabled']}
     aria-busy={busy ? 'true' : rest['aria-busy']}
     aria-describedby={describedBy}

@@ -154,6 +154,9 @@
           <TextArea label="With a reason" value={note} disabledReason="The unit is released" />
         </div>
         <div class="catalogue__example--wide">
+          <TextArea label="Read only" value={note} readonly />
+        </div>
+        <div class="catalogue__example--wide">
           <TextArea label="Disabled" value={note} disabled />
         </div>
       </div>

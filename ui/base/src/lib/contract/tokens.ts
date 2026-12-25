@@ -99,15 +99,23 @@ const DECLARED = /(?:^|[;{\s])(--[\w-]+)\s*:/g;
 /** The characters that give a style sheet its structure. */
 const STRUCTURE = /[{};,]/g;
 
-/** The at-rules whose content holds for every window, so a rule inside one counts as one outside. */
-const TRANSPARENT = /^@(?:layer|supports)\b/;
+/** The at-rule whose content holds without a condition, so a rule inside it counts as one outside. */
+const TRANSPARENT = /^@layer\b/;
+
+/** A string of a selector, or a run of white space outside one. */
+const QUOTED_OR_SPACE = /("[^"\n]*"|'[^'\n]*')|\s+/g;
 
 /**
  * @param selector a selector as a file or a caller writes it
- * @returns the selector with single quotes and single spaces, so that two spellings of one are equal
+ * @returns the selector with single quotes and with single spaces outside them, so that two spellings
+ *   of one are equal; what stands inside quotes is kept
  */
 function spelled(selector: string): string {
-  return selector.replaceAll('"', "'").replaceAll(/\s+/g, ' ').trim();
+  return selector
+    .replaceAll(QUOTED_OR_SPACE, (found, quoted?: string) =>
+      quoted === undefined ? ' ' : `'${found.slice(1, -1).replaceAll(STRUCTURE, ' ')}'`,
+    )
+    .trim();
 }
 
 /**
@@ -155,9 +163,9 @@ function closing(css: string, open: number): number {
 }
 
 /**
- * Reads the rules of a style sheet that hold for every window: those at its top level and those
- * inside `@layer` and `@supports`. A rule inside `@media` or another at-rule holds for some windows
- * only and defines nothing a theme can rely on.
+ * Reads the rules of a style sheet that hold without a condition: those at its top level and those
+ * inside `@layer`. A rule inside `@media`, `@supports` or another at-rule holds on a condition and
+ * defines nothing a theme can rely on.
  *
  * @param css the style sheet, without comments and without a character of structure in a string
  * @param rules the custom properties each selector declares, to which the rules of `css` are added
@@ -172,7 +180,10 @@ function readRules(css: string, rules: Map<string, Set<string>>): void {
     if (TRANSPARENT.test(prelude)) {
       readRules(body, rules);
     } else if (!prelude.startsWith('@')) {
-      const names = [...body.matchAll(DECLARED)].map((match) => match[1] as string);
+      // A string is a value: what looks like a declaration inside one declares nothing.
+      const names = [...body.replaceAll(STRING, '""').matchAll(DECLARED)].map(
+        (match) => match[1] as string,
+      );
       for (const selector of members(prelude)) {
         rules.set(selector, new Set([...(rules.get(selector) ?? []), ...names]));
       }
@@ -184,10 +195,10 @@ function readRules(css: string, rules: Map<string, Set<string>>): void {
 /**
  * For a host's own test: the names of the contract its token file leaves undefined.
  *
- * The file is read as text. A theme is a selector of a rule that holds for every window: one at the
- * file's top level or inside `@layer` or `@supports`, not one inside `@media`. Each selector of a list
- * is a theme of its own. A theme has what it declares itself and what `:root` declares; quotes and
- * spaces in its name do not matter. Without `themes`, every such selector that declares a custom
+ * The file is read as text. A theme is a selector of a rule that holds without a condition: one at the
+ * file's top level or inside `@layer`, not one inside `@media` or `@supports`. Each selector of a list
+ * is a theme of its own. A theme has what it declares itself and what `:root` declares; the kind of
+ * quotes and the spaces outside them do not matter in its name. Without `themes`, every such selector that declares a custom
  * property is a theme.
  *
  * The text is not parsed as a browser parses it: a selector is taken as it is written, so `html` and
