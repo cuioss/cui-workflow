@@ -70,8 +70,12 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: the 19 controls are listed by role, and eight of them are built by `UI-2` — read at `ui/base/doc/design.adoc` § `What is in it`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/doc/design.adoc:63-84 lists 19; git ls-files ui/base/src/lib/controls gives eight
 - HYPOTHESIS: the code of each control comes from the host the table names — confirm/refute at `ui/base/doc/design.adoc` § `Where each control comes from`, against the donor's source (verify-at-outline)
+  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: design.adoc:253-285 is a proposal per control; the pm files exist in pm-web-app; the Audit-Notary host is not readable here
 - OBSERVED: the list of what can take the focus in an overlay names links, buttons, inputs, selects, text areas, `tabindex` and `contenteditable`, and nothing else — read at `ui/base/src/lib/mechanism/overlay.ts` § `FOCUSABLE` at `f7f2959`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/lib/mechanism/overlay.ts:52; pull request 35 did not touch the file
+- OBSERVED: `UI-3` changed `CountBadge` (the tone `attention` carries a dot) and tightened the checks every control passes: the test of literal texts reads single-quoted attributes, the test of styles reads a style with a comment, and the catalogue has a gate under forced colours — read at `ui/base/src/test/sources.ts` § `literalTexts` at `96ee358`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

@@ -38,6 +38,18 @@ Read before starting, all in this repository unless said otherwise:
 6. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
+7. `UnitText` brings a line into view inside its own list and never scrolls the page: today it calls `scrollIntoView` at every mount and at every change of the selected state, which scrolls every scrolling ancestor, the window included (landing of PLAN-UI-3, L3-1).
+   - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
+   - Persona: implementer
+8. A host can resolve the name of a state and of an act, with the id as the fallback (WFU-C5): today the viewer prints both ids as they are and offers no key and no prop for them, while `ui/workflow/doc/requirements.adoc`, _Where each requirement is met_, says WFU-C5 is met (landing of PLAN-UI-3, L3-2). The types page then lists what a host resolves.
+   - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
+   - Persona: implementer
+9. The test of the example pages named "do not open a unit the example does not hold" opens a unit the example does not hold: today it opens a unit that calls nothing and never reaches the guard in `Pages.svelte` (landing of PLAN-UI-3, L2-1).
+   - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
+   - Persona: module-tester
+10. A test checks each file of the example against the contract types, as the comment in `src/lib/example/index.ts` says: today the files are cast and no test fails when a field is missing (landing of PLAN-UI-3, L2-3). When `API-1` has landed, its recorded example is the one checked.
+   - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
+   - Persona: module-tester
 
 ### Pages this task rewrites
 
@@ -69,6 +81,10 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 - `doc/evidence/current-state-ui.adoc` is deleted, and the link check finds no citation of it
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- a test fails when `UnitText` scrolls anything but its own list, at mount and when a state is chosen elsewhere
+- a test fails when the viewer shows the id of a state or of an act that the host resolves
+- the test of the example pages fails when the guard against a unit the example does not hold is removed
+- a test fails when a file of the example lacks a field the contract types require
 
 ## Standing Constraints
 
@@ -87,7 +103,10 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 ## Claim Labels
 
 - OBSERVED: the donors are `ProcessDesigner.svelte`, `BlockPalette.svelte`, `frontmatter.ts` and `lineDiff.ts` of `pm-web-app` in `pm-mcp-clients` at `4d4c56ba` — listed with `git ls-files`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: All four exist in pm-web-app at 4d4c56ba and at 86656972 (ProcessDesigner differs by CSS only)
 - HYPOTHESIS: the cut through the designer runs along the host port as the types page draws it — confirm/refute at `ProcessDesigner.svelte` of `pm-mcp-clients` § `runValidation` (verify-at-outline)
+  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; ProcessDesigner.svelte:1921-1987 runValidation sends more than text; the port is validate(text, signal) (ui/workflow/doc/types.adoc:255-257); the donor section stands (:318-372)
+- OBSERVED: the viewer is built (`UI-3`, `96ee358`). A test of the package holds that `exports` has no key that contains `edit`, so the entry `./editor` changes that test. The word test refuses, in every file of `src/lib` that is no test and in `package.json`, a word that starts with one of six host words, among them the name of the DOM global, so a component reaches the DOM without naming it. `UnitGroup`, `UnitEntry` and `UnitSource` are contract types already, and `UnitText` is a read-only list of lines: the editable text comes with this task — read at `ui/workflow/src/package.test.ts` § `HOST_WORDS` at `96ee358`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

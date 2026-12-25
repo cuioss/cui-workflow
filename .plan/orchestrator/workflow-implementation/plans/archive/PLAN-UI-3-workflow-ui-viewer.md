@@ -85,10 +85,15 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 ## Claim Labels
 
 - OBSERVED: `ui/pom.xml` keeps the module out of every deployment by `maven.deploy.skip` and `skipPublishing` — read at `ui/pom.xml` § `skipPublishing`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/analyze | rescoped: n/a | evidence: At bcaf4f6 ui/pom.xml held maven.deploy.skip and skipPublishing; both are gone at 96ee358, as the task intends
 - OBSERVED: the donors are `FlowRail.svelte`, `OutlineTree.svelte`, `WorkflowValidationResults.svelte`, `WorkflowIcon.svelte` and `ProcessDesigner.svelte` of `pm-web-app` in `pm-mcp-clients` at `4d4c56ba` — listed with `git ls-files`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/analyze | rescoped: n/a | evidence: The lane read the donors at pm-mcp-clients 9f6fede6; 4d4c56ba is an ancestor and the four components differ by one helper and nine CSS lines (leaf, read-only git)
 - HYPOTHESIS: the snapshot deployment of `main` takes the attached file of a module of packaging `pom` — confirm/refute at `ui/pom.xml` § `packaging`, with the deployment run after the merge (verify-at-outline)
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/analyze | rescoped: n/a | evidence: The snapshot repository holds cui-workflow-ui 0.1.0-20261225.193344-1 with classifier packages (maven-metadata.xml read 2026-12-25); run 51836704282 per the lane
 - OBSERVED: `dist/` of both packages holds the compiled tests, and only the `files` list of the npm package leaves them out, so the artifact needs an exclusion of its own — read at `ui/base/package.json` § `files` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/analyze | rescoped: n/a | evidence: ui/base/package.json files list holds !dist/**/*.test.* and ui/pom.xml excludes the same (ui/pom.xml:217, :228)
 - OBSERVED: the rule that keeps the viewer free of the editor does not see `import.meta.glob`, a target such as `../editor?raw`, or a file with the suffix `.mjs` — read at `ui/workflow/eslint.config.js` § `THE_EDITOR` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/analyze | rescoped: n/a | evidence: True at bcaf4f6; the task closed it: the rule now refuses import.meta beyond url, ?raw targets and mjs/cjs/mts/cts, planted in eslint.config.test.js
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

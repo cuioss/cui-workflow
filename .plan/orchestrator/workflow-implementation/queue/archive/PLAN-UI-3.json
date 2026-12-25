@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-UI-3",
+  "slug": "workflow-ui-viewer",
+  "workstream": "WS-02",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "ui-3-workflow-ui-viewer",
+  "pr": "35",
+  "landing": "landings/PLAN-UI-3.md",
+  "seq": 6
+}
