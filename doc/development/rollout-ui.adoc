@@ -300,6 +300,13 @@ with a classifier, and a snapshot deployment proves nothing about it, because fo
 performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read 2026-12-23). The first release
 (`REL-1` of xref:rollout.adoc#order[Rollout: Order]) shows that it is accepted; if it is not, the module takes the packaging `jar`
 with the placeholder JARs the requirements page allows.
+* *The module names its JAR itself.* `cui-java-parent` 2.2.0 writes the property
+`maven.jar.plugin.automatic.module.name` into the manifest of every JAR as `Automatic-Module-Name`, with the default
+`+${project.groupId}.${project.artifactId}+` (its `pom.xml`: the properties and the configuration of
+`maven-jar-plugin`). The hyphens of `cui-workflow-ui` make that no module name, and the `jar` goal of
+`maven-jar-plugin` 3.5.1 ended the build with "Invalid automatic module name". `ui/pom.xml` therefore sets the
+property to `de.cuioss.workflow.ui`; the JAR holds no class, so nothing reads the name. A module with a hyphen in its
+artifact id that builds a JAR sets it as well.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
 publishing: its `package.json`, its `dist/` and the licence. The compiled tests and the example of `workflow-ui`, which the build of a package
 writes into `dist/` and only the `files` list of its `package.json` leaves out, are excluded again, because nothing
