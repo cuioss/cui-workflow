@@ -386,6 +386,38 @@ describe('overlay', () => {
     expect(document.activeElement).toBe(document.getElementById('inner'));
   });
 
+  it('reads whether a part takes text as the page does: a value that says nothing inherits', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button><div contenteditable="true">' +
+        '<div contenteditable="false"><div contenteditable="inherit">' +
+        '<span id="inner" contenteditable="PLAINTEXT-ONLY">Inner</span></div></div></div>' +
+        '<div contenteditable="inherit">No place for text</div></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    await user.tab({ shift: true });
+
+    expect(document.activeElement).toBe(document.getElementById('inner'));
+  });
+
+  it('takes a menu that was out of use into use before it gives it the focus', () => {
+    const { node } = page(
+      '<div id="overlay"><button>More</button></div><div id="menu"><button id="item">Item</button></div>',
+    );
+    const menu = document.getElementById('menu') as HTMLElement;
+    const item = document.getElementById('item') as HTMLElement;
+    const inUse: boolean[] = [];
+    item.addEventListener('focus', () => inUse.push(!menu.hasAttribute('inert')));
+    overlay(node, { modal: true, onClose: vi.fn() });
+    expect(menu.hasAttribute('inert')).toBe(true);
+
+    overlay(menu, { modal: false, onClose: vi.fn() });
+
+    expect(inUse).toEqual([true]);
+    expect(document.activeElement).toBe(item);
+  });
+
   it('keeps the Tab key in a dialog and the menu that lies on it', async () => {
     const user = userEvent.setup();
     const { node } = page(

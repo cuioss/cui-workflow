@@ -147,7 +147,7 @@ dialog's boundary. The keys are heard on the document, so they work when the foc
 control inside has taken (`preventDefault`) or that belongs to a composition does not close.
 * *A stop of the Tab key* is what a person can reach (enabled, shown, in use) and what is in the order of the Tab
 key, a place that takes text included (one inside another is part of it, unless a part that takes none lies
-between); a group of radio buttons is one stop,
+between; a `contenteditable` that says neither inherits); a group of radio buttons is one stop,
 and a positive `tabindex` comes first.
 * *The element is the only one of its block* (`{#if open}<div {@attach overlay(…)}>…</div>{/if}`): Svelte removes a
 block from its first node to its last by following the next sibling (`remove_effect_dom`, Svelte 5.63.0), which a
@@ -274,8 +274,8 @@ is settled when `Tabs` is ported.
 |no literal colour in a style, but in the copies of the hosts' token files under `src/test/tokens/`; the focus ring is never switched off
 
 |the catalogue gates
-|`gates/catalogue.spec.ts`, run by `npm run gates` and by the full build
-|once per host token set and theme: axe, forced colours, 200 % text, the phone width (xref:design.adoc#technology[Design of `ui-base`: Technology and the catalogue])
+|`gates/catalogue.spec.ts` and `gates/layers.spec.ts`, run by `npm run gates` and by the full build
+|once per host token set and theme: axe, forced colours, 200 % text, the phone width; once for a dialog and a menu on it: the focus, the stops of the Tab key and the page behind out of use (xref:design.adoc#technology[Design of `ui-base`: Technology and the catalogue])
 
 |a host's token test
 |each host

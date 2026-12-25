@@ -1,21 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { HOSTS, THEMES } from '../src/catalogue/choice.js';
 import { TOKEN_CONTRACT } from '../src/lib/contract/tokens.js';
+import { ORIGIN, serveBuilt } from './built.js';
 
 /**
  * The gates of the catalogue: every control passes the checks both hosts run on their own pages, in
  * the tokens of each host and in both of its themes. A gate reads the built page, which
  * `npm run catalogue:build` writes.
  */
-
-/** The built catalogue. */
-const BUILT = path.resolve(import.meta.dirname, '..', '.catalogue');
-
-/** The address the built files are answered under: no server listens there. */
-const ORIGIN = 'http://catalogue.test';
 
 /** The colours of the system a browser may give an outline under forced colours. */
 const SYSTEM_COLOURS = [
@@ -38,13 +31,7 @@ const PHONE_TARGET = 44;
  * @param theme the theme
  */
 async function open(page: Page, host: string, theme: string): Promise<void> {
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const { pathname } = new URL(route.request().url());
-    const file = path.join(BUILT, pathname === '/' ? 'index.html' : pathname);
-    return file.startsWith(BUILT) && fs.existsSync(file)
-      ? route.fulfill({ path: file })
-      : route.fulfill({ status: 404 });
-  });
+  await serveBuilt(page);
   await page.goto(`${ORIGIN}/?host=${host}&theme=${theme}`);
   await expect(page.locator('html')).toHaveAttribute('data-host', host);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

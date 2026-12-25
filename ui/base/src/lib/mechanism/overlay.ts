@@ -51,8 +51,52 @@ const INERT: Element[] = [];
 /** What can take the focus inside an overlay, before the ones that are no stop of the Tab key are left out. */
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]';
 
-/** A place that takes text. */
-const EDITOR = '[contenteditable]:not([contenteditable="false"])';
+/** What takes the focus by itself or by its tab index, and not as a place that takes text. */
+const FOCUSABLE_ITSELF = 'a[href], button, input, select, textarea, [tabindex]';
+
+/** The values of `contenteditable` that make a place take text; the empty one is among them. */
+const TAKES_TEXT = new Set(['', 'true', 'plaintext-only']);
+
+/**
+ * @param element an element
+ * @returns what its `contenteditable` says: `true` or `false`, or `undefined` when it has none or a
+ *   value that says nothing, which both inherit (HTML Standard, 6.8.1 _Making document regions
+ *   editable: The contenteditable content attribute_)
+ */
+function saysItTakesText(element: Element): boolean | undefined {
+  const value = element.getAttribute('contenteditable')?.toLowerCase();
+  if (value === undefined) {
+    return undefined;
+  }
+  if (TAKES_TEXT.has(value)) {
+    return true;
+  }
+  return value === 'false' ? false : undefined;
+}
+
+/**
+ * @param element an element, or none
+ * @returns whether it takes text: by what it says itself, or else by what the nearest part around it
+ *   says
+ */
+function takesText(element: Element | null): boolean {
+  for (let part = element; part !== null; part = part.parentElement) {
+    const said = saysItTakesText(part);
+    if (said !== undefined) {
+      return said;
+    }
+  }
+  return false;
+}
+
+/**
+ * @param element an element
+ * @returns whether it is a place that takes text and that the focus goes to: it says so itself, and
+ *   the part around it takes none, so it is not a part of a larger place
+ */
+function isEditingHost(element: Element): boolean {
+  return saysItTakesText(element) === true && !takesText(element.parentElement);
+}
 
 /**
  * Watches the children of the body while an overlay is open, so that what comes to the page behind
@@ -123,16 +167,9 @@ function isReachable(element: HTMLElement): boolean {
   if (element.matches(':disabled') || element.closest('[hidden], [inert]') !== null) {
     return false;
   }
-  if (element.getAttribute('contenteditable') === 'false') {
-    return false;
-  }
-  // A place that takes text inside another one is part of it and no stop of its own, unless it has
-  // a tab index. Inside a part that takes no text it is a place of its own again.
-  if (
-    element.hasAttribute('contenteditable') &&
-    !element.hasAttribute('tabindex') &&
-    element.parentElement?.closest('[contenteditable]')?.matches(EDITOR) === true
-  ) {
+  // What is here for its `contenteditable` alone takes the focus only as a place for text of its
+  // own: one inside another is part of it, and inside a part that takes no text it is one again.
+  if (!element.matches(FOCUSABLE_ITSELF) && !isEditingHost(element)) {
     return false;
   }
   if (getComputedStyle(element).visibility === 'hidden') {
@@ -312,10 +349,6 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
   if (!node.hasAttribute('tabindex')) {
     node.tabIndex = -1;
   }
-  (stopsIn([node])[0] ?? node).focus();
-  if (!node.contains(document.activeElement)) {
-    node.focus();
-  }
 
   const open: Open = { node, opener, modal, closeOnOutside, onClose };
   if (OPEN.length === 0) {
@@ -325,7 +358,12 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
     watch.observe(document.body, { childList: true });
   }
   OPEN.push(open);
+  // Before the focus moves: an overlay that a modal one below had taken out of use takes no focus.
   isolate();
+  (stopsIn([node])[0] ?? node).focus();
+  if (!node.contains(document.activeElement)) {
+    node.focus();
+  }
 
   return () => {
     if (!forget(open)) {

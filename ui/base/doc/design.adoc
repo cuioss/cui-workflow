@@ -194,6 +194,10 @@ text as the page wrote it against the ground the system painted (seen with `@axe
 Chromium's emulation);
 ** *200 % text:* with the root font size doubled, nothing of a control lies outside the window and no label is cut;
 ** *the phone width:* at 360 px the same holds, and every button and every option is at least 44 px high.
+* *The gates of what lies over a page* (`gates/layers.spec.ts`) open a page of the catalogue that no person is
+shown (`?layers`), with a dialog and a menu on it, because no control of the catalogue opens an overlay: where the
+focus goes, where the Tab key stops in both directions, a place that takes text among the stops, and the page
+behind out of use. A browser decides these, and jsdom does not take a page out of use.
 * *The gates run in the full build* and so on CI: the Maven module runs `gates:install` and `gates` after the package
 tests (`ui/pom.xml`), and `-DskipTests` skips both. The built page is read from the disk, so the gates need no
 server and no port.

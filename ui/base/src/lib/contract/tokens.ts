@@ -109,8 +109,24 @@ const TRANSPARENT = /^@layer\b/;
  */
 const QUOTED_OR_SPACE = /("[^"\n]*"|'[^'\n]*')|[ \t\n\r\f]+/g;
 
-/** The white space of a style sheet at the ends of a text. */
-const AT_THE_ENDS = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
+/** The white space of a style sheet. */
+const WHITE_SPACE = ' \t\n\r\f';
+
+/**
+ * @param text a text
+ * @returns the text without the white space of a style sheet at its ends
+ */
+function trimmed(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && WHITE_SPACE.includes(text.charAt(start))) {
+    start += 1;
+  }
+  while (end > start && WHITE_SPACE.includes(text.charAt(end - 1))) {
+    end -= 1;
+  }
+  return text.slice(start, end);
+}
 
 /**
  * @param selector a selector as a file or a caller writes it
@@ -118,11 +134,11 @@ const AT_THE_ENDS = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
  *   of one are equal; what stands inside quotes is kept
  */
 function spelled(selector: string): string {
-  return selector
-    .replaceAll(QUOTED_OR_SPACE, (found, quoted?: string) =>
+  return trimmed(
+    selector.replaceAll(QUOTED_OR_SPACE, (found, quoted?: string) =>
       quoted === undefined ? ' ' : `'${found.slice(1, -1).replaceAll(STRUCTURE, ' ')}'`,
-    )
-    .replaceAll(AT_THE_ENDS, '');
+    ),
+  );
 }
 
 /**
@@ -182,7 +198,7 @@ function readRules(css: string, rules: Map<string, Set<string>>): void {
   for (let open = css.indexOf('{'); open !== -1; open = css.indexOf('{', start)) {
     const close = closing(css, open);
     // What stands before the brace, after the last statement without a block (`@import …;`).
-    const prelude = (css.slice(start, open).split(/[;}]/).pop() ?? '').replaceAll(AT_THE_ENDS, '');
+    const prelude = trimmed(css.slice(start, open).split(/[;}]/).pop() ?? '');
     const body = css.slice(open + 1, close);
     if (TRANSPARENT.test(prelude)) {
       readRules(body, rules);
