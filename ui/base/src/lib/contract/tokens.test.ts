@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { HOSTS } from '../../catalogue/choice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -78,8 +79,8 @@ describe('the token contract', () => {
     ]);
   });
 
-  it.each(Object.keys(HOST_TOKENS))('is defined whole by the token file of %s', (host) => {
-    expect(missingTokens(HOST_TOKENS[host] as string)).toEqual({});
+  it.each(HOSTS)('is defined whole by the token file of %s', (host) => {
+    expect(missingTokens(HOST_TOKENS[host])).toEqual({});
   });
 
   it('holds every token a control, a mechanism or the shipped style reads', () => {
@@ -168,8 +169,8 @@ describe('structure.css', () => {
     expect(STRUCTURE_CSS).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
   });
 
-  it.each(Object.keys(HOST_TOKENS))('ships the value %s has for each of them', (host) => {
-    const hosts = rootValues(HOST_TOKENS[host] as string);
+  it.each(HOSTS)('ships the value %s has for each of them', (host) => {
+    const hosts = rootValues(HOST_TOKENS[host]);
     const different = [...shipped].filter(([name, value]) => hosts.get(name) !== value);
 
     expect(different).toEqual([]);

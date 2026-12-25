@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Host } from '../catalogue/choice.js';
 
 /** The directory `src` of the package. */
 export const SRC = path.resolve(import.meta.dirname, '..');
@@ -50,8 +51,8 @@ export function withoutComments(css: string): string {
   return css.replaceAll(/\/\*[\s\S]*?\*\//g, '');
 }
 
-/** The two hosts' token files, by the name of the host. */
-export const HOST_TOKENS: Readonly<Record<string, string>> = {
+/** The hosts' token files, by the name of the host: one for each host the catalogue offers. */
+export const HOST_TOKENS: Readonly<Record<Host, string>> = {
   'pm-web-app': textOf(path.join(SRC, 'test', 'tokens', 'pm-web-app.css')),
   'audit-notary': textOf(path.join(SRC, 'test', 'tokens', 'audit-notary.css')),
 };

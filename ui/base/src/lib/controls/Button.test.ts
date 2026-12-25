@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import Button, { BUTTON_SIZES, BUTTON_VARIANTS } from './Button.svelte';
+import Button, { BUTTON_SIZES, BUTTON_VARIANTS, type ButtonSize } from './Button.svelte';
 
 /** The label of the button under test. */
 const children = createRawSnippet(() => ({ render: () => '<span>Save</span>' }));
@@ -108,15 +108,13 @@ describe('Button', () => {
     expect(onclick).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['sm', '16px'],
-    ['md', '20px'],
-    ['lg', '20px'],
-  ] as const)('draws its icon before the label, in the size %s at %s', (size, pixels) => {
+  it.each(BUTTON_SIZES)('draws its icon before the label, in the size %s', (size) => {
+    // A size without an entry here does not compile.
+    const pixels: Record<ButtonSize, string> = { sm: '16px', md: '20px', lg: '20px' };
     const { container } = render(Button, { children, icon: 'base.error', size });
     const icon = container.querySelector('.ui-icon') as HTMLElement;
 
-    expect(icon.style.getPropertyValue('--ui-icon-size')).toBe(pixels);
+    expect(icon.style.getPropertyValue('--ui-icon-size')).toBe(pixels[size]);
     expect(icon.compareDocumentPosition(screen.getByText('Save'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
