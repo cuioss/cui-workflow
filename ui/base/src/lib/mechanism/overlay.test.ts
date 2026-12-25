@@ -355,6 +355,54 @@ describe('overlay', () => {
     expect(document.activeElement).toBe(document.getElementById('editor'));
   });
 
+  it('does not stop at a place that takes text inside another one', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button><div id="editor" contenteditable="true">' +
+        '<span id="inner" contenteditable="true">Inner</span></div></div><button>Behind</button>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+    const editor = document.getElementById('editor') as HTMLElement;
+
+    editor.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(document.getElementById('first'));
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(editor);
+  });
+
+  it('stops at a place that takes text inside another one when it has a tab index', async () => {
+    const user = userEvent.setup();
+    const { node } = page(
+      '<div id="overlay"><button id="first">One</button><div contenteditable="true">' +
+        '<span id="named" contenteditable="true" tabindex="0">Named</span></div></div>',
+    );
+    overlay(node, { modal: true, onClose: vi.fn() });
+
+    await user.tab({ shift: true });
+
+    expect(document.activeElement).toBe(document.getElementById('named'));
+  });
+
+  it('takes out of use what comes to the page while a modal overlay is open', async () => {
+    const { node } = page(DIALOG);
+    const late = document.createElement('button');
+    const handle = overlay(node, { modal: true, onClose: vi.fn(), closeOnOutside: false });
+
+    document.body.append(late);
+    await Promise.resolve();
+    expect(late.hasAttribute('inert')).toBe(true);
+
+    handle.destroy();
+    expect(late.hasAttribute('inert')).toBe(false);
+
+    const after = document.createElement('button');
+    document.body.append(after);
+    await Promise.resolve();
+    expect(after.hasAttribute('inert')).toBe(false);
+  });
+
   it('follows the order of the Tab key: a positive tab index first', async () => {
     const user = userEvent.setup();
     const { node } = page(

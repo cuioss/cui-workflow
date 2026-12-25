@@ -256,6 +256,13 @@ describe('missingTokens', () => {
     expect(missingTokens(css, ['[data-theme="dark\u00a0mode"]'])).toEqual({});
   });
 
+  it('takes only the white space of a style sheet for a space between the parts of a selector', () => {
+    const css = `${complete.replace('--color-brand: 0;', '')} .dark\u00a0mode { --color-brand: 1; }`;
+
+    expect(missingTokens(css, ['.dark mode'])).toEqual({ '.dark mode': ['--color-brand'] });
+    expect(missingTokens(css, ['.dark\u00a0mode'])).toEqual({});
+  });
+
   it('finds a theme whatever quotes and spaces name it', () => {
     const css = `${complete.replace('--color-brand: 0;', '')} [data-theme="dark"]  .panel { --color-brand: 1; }`;
 

@@ -14,10 +14,14 @@ const COMMENT = /\/\*[\s\S]*?\*\//g;
  * string.
  */
 const READ_VALUE =
-  /\s(?:aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext|title|placeholder|alt)=(?:"([^"]*)"|\{\s*(["'`])([^"'`$]*)\2\s*\})/g;
+  /\s(?:aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext|title|placeholder|alt)=(?:"([^"]*)"|\{\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)\s*\})/g;
 
-/** An expression in the place of a text that is nothing but a string. */
-const WRITTEN = /(?<!=)\{\s*(["'`])([^"'`$]*)\1\s*\}/g;
+/**
+ * An expression in the place of a text that is nothing but a string: in single or double quotes, or a
+ * template that inserts no value.
+ */
+const WRITTEN =
+  /(?<!=)\{\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)\s*\}/g;
 
 /** A target that names a place outside every directory: a scheme, a host or the root. */
 const ELSEWHERE = /^(?:[a-z][a-z0-9+.-]*:|\/)/i;
@@ -63,8 +67,10 @@ export function literalTexts(component: string): string[] {
     .replaceAll(/<script[\s\S]*?<\/script>/g, '')
     .replaceAll(/<style[\s\S]*?<\/style>/g, '')
     .replaceAll(/<!--[\s\S]*?-->/g, '');
-  const attributes = [...markup.matchAll(READ_VALUE)].map((match) => match[1] ?? match[3] ?? '');
-  markup = markup.replaceAll(WRITTEN, (_, __, text: string) => text);
+  const attributes = [...markup.matchAll(READ_VALUE)].map(
+    (match) => match[1] ?? match[2]?.slice(1, -1) ?? '',
+  );
+  markup = markup.replaceAll(WRITTEN, (_, string: string) => string.slice(1, -1));
   // The innermost braces first, until none is left: an expression may hold braces of its own.
   for (let before = ''; before !== markup;) {
     before = markup;

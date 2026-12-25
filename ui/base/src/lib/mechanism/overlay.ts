@@ -51,6 +51,15 @@ const INERT: Element[] = [];
 /** What can take the focus inside an overlay, before the ones that are no stop of the Tab key are left out. */
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]';
 
+/** A place that takes text. */
+const EDITOR = '[contenteditable]:not([contenteditable="false"])';
+
+/**
+ * Watches the children of the body while an overlay is open, so that what comes to the page behind
+ * a modal overlay is taken out of use as well.
+ */
+let watch: MutationObserver | undefined;
+
 /**
  * Takes the page behind the topmost modal overlay out of use, and gives back what an earlier call
  * took. The overlays opened after that one lie on it and stay in use. Called whenever the list of
@@ -115,6 +124,15 @@ function isReachable(element: HTMLElement): boolean {
     return false;
   }
   if (element.getAttribute('contenteditable') === 'false') {
+    return false;
+  }
+  // A place that takes text inside another one is part of it and no stop of its own, unless it has
+  // a tab index.
+  if (
+    element.hasAttribute('contenteditable') &&
+    !element.hasAttribute('tabindex') &&
+    (element.parentElement?.closest(EDITOR) ?? null) !== null
+  ) {
     return false;
   }
   if (getComputedStyle(element).visibility === 'hidden') {
@@ -203,6 +221,8 @@ function forget(open: Open): boolean {
   if (OPEN.length === 0) {
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('pointerdown', onPointerdown, true);
+    watch?.disconnect();
+    watch = undefined;
   }
   return true;
 }
@@ -286,6 +306,8 @@ function attach(node: HTMLElement, options: OverlayOptions): () => void {
   if (OPEN.length === 0) {
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('pointerdown', onPointerdown, true);
+    watch = new MutationObserver(isolate);
+    watch.observe(document.body, { childList: true });
   }
   OPEN.push(open);
   isolate();

@@ -102,12 +102,19 @@ const STRUCTURE = /[{};,]/g;
 /** The at-rule whose content holds without a condition, so a rule inside it counts as one outside. */
 const TRANSPARENT = /^@layer\b/;
 
-/** A string of a selector, or a run of white space outside one. */
-const QUOTED_OR_SPACE = /("[^"\n]*"|'[^'\n]*')|\s+/g;
+/**
+ * A string of a selector, or a run of white space outside one. White space is what a style sheet
+ * takes for it (space, tab, line feed, carriage return, form feed: CSS Syntax Module Level 3, 4.2
+ * _Definitions_), so a no-break space stays part of a name.
+ */
+const QUOTED_OR_SPACE = /("[^"\n]*"|'[^'\n]*')|[ \t\n\r\f]+/g;
+
+/** The white space of a style sheet at the ends of a text. */
+const AT_THE_ENDS = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
 
 /**
  * @param selector a selector as a file or a caller writes it
- * @returns the selector with single quotes and with single spaces outside them, so that two spellings
+ * @returns the selector with single quotes and with single spaces of a style sheet outside them, so that two spellings
  *   of one are equal; what stands inside quotes is kept
  */
 function spelled(selector: string): string {
@@ -115,7 +122,7 @@ function spelled(selector: string): string {
     .replaceAll(QUOTED_OR_SPACE, (found, quoted?: string) =>
       quoted === undefined ? ' ' : `'${found.slice(1, -1).replaceAll(STRUCTURE, ' ')}'`,
     )
-    .trim();
+    .replaceAll(AT_THE_ENDS, '');
 }
 
 /**

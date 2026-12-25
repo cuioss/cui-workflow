@@ -96,6 +96,17 @@ describe('the texts of the package', () => {
     ['a word written as an expression', "<p>{'Close'}</p>", ['Close']],
     ['a word in a template without a value', '<p>{`Close`}</p>', ['Close']],
     ['a name written as an expression', '<button aria-label={"Close"}>{x}</button>', ['Close']],
+    ['a word with an apostrophe', `<p>{"Don't close"}</p>`, ["Don't close"]],
+    [
+      'a name with an apostrophe',
+      `<button aria-label={"Don't close"}>{x}</button>`,
+      ["Don't close"],
+    ],
+    [
+      'a word with an escaped quote and a sign',
+      String.raw`<p>{'It\'s $5'}</p>`,
+      [String.raw`It\'s $5`],
+    ],
   ])('finds %s', (_, markup, found) => {
     expect(literalTexts(`<script>let x = 'not this';</script>${markup}<style>p{}</style>`)).toEqual(
       found,
@@ -108,6 +119,7 @@ describe('the texts of the package', () => {
     ['a name from a prop', '<span aria-label={label} role="img"></span>'],
     ['a class written as an expression', "<p class={'note'}>{label}</p>"],
     ['a word chosen for a class', "<p class={[size === 'sm' && 'small']}>{label}</p>"],
+    ['a template with a value', '<p>{`${count} of ${total}`}</p>'],
     ['a comment', '<!-- One structure with and without a reason. --><p>{reason}</p>'],
     ['signs without a letter', '<span>{count} / {total}</span>'],
   ])('accepts %s', (_, markup) => {

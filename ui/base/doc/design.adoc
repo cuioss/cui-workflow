@@ -182,8 +182,8 @@ reviewed before a host adopts it.
 `Audit-Notary` at `f1d2ea7`. They are not exported.
 * *An overlay lies under the body.* The portal moves it there, out of every ancestor that could clip it or stack
 above it, and gives it the `data-theme` of the themed section it was written in, so it keeps that section's
-palette. While a modal overlay is open, everything else under the body is out of use (`inert`), whatever a press
-outside does; a menu opened from a dialog has the dialog's layer and lies on it.
+palette. While a modal overlay is open, everything else under the body is out of use (`inert`), also what comes
+to the page meanwhile and whatever a press outside does; a menu opened from a dialog has the dialog's layer and lies on it.
 * *The gates* (`gates/catalogue.spec.ts`) run against the built catalogue with Playwright, in the headless Chromium
 that `npm run gates:install` downloads, once for each of the two token sets in each of its two themes:
 ** *axe:* the page breaks no rule of `@axe-core/playwright`;

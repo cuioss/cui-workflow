@@ -145,7 +145,8 @@ because Svelte 5.63.0 warns that actions are deprecated (`action_deprecated` of 
 outside. The keys are heard on the document, so they work when the focus has left the overlay; an Escape that a
 control inside has taken (`preventDefault`) or that belongs to a composition does not close.
 * *A stop of the Tab key* is what a person can reach (enabled, shown, in use) and what is in the order of the Tab
-key, a place that takes text included; a group of radio buttons is one stop, and a positive `tabindex` comes first.
+key, a place that takes text included (one inside another is part of it); a group of radio buttons is one stop,
+and a positive `tabindex` comes first.
 * *The element is the only one of its block* (`{#if open}<div {@attach overlay(…)}>…</div>{/if}`): Svelte removes a
 block from its first node to its last by following the next sibling (`remove_effect_dom`, Svelte 5.63.0), which a
 moved element with others beside it would lead astray.
