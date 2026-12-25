@@ -35,6 +35,9 @@ Read before starting, all in this repository unless said otherwise:
 5. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
+6. The tone `attention` of `CountBadge` in `ui-base` is shown by more than colour: today it differs from `neutral` by background and text colour only, and not at all under forced colours (UIB-A1; landing of PLAN-UI-2, L3-1). A unit test and a forced-colours gate of the catalogue tell the two tones apart, and `ui/base/doc/types.adoc` says how the tone is shown.
+   - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
+   - Persona: implementer
 
 ### Pages this task rewrites
 
@@ -63,6 +66,7 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 - a snapshot of the artifact with both packages is deployed
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- a test and a gate under forced colours fail when the tone `attention` of `CountBadge` is drawn like `neutral`
 
 ## Standing Constraints
 
@@ -98,6 +102,11 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 - OBSERVED: `AGENTS.md`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
+- OBSERVED: `ui/base/src/lib/controls/CountBadge.svelte`
+- OBSERVED: `ui/base/src/lib/controls/CountBadge.test.ts`
+- OBSERVED: `ui/base/gates/catalogue.spec.ts`
+- OBSERVED: `ui/base/src/catalogue/Catalogue.svelte`
+- OBSERVED: `ui/base/doc/types.adoc`
 
 ## Dependencies and Sequencing
 
