@@ -25,8 +25,12 @@ const HOST_WORDS = [
   ['rel', 'ease'],
 ].map((parts) => parts.join(''));
 
-/** Where a new word starts inside a name: at a capital after a small letter, and at a sign. */
-const WORD_START = /(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|[^A-Za-z0-9]+/g;
+/**
+ * Where a new word starts inside a name: at a capital after a small letter, at a letter after a
+ * digit, and at a sign. A word written with an escape or put together from parts is not found.
+ */
+const WORD_START =
+  /(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=\d)(?=[A-Za-z])|[^A-Za-z0-9]+/g;
 
 /**
  * @param text a text or a name
@@ -37,18 +41,29 @@ function hostWords(text: string): string[] {
   return HOST_WORDS.filter((word) => words.includes(` ${word}`));
 }
 
-/** What a source imports, statically or at run time, and what it exports from elsewhere. */
-const IMPORTED =
-  /(?:\bimport|\bexport)\s[^'";]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]/g;
+/** A comment of a script, which can stand between the parts of an import. */
+const COMMENT = /\/\*[\s\S]*?\*\/|(?<![:'"`\\])\/\/.*$/gm;
+
+/**
+ * What a source imports, statically or at run time, and what it exports from elsewhere: every string
+ * that follows `from`, `import` or `require`, in any of the three kinds of quotes.
+ */
+const IMPORTED = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(['"`])([^'"`\n]+)\1/g;
+
+/**
+ * @param code the text of a source
+ * @returns the targets of its imports, as written
+ */
+function targetsIn(code: string): string[] {
+  return [...code.replaceAll(COMMENT, '').matchAll(IMPORTED)].map((match) => match[2] ?? '');
+}
 
 /**
  * @param file a source
  * @returns the targets of its imports, as written
  */
 function importsOf(file: string): string[] {
-  return [...textOf(file).matchAll(IMPORTED)].map(
-    (match) => match[1] ?? match[2] ?? match[3] ?? '',
-  );
+  return targetsIn(textOf(file));
 }
 
 /**
@@ -59,7 +74,16 @@ function importsOf(file: string): string[] {
 function sourceOf(from: string, target: string): string {
   const file = path.resolve(path.dirname(from), target);
   const typed = file.replace(/\.js$/, '.ts');
-  return fs.existsSync(typed) ? typed : file;
+  return isFile(typed) ? typed : file;
+}
+
+/**
+ * @param file a path
+ * @returns whether a file is there: a directory is none, so a target that names one is not followed
+ *   and is reported
+ */
+function isFile(file: string): boolean {
+  return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
 }
 
 /**
@@ -91,7 +115,7 @@ function loadedBy(entry: string): { files: string[]; packages: string[] } {
 
 describe('the words of the package', () => {
   it('are no words of a host: none stands in a source a host loads, nor in its name', () => {
-    const naming = LOADED.flatMap((file) =>
+    const naming = [...LOADED, path.join(PACKAGE, 'package.json')].flatMap((file) =>
       [...hostWords(nameOf(file)), ...hostWords(textOf(file))].map(
         (word) => `${nameOf(file)}: ${word}`,
       ),
@@ -106,6 +130,7 @@ describe('the words of the package', () => {
     ['a word in capitals', HOST_WORDS[1]?.toUpperCase(), [HOST_WORDS[1]]],
     ['its plural', `${HOST_WORDS[2]}s`, [HOST_WORDS[2]]],
     ['a word inside a name', `current${HOST_WORDS[3]?.replace('d', 'D')}Id`, [HOST_WORDS[3]]],
+    ['a word after a digit', `step2${HOST_WORDS[0]}`, [HOST_WORDS[0]]],
     ['a word in a constant', `MAX_${HOST_WORDS[4]?.toUpperCase()}_COUNT`, [HOST_WORDS[4]]],
     ['a word in an id of a dialect', `${HOST_WORDS[3]}.${HOST_WORDS[4]}`, HOST_WORDS.slice(3, 5)],
     ['a word in a key', `workflow.${HOST_WORDS[5]}.label`, [HOST_WORDS[5]]],
@@ -135,7 +160,7 @@ describe('what loading the viewer loads', () => {
     expect(loaded.files.map(nameOf)).toContain('lib/viewer/UnitFlow.svelte');
     expect(loaded.files.map(nameOf)).toContain('lib/contract/messages/en.json');
     expect(elsewhere).toEqual([]);
-    expect(loaded.files.filter((file) => !fs.existsSync(file)).map(nameOf)).toEqual([]);
+    expect(loaded.files.filter((file) => !isFile(file)).map(nameOf)).toEqual([]);
   });
 
   it('names no package but the base and Svelte', () => {
@@ -161,8 +186,46 @@ describe('what loading the viewer loads', () => {
     ['a named re-export', "export { a } from '../editor/a.js';", '../editor/a.js'],
     ['an import at run time', "const a = () => import('../editor/a.js');", '../editor/a.js'],
     ['a type import', "import type { A } from '../editor/a.js';", '../editor/a.js'],
+    ['an import without a blank', "import{a}from'../editor/a.js';", '../editor/a.js'],
+    [
+      'an import with a comment',
+      "import { a /* it's */ } from '../editor/a.js';",
+      '../editor/a.js',
+    ],
+    [
+      'an import under a quoted name',
+      "import { 'a-b' as c } from '../editor/a.js';",
+      '../editor/a.js',
+    ],
+    [
+      'an import over several lines',
+      "import {\n  a,\n  b,\n} from '../editor/a.js';",
+      '../editor/a.js',
+    ],
+    ['a template as the target', 'const a = () => import(`../editor/a.js`);', '../editor/a.js'],
+    [
+      'a comment before the target',
+      "const a = () => import(/* x */ '../editor/a.js');",
+      '../editor/a.js',
+    ],
+    ['an import by require', "import a = require('../editor/a.js');", '../editor/a.js'],
+    ['an import of a style', "@import '../editor/a.css';", '../editor/a.css'],
   ])('follows %s', (_, code, target) => {
-    expect([...code.matchAll(IMPORTED)].map((m) => m[1] ?? m[2] ?? m[3])).toEqual([target]);
+    expect(targetsIn(code)).toEqual([target]);
+  });
+});
+
+describe('the files of the package', () => {
+  it('are of the kinds the checks read: no other kind of source can carry an import past them', () => {
+    const kinds = new Set(filesBelow(LIB).map((file) => path.extname(file)));
+
+    expect([...kinds].sort()).toEqual(['.json', '.svelte', '.svg', '.ts']);
+  });
+
+  it('follow a directory that a target names to no file', () => {
+    expect(isFile(LIB)).toBe(false);
+    expect(isFile(path.join(LIB, 'viewer', 'index.ts'))).toBe(true);
+    expect(isFile(path.join(LIB, 'viewer', 'none.ts'))).toBe(false);
   });
 });
 
@@ -182,6 +245,17 @@ describe('the look of the package', () => {
 
     expect(styled.length).toBeGreaterThanOrEqual(5);
     expect(foreign).toEqual([]);
+  });
+
+  it('imports no style: a style of a component stands in the component', () => {
+    const importing = styled
+      .filter((file) =>
+        /@import\b/i.test(file.endsWith('.svelte') ? styleOf(textOf(file)) : textOf(file)),
+      )
+      .map(nameOf);
+
+    expect(importing).toEqual([]);
+    expect(/@import\b/i.test('@IMPORT url(../editor/a.css);')).toBe(true);
   });
 
   it('loads nothing from outside in a style: no import and no address leaves the package', () => {
@@ -206,6 +280,7 @@ describe('the texts of the package', () => {
       'Findings',
       'UnitFlow',
       'UnitOutline',
+      'UnitPath',
       'UnitText',
       'UnitView',
       'WorkflowIcon',

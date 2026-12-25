@@ -107,6 +107,17 @@ describe('the import rule of the viewer', () => {
       1,
     ],
     ['the editor in capitals', "export const a = () => import('../Editor/a.js');\n", 1],
+    [
+      'an address put together',
+      "export const a = new URL('../edi' + 'tor/a.js', import.meta.url);\n",
+      1,
+    ],
+    ['an address from a name', 'export const a = (file) => new URL(file, import.meta.url);\n', 1],
+    [
+      'an address in a template with a part',
+      'export const a = (b) => new URL(`../${b}/a.js`, import.meta.url);\n',
+      1,
+    ],
   ])('refuses %s', async (_, code, findings) => {
     expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual(
       Array.from({ length: findings }, () => 'no-restricted-syntax'),
@@ -142,6 +153,27 @@ describe('the import rule of the viewer', () => {
     ['a directory whose name ends in it', "export * from '../subeditor/a.js';\n"],
   ])('lets the viewer use %s', async (_, code) => {
     expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([]);
+  });
+
+  it.each([
+    [
+      'a function made from a string',
+      'export const a = new Function(\'return import("../x.js")\');\n',
+      'no-new-func',
+    ],
+    ['a string that is evaluated', "export const a = eval('1');\n", 'no-eval'],
+    ['a string a timer runs', "setTimeout('a()', 1);\n", 'no-implied-eval'],
+  ])('refuses %s, which can import what no rule reads', async (_, code, rule) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toContain(rule);
+  });
+
+  it.each([
+    ['as a directory', "import { a } from '../../test';\nexport const b = a;\n"],
+    ['as one file', "import { a } from '../test.js';\nexport const b = a;\n"],
+  ])('refuses test support named %s', async (_, code) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([
+      'no-restricted-imports',
+    ]);
   });
 
   it('refuses a glob to the editor as well, which could load test support', async () => {

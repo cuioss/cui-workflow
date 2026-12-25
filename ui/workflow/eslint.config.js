@@ -10,6 +10,10 @@ import svelteConfig from './svelte.config.js';
 const HIDDEN_TARGET =
   'ImportExpression > :not(Literal, TemplateLiteral[expressions.length=0]).source';
 
+/** An address whose first part is not one string: `new URL` then names a file no pattern can read. */
+const HIDDEN_ADDRESS =
+  'NewExpression[callee.name="URL"] > :not(Literal, TemplateLiteral[expressions.length=0]):first-child';
+
 /**
  * A use of `import.meta` that is not the address of the module. `import.meta.glob` of Vite imports
  * several modules from the file system (https://vite.dev/guide/features#glob-import), and a pattern such as
@@ -33,9 +37,14 @@ const STATIC = 'ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration'
 function refuseImports(...patterns) {
   return {
     'no-restricted-imports': ['error', { patterns }],
+    // A string that is run as code can import what no rule reads.
+    'no-eval': 'error',
+    'no-implied-eval': 'error',
+    'no-new-func': 'error',
     'no-restricted-syntax': [
       'error',
       { selector: HIDDEN_TARGET, message: 'Write the target of the import out as one string.' },
+      { selector: HIDDEN_ADDRESS, message: 'Write the address of the file out as one string.' },
       {
         selector: META_BEYOND_URL,
         message:
@@ -58,7 +67,7 @@ const THE_EDITOR = {
   message: 'Only the editor imports the editor: the viewer loads without it.',
 };
 const TEST_SUPPORT = {
-  regex: String.raw`\.\.\/test\/`,
+  regex: String.raw`\.\.\/test(?:[\/.?#]|$)`,
   message: 'Only src/lib is built, so what a host loads imports no test support.',
 };
 

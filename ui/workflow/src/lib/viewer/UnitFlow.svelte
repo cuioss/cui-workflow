@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Button, StatusLabel } from '@cuioss/ui-base';
   import { ENTRY_ICON, EXIT_ICON, kindIcon } from '../contract/icons.js';
   import { workflowMessages } from '../contract/messages.js';
   import type { StructureState } from '../contract/types.js';
+  import UnitPath from './UnitPath.svelte';
   import WorkflowIcon from './WorkflowIcon.svelte';
   import {
     findingsByState,
@@ -142,11 +144,27 @@
     }
   }
 
+  // A step down or back replaces the states, and with them the one that had the focus: the focus
+  // then goes to the state of the new unit that holds the stop of the Tab key.
+  let unit = $derived(`${structure.unit.id}@${structure.unit.version}`);
+  let hadFocus = false;
+  $effect.pre(() => {
+    void unit;
+    hadFocus = root?.matches(':focus-within') ?? false;
+  });
+  $effect(() => {
+    void unit;
+    if (hadFocus) {
+      untrack(() => selectControl(active ?? '')?.focus());
+    }
+  });
+
   /**
    * @param event a key that went down in the flow
    */
   function onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) {
+    // A key with a modifier belongs to the browser, to assistive technology or to the host.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
     const back = path.at(-1);
@@ -207,31 +225,11 @@
 {/snippet}
 
 <div class="unit-flow" role="group" aria-label={label} bind:this={root} {@attach keys}>
-  {#if path.length > 0 || above.length > 0}
-    <nav class="unit-flow__path" aria-label={text('workflow.flow.path')}>
-      <ol class="unit-flow__steps">
-        {#each path as step, index (index)}
-          <li class="unit-flow__step">
-            <Button variant="ghost" size="sm" onclick={step.onclick}>{step.label}</Button>
-            <span aria-hidden="true">›</span>
-          </li>
-        {/each}
-        {#each above as name, index (index)}
-          <li class="unit-flow__step">
-            <span>{name}</span>
-            <span aria-hidden="true">›</span>
-          </li>
-        {/each}
-        <li class="unit-flow__step" aria-current="location">
-          {unitName(structure)}
-        </li>
-      </ol>
-    </nav>
-  {/if}
+  <UnitPath {path} {above} name={unitName(structure)} />
 
   {#if structure.entries.length > 0}
     <ul class="unit-flow__pills" aria-label={text('workflow.flow.entries')}>
-      {#each entries as { entry, target } (entry.name)}
+      {#each entries as { entry, target }, place (place)}
         <li class="unit-flow__pill" data-entry={entry.name}>
           <WorkflowIcon
             id={ENTRY_ICON}
@@ -254,7 +252,7 @@
   {/if}
 
   <ol class="unit-flow__nodes">
-    {#each nodes as { state, decoration, rules, callIcon, callName, routes } (state.id)}
+    {#each nodes as { state, decoration, rules, callIcon, callName, routes }, place (place)}
       <li
         class={[
           'unit-flow__node',
@@ -287,7 +285,7 @@
 
         {#if state.acts.length > 0}
           <ul class="unit-flow__list" aria-label={text('workflow.flow.acts')}>
-            {#each state.acts as act (act.id)}
+            {#each state.acts as act, at (at)}
               <li class="unit-flow__row" data-act={act.id}>
                 <span class="unit-flow__name">{act.id}</span>
                 <span class="unit-flow__quiet">{act.relation} · {act.action}</span>
@@ -349,7 +347,7 @@
           </ul>
         {/if}
 
-        {#each rules as rule (rule)}
+        {#each rules as rule, at (at)}
           <p class="unit-flow__row unit-flow__rule" data-rule={rule}>
             <span aria-hidden="true">✗</span>
             <span class="unit-flow__hidden">{text('workflow.flow.finding', { rule })}</span>
@@ -373,7 +371,7 @@
 
   {#if structure.exits.length > 0}
     <ul class="unit-flow__pills" aria-label={text('workflow.flow.exits')}>
-      {#each structure.exits as exit (exit.name)}
+      {#each structure.exits as exit, place (place)}
         <li class="unit-flow__pill" data-exit={exit.name}>
           <WorkflowIcon
             id={EXIT_ICON}
@@ -401,7 +399,6 @@
     color: var(--color-text-primary);
   }
 
-  .unit-flow__steps,
   .unit-flow__pills,
   .unit-flow__nodes,
   .unit-flow__list {
@@ -410,24 +407,11 @@
     list-style: none;
   }
 
-  .unit-flow__steps,
-  .unit-flow__step,
   .unit-flow__pills {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-2);
-  }
-
-  .unit-flow__steps {
-    font-size: var(--text-xs);
-    line-height: var(--line-height-xs);
-    color: var(--color-text-secondary);
-  }
-
-  .unit-flow__step[aria-current] {
-    font-weight: var(--weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .unit-flow__pill {

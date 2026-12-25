@@ -153,6 +153,48 @@ describe('where an instance stands', () => {
   });
 });
 
+describe('an instance of another version of a unit', () => {
+  it('does not stand in the shown one, whose states and lines may differ', () => {
+    const newer: Structure = { ...structure, unit: { ...structure.unit, version: 99 } };
+
+    expect(hereState(structure, instance)).toBe('payment');
+    expect(hereState(newer, instance)).toBeNull();
+    expect(framePath(newer, instance)).toEqual([]);
+  });
+});
+
+describe('the name of a unit', () => {
+  it('is its display name, and its id where it has none or an empty one', () => {
+    expect(unitName(structure)).toBe('Deliver a parcel');
+    expect(unitName({ ...structure, displayName: null })).toBe('parcel.deliver');
+    expect(unitName({ ...structure, displayName: undefined })).toBe('parcel.deliver');
+    expect(unitName({ ...structure, displayName: '' })).toBe('parcel.deliver');
+  });
+});
+
+describe('the message of a finding in the outline', () => {
+  it('is shown without the control sequences a text can carry', () => {
+    const [state] = structure.states;
+    const finding = {
+      stage: 'verify',
+      rule: 'act.guard',
+      severity: 'WARNING' as const,
+      resource: 'parcel.deliver',
+      line: state?.line ?? 0,
+      column: 1,
+      message: 'no \u001b[31mguard\u001b[0m',
+    };
+    const rows = outlineRows(structure, {
+      text: shippedMessages,
+      here: null,
+      findings: findingsByState(structure.states, [finding]),
+      decorations: {},
+    });
+
+    expect(rows.find((row) => row.kind === 'finding')?.secondary).toBe('no guard');
+  });
+});
+
 describe('the word of a kind', () => {
   it('is the shipped one for a kind every dialect has, and the kind itself for a dialect’s own', () => {
     expect(kindWord(shippedMessages, 'call')).toBe('call');

@@ -44,7 +44,7 @@
 <div class="findings" role="group" aria-label={text('workflow.findings.label')}>
   {#if validation}
     <ul class="findings__stages" aria-label={text('workflow.findings.stages')}>
-      {#each validation.stages as stage (stage.name)}
+      {#each validation.stages as stage, place (place)}
         <li data-stage={stage.name} data-status={stage.status}>
           <StatusLabel tone={TONES[stage.status]} label={stageWord(stage)} />
         </li>

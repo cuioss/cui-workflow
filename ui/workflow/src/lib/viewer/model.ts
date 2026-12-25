@@ -3,7 +3,7 @@
  * functions that read a structure. Nothing here reads the text of a unit: the lines come with the
  * structure.
  */
-import type { Messages } from '@cuioss/ui-base';
+import { stripControlSequences, type Messages } from '@cuioss/ui-base';
 import { kindIcon } from '../contract/icons.js';
 import { nameOr } from '../contract/messages.js';
 import type {
@@ -13,6 +13,7 @@ import type {
   Structure,
   StructureRoute,
   StructureState,
+  UnitRef,
 } from '../contract/types.js';
 
 /** The tone of the word of a state. */
@@ -108,7 +109,8 @@ export function outcomeText(route: StructureRoute): string {
  * @returns the name a person reads: the display name, or the id
  */
 export function unitName(structure: Structure): string {
-  return structure.displayName || structure.unit.id;
+  const name = structure.displayName ?? '';
+  return name === '' ? structure.unit.id : name;
 }
 
 /**
@@ -154,7 +156,9 @@ export function rulesByLine(findings: readonly Finding[]): Map<number, string[]>
 
 /**
  * Where a unit stands in the call stack of an instance. A unit that the stack holds more than once
- * is found at the depth the host shows, which is the length of its path.
+ * is found at the depth the host shows, which is the length of its path; a host that passes no path
+ * gets its outermost place. Another version of a unit is another unit: its lines and its states may
+ * differ, so the instance does not stand in it.
  *
  * @param structure the structure of the shown unit
  * @param instance the instance
@@ -163,11 +167,10 @@ export function rulesByLine(findings: readonly Finding[]): Map<number, string[]>
  *   does not stand in the unit
  */
 function depthOf(structure: Structure, instance: Instance, depth: number): number {
+  const shown = (unit: UnitRef | undefined) =>
+    unit?.id === structure.unit.id && unit.version === structure.unit.version;
   const stack = [instance.unit, ...instance.frames.map((frame) => frame.unit)];
-  if (stack[depth]?.id === structure.unit.id) {
-    return depth;
-  }
-  return stack.findIndex((unit) => unit.id === structure.unit.id);
+  return shown(stack[depth]) ? depth : stack.findIndex(shown);
 }
 
 /**
@@ -331,24 +334,24 @@ function rowsBelow(
       call: { unit: state.call.unit, entry: state.call.entry },
     });
   }
-  state.routes.forEach((route, index) =>
+  for (const [index, route] of state.routes.entries()) {
     rows.push({
       ...below,
       id: `${parent}:route:${index}`,
       kind: 'route',
       label: `${outcomeText(route)} → ${targetName(route.target)}`,
       state: stateOfTarget(structure, route.target),
-    }),
-  );
-  (context.findings.get(state.id) ?? []).forEach((finding, index) =>
+    });
+  }
+  for (const [index, finding] of (context.findings.get(state.id) ?? []).entries()) {
     rows.push({
       ...below,
       id: `${parent}:finding:${index}`,
       kind: 'finding',
       label: finding.rule,
-      secondary: finding.message,
-    }),
-  );
+      secondary: stripControlSequences(finding.message),
+    });
+  }
   return rows;
 }
 

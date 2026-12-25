@@ -207,6 +207,40 @@ for (const host of HOSTS) {
         await expect(viewer.locator('[data-here]')).toHaveAttribute('data-state', 'payment');
       });
 
+      test('walks down and back with the keys alone, in the flow and in the outline', async ({
+        page,
+      }) => {
+        await open(page, host, theme);
+        const viewer = page.locator('[data-example="viewer"]');
+
+        await viewer.locator('[data-select="payment"]').focus();
+        await page.keyboard.press('o');
+        // The state that had the focus is gone with its unit: the focus is on a state of the new one.
+        await expect(viewer.locator('[data-select="asked"]')).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(viewer.locator('[data-here]')).toHaveAttribute('data-state', 'payment');
+        await expect(viewer.locator('.unit-flow [data-select]:focus')).toHaveCount(1);
+
+        await page.locator('.segmented__option', { hasText: 'Outline' }).first().click();
+        await viewer.locator('[data-row="state:payment"]').focus();
+        await page.keyboard.press('o');
+        await expect(viewer.getByRole('navigation')).toContainText('Deliver a parcel');
+        await expect(viewer.locator('[data-row]:focus')).toHaveCount(1);
+        await page.keyboard.press('Escape');
+        await expect(viewer.getByRole('navigation')).toHaveCount(0);
+        await expect(viewer.locator('[data-row]:focus')).toHaveCount(1);
+      });
+
+      test('brings the line of a finding a person chooses into view', async ({ page }) => {
+        await open(page, host, theme);
+        const findings = page.locator('[data-example="findings"]');
+        const line = findings.locator('.unit-text [data-line="33"]');
+
+        await expect(line).not.toBeInViewport();
+        await findings.getByRole('button', { name: 'Line 33, column 17' }).click();
+        await expect(line).toBeInViewport();
+      });
+
       test('shares one selection between the drawing and the text', async ({ page }) => {
         await open(page, host, theme);
         const viewer = page.locator('[data-example="viewer"]');

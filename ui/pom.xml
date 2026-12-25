@@ -15,9 +15,10 @@
     <properties>
         <!-- Where the two packages are put together before they are packed: one directory for each. -->
         <packages.directory>${project.build.directory}/packages</packages.directory>
-        <!-- cui-java-parent writes this name into the manifest of every JAR, and its default, taken from the
-             artifactId, is no module name because of the hyphens. The JAR holds no class, so the name is read by
-             nothing. -->
+        <!-- cui-java-parent 2.2.0 writes this property into the manifest of every JAR as Automatic-Module-Name,
+             and its default there is ${project.groupId}.${project.artifactId} (its pom.xml, properties and
+             maven-jar-plugin). With the hyphens of this artifactId maven-jar-plugin 3.5.1 refused it: "Invalid
+             automatic module name". The JAR holds no class, so nothing reads the name. -->
         <maven.jar.plugin.automatic.module.name>de.cuioss.workflow.ui</maven.jar.plugin.automatic.module.name>
         <!-- What Sonar analyses: the sources of both packages, not their configuration. Tests stand beside the
              sources; test support is in src/test of a package. -->
@@ -146,9 +147,35 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- A build without clean finds the packages of the build before it: a file that a package no longer
+                 builds would stay in the JAR. So the directory is emptied before it is filled. The executions of
+                 one phase run in the order of the POM
+                 (https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>empty-packages</id>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <phase>prepare-package</phase>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${packages.directory}</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Each package as a host installs it: its package.json, what it has built and the licence. The
                  build writes the compiled tests into dist as well, and only the files list of a package.json,
-                 which npm reads when it packs, leaves them out. Nothing packs here, so they are excluded again. -->
+                 which npm reads when it packs, leaves them out. Nothing packs here, so they are excluded again,
+                 and with them the example of workflow-ui, which is for its tests. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
@@ -182,6 +209,7 @@
                                     </includes>
                                     <excludes>
                                         <exclude>dist/**/*.test.*</exclude>
+                                        <exclude>dist/example/**</exclude>
                                     </excludes>
                                 </resource>
                                 <resource>

@@ -128,7 +128,8 @@ gives it, between the outcome and the arrow: `+done (result.pushed) → review.c
 component reports a choice and never changes another. So a state chosen in the flow shows its lines in the text,
 and the cursor line in the text marks its node (`aria-current`).
 * *One step down.* `Open` on a call reports the called unit; the host loads its structure and passes it with the
-`path`, the way back with the outermost unit first. The viewer keeps no stack of its own (WFU-V4).
+`path`, the way back with the outermost unit first, which the flow and the outline both show. The viewer keeps no
+stack of its own (WFU-V4).
 * *The active state* (WFU-V5): given an instance, the node of its current state carries the mark "here". The
 instance names the outermost unit, and its frames the calls it is in: in the unit a frame names, "here" is the
 state that calls the next frame, and in the innermost unit the instance's state. For a document in review the outer
@@ -137,7 +138,9 @@ carries no mark.
 * *The keys.* In the flow the arrow keys move between the states, `O` opens the call of the state that has the
 focus and Escape goes one step back; the flow is one stop of the tab order for its states, and each route target
 and each `Open` is a stop of its own. The outline is a tree: the arrow keys walk and fold it, Home and End reach
-its ends, Enter selects, `O` opens. In the text the arrow keys, Home and End move the cursor line.
+its ends, Enter selects a state or the target of a route and opens the unit of a call row, `O` opens the call of a
+state and Escape goes one step back. In the text the arrow keys, Home and End move the cursor line. After a step
+down or back the focus is on a state of the unit that is then shown.
 * *Nothing is told by colour alone.* The selected state has a frame, "here" is a word in a frame, a finding has a
 sign and its rule, and the kind of a state has an icon and a word.
 * *Decoration* (WFU-V6): the host may pass, per state id, a status (glyph, word, tone), a bar and up to two short

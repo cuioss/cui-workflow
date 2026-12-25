@@ -494,4 +494,69 @@ describe('UnitFlow', () => {
     // The kind of a dialect is shown as the dialect writes it while the host has no word for it.
     expect(node('in-transit')).toHaveTextContent('handover · Zeile');
   });
+
+  describe('when the unit is replaced under the focus', () => {
+    it('gives the focus to the state of the new unit that holds the stop of the Tab key', async () => {
+      const { rerender } = render(UnitFlow, { structure, label, onSelect: vi.fn() });
+
+      (document.querySelector('[data-select="payment"]') as HTMLElement).focus();
+      await rerender({ structure: pay.structure });
+
+      expect(
+        document.querySelector(`[data-select="${pay.structure.states[0]?.id}"]`),
+      ).toHaveFocus();
+    });
+
+    it('so that Escape goes back again right after a step down', async () => {
+      const user = userEvent.setup();
+      const back = vi.fn();
+      const { rerender } = render(UnitFlow, { structure, label, onSelect: vi.fn() });
+
+      (document.querySelector('[data-select="payment"]') as HTMLElement).focus();
+      await rerender({
+        structure: pay.structure,
+        path: [{ label: 'Deliver a parcel', onclick: back }],
+      });
+      await user.keyboard('{Escape}');
+
+      expect(back).toHaveBeenCalledOnce();
+    });
+
+    it('takes no focus that it did not have', async () => {
+      const { rerender } = render(UnitFlow, { structure, label, onSelect: vi.fn() });
+
+      await rerender({ structure: pay.structure });
+
+      expect(document.body).toHaveFocus();
+    });
+  });
+
+  it('leaves a key with Shift to the browser and to the host', async () => {
+    const user = userEvent.setup();
+    const onOpenCall = vi.fn();
+    render(UnitFlow, { structure, label, onOpenCall, onSelect: vi.fn() });
+
+    (document.querySelector('[data-select="payment"]') as HTMLElement).focus();
+    await user.keyboard('{Shift>}O{/Shift}');
+
+    expect(onOpenCall).not.toHaveBeenCalled();
+  });
+
+  it('draws a unit whose states, entries and exits share a name, which only the verifier refuses', () => {
+    const [first] = structure.states;
+    const [entry] = structure.entries;
+    const [exit] = structure.exits;
+    const twice = {
+      ...structure,
+      states: [first, first, ...structure.states.slice(1)],
+      entries: [entry, entry],
+      exits: [exit, exit, ...structure.exits.slice(1)],
+    } as typeof structure;
+
+    render(UnitFlow, { structure: twice, label });
+
+    expect(document.querySelectorAll('[data-state="accepted"]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-entry="start"]')).toHaveLength(2);
+    expect(document.querySelectorAll(`[data-exit="${exit?.name}"]`)).toHaveLength(2);
+  });
 });

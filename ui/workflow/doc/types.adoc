@@ -25,9 +25,10 @@ xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRa
  ├── package.json                   peers: svelte ^5.29, @cuioss/ui-base
  ├── src/lib/
  │   ├── contract/   types.ts · messages.ts · messages/en.json · messages/de.json · icons.ts · icons/ (seven drawings)
- │   ├── viewer/     UnitFlow · UnitOutline · UnitView · UnitText · Findings · WorkflowIcon · model.ts · stateAtLine.ts
+ │   ├── viewer/     UnitFlow · UnitOutline · UnitView · UnitText · Findings · WorkflowIcon · UnitPath (not exported)
+ │   │               model.ts · stateAtLine.ts
  │   └── example/    the neutral dialect: three units with their structures, a catalogue, validations and an
- │                   instance (JSON), for tests
+ │                   instance (JSON), for tests; not packaged
  ├── src/pages/                     the example pages the gates run against; not packaged
  ├── src/test/                      test support and copies of both hosts' token files; not packaged
  └── gates/                         the gates: Playwright tests against the built example pages
@@ -47,13 +48,16 @@ xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRa
 `contract/client.ts` with its entry `./client`. Each entry comes with what it names.
 
 * *The viewer imports `contract/` and `ui-base` only.* A lint rule keeps it free of the editor (WFU-C7): nothing
-outside `editor/` names it, in a static or dynamic import, a re-export, `require`, a type import or an address
-built with `new URL`, also with a suffix such as `?raw`. Of `import.meta` only `url` is read, because a glob names
-no one target. A test follows the imports of `viewer/index.ts` and finds nothing outside `viewer/` and `contract/`.
+in `src/lib` outside `editor/` names it, in a static or dynamic import, a re-export, `require`, a type import or
+an address given to `new URL`, also with a suffix such as `?raw`. A target that is not written out as one string
+is refused, and so is a string that is run as code. Of `import.meta` only `url` is read, because a glob names no
+one target. A test follows the imports of `viewer/index.ts` and finds nothing outside `viewer/` and `contract/`;
+it also holds `src/lib` to the four kinds of files the checks read, and its styles to importing none. What a lint
+rule cannot follow is a path that a program puts together and hands to the browser.
 * *The client for the REST interface belongs in `contract/`* for the same reason: both parts use it (ADR-0011).
 * *`./viewer` exports the contract types as well,* so a host that only shows a unit names one entry.
-* *The Maven artifact* holds the package as a host installs it: `package.json`, `dist/` without the compiled tests,
-and the licence (xref:../../../doc/development/rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]).
+* *The Maven artifact* holds the package as a host installs it: `package.json`, `dist/` without the compiled tests
+and without the example, and the licence (xref:../../../doc/development/rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]).
 
 [[contract]]
 == The contract types
@@ -127,6 +131,7 @@ display strings) is served by its mock only (xref:../../../doc/evidence/current-
 state or an exit as target, beside the display strings); its browser type declares the display strings only
 (`+outcomes: string[]+`). Routes as data are what makes a target a link (WFU-V3).
 * *`lastLine`* lets the text pane show a state's lines and the cursor find its state without a parse (WFU-V8); `stateAtLine` of the viewer does the second.
+* *An instance stands in a unit of the version it names.* Another version of the unit carries no mark.
 * *An instance names the outermost unit and the state of the innermost.* `unit` is the unit the instance was started
 in and `frames` are the calls it is in, the innermost last; `state` is the state of the unit the last frame
 names. So the state an instance stands in, in the unit of frame _n_, is the `callerState` of frame _n_ + 1, and
@@ -142,14 +147,14 @@ component.
 // contract/messages.ts
 export const shippedMessages: Messages;                              // the English texts of the package
 export const WORKFLOW_KEYS: readonly string[];                       // every key the package reads
-export function messagesFrom(texts: Record<string, string>): Messages;   // these texts, then the English ones
+export function messagesFrom(texts: Record<string, string>): Messages;   // these texts; the key for any other
 
 // contract/icons.ts
 export const WORKFLOW_ICONS: readonly string[];      // 'flow-entry', 'flow-exit', 'kind-terminal', 'kind-auto',
 export const ENTRY_ICON: string;                     // 'kind-call', 'kind-wait', 'kind-step'
 export const EXIT_ICON: string;
 export function kindIcon(kind: string): string;      // 'kind-' + kind: also the id a host resolves for its own kind
-export const workflowIcons: Icons;                   // the addresses of the seven
+export const workflowIcons: IconResolver;             // the addresses of the seven
 ----
 
 * *The package reads the host's message function* (the message port of the base) and answers with its English text
@@ -228,8 +233,14 @@ original line art (pm's `workflow-visual-language.adoc`, "Licensing and Provenan
 same grammar for the state kinds. pm has no icon of a state kind: its three other `flow` icons are plan words.
 * *`Findings` is pm's `WorkflowValidationResults`* without "the composed process": that button becomes the snippet
 `extra`. It is a group and no landmark, so a page may show several results.
+* *`UnitPath`* is the path above a unit that is shown one step down. The flow and the outline both draw it.
+* *The flow and the outline follow the unit.* When the host passes another unit, or another version of one, the
+outline forgets which rows were closed, and a drawing that held the keyboard focus gives it to the state that
+holds its stop of the Tab key. A state, an entry or a stage whose name stands twice is drawn twice: unique names
+are a rule of the verifier, and a structure comes with a text that parses.
 * *What a unit says is shown as text and never as markup.* The lines of a unit and the message of a finding pass
 `stripControlSequences` of the base first.
+* *A finding marks the state whose lines hold its line.* Its `resource` is not read: a validation is of one text.
 
 [[editor]]
 == The editor

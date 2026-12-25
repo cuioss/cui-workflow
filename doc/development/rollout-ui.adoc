@@ -76,7 +76,7 @@ tests are what checks a component; the paths are properties of
 installs both from one lock file. `ui-base` stays a package of its own inside it: when it moves out
 (<<web-apps,What changes in each web app>>), it takes its directory and gets a `pom.xml` and a lock file of its own.
 * *The module attaches both packages, built, to its Maven artifact,* which
-the host's Maven build unpacks (ADR-0010), and it is deployed with the Java modules. The form of the artifact is in
+the host's Maven build unpacks (ADR-0010), and nothing keeps it out of a deployment. The form of the artifact is in
 <<publishing,Publishing>>.
 * *The sources so far:* in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, with the
 catalogue (xref:../../ui/base/doc/types.adoc#package[Types of `ui-base`: The package]); in `workflow-ui` the viewer with the contract types, the
@@ -300,7 +300,7 @@ performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read
 (`REL-1` of xref:rollout.adoc#order[Rollout: Order]) shows that it is accepted; if it is not, the module takes the packaging `jar`
 with the placeholder JARs the requirements page allows.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
-publishing: its `package.json`, its `dist/` and the licence. The compiled tests, which the build of a package
+publishing: its `package.json`, its `dist/` and the licence. The compiled tests and the example of `workflow-ui`, which the build of a package
 writes into `dist/` and only the `files` list of its `package.json` leaves out, are excluded again, because nothing
 packs with npm. The `version` of both packages is the Maven version
 without `-SNAPSHOT`: it is written in each `package.json`, and a test of `workflow-ui` compares it with the POM.

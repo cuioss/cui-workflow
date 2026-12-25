@@ -1,12 +1,16 @@
 <script lang="ts">
   import { StatusLabel } from '@cuioss/ui-base';
+  import { untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { workflowMessages } from '../contract/messages.js';
+  import UnitPath from './UnitPath.svelte';
   import WorkflowIcon from './WorkflowIcon.svelte';
   import {
     findingsByState,
+    framePath,
     hereState,
     outlineRows,
+    unitName,
     visibleRows,
     type OutlineRow,
     type ViewProps,
@@ -16,7 +20,8 @@
    * A unit as an outline: a tree a screen reader walks, with the unit, its entries, each state with
    * what it holds, and its exits. It shows what the flow shows and takes the same props. The tree is
    * one stop of the Tab key: the arrow keys move and open or close, Home and End jump, Enter chooses
-   * a state or the target of a route and opens a call, and `O` opens a state one step down.
+   * a state or the target of a route and opens a call, `O` opens a state one step down, and Escape
+   * goes one step back along the path.
    */
   let {
     structure,
@@ -50,6 +55,32 @@
     }),
   );
   let visible = $derived(visibleRows(rows, closed));
+  /** The units above this one: the host's way back, or what the frames of the instance say. */
+  let above = $derived(
+    path.length > 0
+      ? []
+      : framePath(structure, instance).map((id) => resolveUnit?.(id)?.name ?? id),
+  );
+
+  // Another unit is another tree. What a person closed belongs to the unit it was closed in, and the
+  // focus, which a step down or back takes from the row that had it, goes to the row of the new
+  // unit that holds the stop of the Tab key.
+  let unit = $derived(`${structure.unit.id}@${structure.unit.version}`);
+  let hadFocus = false;
+  $effect.pre(() => {
+    void unit;
+    hadFocus = tree?.matches(':focus-within') ?? false;
+    untrack(() => {
+      closed.clear();
+      focused = null;
+    });
+  });
+  $effect(() => {
+    void unit;
+    if (hadFocus) {
+      untrack(() => focusRow(visible.find((row) => row.id === active)));
+    }
+  });
 
   /** The row that holds the one stop of the Tab key. */
   let active = $derived.by(() => {
@@ -126,13 +157,22 @@
   }
 
   /**
-   * Opens the state of a row one step down, when its decoration says that it opens.
+   * Opens the state of a row one step down, as the flow does: the unit the state calls, or what the
+   * host shows for a state whose decoration says that it opens.
    *
    * @param row the row
    * @returns whether the row opened
    */
   function openState(row: OutlineRow): boolean {
-    if (row.kind === 'state' && row.state && row.decoration?.opens && onOpenState) {
+    if (row.kind !== 'state' || !row.state) {
+      return false;
+    }
+    const call = structure.states.find((state) => state.id === row.state)?.call;
+    if (call && onOpenCall) {
+      onOpenCall(call.unit, call.entry);
+      return true;
+    }
+    if (row.decoration?.opens && onOpenState) {
       onOpenState(row.state);
       return true;
     }
@@ -182,23 +222,29 @@
       Enter: () => activate(row),
     };
     const move = Object.hasOwn(moves, event.key) ? moves[event.key] : undefined;
+    const back = path.at(-1);
     if (move) {
       event.preventDefault();
       move();
+    } else if (event.key === 'Escape' && back) {
+      event.preventDefault();
+      back.onclick();
     } else if (event.key.toLowerCase() === 'o' && openState(row)) {
       event.preventDefault();
     }
   }
 </script>
 
+<UnitPath {path} {above} name={unitName(structure)} />
+
 <ul class="unit-outline" role="tree" aria-label={label} bind:this={tree}>
-  {#each visible as row (row.id)}
+  {#each visible as row, place (place)}
     <li
       class={['unit-outline__row', `unit-outline__row--${row.kind}`]}
       role="treeitem"
       aria-level={row.level}
       aria-expanded={row.expandable ? !closed.has(row.id) : undefined}
-      aria-selected={row.kind === 'state' && row.state === selected}
+      aria-selected={row.kind === 'state' ? row.state === selected : undefined}
       tabindex={active === row.id ? 0 : -1}
       style:--unit-outline-level={row.level}
       data-row={row.id}
@@ -227,7 +273,7 @@
       {#each (row.decoration?.facts ?? []).slice(0, 2) as fact, index (index)}
         <span class="unit-outline__quiet">{fact}</span>
       {/each}
-      {#each row.rules ?? [] as rule (rule)}
+      {#each row.rules ?? [] as rule, at (at)}
         <span class="unit-outline__rule">
           <span aria-hidden="true">✗</span>
           {text('workflow.flow.finding', { rule })}

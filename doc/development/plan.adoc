@@ -223,7 +223,7 @@ neutral example (WFU-C*, WFU-V*; xref:../../ui/workflow/doc/design.adoc#viewer[D
 |draws the five icons of the state kinds
 |the package's tests and gates pass on the example; the word test finds no host word; loading the viewer loads no
 editor; a snapshot of the artifact with both packages is deployed
-|started, `PLAN-UI-3-workflow-ui-viewer`
+|landed, pull request 35
 
 |UI-4
 |`ui-base`: the remaining eleven controls

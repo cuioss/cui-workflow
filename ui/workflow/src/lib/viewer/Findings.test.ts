@@ -188,4 +188,11 @@ describe('Findings', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Befunde: 2');
     expect(screen.getAllByText('Fehler')).toHaveLength(1);
   });
+
+  it('lists a stage that a host reports twice', () => {
+    const [stage] = valid.stages;
+    render(Findings, { validation: { ...valid, stages: [stage, stage] } as typeof valid });
+
+    expect(document.querySelectorAll(`[data-stage="${stage?.name}"]`)).toHaveLength(2);
+  });
 });

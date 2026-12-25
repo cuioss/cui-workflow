@@ -254,4 +254,41 @@ describe('UnitText', () => {
     expect(screen.getByRole('listbox', { name: 'Text der Einheit' })).toBeInTheDocument();
     expect(screen.getByText('Befund route.target')).toBeInTheDocument();
   });
+
+  describe('a line the host names', () => {
+    it('is brought into view, as the line of a finding a person chose', async () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      try {
+        const { rerender } = render(UnitText, { text, cursorLine: 1 });
+        scrollIntoView.mockClear();
+
+        await rerender({ cursorLine: 40 });
+
+        expect(cursor()).toBe(40);
+        expect(scrollIntoView).toHaveBeenCalledOnce();
+        expect(scrollIntoView.mock.contexts[0]).toBe(row(40));
+      } finally {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      }
+    });
+
+    it.each([
+      ['no number', Number.NaN, 1],
+      ['no finite number', Number.POSITIVE_INFINITY, 1],
+      ['a part of a line', 2.5, 2],
+      ['a line before the first', -3, 1],
+      ['a line after the last', count + 10, count],
+    ])('is held to a line of the text when it is %s', async (_, line, held) => {
+      const user = userEvent.setup();
+      render(UnitText, { text, cursorLine: line });
+
+      expect(cursor()).toBe(held);
+      expect(screen.getByRole('listbox')).toHaveAttribute('aria-activedescendant', row(held).id);
+
+      screen.getByRole('listbox').focus();
+      await user.keyboard('{ArrowDown}');
+      expect(cursor()).toBe(Math.min(held + 1, count));
+    });
+  });
 });

@@ -373,4 +373,131 @@ describe('UnitOutline', () => {
     expect(row('entry:start')).toHaveTextContent('Eingang start → accepted');
     expect(row('state:payment')).toHaveTextContent('hier');
   });
+
+  describe('one step down', () => {
+    const path = [{ label: 'Deliver a parcel', onclick: vi.fn() }];
+
+    it('shows the way back above the tree, as the flow does', async () => {
+      const user = userEvent.setup();
+      render(UnitOutline, { structure: pay.structure, label, path });
+      const steps = within(screen.getByRole('navigation', { name: 'Path' })).getAllByRole(
+        'listitem',
+      );
+
+      expect(steps.map((step) => step.textContent?.replaceAll(/\s+/g, ' ').trim())).toEqual([
+        'Deliver a parcel ›',
+        'Take a payment',
+      ]);
+
+      await user.click(screen.getByRole('button', { name: 'Deliver a parcel' }));
+      expect(path[0]?.onclick).toHaveBeenCalledOnce();
+    });
+
+    it('names the units above from the frames of the instance where the host passes no way back', () => {
+      render(UnitOutline, { structure: pay.structure, label, instance });
+
+      expect(screen.getByRole('navigation', { name: 'Path' })).toHaveTextContent(
+        'parcel.deliver › Take a payment',
+      );
+    });
+
+    it('shows no path for a unit with nothing above it', () => {
+      render(UnitOutline, { structure, label, instance });
+
+      expect(screen.queryByRole('navigation')).toBeNull();
+    });
+
+    it('goes one step back with Escape, and nowhere without a way back', async () => {
+      const user = userEvent.setup();
+      const back = vi.fn();
+      const { rerender } = render(UnitOutline, {
+        structure: pay.structure,
+        label,
+        path: [{ label: 'Deliver a parcel', onclick: back }],
+      });
+
+      row('unit').focus();
+      await user.keyboard('{Escape}');
+      expect(back).toHaveBeenCalledOnce();
+
+      await rerender({ path: [] });
+      row('unit').focus();
+      await user.keyboard('{Escape}');
+      expect(back).toHaveBeenCalledOnce();
+    });
+
+    it('opens the unit a state calls with the key O on the state, as the flow does', async () => {
+      const user = userEvent.setup();
+      const onOpenCall = vi.fn();
+      render(UnitOutline, { structure, label, onOpenCall });
+
+      row('state:payment').focus();
+      await user.keyboard('o');
+      expect(onOpenCall).toHaveBeenCalledExactlyOnceWith('parcel.pay', 'start');
+
+      row('state:accepted').focus();
+      await user.keyboard('o');
+      expect(onOpenCall).toHaveBeenCalledOnce();
+    });
+
+    it('forgets what was closed when another unit is shown: its rows are other rows', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(UnitOutline, { structure, label });
+
+      await user.click(row('unit'));
+      expect(shown()).toEqual(['unit']);
+
+      await rerender({ structure: pay.structure });
+      expect(row('unit')).toHaveAttribute('aria-expanded', 'true');
+      expect(shown().length).toBeGreaterThan(3);
+    });
+
+    it('keeps what was closed while the same unit is drawn anew', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(UnitOutline, { structure, label });
+
+      await user.click(row('state:accepted').querySelector('[data-toggle]') as HTMLElement);
+      await rerender({ structure: { ...structure, states: [...structure.states] } });
+
+      expect(row('state:accepted')).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('keeps the focus in the tree when the unit is replaced under it', async () => {
+      const { rerender } = render(UnitOutline, { structure, label, selected: 'payment' });
+
+      row('state:payment:call').focus();
+      await rerender({ structure: pay.structure, selected: null });
+
+      expect(row('unit')).toHaveFocus();
+    });
+
+    it('takes no focus that it did not have', async () => {
+      const { rerender } = render(UnitOutline, { structure, label });
+
+      await rerender({ structure: pay.structure });
+
+      expect(document.body).toHaveFocus();
+    });
+  });
+
+  it('draws a unit whose states share an id, which only the verifier refuses', () => {
+    const [first] = structure.states;
+    const twice = {
+      ...structure,
+      states: [first, first, ...structure.states.slice(1)],
+    } as typeof structure;
+
+    render(UnitOutline, { structure: twice, label });
+
+    expect(shown().filter((id) => id === 'state:accepted')).toHaveLength(2);
+  });
+
+  it('says of a state whether it is selected, and nothing of a row that cannot be', () => {
+    render(UnitOutline, { structure, label, selected: 'priced' });
+
+    expect(row('state:priced')).toHaveAttribute('aria-selected', 'true');
+    expect(row('state:accepted')).toHaveAttribute('aria-selected', 'false');
+    expect(row('entry:start')).not.toHaveAttribute('aria-selected');
+    expect(row('exit:lost')).not.toHaveAttribute('aria-selected');
+  });
 });

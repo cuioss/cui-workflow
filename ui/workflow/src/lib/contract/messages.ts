@@ -20,7 +20,7 @@ const PARAMETER = /\{(\w+)\}/g;
 export function messagesFrom(texts: Readonly<Record<string, string>>): Messages {
   const known = new Map(Object.entries(texts));
   return (key, params) =>
-    (known.get(key) ?? key).replace(PARAMETER, (whole, name: string) =>
+    (known.get(key) ?? key).replaceAll(PARAMETER, (whole, name: string) =>
       params?.[name] === undefined ? whole : String(params[name]),
     );
 }

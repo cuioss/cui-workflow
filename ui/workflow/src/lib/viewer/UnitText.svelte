@@ -63,7 +63,15 @@
     }),
   );
   /** The cursor line, held inside the text. */
-  let cursor = $derived(Math.min(Math.max(cursorLine, 1), lines.length));
+  let cursor = $derived(inside(cursorLine));
+
+  /**
+   * @param line what a host or a key names as a line
+   * @returns a line of the text: a whole number from 1 to the last line, and 1 for what is no number
+   */
+  function inside(line: number): number {
+    return Number.isFinite(line) ? Math.min(Math.max(Math.trunc(line), 1), lines.length) : 1;
+  }
 
   /**
    * @param line a line, counted from 1
@@ -89,7 +97,7 @@
    * @param line the line, counted from 1
    */
   function moveTo(line: number): void {
-    const next = Math.min(Math.max(line, 1), lines.length);
+    const next = inside(line);
     cursorLine = next;
     show(next);
     const state = stateAtLine(states, next);
@@ -110,6 +118,11 @@
         show(cursorLine);
       });
     }
+  });
+
+  // A line the host names, as the line of a finding a person chose, is brought into view.
+  $effect(() => {
+    show(cursor);
   });
 
   /**
