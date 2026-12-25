@@ -1,0 +1,132 @@
+{
+  "unit": {
+    "id": "parcel.pay",
+    "version": 1
+  },
+  "type": "parcel",
+  "scope": "payment",
+  "displayName": "Take a payment",
+  "entries": [
+    {
+      "name": "start",
+      "state": "asked",
+      "line": 9
+    }
+  ],
+  "exits": [
+    {
+      "name": "paid"
+    },
+    {
+      "name": "declined"
+    }
+  ],
+  "states": [
+    {
+      "id": "asked",
+      "kind": "wait",
+      "line": 13,
+      "lastLine": 19,
+      "acts": [
+        {
+          "id": "pay",
+          "relation": "next",
+          "action": "payment.take",
+          "line": 14
+        },
+        {
+          "id": "cancel",
+          "relation": "next",
+          "action": "payment.cancel",
+          "line": 17
+        }
+      ],
+      "routes": [
+        {
+          "outcome": "recorded",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "checking"
+          },
+          "line": 16
+        },
+        {
+          "outcome": "recorded",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "state": "declined"
+          },
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "checking",
+      "kind": "auto",
+      "line": 21,
+      "lastLine": 25,
+      "acts": [],
+      "action": "payment.check",
+      "routes": [
+        {
+          "outcome": "cleared",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "paid"
+          },
+          "line": 23
+        },
+        {
+          "outcome": "bounced",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "state": "asked"
+          },
+          "line": 24
+        },
+        {
+          "outcome": "unknown",
+          "outcomeClass": "INDETERMINATE",
+          "target": {
+            "state": "checking"
+          },
+          "line": 25
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "kind": "terminal",
+      "line": 27,
+      "lastLine": 28,
+      "acts": [],
+      "routes": [
+        {
+          "outcome": "paid",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "exit": "paid"
+          },
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "kind": "terminal",
+      "line": 30,
+      "lastLine": 31,
+      "acts": [],
+      "routes": [
+        {
+          "outcome": "declined",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "exit": "declined"
+          },
+          "line": 31
+        }
+      ]
+    }
+  ]
+}

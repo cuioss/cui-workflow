@@ -180,8 +180,9 @@ for (const host of HOSTS) {
       test.describe('in forced colours', () => {
         test.use({ forcedColors: 'active' });
 
-        // axe is not run here: it reads the colour of a text as the page wrote it and the ground as the
-        // system painted it, so under forced colours it compares two colours that never meet.
+        // axe is not run here: it reported the colour of a text as the page wrote it against the ground
+        // the system painted, two colours that never meet (seen with @axe-core/playwright 4.14.1 in the
+        // forced-colours emulation of Chromium, on this catalogue).
         test('draws the focus of every control with an outline the system paints', async ({
           page,
         }) => {
@@ -254,6 +255,29 @@ for (const host of HOSTS) {
           expect(await computed(page.getByRole('button', { name: 'Disabled' }), 'color')).toBe(
             await systemColour(page, 'GrayText'),
           );
+        });
+
+        test('tells a number that waits for the person from one that does not', async ({
+          page,
+        }) => {
+          await open(page, host, theme);
+          const attention = page.locator('.count-badge--attention');
+          const neutral = page.locator('.count-badge--neutral');
+          const mark = attention.locator('.count-badge__mark');
+
+          await expect(attention).toHaveCount(1);
+          await expect(neutral).toHaveCount(2);
+          // The system has taken the colours of both tones: what is left of the tone is its dot.
+          expect(await computed(attention, 'background-color')).toBe(
+            await computed(neutral.first(), 'background-color'),
+          );
+          expect(await computed(attention, 'color')).toBe(await computed(neutral.first(), 'color'));
+          await expect(mark).toBeVisible();
+          expect((await mark.boundingBox())?.width).toBeGreaterThanOrEqual(8);
+          expect(await computed(mark, 'background-color')).toBe(
+            await systemColour(page, 'CanvasText'),
+          );
+          await expect(neutral.locator('.count-badge__mark')).toHaveCount(0);
         });
 
         test('paints an icon in the colour the system gives the text around it', async ({

@@ -17,7 +17,7 @@ export async function serveBuilt(page: Page): Promise<void> {
   await page.route(`${ORIGIN}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     const file = path.join(BUILT, pathname === '/' ? 'index.html' : pathname);
-    return file.startsWith(BUILT) && fs.existsSync(file)
+    return file.startsWith(BUILT + path.sep) && fs.existsSync(file)
       ? route.fulfill({ path: file })
       : route.fulfill({ status: 404 });
   });

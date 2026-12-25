@@ -10,6 +10,7 @@ describe('CountBadge', () => {
     expect(figure).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('3 findings')).not.toHaveAttribute('aria-hidden');
     expect(container.querySelector('.count-badge')).toHaveClass('count-badge--neutral');
+    expect(container.querySelector('.count-badge__mark')).toBeNull();
   });
 
   it('takes the tone of a number that waits for the person', () => {
@@ -21,6 +22,29 @@ describe('CountBadge', () => {
 
     expect(container.querySelector('.count-badge')).toHaveClass('count-badge--attention');
     expect(screen.getByText('0')).toBeVisible();
+  });
+
+  it('marks the tone attention with a dot, which the neutral tone does not have', () => {
+    const neutral = render(CountBadge, { count: 2, label: '2 findings' });
+    const attention = render(CountBadge, { count: 2, label: '2 wait for you', tone: 'attention' });
+
+    const mark = attention.container.querySelector('.count-badge--attention > .count-badge__mark');
+
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark).toBeEmptyDOMElement();
+    expect(neutral.container.querySelector('.count-badge__mark')).toBeNull();
+  });
+
+  it('drops the dot when the tone turns neutral', async () => {
+    const { container, rerender } = render(CountBadge, {
+      count: 2,
+      label: '2 wait for you',
+      tone: 'attention',
+    });
+
+    await rerender({ count: 2, label: '2 findings', tone: 'neutral' });
+
+    expect(container.querySelector('.count-badge__mark')).toBeNull();
   });
 
   it('follows a change of the number', async () => {

@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.ts', '*.config.test.js'],
+    include: ['src/**/*.test.ts', '*.test.js'],
     // Measured by `npm run test:coverage` only.
     coverage: {
       provider: 'v8',
@@ -16,8 +16,9 @@ export default defineConfig({
       // (https://github.com/npm/cli/blob/v10.9.2/workspaces/config/lib/set-envs.js).
       reporter: [['lcov', { projectRoot: process.env.npm_config_local_prefix }], 'text'],
       reportsDirectory: './coverage',
-      include: ['src/lib/**/*.{ts,svelte}'],
-      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+      include: ['src/lib/**/*.{ts,svelte}', 'src/pages/**/*.{ts,svelte}'],
+      // The entry of the example pages runs in a browser only: the gates open it.
+      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/pages/main.ts'],
       thresholds: {
         lines: 80,
         branches: 80,

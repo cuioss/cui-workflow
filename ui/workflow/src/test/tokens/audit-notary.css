@@ -1,0 +1,426 @@
+/*
+ * Test data: a copy of web-app/src/styles/tokens.css of the repository Audit-Notary at commit f1d2ea7,
+ * unchanged below this comment. The example pages read it; it is not part of the package.
+ */
+
+/*
+ * The design tokens of Audit Notary: both themes (doc/specification/web-app.adoc, AUN-WEB-2; the reasoning is
+ * doc/concepts/visual-design.adoc).
+ *
+ * The token names are the contract of pm-mcp-clients, pm-web-app/src/styles/tokens.css, at commit
+ * 05e6c68333cdd33b030b25f76123b4a4c641da3c; a change of that contract is taken over deliberately, with this commit
+ * id. The values are Audit Notary's own: the "register" palette of the notary's office — a cool paper-grey desk,
+ * white sheets, the navy of the notary's suit for the rail, signature-ink blue as the one accent, and the gold of
+ * the seal, which only a seal wears.
+ *
+ * Additions to the contract: the rail colours (`--color-rail-*`, the rail is the register's dark spine), the
+ * sunken ground, the field boundary (`--color-border-field`, 3:1 against the sheet, WCAG 1.4.11), the seal
+ * (`--color-seal*`), the chart series of the five SAMM business functions (`--color-series-1` … `-5`, slots 1–5 of
+ * the dataviz reference palette, checked with its validator against both sheet colours for colour-vision and
+ * normal-vision separation; on the dark sheet they reach 3:1 (tokens.test.ts), on the white sheet four stay below it,
+ * so every chart states its values in text or a table as well), the chart grid and axis, the sheet's
+ * shadow and radius, the serif and the display step of the type scale. The kind colours name the Audit Notary
+ * categories; the aliases of the old pm-web-app token names are not taken over.
+ *
+ * `:root` carries what every theme shares and the light palette as the default; the system-dark media
+ * block, `[data-theme='light']` and `[data-theme='dark']` override the palette. Only this file holds
+ * colour literals (stylelint, tokens.test.ts).
+ */
+
+:root {
+  color-scheme: light;
+
+  /*
+   * Typefaces, self-hosted: Inter for the interface, Source Serif 4 for the record — sheet titles, section heads
+   * of a document, values a released document shows, the day numerals of the daybook. Until the files are
+   * available the page is set in the metric-matched fallback faces (base.css), then in the system stacks.
+   */
+  --font-sans:
+    'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-serif:
+    'Source Serif 4', 'Source Serif 4 Fallback', 'Iowan Old Style', 'Palatino Linotype', Georgia,
+    serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-feature-settings: 'tnum' 1, 'cv11' 1;
+
+  /*
+   * type scale: size (px), line height (px), weight. The two steps below `--text-xs` are for what is not running text:
+   * the initials of an avatar, a key hint, the tick labels of a chart.
+   */
+  --text-3xs: 0.625rem; /* 10px */
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-xs: 0.75rem; /* 12px */
+  --line-height-xs: 1rem; /* 16px */
+  --text-sm: 0.8125rem; /* 13px */
+  --line-height-sm: 1.125rem; /* 18px */
+  --text-base: 0.875rem; /* 14px */
+  --line-height-base: 1.25rem; /* 20px */
+  --text-md: 1rem; /* 16px */
+  --line-height-md: 1.5rem; /* 24px */
+  --text-lg: 1.125rem; /* 18px */
+  --line-height-lg: 1.625rem; /* 26px */
+  --text-xl: 1.375rem; /* 22px */
+  --line-height-xl: 1.75rem; /* 28px */
+  --text-2xl: 1.75rem; /* 28px */
+  --line-height-2xl: 2.125rem; /* 34px */
+  --text-3xl: 2.25rem; /* 36px */
+  --line-height-3xl: 2.625rem; /* 42px */
+  /* the display step: the title of a sheet, in the serif */
+  --text-display: 2.5rem; /* 40px */
+  --line-height-display: 2.875rem; /* 46px */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* the longest line of running text */
+  --measure: 72ch;
+
+  /* spacing: the 4 px scale plus 48 px and 64 px */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+
+  /* radius: a sheet of paper has nearly square corners; controls keep theirs */
+  --radius-sheet: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Control tokens (pm-web-app components-fields.adoc) */
+  --control-height: 34px;
+  --control-radius: var(--radius-md);
+  --control-bg: var(--color-bg-surface);
+  --control-border: var(--color-border-field);
+  --state-slot-width: 8.5rem;
+
+  /*
+   * The shell's bars. The top bar is at least `--bar-height` high and grows with what it holds (the controls at a larger
+   * default font size); the shell publishes the height it really has on the root (`shell/barHeight.ts`), which replaces
+   * the value below. The phone's bottom bar is not drawn beside the rail, so its fallback is 0: only the drawn bottom bar
+   * publishes its height, also when a label wraps on a narrow phone. A sticky band stands clear of the top bar's height,
+   * and the page scrolls a focused element out from under both (`scroll-padding-block`, base.css), with no padding for
+   * a bottom bar that is not there.
+   */
+  --bar-height: 56px;
+  --top-bar-height: var(--bar-height);
+  --bottom-bar-height: 0px;
+
+  /*
+   * The smallest target of a control or of a link that stands on its own: 24 by 24 CSS pixels (WCAG 2.2, 2.5.8 Target
+   * Size (Minimum), https://www.w3.org/TR/WCAG22/#target-size-minimum), 44 px under the phone trigger below. A
+   * component sizes its target from this token and sets no breakpoint of its own for it.
+   */
+  --target-min: 24px;
+
+  /* The inset from the window's edge on the phone: the shell's notices and the pages stand on the same line. */
+  --inset-phone: var(--space-4);
+
+  /* motion; the reduced-motion block below turns it off */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  /* the one orchestrated moment: the seal pressed into a released sheet */
+  --duration-seal: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-press: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  /* breakpoints: phone below 768 px, tablet 768–1279 px, desktop from 1280 px */
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1280px;
+
+  /* Layer tokens (pm-web-app components.adoc, Layers; mirrored in layers.ts) */
+  --layer-sticky: 1;
+  --layer-bar: 20;
+  --layer-menu: 30;
+  --layer-toast: 90;
+  --layer-dialog: 100;
+
+  /* colour palette, light (the default) */
+  --color-bg-app: #eceef2;
+  --color-bg-rail: #1c2643;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-subtle: #f3f4f7;
+  --color-bg-sunken: #e4e7ed;
+  --color-border: #dde1e8;
+  --color-border-strong: #c3c9d4;
+  --color-border-field: #7d8698;
+  --color-text-primary: #1b2233;
+  --color-text-secondary: #414a5c;
+  --color-text-muted: #586174;
+  --color-brand: #2b3fa0;
+  --color-brand-hover: #22338a;
+  --color-brand-subtle: #e6e9f8;
+  --color-on-brand: #ffffff;
+  --color-rail-text: #c3cbdd;
+  --color-rail-text-strong: #ffffff;
+  --color-rail-text-muted: #9aa5bf;
+  --color-rail-hover: #24305a;
+  --color-rail-active: #2c3a66;
+  --color-rail-border: #2a355a;
+  --color-rail-focus: #a9b5ff;
+  --color-attention: #b06a00;
+  --color-attention-subtle: #fff3df;
+  --color-attention-text: #855000;
+  --color-running: #22668a;
+  --color-danger: #b3312a;
+  --color-danger-hover: #952720;
+  --color-danger-subtle: #fbe9e7;
+  --color-success: #1d7348;
+  --color-success-subtle: #e5f3ea;
+  --color-diff-removed: #fbe3e1;
+  --color-diff-added: #dcf1e4;
+  --color-neutral: #6f7889;
+  --color-kind-samm: #5a6200;
+  --color-kind-threat-model: #a8287d;
+  --color-kind-incident: #a3361f;
+  --color-kind-isms: #006b78;
+  --color-seal: #f2b630;
+  --color-seal-rim: #2a1a10;
+  --color-seal-text: #6e4b00;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-chart-grid: #e3e6ec;
+  --color-chart-axis: #b8bfcb;
+  --color-overlay: rgb(14 19 32 / 0.5);
+
+  --shadow-1: 0 1px 2px 0 rgb(27 34 51 / 0.06);
+  --shadow-2: 0 4px 12px -2px rgb(27 34 51 / 0.12), 0 2px 4px -2px rgb(27 34 51 / 0.08);
+  --shadow-overlay: 0 24px 48px -12px rgb(14 19 32 / 0.3);
+  --shadow-sheet: 0 1px 0 0 rgb(27 34 51 / 0.05), 0 12px 32px -16px rgb(27 34 51 / 0.22);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+  --focus-ring-rail: 0 0 0 2px var(--color-bg-rail), 0 0 0 4px var(--color-rail-focus);
+
+  /*
+   * The brand palette of the mascot (doc/concepts/brand.adoc, The Brand Family): declared once
+   * here and overridden by no theme block, so both themes resolve the same values.
+   */
+  --color-mascot-fur: #e17512;
+  --color-mascot-gold: #f2b630;
+  --color-mascot-hat: #a0602e;
+  --color-mascot-cream: #f6ddb0;
+  --color-mascot-outline: #2a1a10;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-bg-app: #0e1320;
+    --color-bg-rail: #0a0f1a;
+    --color-bg-surface: #161d2e;
+    --color-bg-raised: #1c2438;
+    --color-bg-subtle: #1f2840;
+    --color-bg-sunken: #121827;
+    --color-border: #2b3550;
+    --color-border-strong: #3a4666;
+    --color-border-field: #6f7b98;
+    --color-text-primary: #e4e8f1;
+    --color-text-secondary: #b3bbcc;
+    --color-text-muted: #929cb2;
+    --color-brand: #9aa8ff;
+    --color-brand-hover: #b3beff;
+    --color-brand-subtle: #222c55;
+    --color-on-brand: #0e1320;
+    --color-rail-text: #c3cbdd;
+    --color-rail-text-strong: #ffffff;
+    --color-rail-text-muted: #8f9ab3;
+    --color-rail-hover: #161e33;
+    --color-rail-active: #1f2a4a;
+    --color-rail-border: #1c2438;
+    --color-rail-focus: #9aa8ff;
+    --color-attention: #f2a93b;
+    --color-attention-subtle: #2a2112;
+    --color-attention-text: #f6c46b;
+    --color-running: #6ab6db;
+    --color-danger: #f4706a;
+    --color-danger-hover: #f78f8a;
+    --color-danger-subtle: #2c1517;
+    --color-success: #4cbd8a;
+    --color-success-subtle: #13271d;
+    --color-diff-removed: #3d1f24;
+    --color-diff-added: #132e22;
+    --color-neutral: #8d97ad;
+    --color-kind-samm: #b4cf52;
+    --color-kind-threat-model: #ef8bc5;
+    --color-kind-incident: #ff9c85;
+    --color-kind-isms: #4dd0de;
+    --color-seal: #f2b630;
+    --color-seal-rim: #2a1a10;
+    --color-seal-text: #f6c46b;
+    --color-series-1: #338ced;
+    --color-series-2: #e76624;
+    --color-series-3: #00a888;
+    --color-series-4: #d28e05;
+    --color-series-5: #e24d8b;
+    --color-chart-grid: #263049;
+    --color-chart-axis: #4a5676;
+    --color-overlay: rgb(0 0 0 / 0.7);
+
+    --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+    --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.55);
+    --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+    --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.03), 0 16px 40px -18px rgb(0 0 0 / 0.8);
+
+    --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+    --focus-ring-rail: 0 0 0 2px var(--color-bg-rail), 0 0 0 4px var(--color-rail-focus);
+  }
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg-app: #eceef2;
+  --color-bg-rail: #1c2643;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-subtle: #f3f4f7;
+  --color-bg-sunken: #e4e7ed;
+  --color-border: #dde1e8;
+  --color-border-strong: #c3c9d4;
+  --color-border-field: #7d8698;
+  --color-text-primary: #1b2233;
+  --color-text-secondary: #414a5c;
+  --color-text-muted: #586174;
+  --color-brand: #2b3fa0;
+  --color-brand-hover: #22338a;
+  --color-brand-subtle: #e6e9f8;
+  --color-on-brand: #ffffff;
+  --color-rail-text: #c3cbdd;
+  --color-rail-text-strong: #ffffff;
+  --color-rail-text-muted: #9aa5bf;
+  --color-rail-hover: #24305a;
+  --color-rail-active: #2c3a66;
+  --color-rail-border: #2a355a;
+  --color-rail-focus: #a9b5ff;
+  --color-attention: #b06a00;
+  --color-attention-subtle: #fff3df;
+  --color-attention-text: #855000;
+  --color-running: #22668a;
+  --color-danger: #b3312a;
+  --color-danger-hover: #952720;
+  --color-danger-subtle: #fbe9e7;
+  --color-success: #1d7348;
+  --color-success-subtle: #e5f3ea;
+  --color-diff-removed: #fbe3e1;
+  --color-diff-added: #dcf1e4;
+  --color-neutral: #6f7889;
+  --color-kind-samm: #5a6200;
+  --color-kind-threat-model: #a8287d;
+  --color-kind-incident: #a3361f;
+  --color-kind-isms: #006b78;
+  --color-seal: #f2b630;
+  --color-seal-rim: #2a1a10;
+  --color-seal-text: #6e4b00;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-chart-grid: #e3e6ec;
+  --color-chart-axis: #b8bfcb;
+  --color-overlay: rgb(14 19 32 / 0.5);
+
+  --shadow-1: 0 1px 2px 0 rgb(27 34 51 / 0.06);
+  --shadow-2: 0 4px 12px -2px rgb(27 34 51 / 0.12), 0 2px 4px -2px rgb(27 34 51 / 0.08);
+  --shadow-overlay: 0 24px 48px -12px rgb(14 19 32 / 0.3);
+  --shadow-sheet: 0 1px 0 0 rgb(27 34 51 / 0.05), 0 12px 32px -16px rgb(27 34 51 / 0.22);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+  --focus-ring-rail: 0 0 0 2px var(--color-bg-rail), 0 0 0 4px var(--color-rail-focus);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg-app: #0e1320;
+  --color-bg-rail: #0a0f1a;
+  --color-bg-surface: #161d2e;
+  --color-bg-raised: #1c2438;
+  --color-bg-subtle: #1f2840;
+  --color-bg-sunken: #121827;
+  --color-border: #2b3550;
+  --color-border-strong: #3a4666;
+  --color-border-field: #6f7b98;
+  --color-text-primary: #e4e8f1;
+  --color-text-secondary: #b3bbcc;
+  --color-text-muted: #929cb2;
+  --color-brand: #9aa8ff;
+  --color-brand-hover: #b3beff;
+  --color-brand-subtle: #222c55;
+  --color-on-brand: #0e1320;
+  --color-rail-text: #c3cbdd;
+  --color-rail-text-strong: #ffffff;
+  --color-rail-text-muted: #8f9ab3;
+  --color-rail-hover: #161e33;
+  --color-rail-active: #1f2a4a;
+  --color-rail-border: #1c2438;
+  --color-rail-focus: #9aa8ff;
+  --color-attention: #f2a93b;
+  --color-attention-subtle: #2a2112;
+  --color-attention-text: #f6c46b;
+  --color-running: #6ab6db;
+  --color-danger: #f4706a;
+  --color-danger-hover: #f78f8a;
+  --color-danger-subtle: #2c1517;
+  --color-success: #4cbd8a;
+  --color-success-subtle: #13271d;
+  --color-diff-removed: #3d1f24;
+  --color-diff-added: #132e22;
+  --color-neutral: #8d97ad;
+  --color-kind-samm: #b4cf52;
+  --color-kind-threat-model: #ef8bc5;
+  --color-kind-incident: #ff9c85;
+  --color-kind-isms: #4dd0de;
+  --color-seal: #f2b630;
+  --color-seal-rim: #2a1a10;
+  --color-seal-text: #f6c46b;
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --color-series-4: #d28e05;
+  --color-series-5: #e24d8b;
+  --color-chart-grid: #263049;
+  --color-chart-axis: #4a5676;
+  --color-overlay: rgb(0 0 0 / 0.7);
+
+  --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.55);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.03), 0 16px 40px -18px rgb(0 0 0 / 0.8);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+  --focus-ring-rail: 0 0 0 2px var(--color-bg-rail), 0 0 0 4px var(--color-rail-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-seal: 0ms;
+  }
+}
+
+/*
+ * The one phone trigger: a window narrower than the tablet, or a coarse pointer at any width (a tablet held in the
+ * hand). It raises every target to 44 px; no component sets a breakpoint of its own for its targets.
+ */
+@media (max-width: 767px), (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+    --target-min: 44px;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "unit": {
+    "id": "parcel.deliver",
+    "version": 3
+  },
+  "state": "asked",
+  "frames": [
+    {
+      "unit": {
+        "id": "parcel.pay",
+        "version": 1
+      },
+      "entry": "start",
+      "callerState": "payment"
+    }
+  ]
+}

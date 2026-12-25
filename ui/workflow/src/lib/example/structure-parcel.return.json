@@ -1,0 +1,75 @@
+{
+  "unit": {
+    "id": "parcel.return",
+    "version": 2
+  },
+  "type": "parcel",
+  "scope": "shipment",
+  "displayName": null,
+  "entries": [
+    {
+      "name": "start",
+      "state": "labelled",
+      "line": 8
+    }
+  ],
+  "exits": [
+    {
+      "name": "done"
+    }
+  ],
+  "states": [
+    {
+      "id": "labelled",
+      "kind": "auto",
+      "line": 11,
+      "lastLine": 13,
+      "acts": [],
+      "action": "parcel.label",
+      "routes": [
+        {
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "collected"
+          },
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "collected",
+      "kind": "step",
+      "line": 15,
+      "lastLine": 17,
+      "acts": [],
+      "routes": [
+        {
+          "outcome": "scanned",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "done"
+          },
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "terminal",
+      "line": 19,
+      "lastLine": 20,
+      "acts": [],
+      "routes": [
+        {
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "exit": "done"
+          },
+          "line": 20
+        }
+      ]
+    }
+  ]
+}

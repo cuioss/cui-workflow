@@ -37,10 +37,16 @@ export function nameOf(file: string): string {
 
 /**
  * @param component the text of a `.svelte` file
- * @returns the text of its `<style>` block, or the empty text
+ * @returns the text of its `<style>` block, or the empty text. A `<style>` that a comment or a script
+ *   only writes out is none.
  */
 export function styleOf(component: string): string {
-  return /<style[^>]*>([\s\S]*?)<\/style>/.exec(component)?.[1] ?? '';
+  // One pass, so that the source is read in its order: what a script writes is no comment, and what
+  // a comment writes is no script.
+  const markup = component.replaceAll(/<!--[\s\S]*?-->|<script[\s\S]*?<\/script>/g, '');
+  return [...markup.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+    .map((match) => match[1] ?? '')
+    .join('\n');
 }
 
 /**

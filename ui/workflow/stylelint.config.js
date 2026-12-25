@@ -14,6 +14,15 @@ export default {
       files: ['**/*.svelte'],
       customSyntax: 'postcss-html',
     },
+    {
+      // A token file is where a host writes its colours. The copies of the hosts' files are test data.
+      files: ['src/test/tokens/*.css'],
+      rules: {
+        'color-no-hex': null,
+        'color-named': null,
+        'function-disallowed-list': null,
+      },
+    },
   ],
   rules: {
     'block-no-empty': true,

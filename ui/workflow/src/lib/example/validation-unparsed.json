@@ -1,0 +1,26 @@
+{
+  "valid": false,
+  "stages": [
+    {
+      "name": "parse",
+      "status": "FAILED"
+    },
+    {
+      "name": "verify",
+      "status": "NOT_RUN"
+    }
+  ],
+  "findings": [
+    {
+      "stage": "parse",
+      "rule": "syntax",
+      "severity": "ERROR",
+      "resource": "parcel.deliver",
+      "line": 16,
+      "column": 39,
+      "message": "A closing bracket is missing"
+    }
+  ],
+  "structure": null,
+  "digest": "sha256:d34e34cdbd2cd2261f28d263cd19cec59120b0849bf5e486b59dec11468441f6"
+}

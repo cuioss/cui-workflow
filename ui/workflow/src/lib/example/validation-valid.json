@@ -1,0 +1,289 @@
+{
+  "valid": true,
+  "stages": [
+    {
+      "name": "parse",
+      "status": "PASSED"
+    },
+    {
+      "name": "verify",
+      "status": "PASSED"
+    }
+  ],
+  "findings": [],
+  "structure": {
+    "unit": {
+      "id": "parcel.deliver",
+      "version": 3
+    },
+    "type": "parcel",
+    "scope": "shipment",
+    "displayName": "Deliver a parcel",
+    "icon": "parcel",
+    "entries": [
+      {
+        "name": "start",
+        "state": "accepted",
+        "line": 10,
+        "description": "A parcel is handed in at the counter"
+      }
+    ],
+    "exits": [
+      {
+        "name": "delivered",
+        "description": "The parcel reached its address"
+      },
+      {
+        "name": "returned"
+      },
+      {
+        "name": "lost"
+      }
+    ],
+    "states": [
+      {
+        "id": "accepted",
+        "kind": "wait",
+        "line": 15,
+        "lastLine": 22,
+        "acts": [
+          {
+            "id": "weigh",
+            "relation": "next",
+            "action": "parcel.weigh",
+            "line": 16
+          },
+          {
+            "id": "refuse",
+            "relation": "next",
+            "action": "parcel.refuse",
+            "line": 20
+          }
+        ],
+        "routes": [
+          {
+            "outcome": "recorded",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "priced"
+            },
+            "line": 19
+          },
+          {
+            "outcome": "recorded",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "sent-back"
+            },
+            "line": 22
+          }
+        ]
+      },
+      {
+        "id": "priced",
+        "kind": "auto",
+        "line": 24,
+        "lastLine": 28,
+        "acts": [],
+        "action": "parcel.price",
+        "routes": [
+          {
+            "outcome": "done",
+            "outcomeClass": "SUCCESS",
+            "guard": "result.prepaid",
+            "target": {
+              "state": "in-transit"
+            },
+            "line": 26
+          },
+          {
+            "outcome": "done",
+            "outcomeClass": "SUCCESS",
+            "guard": "not result.prepaid",
+            "target": {
+              "state": "payment"
+            },
+            "line": 27
+          },
+          {
+            "outcome": "failed",
+            "outcomeClass": "FAILURE",
+            "target": {
+              "state": "accepted"
+            },
+            "line": 28
+          }
+        ]
+      },
+      {
+        "id": "payment",
+        "kind": "call",
+        "line": 30,
+        "lastLine": 33,
+        "acts": [],
+        "call": {
+          "unit": "parcel.pay",
+          "entry": "start",
+          "args": {
+            "amount": "result.price"
+          }
+        },
+        "routes": [
+          {
+            "outcome": "paid",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "in-transit"
+            },
+            "line": 32
+          },
+          {
+            "outcome": "declined",
+            "outcomeClass": "FAILURE",
+            "target": {
+              "state": "accepted"
+            },
+            "line": 33
+          }
+        ]
+      },
+      {
+        "id": "in-transit",
+        "kind": "handover",
+        "line": 35,
+        "lastLine": 38,
+        "acts": [],
+        "routes": [
+          {
+            "outcome": "arrived",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "at-door"
+            },
+            "line": 37
+          },
+          {
+            "outcome": "missing",
+            "outcomeClass": "FAILURE",
+            "target": {
+              "state": "lost"
+            },
+            "line": 38
+          }
+        ]
+      },
+      {
+        "id": "at-door",
+        "kind": "wait",
+        "line": 40,
+        "lastLine": 46,
+        "acts": [
+          {
+            "id": "hand-over",
+            "relation": "next",
+            "action": "parcel.hand-over",
+            "line": 41
+          },
+          {
+            "id": "nobody-home",
+            "relation": "next",
+            "action": "parcel.note",
+            "line": 44
+          }
+        ],
+        "routes": [
+          {
+            "outcome": "recorded",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "delivered"
+            },
+            "line": 43
+          },
+          {
+            "outcome": "recorded",
+            "outcomeClass": "SKIP",
+            "target": {
+              "state": "in-transit"
+            },
+            "line": 46
+          }
+        ]
+      },
+      {
+        "id": "sent-back",
+        "kind": "call",
+        "line": 48,
+        "lastLine": 50,
+        "acts": [],
+        "call": {
+          "unit": "parcel.return",
+          "entry": "start",
+          "args": {}
+        },
+        "routes": [
+          {
+            "outcome": "done",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "state": "returned"
+            },
+            "line": 50
+          }
+        ]
+      },
+      {
+        "id": "delivered",
+        "kind": "terminal",
+        "line": 52,
+        "lastLine": 53,
+        "acts": [],
+        "routes": [
+          {
+            "outcome": "delivered",
+            "outcomeClass": "SUCCESS",
+            "target": {
+              "exit": "delivered"
+            },
+            "line": 53
+          }
+        ]
+      },
+      {
+        "id": "returned",
+        "kind": "terminal",
+        "line": 55,
+        "lastLine": 56,
+        "acts": [],
+        "routes": [
+          {
+            "outcome": "returned",
+            "outcomeClass": "SKIP",
+            "target": {
+              "exit": "returned"
+            },
+            "line": 56
+          }
+        ]
+      },
+      {
+        "id": "lost",
+        "kind": "terminal",
+        "line": 58,
+        "lastLine": 59,
+        "acts": [],
+        "routes": [
+          {
+            "outcome": "lost",
+            "outcomeClass": "FAILURE",
+            "target": {
+              "exit": "lost"
+            },
+            "line": 59
+          }
+        ]
+      }
+    ]
+  },
+  "digest": "sha256:e70799aa8eb16c1aecc21fca816a8afabebeea0986a7c01120e650b42eb926f2"
+}

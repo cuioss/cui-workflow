@@ -1,0 +1,9 @@
+{
+  "unit": {
+    "id": "parcel.return",
+    "version": 2
+  },
+  "text": "---\nunit: parcel.return\nversion: 2\ntype: parcel\nscope: shipment\n---\n\nentry start -> labelled\nexit done\n\nstate labelled\n    do parcel.label\n    done -> collected\n\nstate collected\n    step scan (code: text)\n    scanned -> done\n\nstate done\n    terminal done success\n",
+  "readonly": true,
+  "digest": "sha256:6cc5e04c84b95b5d0f147b3841fdfdb82fdc92404a64100bf1996ea523dc47cf"
+}

@@ -179,7 +179,7 @@ documentation comment on every prop. In one line each:
 |`+tone?: 'neutral' \| 'running' \| 'attention' \| 'danger' \| 'success'+`, `label`, `glyph?`
 
 |`CountBadge`
-|`count`, `label` (the accessible name), `+tone?: 'neutral' \| 'attention'+`
+|`count`, `label` (the accessible name), `+tone?: 'neutral' \| 'attention'+`. The tone `attention` is a colour and a dot before the number; under forced colours, where both tones have one colour, the dot is what tells them apart
 
 |`SegmentedControl`
 |`+options: {id, label, icon?}[]+`, `selected`, `label`, `onSelect`; the chosen option is always the one `selected` names, also when the caller does not follow a choice
