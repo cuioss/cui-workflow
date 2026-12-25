@@ -88,6 +88,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - OBSERVED: the types page gives `Dialect.Builder` a method `blocks(BlockSource)`, while `Block` is a record of `describe` and `spi` may name `model` only — read at `workflow-core/doc/types.adoc` § `Catalogues`
 - HYPOTHESIS: the example can live where both sides read it without a file of `ui/base` being involved — confirm/refute at `ui/workflow/doc/types.adoc` § `The package` (verify-at-outline)
 - HYPOTHESIS: `WorkflowStructure` and `BuildingBlockCatalogue` of pm are the donors as described — confirm/refute at `BuildingBlockCatalogue.java` of `pm-mcp-core` § `BuildingBlockCatalogue` (verify-at-outline)
+- OBSERVED: the structure asks for the line of an entry and a description of entries and exits, and the model has neither; the catalogue asks for the type, options and need of each frontmatter key, and `Words.frontmatterKeys` holds names alone — read at `ui/workflow/doc/types.adoc` § `Structure` at `0034e1a`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

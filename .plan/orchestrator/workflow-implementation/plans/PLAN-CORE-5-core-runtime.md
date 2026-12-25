@@ -59,6 +59,7 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 - tests show for `normalise`: a chain of migrations followed to its end, literal arguments read again from their call site, and `NO_MIGRATION` for a state without a target and for a frame whose caller state no longer calls that unit
 - a test shows that an `Unsettled` step returns no effect, also not those of the actions before it
 - P4 is settled for the test dialect
+- O3 is decided and has left the open points: how entering a state of a step kind says that the step rests
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
 
@@ -84,6 +85,8 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 - OBSERVED: the donor is `WorkflowEngine` with `GuardEvaluator`, in `pm-workflow/src/main/java/de/planmarshall/workflow/engine/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
 - HYPOTHESIS: no earlier task logs, so this one declares `cui-java-tools` — confirm/refute at `workflow-core/pom.xml` § `dependencies` (verify-at-outline)
 - HYPOTHESIS: the interpreter runs with ids, clock, metrics and history outside it (P4) — confirm/refute at `WorkflowEngine.java` of `pm-mcp-core` § `WorkflowEngine` (verify-at-outline)
+- OBSERVED: O3 is this task's to settle (`doc/development/plan.adoc`): no result of `StepKind.enter` says "entered, and waiting" — read at `doc/development/open-points.adoc` § `Open decisions` at `0034e1a`
+- OBSERVED: `start` takes arguments, but an `Instance` holds arguments in its frames only, so those of the outermost unit are gone after the start — read at `workflow-core/src/main/java/de/cuioss/workflow/model/Instance.java` § `Instance` at `0034e1a`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

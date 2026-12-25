@@ -64,11 +64,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Queue annotations
 
-- Running since 2026-12-24 (operator): PLAN-UI-1 and PLAN-CORE-2. Their specs are not edited while they run.
-- PLAN-CORE-1 — landed 2026-12-24 with pull request 22 (`landings/PLAN-CORE-1.md`).
-- PLAN-CORE-2 — runs beside PLAN-UI-1: they share only `open-points.adoc` and `plan.adoc`. The operator accepts the
-  overlap of the Java line with the `ui/` line; the second to land merges `main` first. Its deliverable 6 came from the
-  landing of PLAN-CORE-1. Every other staged row waits for a row of this epic (`corpus dependencies`).
+- PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1 — landed 2026-12-24 with the pull requests 22, 25 and 24 (`landings/`).
+- PLAN-CI-1 — Java 27 back in the CI matrix; the owner's task of 2026-12-24, not before 2026-12-26. It is no task of `plan.adoc`.
+  It may run beside PLAN-UI-2; they share `doc/development/README.adoc`.
+- Every other staged row waits for a row of this epic (`corpus dependencies`).
 - PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
   rewritten at `8e18e3b`, read 2026-12-24. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`.
@@ -92,18 +91,19 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-24 — *Every hand-off is a `/land-spec` call* (operator), now and for all coming plans:
   `/land-spec .plan/orchestrator/workflow-implementation/plans/PLAN-<task>-<slug>.md`, without `effort=`. `next` emits this form and
   not `/plan-marshall task=…`, whatever the row's `lane` says. The user starts it. PLAN-REL-1 is the exception: `/release` only.
+- 2026-12-25 — `ui/base` may use `@axe-core/playwright` ^4.14 and `@playwright/test` ^1.50 as development dependencies, for the
+  gates of its catalogue (operator). PLAN-UI-2 declares them.
 
 ## Open Defects
 
-- Landing message `rb-core-1-core-model-001.md` is incomplete: `total_tokens` is `unknown`, because the lane measured none.
-  Nothing else is missing.
+- The landing messages `rb-core-1-core-model-001.md`, `rb-core-2-core-spi-002.md` and `rb-ui-1-ui-tools-001.md` are incomplete:
+  `total_tokens` is `unknown`, because the lane measured none. Nothing else is missing.
 
 ## Watches
 
-- `UI-2`: the gates ask for axe checks and forced colours, and the approved tools (ADR-0009) name neither an axe package nor
-  a browser driver — ask the owner before PLAN-UI-2 is emitted
 - `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
   before PLAN-API-1 is emitted, unless the test writes the JSON itself
 - `REL-1` is to answer P5, which needs the attached file of `UI-3`, but its plan row does not wait for `UI-3` — re-check when
   PLAN-CORE-7 lands
 - The three external waits of the parked rows (see Queue annotations) — re-check at each landing
+- PLAN-CI-1: read the job `build / build (27)` in the first run that builds after it lands

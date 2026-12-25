@@ -83,6 +83,8 @@ The statements that the module publishes nothing yet: `rollout-ui.adoc#modules` 
 - OBSERVED: `ui/pom.xml` keeps the module out of every deployment by `maven.deploy.skip` and `skipPublishing` — read at `ui/pom.xml` § `skipPublishing`
 - OBSERVED: the donors are `FlowRail.svelte`, `OutlineTree.svelte`, `WorkflowValidationResults.svelte`, `WorkflowIcon.svelte` and `ProcessDesigner.svelte` of `pm-web-app` in `pm-mcp-clients` at `4d4c56ba` — listed with `git ls-files`
 - HYPOTHESIS: the snapshot deployment of `main` takes the attached file of a module of packaging `pom` — confirm/refute at `ui/pom.xml` § `packaging`, with the deployment run after the merge (verify-at-outline)
+- OBSERVED: `dist/` of both packages holds the compiled tests, and only the `files` list of the npm package leaves them out, so the artifact needs an exclusion of its own — read at `ui/base/package.json` § `files` at `0034e1a`
+- OBSERVED: the rule that keeps the viewer free of the editor does not see `import.meta.glob`, a target such as `../editor?raw`, or a file with the suffix `.mjs` — read at `ui/workflow/eslint.config.js` § `THE_EDITOR` at `0034e1a`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

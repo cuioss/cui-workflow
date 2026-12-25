@@ -1,1 +1,1 @@
-PLAN-CORE-2 and PLAN-UI-1 are running; do not edit their specs. When one lands: analyze, then next. PLAN-UI-2 follows PLAN-UI-1 (ask first about axe and a browser driver); PLAN-CORE-3 stays parked until WFP-13. Hand-off form: /land-spec <spec>
+PLAN-CORE-1, PLAN-CORE-2 and PLAN-UI-1 landed. PLAN-UI-2 and PLAN-CI-1 are emitted: mark each running when the operator confirms; PLAN-CI-1 not before 2026-12-26. PLAN-CORE-3 stays parked until WFP-13, and the rest of the Java line waits for it. When one lands: analyze, then next. Hand-off form: /land-spec <spec>

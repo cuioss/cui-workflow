@@ -15,7 +15,7 @@ The line of the packages under `ui/`: their tools, the technical base, the viewe
 
 | Plan | Status | Notes |
 |------|--------|-------|
-| PLAN-UI-1-ui-tools | staged | the tools of `ui/` |
+| PLAN-UI-1-ui-tools | shipped | the tools of `ui/` |
 | PLAN-UI-2-ui-base-viewer-controls | staged | `ui-base` with the controls the viewer needs |
 | PLAN-UI-3-workflow-ui-viewer | staged | the viewer and the published artifact |
 | PLAN-UI-4-ui-base-remaining-controls | parked | the remaining controls of `ui-base` |
