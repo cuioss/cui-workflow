@@ -72,7 +72,10 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: the donors are `MermaidRenderer`, `LayoutGraph` and `UnitLayoutGraph` in `pm-workflow/src/main/java/de/planmarshall/workflow/diagram/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: MermaidRenderer, LayoutGraph, UnitLayoutGraph are in pm-workflow diagram at e763c0d37 and 19bd9a945
 - HYPOTHESIS: the renderers come over without a plan type — confirm/refute at `MermaidRenderer.java` of `pm-mcp-core` § `MermaidRenderer` (verify-at-outline)
+  - verdict: contradicted | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: yes | evidence: MermaidRenderer.java:23 imports ast.Phase and :80 groups by Phase.ofUnit; StateTransitions.java:121-138 switches over pm state variants; UnitLayoutGraph.java:21-22 takes pm ast types; the spec now says so in an OBSERVED claim
+- OBSERVED: the renderers do name types of pm: `MermaidRenderer` groups the states by `Phase.ofUnit` of pm's `ast`, `StateTransitions` beside it switches over pm's state variants (`JobStep`, `ModelJob`, `QuestionWait`), and `UnitLayoutGraph` takes `WorkflowDefinition` and `StateNode`; `LayoutGraph` alone imports none. They are written against the model of the core, and the grouping by phase stays with the client — read at `MermaidRenderer.java` of `pm-mcp-core` § `renderUnit` at `19bd9a945`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

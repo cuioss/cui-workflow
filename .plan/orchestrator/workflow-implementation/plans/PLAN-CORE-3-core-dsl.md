@@ -77,12 +77,20 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: on 2026-12-24 the specification is not rewritten: at `8e18e3b` it says that every artifact goes to the GitHub Packages registry "and to no other place" — read at `doc/specification/module-structure.adoc` of `plan-marshall-documentation` § `Artifact Flow`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan-marshall-documentation origin/main 1ce4931, doc/specification/module-structure.adoc:93 still says One registry and to no other place (read 2026-12-25)
 - OBSERVED: the donor classes are `WorkflowLexer`, `WorkflowParser` and `WorkflowPrinter` in `pm-workflow/src/main/java/de/planmarshall/workflow/dsl/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: git ls-tree in pm-mcp-core shows the three classes under pm-workflow dsl at e763c0d37 and at 19bd9a945; the parser gained a secret parameter type since
 - HYPOTHESIS: lexer, parser core and printer come over largely as they are — confirm/refute at `WorkflowParser.java` of `pm-mcp-core` § `WorkflowParser` (verify-at-outline)
+  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; WorkflowParser.java:29-57 imports about 25 pm ast types and ReservedKeywords (:152); UnitFrontmatterReader is not named by the claim
 - OBSERVED: beside the parts O2 names, a declared parameter, a written-out argument, an entry, the start state and the body `StateBody.Step` have no location; `StepKind.check` receives the body alone — read at `workflow-core/src/main/java/de/cuioss/workflow/model/` § `StateBody` at `a5065de`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/ParameterDeclaration.java:27, ArgValue.java:27, Unit.java:43-45, StateBody.java:94, spi/StepKind.java:50; O2 at open-points.adoc:75-82
 - OBSERVED: `Guard.Atom` holds the id only, so a text that names an atom once by its id and once by its alias cannot be printed back as read, unless the parser refuses one form — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/GuardAtom.java` § `alias` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/Guard.java:89 record Atom(id, args) keeps no written form; spi/GuardAtom.java:45 alias; Dialect.java:173 atomByAlias
 - OBSERVED: `Dialect.Builder.build` compares no keyword with those of the text format, and `spi` may not name `dsl`; the row of `CORE-3` in the plan asks for the refusal — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Dialect.java` § `build` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Dialect.java:366 and build :370-383 compare no keyword of the text format; plan.adoc:136-137 asks for the refusal
 - HYPOTHESIS: `InputType.OfDialect` can hold `list<path>`, and a step kind can have a keyword of two words (`job llm`) — confirm/refute at `workflow-core/src/main/java/de/cuioss/workflow/model/InputType.java` § `OfDialect` (verify-at-outline)
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/InputType.java:77 OfDialect(word, argument) and spi/StepKind.java:42 keyword() are free strings; the unbuilt parser needs the longest match for job llm
+- OBSERVED: `WorkflowParser` imports about 25 types of pm's `ast` and `ReservedKeywords`, and pm's keyword `job llm` is two tokens beside `job`, so the parser needs the longest match — read at `WorkflowParser.java` of `pm-mcp-core` § `WorkflowParser` at `19bd9a945`
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

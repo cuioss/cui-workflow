@@ -2,18 +2,10 @@
 
 slug: workflow-implementation
 
-> Hand-written narrative for one epic under `.plan/orchestrator/workflow-implementation/`. The layout and
-> authority contract live in the central standard — see
-> `persona-plan-orchestrator/standards/orchestration-model.md`. The ledger JSON files
-> (`status.json`, the `queue/{PLAN-ID}.json` rows) and `resume_anchor.md` are the machine
-> authority; any statement here that conflicts with them is stale prose.
->
-> START HERE and the Ordered Queue are not in this file. They live in the generated
-> `queue-view.md` next to it (see the Persist / Stop-Resume Contract in that
-> standard). `queue-view.md` is never hand-edited. A merge conflict in it is never merged by
-> hand: merge the source files, run
-> `python3 .plan/execute-script.py plan-marshall:plan-orchestrator:orchestrator regenerate-view --slug workflow-implementation`
-> on the merged tree, and `git add` the result.
+> Hand-written narrative for one epic under `.plan/orchestrator/workflow-implementation/`. The ledger JSON files
+> (`status.json`, the `queue/{PLAN-ID}.json` rows) and `resume_anchor.md` are the machine authority; START HERE and the
+> Ordered Queue are in the generated `queue-view.md`, which is never hand-edited. This file was condensed on 2026-12-25:
+> the full narrative up to then is `history.md`, and an entry below cites the lines it stands for as `history.md:START-END`.
 
 ## Vision
 
@@ -62,18 +54,19 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - `doc/evidence/`: PLAN-UI-5 deletes the page on the user interface, PLAN-REL-1 the page on the engine; the research stays.
 - P1 to P7: PLAN-CORE-4 (P2), PLAN-CORE-5 (P4), PLAN-REL-1 (P5) and PLAN-UI-2 (P7) show theirs; P1, P3 and P6 show in pm.
 
+(Carried over unchanged; `history.md:39-63`.)
+
 ## Queue annotations
 
-- PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1 — landed 2026-12-24 with the pull requests 22, 25 and 24 (`landings/`).
-- PLAN-CI-1 — landed 2026-12-25 with pull request 30 (`landings/`), implemented in the orchestrator's session.
-- PLAN-UI-2 — landed 2026-12-25 with pull request 29 (`landings/PLAN-UI-2.md`).
-- PLAN-UI-3 — free since PLAN-UI-2 landed. It carries a sixth deliverable from that landing: the tone `attention` of
-  `CountBadge`, with five files of `ui/base` in its surface.
+- Landed, each with its record in `landings/`: PLAN-CORE-1 (pull request 22), PLAN-CORE-2 (25), PLAN-UI-1 (24), PLAN-CI-1 (30),
+  PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
 - PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 — each waits for a row of this epic (`corpus dependencies`).
 - PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
-  rewritten at `6b5e8a8`, read 2026-12-25: the section still names one registry and no public artifact. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
+  rewritten at `1ce4931`, read 2026-12-25 at the landing of PLAN-UI-3: the section still names one registry and no public artifact. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
-  the Tab boundary of the overlay from the landing of PLAN-UI-2.
+  the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
+  of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
+  repository: `PM-2` has not started. The snapshot of `main` carries the artifact since PLAN-UI-3, so `PM-2` and `AN-WF-4` can start.
 - PLAN-REL-1 — parked until `PM-1` and `LIB-1` are green on snapshots. Started by the user with `/release` only; no plan
   command is ever emitted for it.
 
@@ -101,25 +94,30 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-25 — The two majors of the landing of PLAN-UI-2 are fixed by PLAN-UI-3 (`CountBadge`) and PLAN-UI-4 (the Tab
   boundary of the overlay) (operator). The alternatives were both in PLAN-UI-3, a new plan, and the record alone. Its minors
   stay in the landing record (`consolidating`).
+- 2026-12-25 — The two majors, the test that cannot fail and the false claim of the landing of PLAN-UI-3 are appended to
+  PLAN-UI-5 as deliverables 7 to 10 (operator). The plan then holds ten, over the cap of six. The alternatives were a new
+  plan PLAN-UI-6, emitted at once, and the record alone. The viewer therefore reaches `PM-2` as it is.
 
 ## Open Defects
 
-- The landing messages `rb-core-1-core-model-001.md`, `rb-core-2-core-spi-002.md`, `rb-ui-1-ui-tools-001.md` and
-  `rb-ui-2-ui-base-viewer-controls-001.md` are incomplete:
-  `total_tokens` is `unknown`, because the lane measured none. Nothing else is missing.
+- Each of the five landing messages so far is incomplete for `total_tokens` alone, which is `unknown` because the lane
+  measures none (`history.md:112-114`).
 
 ## Watches
 
 - `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
   before PLAN-API-1 is emitted, unless the test writes the JSON itself
-- `REL-1` is to answer P5, which needs the attached file of `UI-3`, but its plan row does not wait for `UI-3` — re-check when
-  PLAN-CORE-7 lands
+- `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
+  and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
+  includes it (P5 expects that it does)
 - The three external waits of the parked rows (see Queue annotations) — re-check at each landing
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
   names Java 27 releases as affected, tell the operator at once
-  (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landing of PLAN-UI-2: no Java 27 release is
-  named; the issue says a second account is involved and points to a private advisory
+  (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
+  release is named as affected; the issue says a second account is involved and points to a private advisory
   [keep: open_item — the incident is open and is read again at each landing]
-- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2):
+- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3):
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
+
+<!-- condensed: history.md -->

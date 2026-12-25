@@ -81,10 +81,15 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 ## Claim Labels
 
 - OBSERVED: the donor is one class, `WorkflowValidator`, beside `UnitGraph` and `TransitionFuzzer`, in `pm-workflow/src/main/java/de/planmarshall/workflow/verify/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: WorkflowValidator, UnitGraph, TransitionFuzzer are in pm-workflow verify at e763c0d37 and 19bd9a945 (validator +78 lines of secret checks since)
 - HYPOTHESIS: the validator splits into checks without changing a verdict (P2) — confirm/refute at `WorkflowValidator.java` of `pm-mcp-core` § `WorkflowValidator` (verify-at-outline)
+  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a run over fixtures (P2); by reading: one class with per-state check methods and shared state targetedAbortTerminals (WorkflowValidator.java:262-283)
 - OBSERVED: `Arguments` merges the values written at an atom or action with those of the called unit under one name, and its Javadoc says that name and type were checked; the types page checks the written ones only, so `intValue` can throw on a verified unit — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Arguments.java` § `Arguments` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Arguments.java:24-31 and intValue :63-68; workflow-core/doc/types.adoc:267-269 checks the written arguments only
 - OBSERVED: `Action.parameters()` is the one list for the written arguments and for what the actor sends, and every act declares equal ones; an action that takes a written argument therefore asks the actor for it as well — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Action.java` § `parameters` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Action.java:44-47 and run :58-66; workflow-core/doc/types.adoc:267-269
 - OBSERVED: `StepKind.outcomes` names outcomes without a class, while check 9 wants a class for every outcome — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/StepKind.java` § `outcomes` at `0034e1a`
+  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/StepKind.java:53-58 Set<String> outcomes; workflow-core/doc/design.adoc:260-262 check 9
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
