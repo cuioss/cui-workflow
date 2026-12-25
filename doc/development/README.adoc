@@ -14,7 +14,7 @@ xref:../README.adoc[cui-workflow documentation] » Development
 ./mvnw -Ppre-commit clean verify -DskipTests # license headers and OpenRewrite recipes; review and commit the diff
 ----
 
-The target is Java 25; CI builds on Java 25. The CI workflows are the reusable ones of
+The target is Java 25; CI builds on Java 25 and 27. The CI workflows are the reusable ones of
 https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured in `.github/project.yml`.
 
 == Modules

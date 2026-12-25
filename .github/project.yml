@@ -12,8 +12,7 @@ release:
   create-github-release: true
 
 maven-build:
-  # Java 27 is out of the matrix while api.adoptium.net, from which CI installs it, is offline.
-  java-versions: '["25"]'
+  java-versions: '["25","27"]'
   java-version: '25'
   enable-snapshot-deploy: true
   maven-profiles-snapshot: 'release-snapshot,javadoc'
