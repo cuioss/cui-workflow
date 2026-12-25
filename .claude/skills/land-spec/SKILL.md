@@ -190,6 +190,10 @@ although every step succeeded, and the command after it is then not run: read th
   number: the highest number among issues and pull requests plus one
   (`gh api "repos/cuioss/cui-workflow/issues?state=all&per_page=1" --jq '.[0].number'`). Compare it with the number
   `ci pr create` returns, and correct it in the next push when another pull request took it.
+- A fix that shows on the page is checked where it shows: a browser gate reads the computed style of the element, and
+  is seen to fail before the fix. A unit test that finds the class name on the element passes also while a more
+  specific selector overrides the rule; such a fix, checked by its class alone, has cost one more push and one more
+  review.
 - A defect you fix, your own find or a reviewer's, is searched for in the rest of the spec's modules. Fix every place
   with the same pattern in the same pull request; leave one as residue only when it would break the file limit.
 - A result shape the spec fixes is closed: when a reviewer asks for a member it does not have, do not add it. Answer the

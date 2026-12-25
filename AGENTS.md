@@ -47,7 +47,9 @@ unverified statements. The rule holds for code comments as well.
 in `ui/`, then `npm run <script>` there. A change of a `package.json` goes together with the regenerated
 `ui/package-lock.json`, because the full build installs exactly the lock file. `npm run lint:fix` corrects formatting and
 what the linters can correct. Each package holds its whole configuration, so a change of one usually belongs in the other
-as well.
+as well. The same holds for the test helpers each package keeps in `src/test`: `boundary.ts` is the same file in both,
+and `sources.ts` shares its functions for reading sources and styles, so a defect fixed in one is fixed in the other,
+with its test in the `src/package.test.ts` of each.
 
 Always build and test through Maven and JUnit; do not call `javac` directly and do not add ad-hoc debug or
 verification classes outside JUnit. The target is Java 25; CI builds on Java 25 and 27
