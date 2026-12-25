@@ -1,0 +1,9 @@
+{
+  "unit": {
+    "id": "parcel.deliver",
+    "version": 3
+  },
+  "text": "---\nunit: parcel.deliver\nversion: 3\ntype: parcel\nscope: shipment\nname: Deliver a parcel\nicon: parcel\n---\n\nentry start -> accepted\nexit delivered\nexit returned\nexit lost\n\nstate accepted\n    link next weigh (weight: number)\n        guard predicate:counter.open\n        do parcel.weigh\n        recorded -> priced\n    link next refuse (reason: text?)\n        do parcel.refuse\n        recorded -> sent-back\n\nstate priced\n    do parcel.price\n    done guard result.prepaid -> in-transit\n    done guard not result.prepaid -> payment\n    failed -> accepted\n\nstate payment\n    call parcel.pay entry start (amount: result.price)\n    paid -> in-transit\n    declined -> acepted\n\nstate in-transit\n    handover courier\n    arrived -> at-door\n    missing -> lost\n\nstate at-door\n    link next hand-over\n        do parcel.hand-over\n        recorded -> delivered\n    link next nobody-home\n        do parcel.note\n        recorded -> in-transit\n\nstate sent-back\n    call parcel.return entry start\n    done -> returned\n\nstate delivered\n    terminal delivered success\n\nstate returned\n    terminal returned skip\n\nstate lost\n    terminal lost failure\n",
+  "readonly": true,
+  "digest": "sha256:e7bb6f7c6f102caec848b14d7fed3d9e3ced26e68c9d185cf21c00b5801effce"
+}

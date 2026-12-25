@@ -256,6 +256,29 @@ for (const host of HOSTS) {
           );
         });
 
+        test('tells a number that waits for the person from one that does not', async ({
+          page,
+        }) => {
+          await open(page, host, theme);
+          const attention = page.locator('.count-badge--attention');
+          const neutral = page.locator('.count-badge--neutral');
+          const mark = attention.locator('.count-badge__mark');
+
+          await expect(attention).toHaveCount(1);
+          await expect(neutral).toHaveCount(2);
+          // The system has taken the colours of both tones: what is left of the tone is its dot.
+          expect(await computed(attention, 'background-color')).toBe(
+            await computed(neutral.first(), 'background-color'),
+          );
+          expect(await computed(attention, 'color')).toBe(await computed(neutral.first(), 'color'));
+          await expect(mark).toBeVisible();
+          expect((await mark.boundingBox())?.width).toBeGreaterThanOrEqual(8);
+          expect(await computed(mark, 'background-color')).toBe(
+            await systemColour(page, 'CanvasText'),
+          );
+          await expect(neutral.locator('.count-badge__mark')).toHaveCount(0);
+        });
+
         test('paints an icon in the colour the system gives the text around it', async ({
           page,
         }) => {

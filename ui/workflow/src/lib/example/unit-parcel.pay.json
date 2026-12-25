@@ -1,0 +1,9 @@
+{
+  "unit": {
+    "id": "parcel.pay",
+    "version": 1
+  },
+  "text": "---\nunit: parcel.pay\nversion: 1\ntype: parcel\nscope: payment\nname: Take a payment\n---\n\nentry start -> asked\nexit paid\nexit declined\n\nstate asked\n    link next pay (amount: number)\n        do payment.take\n        recorded -> checking\n    link next cancel\n        do payment.cancel\n        recorded -> declined\n\nstate checking\n    do payment.check\n    cleared -> paid\n    bounced -> asked\n    unknown -> checking\n\nstate paid\n    terminal paid success\n\nstate declined\n    terminal declined failure\n",
+  "readonly": true,
+  "digest": "sha256:05f8a7f4bd2d8cad18cf3e818fbaf9f920af6b32b8d1f46e32bd79c922c7ccf1"
+}

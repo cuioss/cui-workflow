@@ -9,7 +9,11 @@
     "./viewer": {
       "types": "./dist/viewer/index.d.ts",
       "svelte": "./dist/viewer/index.js"
-    }
+    },
+    "./contract": {
+      "types": "./dist/contract/types.d.ts"
+    },
+    "./messages/*": "./dist/contract/messages/*.json"
   },
   "files": [
     "dist",
@@ -22,14 +26,20 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint --max-warnings 0 . && stylelint --allow-empty-input \"src/**/*.{css,svelte}\" && prettier --check .",
     "lint:fix": "eslint --fix . && stylelint --fix --allow-empty-input \"src/**/*.{css,svelte}\" && prettier --write .",
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "pages": "vite --config pages.config.ts",
+    "pages:build": "vite build --config pages.config.ts",
+    "gates:install": "playwright install --only-shell chromium",
+    "gates": "npm run pages:build && playwright test"
   },
   "peerDependencies": {
     "svelte": "^5.29.0",
     "@cuioss/ui-base": "^0.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.50.0",
     "@sveltejs/package": "^3.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@testing-library/jest-dom": "^6.6.3",

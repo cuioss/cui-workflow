@@ -1,0 +1,170 @@
+{
+  "version": "parcel-3",
+  "digest": "sha256:0c0a77667220fd30ca0f9f5b11bff8b5d4e170250c4c5fe4f8b437139886d0d2",
+  "groups": [
+    {
+      "kind": "keyword",
+      "blocks": [
+        {
+          "kind": "keyword",
+          "id": "state",
+          "parameters": [],
+          "outcomes": [],
+          "usedIn": ["unit"],
+          "template": "state <id>\n"
+        },
+        {
+          "kind": "keyword",
+          "id": "entry",
+          "parameters": [],
+          "outcomes": [],
+          "usedIn": ["unit"],
+          "template": "entry <name> -> <state>\n"
+        },
+        {
+          "kind": "keyword",
+          "id": "exit",
+          "parameters": [],
+          "outcomes": [],
+          "usedIn": ["unit"],
+          "template": "exit <name>\n"
+        }
+      ]
+    },
+    {
+      "kind": "action",
+      "blocks": [
+        {
+          "kind": "action",
+          "id": "parcel.weigh",
+          "parameters": [
+            {
+              "name": "weight",
+              "type": "number",
+              "optional": false,
+              "bounds": "0..31500"
+            }
+          ],
+          "outcomes": [
+            {
+              "name": "recorded",
+              "outcomeClass": "SUCCESS"
+            }
+          ],
+          "usedIn": ["link"],
+          "template": "do parcel.weigh\n"
+        },
+        {
+          "kind": "action",
+          "id": "parcel.price",
+          "parameters": [],
+          "outcomes": [
+            {
+              "name": "done",
+              "outcomeClass": "SUCCESS"
+            },
+            {
+              "name": "failed",
+              "outcomeClass": "FAILURE"
+            }
+          ],
+          "usedIn": ["state"],
+          "template": "do parcel.price\n"
+        },
+        {
+          "kind": "action",
+          "id": "payment.take",
+          "parameters": [
+            {
+              "name": "amount",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "outcomes": [
+            {
+              "name": "recorded",
+              "outcomeClass": "SUCCESS"
+            }
+          ],
+          "usedIn": ["link"],
+          "template": "do payment.take\n",
+          "notHere": "workflow.block.reason.scope"
+        }
+      ]
+    },
+    {
+      "kind": "unit",
+      "blocks": [
+        {
+          "kind": "unit",
+          "id": "parcel.pay",
+          "parameters": [
+            {
+              "name": "amount",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "outcomes": [
+            {
+              "name": "paid",
+              "outcomeClass": "SUCCESS"
+            },
+            {
+              "name": "declined",
+              "outcomeClass": "FAILURE"
+            }
+          ],
+          "usedIn": ["state"],
+          "template": "call parcel.pay entry start (amount: <amount>)\n",
+          "variants": [
+            {
+              "label": "start",
+              "template": "call parcel.pay entry start (amount: <amount>)\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frontmatter": [
+    {
+      "key": "unit",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "version",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "type",
+      "type": "enum",
+      "options": ["parcel"],
+      "required": true
+    },
+    {
+      "key": "scope",
+      "type": "enum",
+      "options": ["shipment", "payment"],
+      "required": true
+    },
+    {
+      "key": "name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "icon",
+      "type": "icon",
+      "required": false
+    },
+    {
+      "key": "interface",
+      "type": "interface",
+      "required": false
+    }
+  ]
+}

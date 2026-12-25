@@ -51,7 +51,7 @@ describe('the import rule of the viewer', () => {
 
   it.each([
     ['a sum', "export const a = () => import('../edi' + 'tor/a.js');\n"],
-    ['a name', "const a = '../editor/a.js';\nexport const b = () => import(a);\n"],
+    ['a name', 'export const a = (target) => import(target);\n'],
     ['a filled template', 'export const a = (name: string) => import(`../${name}/a.js`);\n'],
     ['an escaped template', 'export const a = () => import(`../\\x65ditor/a.js`);\n'],
     ['escaped test support', 'export const a = () => import(`../../t\\x65st/a.js`);\n'],
@@ -59,6 +59,98 @@ describe('the import rule of the viewer', () => {
     expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([
       'no-restricted-syntax',
     ]);
+  });
+
+  it.each([
+    [
+      'the editor as one file read as text',
+      "import a from '../editor?raw';\nexport const b = a;\n",
+    ],
+    ['a part of the editor', "import a from '../editor#part';\nexport const b = a;\n"],
+    [
+      'a file of the editor read as text',
+      "import a from '../editor/a.ts?raw';\nexport const b = a;\n",
+    ],
+  ])('refuses a static import of %s', async (_, code) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([
+      'no-restricted-imports',
+    ]);
+  });
+
+  it.each([
+    ['a glob of the editor', "export const a = import.meta.glob('../editor/*.ts');\n", 2],
+    ['a glob that names no directory', "export const a = import.meta.glob('../*/index.ts');\n", 1],
+    [
+      'a glob under another name',
+      "const { glob } = import.meta;\nexport const a = glob('../*');\n",
+      1,
+    ],
+    ['a glob by a computed name', "export const a = import.meta['glob']('../*');\n", 1],
+    [
+      'the meta object handed on',
+      'export const a = (f: (m: ImportMeta) => void) => f(import.meta);\n',
+      1,
+    ],
+    [
+      'an address in the editor',
+      "export const a = new URL('../editor/a.js', import.meta.url);\n",
+      1,
+    ],
+    [
+      'an address of the editor as text',
+      "export const a = new URL('../editor?raw', import.meta.url);\n",
+      1,
+    ],
+    [
+      'an address in a template',
+      'export const a = new URL(`../editor/a.js`, import.meta.url);\n',
+      1,
+    ],
+    ['the editor in capitals', "export const a = () => import('../Editor/a.js');\n", 1],
+  ])('refuses %s', async (_, code, findings) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual(
+      Array.from({ length: findings }, () => 'no-restricted-syntax'),
+    );
+  });
+
+  it.each([
+    ['.mjs', 'no-restricted-imports', "import { a } from '../editor/a.js';\nexport const b = a;\n"],
+    ['.mts', 'no-restricted-imports', "import { a } from '../editor/a.js';\nexport const b = a;\n"],
+    ['.cts', 'no-restricted-syntax', "export = require('../editor/a.js');\n"],
+    ['.svelte.ts', 'no-restricted-imports', "export * from '../editor/index.js';\n"],
+    ['.test.mjs', 'no-restricted-imports', "export * from '../editor/index.js';\n"],
+  ])('refuses the editor in a file with the suffix %s', async (suffix, rule, code) => {
+    expect(await rulesReported(`src/lib/viewer/planted${suffix}`, code)).toContain(rule);
+  });
+
+  it('refuses the editor to a script of a module with the suffix .cjs', async () => {
+    const rules = await rulesReported(
+      'src/lib/viewer/planted.cjs',
+      "module.exports = require('../editor/a.js');\n",
+    );
+
+    expect(rules).toContain('no-restricted-syntax');
+  });
+
+  it.each([
+    [
+      'the address of the module',
+      "export const a = new URL('./icons/a.svg', import.meta.url).href;\n",
+    ],
+    ['a word that only holds the name', "export const a = 'workflow.editor.label';\n"],
+    ['a file whose name starts with it', "export * from './editorial.js';\n"],
+    ['a directory whose name ends in it', "export * from '../subeditor/a.js';\n"],
+  ])('lets the viewer use %s', async (_, code) => {
+    expect(await rulesReported('src/lib/viewer/planted.ts', code)).toEqual([]);
+  });
+
+  it('refuses a glob to the editor as well, which could load test support', async () => {
+    const rules = await rulesReported(
+      'src/lib/editor/planted.ts',
+      "export const a = import.meta.glob('../../*/*.ts');\n",
+    );
+
+    expect(rules).toEqual(['no-restricted-syntax']);
   });
 
   it('refuses the editor in a component of the viewer', async () => {

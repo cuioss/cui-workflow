@@ -1,0 +1,29 @@
+[
+  {
+    "id": "shipment",
+    "label": "shipment",
+    "entries": [
+      {
+        "id": "parcel.deliver",
+        "label": "Deliver a parcel",
+        "secondary": "parcel.deliver",
+        "icon": "parcel"
+      },
+      {
+        "id": "parcel.return",
+        "label": "parcel.return"
+      }
+    ]
+  },
+  {
+    "id": "payment",
+    "label": "payment",
+    "entries": [
+      {
+        "id": "parcel.pay",
+        "label": "Take a payment",
+        "secondary": "parcel.pay"
+      }
+    ]
+  }
+]

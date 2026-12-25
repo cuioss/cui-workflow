@@ -1,0 +1,58 @@
+/* The example pages. Like a component, they take their look from the tokens of the chosen host. */
+
+body {
+  margin: 0;
+  background-color: var(--color-bg-app);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--line-height-md);
+  color: var(--color-text-primary);
+}
+
+.pages {
+  box-sizing: border-box;
+  max-inline-size: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.pages h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+  line-height: var(--line-height-xl);
+}
+
+.pages h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  line-height: var(--line-height-md);
+}
+
+.pages h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  line-height: var(--line-height-md);
+}
+
+.pages__example {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+}
+
+.pages__panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.pages__pane {
+  min-inline-size: 0;
+}
+
+.pages__pane--text {
+  block-size: 30rem;
+}
