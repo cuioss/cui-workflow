@@ -107,9 +107,12 @@ although every step succeeded, and the command after it is then not run: read th
 - A terminal `timeout` means the build ran past its bound. That happens for a command the project has not measured (the
   default is 300 s), for a measured one the plan has made longer, as a new module does, and for any command while other
   builds load the machine, as a second session does: the bound comes from a measured duration, which a loaded machine
-  exceeds. Run it once more with an explicit higher `--timeout`; the end of the log says whether a test had failed by
-  then: a failed test is a failure to fix before the retry, never one a green retry passes over. Never blindly retry a
-  `killed` one.
+  exceeds. `timeout_source: floor` in the result says that the measured duration was short and the least bound applied,
+  300 s for Maven: a `verify -Ppre-commit` measured at 80 s ended there at a load of 58. Run it once more with an
+  explicit higher `--timeout`; the end of the log says whether a test had failed by then: a failed test is a failure to
+  fix before the retry, never one a green retry passes over. An in-process retry runs with `--timeout 1500` as a
+  background command of Bash, because the Bash timeout of 600000 ends it in the foreground; a routed one is never
+  backgrounded. Never blindly retry a `killed` one.
 - A run of the tests of one module is the one build that takes a `--timeout` from the start:
   `"test -pl <module> -am -Dsurefire.failIfNoSpecifiedTests=false -Dtest=<pattern>" --timeout 900`. Without `-am` the
   modules below come from `~/.m2`, stale or missing, and the build does not compile; with it, the surefire flag lets
@@ -156,26 +159,31 @@ although every step succeeded, and the command after it is then not run: read th
    against the Sonar rules gate 5 lists as shown by no local build. When the change adds state that is kept from one
    call to the next, ask it also for every place that state is dropped or rebuilt, and for what each leaves behind when
    a call ends early. It reports and does not edit. Fix what holds.
-3. Open the pull request (`ci pr create`). The body lists each "Done when" with its evidence. Wait for the checks
-   (`ci checks wait --timeout 540`; an answer of `deadline_exceeded` with `last_status: pending` is no failure, the
-   checks take longer than one wait: call it again). A check that failed for a reason outside the change, as a download
-   from Maven Central did on an HTTP 429, is run again once (`ci checks rerun --run-id <id>`) and named in the landing;
-   a second failure has a cause to find. A required reviewer may start on its own when the pull request opens: post its
-   trigger comment (`ci pr reply`) only when neither `ci pr reviews` nor its status comment shows a review by the time
-   the checks are done and the fixes of the first Sonar read (below) are pushed. A trigger on top of a review that had
-   already started was answered with the rate limit. Make the first Sonar read of gate 5 as soon as the checks are done
-   and fix what it lists before you trigger a reviewer: the first analysis has listed findings on a head whose local
-   builds were clean, and a review of a head that then changes is spent.
+3. Open the pull request (`ci pr create`). The body lists each "Done when" with its evidence. Wait for the checks (`ci
+   checks wait --timeout 540`; an answer of `deadline_exceeded` with `last_status: pending` is no failure, the checks
+   take longer than one wait: call it again). A check that failed for a reason outside the change, as a download from
+   Maven Central did on an HTTP 429, is run again once (`ci checks rerun --run-id <id>`) and named in the landing; a
+   second failure has a cause to find. Before the rerun, read the answer of the service in the log of the job and its
+   status page: while it reports an outage, do not rerun, and not at all in a loop when it asks for a pause
+   (Adoptium's API did, which `setup-java` asks for a JDK the runner does not hold). Wait for the service, and tell
+   the user when it names no end: a way around it, as a change of the CI matrix, is the user's decision. A required
+   reviewer may start on its own when the pull request opens: post its trigger comment (`ci pr reply`) only when
+   neither `ci pr reviews` nor its status comment shows a review by the time the checks are done and the fixes of the
+   first Sonar read (below) are pushed. A trigger on top of a review that had already started was answered with the
+   rate limit. Make the first Sonar read of gate 5 as soon as the checks are done and fix what it lists before you
+   trigger a reviewer: the first analysis has listed findings on a head whose local builds were clean, and a review of
+   a head that then changes is spent.
 4. Reviews: read `ci pr comments` and `ci pr reviews` after every push. Fix or answer, then resolve, every comment
    (`ci pr thread-reply` before `ci pr resolve-thread`). **Read every review body yourself**: `review-gate` counts
-   inline threads and some findings, not every kind; it has reported 0 for review bodies that held findings. A body is
-   the entry of the kind `review_body` in `ci pr comments`; `ci pr reviews` lists reviewer, state and time only. Answer
-   each body finding in a comment on the pull request (`ci pr reply`). Take the landing's `review_body_findings_total`
-   from your own count, and say in the landing where the gate's figure differs. A `--disposition` of `review-gate`
-   (`"{reviewer} {section} {id} — {sha|reason}"`) attaches to a finding the gate parsed; for one it did not parse, the
-   comment is the record. The `unresolved` of `ci pr comments` is no count of threads: it counts the review bodies and
-   the comments on the pull request too, and has read 6 with every thread resolved. The open threads are
-   `unresolved_review_threads` of `review-gate`.
+   inline threads and some findings, not every kind; it has reported 0 for review bodies that held findings
+   (CodeRabbit's sections "Architecture Findings" and "Additional comments", the second within "Inline Comments"
+   although no thread exists). A body is the entry of the kind `review_body` in `ci pr comments`; `ci pr reviews`
+   lists reviewer, state and time only. Answer each body finding in a comment on the pull request (`ci pr reply`).
+   Take the landing's `review_body_findings_total` from your own count, and say in the landing where the gate's figure
+   differs. A `--disposition` of `review-gate` (`"{reviewer} {section} {id} — {sha|reason}"`) attaches to a finding
+   the gate parsed; for one it did not parse, the comment is the record. The `unresolved` of `ci pr comments` is no
+   count of threads: it counts the review bodies and the comments on the pull request too, and has read 6 with every
+   thread resolved. The open threads are `unresolved_review_threads` of `review-gate`.
    - After a push, trigger a required reviewer again if its last review predates the head, unless `resolve` marks it
      `review_complete_after_handling` and its review is on record. When you merge on such a review, name in the
      landing the commits no reviewer saw.
