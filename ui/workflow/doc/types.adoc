@@ -174,7 +174,7 @@ same keys, and each key to a source of the package that writes it.
 ----
 // viewer/model.ts: what a host may add per state (WFU-V6)
 export interface Decoration {
-  status?: { glyph: string; tone: DecorationTone; label: string };   // the tones of StatusLabel of the base
+  status?: { glyph: string; tone: DecorationTone; label: string };   // StatusTone of the base
   bar?: DecorationBar;                    // 'success' | 'running' | 'danger' | 'attention' | 'neutral' | 'not_taken'
   facts?: string[];                       // at most two short texts are shown: a duration, a count
   opens?: boolean;                        // the node opens one step down without being a call
@@ -195,7 +195,8 @@ export interface ViewProps {
   onOpenState?: (stateId: string) => void;               // for `opens`
 }
 export interface PathStep { label: string; onclick: () => void; }
-export type View = 'flow' | 'outline';
+export const VIEWS = ['flow', 'outline'] as const;
+export type View = (typeof VIEWS)[number];
 // UnitView adds:  view: View;  onView: (view: View) => void;
 
 // UnitText
@@ -241,6 +242,9 @@ are a rule of the verifier, and a structure comes with a text that parses.
 * *What a unit says is shown as text and never as markup.* The lines of a unit and the message of a finding pass
 `stripControlSequences` of the base first.
 * *A finding marks the state whose lines hold its line.* Its `resource` is not read: a validation is of one text.
+The lines of a finding are those of the validated text, so a host that keeps a result after the text has changed
+passes `outdated` and decides whether it still passes `onSelectLine`: without it a finding shows its place as
+text.
 
 [[editor]]
 == The editor

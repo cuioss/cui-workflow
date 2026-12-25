@@ -142,8 +142,13 @@
     margin: 0;
   }
 
+  /* The empty region stays for assistive technology and takes no place: it is not hidden. */
   .findings__status:empty {
-    display: none;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .findings__list {

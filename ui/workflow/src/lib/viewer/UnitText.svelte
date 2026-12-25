@@ -87,7 +87,7 @@
    * @param line the line, counted from 1
    */
   function show(line: number): void {
-    // jsdom has no layout and so no scrolling.
+    // Where the unit tests run the method is missing; a test sets one where it reads the call.
     list?.querySelector<HTMLElement>(`#${rowId(line)}`)?.scrollIntoView?.({ block: 'nearest' });
   }
 

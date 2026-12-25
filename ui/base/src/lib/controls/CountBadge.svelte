@@ -72,7 +72,9 @@
     white-space: nowrap;
   }
 
-  /* Forced colours replace a background: the dot keeps the colour of the text, which the system has set. */
+  /* Forced colours force a background to the colour opposite the one of the text (CSS Color Adjustment
+     Module Level 1, 3.1, https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties), so the dot
+     would be the colour of its ground. It is taken out of the adjustment and given the colour of text. */
   @media (forced-colors: active) {
     .count-badge__mark {
       forced-color-adjust: none;

@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.ts', '*.config.test.js'],
+    include: ['src/**/*.test.ts', '*.test.js'],
     // Measured by `npm run test:coverage` only.
     coverage: {
       provider: 'v8',

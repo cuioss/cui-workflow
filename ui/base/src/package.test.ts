@@ -84,6 +84,16 @@ describe('the boundary of the package', () => {
   });
 });
 
+describe('the style of a component', () => {
+  it('is its style block, not one a comment or a script writes out before it', () => {
+    const component =
+      "<script>const a = '<style>p{}</style>';</script><!-- <style></style> --><p></p><style>p { color: var(--host-only); }</style>";
+
+    expect(styleOf(component)).toBe('p { color: var(--host-only); }');
+    expect(styleOf('<p></p>')).toBe('');
+  });
+});
+
 describe('the texts of the package', () => {
   it('are no part of a component a host loads: what a person reads is a prop or a key', () => {
     const components = filesBelow(LIB).filter((file) => file.endsWith('.svelte'));
@@ -105,6 +115,8 @@ describe('the texts of the package', () => {
     ['a word in a template without a value', '<p>{`Close`}</p>', ['Close']],
     ['a name written as an expression', '<button aria-label={"Close"}>{x}</button>', ['Close']],
     ['a word with an apostrophe', `<p>{"Don't close"}</p>`, ["Don't close"]],
+    ['a name in single quotes', "<button aria-label='Close'>{x}</button>", ['Close']],
+    ['a name without quotes', '<button aria-label=Close>{x}</button>', ['Close']],
     [
       'a name with an apostrophe',
       `<button aria-label={"Don't close"}>{x}</button>`,

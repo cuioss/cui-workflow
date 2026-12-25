@@ -107,6 +107,11 @@ export default [
     rules: { 'security/detect-non-literal-fs-filename': 'off' },
   },
   {
+    // The script works in the directory the build names to it.
+    files: ['stage.js'],
+    rules: { 'security/detect-non-literal-fs-filename': 'off' },
+  },
+  {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser, svelteConfig } },
     // `npm run check` looks for undefined names in a component.

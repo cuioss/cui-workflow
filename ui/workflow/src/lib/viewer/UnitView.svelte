@@ -3,7 +3,7 @@
   import { workflowMessages } from '../contract/messages.js';
   import UnitFlow from './UnitFlow.svelte';
   import UnitOutline from './UnitOutline.svelte';
-  import type { View, ViewProps } from './model.js';
+  import { VIEWS, type View, type ViewProps } from './model.js';
 
   /**
    * The flow and the outline of a unit with the switch between them. Which of the two is shown is the
@@ -20,10 +20,7 @@
 
   const text = workflowMessages();
 
-  let options = $derived([
-    { id: 'flow', label: text('workflow.view.flow') },
-    { id: 'outline', label: text('workflow.view.outline') },
-  ]);
+  let options = $derived(VIEWS.map((id) => ({ id, label: text(`workflow.view.${id}`) })));
 </script>
 
 <div class="unit-view">
@@ -32,7 +29,7 @@
       label={text('workflow.view.label')}
       {options}
       selected={view}
-      onSelect={(id) => onView(id === 'outline' ? 'outline' : 'flow')}
+      onSelect={(id) => onView(VIEWS.find((each) => each === id) ?? view)}
     />
   </div>
   {#if view === 'outline'}

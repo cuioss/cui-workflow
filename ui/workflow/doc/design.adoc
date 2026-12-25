@@ -140,11 +140,13 @@ focus and Escape goes one step back; the flow is one stop of the tab order for i
 and each `Open` is a stop of its own. The outline is a tree: the arrow keys walk and fold it, Home and End reach
 its ends, Enter selects a state or the target of a route and opens the unit of a call row, `O` opens the call of a
 state and Escape goes one step back. In the text the arrow keys, Home and End move the cursor line. After a step
-down or back the focus is on a state of the unit that is then shown.
+down or back the focus is where the stop of the Tab key of the unit then shown is: in the flow its selected or
+first state, in the outline its selected state or the row of the unit.
 * *Nothing is told by colour alone.* The selected state has a frame, "here" is a word in a frame, a finding has a
 sign and its rule, and the kind of a state has an icon and a word.
 * *Decoration* (WFU-V6): the host may pass, per state id, a status (glyph, word, tone), a bar and up to two short
-facts. pm's plan view passes its run status, duration and task count this way. The viewer knows no meaning of
+facts, which the flow and the outline both draw. A state the host marks as one that opens has `Open` in the flow
+and a row _Open_ below it in the outline. pm's plan view passes its run status, duration and task count this way. The viewer knows no meaning of
 them.
 * *Flow or outline* (WFU-V2): `UnitView` is the pair with the switch between them. Which one shows first, and
 remembering the choice, is the host's.

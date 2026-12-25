@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/svelte';
+import { VIEWS } from '../viewer/model.js';
 import { describe, expect, it } from 'vitest';
 import { renderBelow } from '../../test/host.js';
 import { LIB, filesBelow, isTest, textOf } from '../../test/sources.js';
@@ -50,14 +51,13 @@ describe('the shipped texts', () => {
 
     expect(whole.length).toBeGreaterThan(20);
     expect(whole.filter((key) => !WORKFLOW_KEYS.includes(key))).toEqual([]);
-    expect(families.sort()).toEqual(
-      [
-        'workflow.findings.severity.',
-        'workflow.findings.status.',
-        'workflow.kind.',
-        'workflow.stage.',
-        'workflow.stage.',
-      ].sort(),
+    // Every family has a text: none is the start of nothing.
+    expect(families.length).toBeGreaterThan(0);
+    expect(
+      families.filter((family) => !WORKFLOW_KEYS.some((key) => key.startsWith(family))),
+    ).toEqual([]);
+    expect(WORKFLOW_KEYS.filter((key) => key.startsWith('workflow.view.')).sort()).toEqual(
+      ['workflow.view.label', ...VIEWS.map((view) => `workflow.view.${view}`)].sort(),
     );
     expect(WORKFLOW_KEYS.filter((key) => key.startsWith('workflow.findings.status.'))).toHaveLength(
       3,
@@ -68,17 +68,13 @@ describe('the shipped texts', () => {
     expect(WORKFLOW_KEYS.filter((key) => key.startsWith('workflow.kind.'))).toHaveLength(5);
   });
 
-  it('are used: no key is shipped that no source writes', () => {
-    const sources = filesBelow(LIB)
+  it('are used: no key is shipped that no source writes, whole or as the start of a family', () => {
+    const written = filesBelow(LIB)
       .filter((file) => /\.(?:ts|svelte)$/.test(file) && !isTest(file))
-      .map(textOf)
-      .join('\n');
-    const families = ['workflow.findings.status.', 'workflow.findings.severity.', 'workflow.kind.'];
+      .flatMap((file) => [...textOf(file).matchAll(WRITTEN)].map((match) => match[1] as string));
+    const families = written.filter((key) => key.endsWith('.'));
     const unused = WORKFLOW_KEYS.filter(
-      (key) =>
-        !sources.includes(`'${key}'`) &&
-        !families.some((family) => key.startsWith(family)) &&
-        !key.startsWith('workflow.stage.'),
+      (key) => !written.includes(key) && !families.some((family) => key.startsWith(family)),
     );
 
     expect(unused).toEqual([]);

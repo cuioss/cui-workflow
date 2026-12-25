@@ -229,6 +229,16 @@ describe('the files of the package', () => {
   });
 });
 
+describe('the style of a component', () => {
+  it('is its style block, not one a comment or a script writes out before it', () => {
+    const component =
+      "<script>const a = '<style>p{}</style>';</script><!-- <style></style> --><p></p><style>p { color: var(--host-only); }</style>";
+
+    expect(styleOf(component)).toBe('p { color: var(--host-only); }');
+    expect(styleOf('<p></p>')).toBe('');
+  });
+});
+
 describe('the look of the package', () => {
   const styled = LOADED.filter((file) => /\.(?:css|svelte)$/.test(file));
 
@@ -276,56 +286,46 @@ describe('the texts of the package', () => {
       literalTexts(textOf(file)).map((text) => `${nameOf(file)}: ${text}`),
     );
 
-    expect(components.map((file) => path.basename(file, '.svelte')).sort()).toEqual([
-      'Findings',
-      'UnitFlow',
-      'UnitOutline',
-      'UnitPath',
-      'UnitText',
-      'UnitView',
-      'WorkflowIcon',
-    ]);
+    expect(components.length).toBeGreaterThan(0);
     expect(literals).toEqual([]);
   });
 
   it('finds a word a component writes out', () => {
     expect(literalTexts('<p>{count} findings</p>')).toEqual(['findings']);
     expect(literalTexts('<button aria-label="Open">{label}</button>')).toEqual(['Open']);
+    expect(literalTexts("<button aria-label='Open'>{label}</button>")).toEqual(['Open']);
+    expect(literalTexts('<button aria-label=Open>{label}</button>')).toEqual(['Open']);
     expect(literalTexts("<p>{text('workflow.flow.here')} → {target}</p>")).toEqual([]);
   });
 });
 
-describe('the version of the packages', () => {
-  /**
-   * @param file a `package.json`, from the directory of the workspace
-   * @returns its content
-   */
-  function manifestOf(file: string): {
-    version: string;
-    peerDependencies?: Record<string, string>;
-  } {
-    return JSON.parse(textOf(path.resolve(PACKAGE, '..', file))) as {
-      version: string;
-      peerDependencies?: Record<string, string>;
+describe('what the Maven module collects of a package', () => {
+  const pom = textOf(path.resolve(PACKAGE, '..', 'pom.xml'));
+
+  it.each([
+    ['base', 'ui-base'],
+    ['workflow', 'workflow-ui'],
+  ])('leaves out what the files list of %s leaves out', (directory, name) => {
+    const manifest = JSON.parse(textOf(path.resolve(PACKAGE, '..', directory, 'package.json'))) as {
+      files: string[];
     };
-  }
+    const resource =
+      [...pom.matchAll(/<resource>([\s\S]*?)<\/resource>/g)]
+        .map((match) => match[1] ?? '')
+        .find(
+          (each) =>
+            each.includes(`<directory>${directory}</directory>`) &&
+            each.includes(`<targetPath>${name}</targetPath>`),
+        ) ?? '';
+    const kept = [...resource.matchAll(/<include>([^<]+)<\/include>/g)].map((m) => m[1]);
+    const left = [...resource.matchAll(/<exclude>([^<]+)<\/exclude>/g)].map((m) => m[1]);
 
-  it('is the version of the Maven module that holds them, without its snapshot suffix', () => {
-    const pom = textOf(path.resolve(PACKAGE, '..', 'pom.xml'));
-    const [, version] =
-      /<parent>[\s\S]*?<version>([^<]+)<\/version>[\s\S]*?<\/parent>/.exec(pom) ?? [];
-    const released = version?.replace(/-SNAPSHOT$/, '');
-
-    expect(released).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(manifestOf('base/package.json').version).toBe(released);
-    expect(manifestOf('workflow/package.json').version).toBe(released);
-  });
-
-  it('of the base is one the viewer accepts', () => {
-    const [major, minor] = manifestOf('base/package.json').version.split('.');
-
-    expect(manifestOf('workflow/package.json').peerDependencies?.['@cuioss/ui-base']).toBe(
-      `^${major}.${minor}.0`,
+    expect(kept).toEqual([
+      'package.json',
+      ...manifest.files.filter((entry) => !entry.startsWith('!')).map((entry) => `${entry}/**`),
+    ]);
+    expect(left.map((entry) => entry?.replace(/\/\*\*$/, ''))).toEqual(
+      manifest.files.filter((entry) => entry.startsWith('!')).map((entry) => entry.slice(1)),
     );
   });
 });

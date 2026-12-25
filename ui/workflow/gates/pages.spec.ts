@@ -259,8 +259,9 @@ for (const host of HOSTS) {
       test.describe('in forced colours', () => {
         test.use({ forcedColors: 'active' });
 
-        // axe is not run here: it reads the colour of a text as the page wrote it and the ground as the
-        // system painted it, so under forced colours it compares two colours that never meet.
+        // axe is not run here, as in the gates of the base, where it reported the colour of a text as the
+        // page wrote it against the ground the system painted (seen there with @axe-core/playwright
+        // 4.14.1 in the forced-colours emulation of Chromium).
         test('draw the focus of every stop with an outline the system paints', async ({ page }) => {
           await open(page, host, theme);
           const outlines: string[] = [];

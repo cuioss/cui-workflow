@@ -500,4 +500,59 @@ describe('UnitOutline', () => {
     expect(row('entry:start')).not.toHaveAttribute('aria-selected');
     expect(row('exit:lost')).not.toHaveAttribute('aria-selected');
   });
+
+  describe('what the host adds to a state', () => {
+    it('draws the bar of the host at the start of the state, as the flow does', () => {
+      render(UnitOutline, {
+        structure,
+        label,
+        decorations: { accepted: { bar: 'success' }, 'in-transit': { bar: 'not_taken' } },
+      });
+
+      expect(row('state:accepted')).toHaveClass('unit-outline__row--bar-success');
+      expect(row('state:in-transit')).toHaveClass('unit-outline__row--bar-not_taken');
+      expect(row('state:priced').className).not.toContain('--bar-');
+    });
+
+    it('gives a state that opens a row to open it, for a pointer as for a key', async () => {
+      const user = userEvent.setup();
+      const onOpenState = vi.fn();
+      render(UnitOutline, {
+        structure,
+        label,
+        decorations: { accepted: { opens: true }, payment: { opens: true } },
+        onOpenState,
+      });
+
+      expect(row('state:accepted:open')).toHaveTextContent('Open');
+      await user.click(row('state:accepted:open'));
+      expect(onOpenState).toHaveBeenCalledExactlyOnceWith('accepted');
+
+      row('state:accepted:open').focus();
+      await user.keyboard('{Enter}');
+      expect(onOpenState).toHaveBeenCalledTimes(2);
+      // A state that calls a unit opens that unit: it has the row of its call and no second one.
+      expect(document.querySelector('[data-row="state:payment:open"]')).toBeNull();
+    });
+
+    it('offers no row to open where the host opens nothing', () => {
+      render(UnitOutline, { structure, label, decorations: { accepted: { opens: true } } });
+
+      expect(document.querySelector('[data-row="state:accepted:open"]')).toBeNull();
+    });
+  });
+
+  it('moves the focus from the way back into the tree when the step back removes the path', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(UnitOutline, {
+      structure: pay.structure,
+      label,
+      path: [{ label: 'Deliver a parcel', onclick: () => rerender({ structure, path: [] }) }],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Deliver a parcel' }));
+
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(row('unit')).toHaveFocus();
+  });
 });

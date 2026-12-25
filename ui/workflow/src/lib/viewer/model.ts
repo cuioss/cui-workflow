@@ -3,7 +3,7 @@
  * functions that read a structure. Nothing here reads the text of a unit: the lines come with the
  * structure.
  */
-import { stripControlSequences, type Messages } from '@cuioss/ui-base';
+import { stripControlSequences, type Messages, type StatusTone } from '@cuioss/ui-base';
 import { kindIcon } from '../contract/icons.js';
 import { nameOr } from '../contract/messages.js';
 import type {
@@ -16,8 +16,8 @@ import type {
   UnitRef,
 } from '../contract/types.js';
 
-/** The tone of the word of a state. */
-export type DecorationTone = 'neutral' | 'running' | 'attention' | 'danger' | 'success';
+/** The tone of the word of a state: the tones `StatusLabel` of the base has. */
+export type DecorationTone = StatusTone;
 
 /** The bar a state carries at its start; `not_taken` is for a state the instance passed by. */
 export type DecorationBar = DecorationTone | 'not_taken';
@@ -78,7 +78,10 @@ export interface ViewProps {
 }
 
 /** The two drawings of a unit. */
-export type View = 'flow' | 'outline';
+export const VIEWS = ['flow', 'outline'] as const;
+
+/** One of the two drawings. */
+export type View = (typeof VIEWS)[number];
 
 /**
  * @param target the target of a route
@@ -241,7 +244,7 @@ export function stateMeta(text: Messages, state: StructureState): string {
 
 /** What a row of the outline stands for. */
 export type OutlineKind =
-  'unit' | 'entry' | 'exit' | 'state' | 'act' | 'action' | 'call' | 'route' | 'finding';
+  'unit' | 'entry' | 'exit' | 'state' | 'act' | 'action' | 'call' | 'open' | 'route' | 'finding';
 
 /** One row of the outline. */
 export interface OutlineRow {
@@ -262,6 +265,8 @@ export interface OutlineRow {
   state?: string;
   /** The unit that choosing the row opens. */
   call?: { unit: string; entry: string };
+  /** The state the row opens one step down, for a state whose decoration says that it opens. */
+  opens?: string;
   /** Whether rows stand below it. */
   expandable: boolean;
   /** Whether the instance stands in the state of the row. */
@@ -279,6 +284,8 @@ export interface OutlineContext {
   findings: ReadonlyMap<string, Finding[]>;
   decorations: Readonly<Record<string, Decoration>>;
   resolveUnit?: (id: string) => ResolvedUnit | undefined;
+  /** Whether the host opens a state whose decoration says that it opens. */
+  opening?: boolean;
 }
 
 /**
@@ -332,6 +339,15 @@ function rowsBelow(
       secondary: context.text('workflow.flow.call.entry', { entry: state.call.entry }),
       icon: called?.icon,
       call: { unit: state.call.unit, entry: state.call.entry },
+    });
+  }
+  if (!state.call && context.opening && context.decorations[state.id]?.opens) {
+    rows.push({
+      ...below,
+      id: `${parent}:open`,
+      kind: 'open',
+      label: context.text('workflow.flow.open'),
+      opens: state.id,
     });
   }
   for (const [index, route] of state.routes.entries()) {

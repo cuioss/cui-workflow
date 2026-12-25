@@ -44,6 +44,8 @@
   /** The row the keyboard focus rests on. */
   let focused = $state<string | null>(null);
   let tree = $state<HTMLElement | null>(null);
+  /** The path and the tree: what the keyboard focus of the outline can rest in. */
+  let frame = $state<HTMLElement | null>(null);
 
   let rows = $derived(
     outlineRows(structure, {
@@ -52,6 +54,7 @@
       findings: findingsByState(structure.states, findings),
       decorations,
       resolveUnit,
+      opening: Boolean(onOpenState),
     }),
   );
   let visible = $derived(visibleRows(rows, closed));
@@ -69,7 +72,7 @@
   let hadFocus = false;
   $effect.pre(() => {
     void unit;
-    hadFocus = tree?.matches(':focus-within') ?? false;
+    hadFocus = frame?.matches(':focus-within') ?? false;
     untrack(() => {
       closed.clear();
       focused = null;
@@ -128,14 +131,16 @@
   }
 
   /**
-   * What choosing a row does: it opens the unit a call names, selects the state the row stands for or
-   * leads to, and opens or closes a row that does neither.
+   * What choosing a row does: it opens the unit a call names or the state an opening row names,
+   * selects the state the row stands for or leads to, and opens or closes a row that does neither.
    *
    * @param row the row
    */
   function activate(row: OutlineRow): void {
     if (row.call && onOpenCall) {
       onOpenCall(row.call.unit, row.call.entry);
+    } else if (row.opens && onOpenState) {
+      onOpenState(row.opens);
     } else if (row.state && onSelect) {
       onSelect(row.state);
     } else if (row.expandable) {
@@ -235,53 +240,59 @@
   }
 </script>
 
-<UnitPath {path} {above} name={unitName(structure)} />
+<div class="unit-outline__frame" bind:this={frame}>
+  <UnitPath {path} {above} name={unitName(structure)} />
 
-<ul class="unit-outline" role="tree" aria-label={label} bind:this={tree}>
-  {#each visible as row, place (place)}
-    <li
-      class={['unit-outline__row', `unit-outline__row--${row.kind}`]}
-      role="treeitem"
-      aria-level={row.level}
-      aria-expanded={row.expandable ? !closed.has(row.id) : undefined}
-      aria-selected={row.kind === 'state' ? row.state === selected : undefined}
-      tabindex={active === row.id ? 0 : -1}
-      style:--unit-outline-level={row.level}
-      data-row={row.id}
-      onclick={(event) => onClick(event, row)}
-      onkeydown={(event) => onKeydown(event, row)}
-    >
-      <span class="unit-outline__toggle" aria-hidden="true" data-toggle>
-        {#if row.expandable}{closed.has(row.id) ? '▸' : '▾'}{/if}
-      </span>
-      {#if row.kind === 'finding'}<span aria-hidden="true">✗</span>{/if}
-      <WorkflowIcon id={row.icon} size={16} />
-      <span class="unit-outline__label">{row.label}</span>
-      {#if row.secondary}
-        <span class="unit-outline__quiet">{row.secondary}</span>
-      {/if}
-      {#if row.here}
-        <span class="unit-outline__here">{text('workflow.flow.here')}</span>
-      {/if}
-      {#if row.decoration?.status}
-        <StatusLabel
-          tone={row.decoration.status.tone}
-          glyph={row.decoration.status.glyph}
-          label={row.decoration.status.label}
-        />
-      {/if}
-      {#each (row.decoration?.facts ?? []).slice(0, 2) as fact, index (index)}
-        <span class="unit-outline__quiet">{fact}</span>
-      {/each}
-      {#each row.rules ?? [] as rule, at (at)}
-        <span class="unit-outline__rule">
-          <span aria-hidden="true">✗</span>
-          {text('workflow.flow.finding', { rule })}
+  <ul class="unit-outline" role="tree" aria-label={label} bind:this={tree}>
+    {#each visible as row, place (place)}
+      <li
+        class={[
+          'unit-outline__row',
+          `unit-outline__row--${row.kind}`,
+          row.decoration?.bar && `unit-outline__row--bar-${row.decoration.bar}`,
+        ]}
+        role="treeitem"
+        aria-level={row.level}
+        aria-expanded={row.expandable ? !closed.has(row.id) : undefined}
+        aria-selected={row.kind === 'state' ? row.state === selected : undefined}
+        tabindex={active === row.id ? 0 : -1}
+        style:--unit-outline-level={row.level}
+        data-row={row.id}
+        onclick={(event) => onClick(event, row)}
+        onkeydown={(event) => onKeydown(event, row)}
+      >
+        <span class="unit-outline__toggle" aria-hidden="true" data-toggle>
+          {#if row.expandable}{closed.has(row.id) ? '▸' : '▾'}{/if}
         </span>
-      {/each}
-    </li>
-  {/each}
-</ul>
+        {#if row.kind === 'finding'}<span aria-hidden="true">✗</span>{/if}
+        <WorkflowIcon id={row.icon} size={16} />
+        <span class="unit-outline__label">{row.label}</span>
+        {#if row.secondary}
+          <span class="unit-outline__quiet">{row.secondary}</span>
+        {/if}
+        {#if row.here}
+          <span class="unit-outline__here">{text('workflow.flow.here')}</span>
+        {/if}
+        {#if row.decoration?.status}
+          <StatusLabel
+            tone={row.decoration.status.tone}
+            glyph={row.decoration.status.glyph}
+            label={row.decoration.status.label}
+          />
+        {/if}
+        {#each (row.decoration?.facts ?? []).slice(0, 2) as fact, index (index)}
+          <span class="unit-outline__quiet">{fact}</span>
+        {/each}
+        {#each row.rules ?? [] as rule, at (at)}
+          <span class="unit-outline__rule">
+            <span aria-hidden="true">✗</span>
+            {text('workflow.flow.finding', { rule })}
+          </span>
+        {/each}
+      </li>
+    {/each}
+  </ul>
+</div>
 
 <style>
   .unit-outline {
@@ -308,6 +319,32 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     cursor: pointer;
+  }
+
+  /* The bar of the host at the start of a state, as the flow draws it. */
+  .unit-outline__row[class*='unit-outline__row--bar-'] {
+    border-inline-start: 3px solid var(--color-neutral);
+  }
+
+  .unit-outline__row--bar-success {
+    border-inline-start-color: var(--color-success);
+  }
+
+  .unit-outline__row--bar-running {
+    border-inline-start-color: var(--color-running);
+  }
+
+  .unit-outline__row--bar-danger {
+    border-inline-start-color: var(--color-danger);
+  }
+
+  .unit-outline__row--bar-attention {
+    border-inline-start-color: var(--color-attention);
+  }
+
+  .unit-outline__row--bar-not_taken {
+    border-inline-start-style: dashed;
+    color: var(--color-text-secondary);
   }
 
   .unit-outline__row:hover {

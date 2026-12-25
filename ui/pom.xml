@@ -13,8 +13,9 @@
     <name>cui-workflow-ui</name>
     <description>The user interface modules of cui-workflow: one Node project, the npm workspace of this directory, with the packages ui-base and workflow-ui. Maven drives it in a full build; a developer works inside it with npm. It attaches both packages, built, as one JAR with the classifier packages, which the Maven build of a host unpacks.</description>
     <properties>
-        <!-- Where the two packages are put together before they are packed: one directory for each. -->
-        <packages.directory>${project.build.directory}/packages</packages.directory>
+        <!-- Where the two packages are put together before they are packed: one directory for each. The path is
+             relative, because the npm script that stages them gets it as an argument. -->
+        <packages.directory>target/packages</packages.directory>
         <!-- cui-java-parent 2.2.0 writes this property into the manifest of every JAR as Automatic-Module-Name,
              and its default there is ${project.groupId}.${project.artifactId} (its pom.xml, properties and
              maven-jar-plugin). With the hyphens of this artifactId maven-jar-plugin 3.5.1 refused it: "Invalid
@@ -85,6 +86,19 @@
                         <phase>compile</phase>
                         <configuration>
                             <arguments>run build</arguments>
+                            <skip>${skip.npm.build}</skip>
+                        </configuration>
+                    </execution>
+                    <!-- The collected packages get the version of this module. The plugin stands before
+                         maven-jar-plugin, so this runs before the JAR is packed in the same phase. -->
+                    <execution>
+                        <id>npm-stage</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <arguments>run stage -- ${packages.directory} ${project.version}</arguments>
                             <skip>${skip.npm.build}</skip>
                         </configuration>
                     </execution>
@@ -187,6 +201,9 @@
                         </goals>
                         <phase>prepare-package</phase>
                         <configuration>
+                            <!-- Without a build there is nothing to collect: what a build before left in dist
+                                 is not what this one would pack. The JAR is then not made. -->
+                            <skip>${skip.npm.build}</skip>
                             <outputDirectory>${packages.directory}</outputDirectory>
                             <resources>
                                 <resource>
@@ -247,6 +264,7 @@
                         <configuration>
                             <classifier>packages</classifier>
                             <classesDirectory>${packages.directory}</classesDirectory>
+                            <skipIfEmpty>true</skipIfEmpty>
                         </configuration>
                     </execution>
                 </executions>

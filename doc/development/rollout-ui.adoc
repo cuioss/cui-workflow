@@ -51,9 +51,10 @@ tests.
 * *What each script does,* in both packages alike: `build` runs `svelte-package`; `test` and `test:ci` run Vitest in
 jsdom; `lint` runs ESLint, Stylelint and the check of Prettier, and a warning fails it; `check` runs `svelte-check`
 over the components and the TypeScript files.
-* *The gates of `ui-base`* are two scripts more, in that package only: `gates:install` downloads the headless Chromium
-of Playwright into the cache of the user, and `gates` builds the catalogue and runs the gates against it
-(xref:../../ui/base/doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]).
+* *The gates* are two scripts more, in both packages: `gates:install` downloads the headless Chromium
+of Playwright into the cache of the user, and `gates` builds a static page and runs the gates against it. In
+`ui-base` the page is the catalogue (xref:../../ui/base/doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]), in
+`workflow-ui` the example pages (xref:../../ui/workflow/doc/design.adoc#checked[Design of `workflow-ui`: How it is checked]).
 * *Each package holds its whole configuration,* and the two repeat each other in most of it. A file both share would
 stand outside `ui/base`, and `ui-base` could not move out with its directory alone.
 * *The two import rules are in the ESLint configuration* of the package each concerns, and a test beside it plants the
@@ -99,7 +100,7 @@ differ, pm's newer range is taken.
 |lint and format
 |`eslint` and `@eslint/js` ^9, `typescript-eslint` ^8.74, `globals` ^15, `eslint-config-prettier` ^10, `eslint-plugin-security` ^3, `prettier` ^3, `prettier-plugin-svelte` ^3, `stylelint` ^17, `postcss-html` ^2, and `eslint-plugin-svelte` ^3, which neither web app has: with it ESLint reads `.svelte` files, and the two import rules (no path leaves `ui/base`; the viewer is free of the editor) are ESLint rules
 
-|the gates of the catalogue, in `ui-base` only
+|the gates of both packages, against the catalogue of `ui-base` and the example pages of `workflow-ui`
 |`@playwright/test` ^1.50 and `@axe-core/playwright` ^4.14, the ranges both web apps use in their end-to-end modules (`pm-web-e2e/package.json` of `pm-mcp-clients` at `4d4c56ba`, `web-e2e/package.json` of `Audit-Notary` at `f1d2ea7`)
 
 |not taken
@@ -291,8 +292,8 @@ Nothing here schedules it for a control that is runes already.
 packages are built and versioned together for as long as the base lives here; when it moves out it publishes its
 own.
 * *The module keeps the packaging `pom` and attaches one file,* a JAR with the classifier `packages`, built by the
-`jar` goal of `maven-jar-plugin` in the phase `package`, from a directory that `copy-resources` of
-`maven-resources-plugin` fills before. Maven Central asks Javadoc and sources
+`jar` goal of `maven-jar-plugin` in the phase `package`, from a directory that `maven-clean-plugin` empties and
+`copy-resources` of `maven-resources-plugin` fills before. Maven Central asks Javadoc and sources
 JARs of "projects with packaging other than `pom`", and a checksum and a signature of every deployed file
 (https://central.sonatype.org/publish/requirements/, read 2026-12-23). That page does not speak of an attached file
 with a classifier, and a snapshot deployment proves nothing about it, because for a snapshot "no validation is
@@ -302,8 +303,11 @@ with the placeholder JARs the requirements page allows.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
 publishing: its `package.json`, its `dist/` and the licence. The compiled tests and the example of `workflow-ui`, which the build of a package
 writes into `dist/` and only the `files` list of its `package.json` leaves out, are excluded again, because nothing
-packs with npm. The `version` of both packages is the Maven version
-without `-SNAPSHOT`: it is written in each `package.json`, and a test of `workflow-ui` compares it with the POM.
+packs with npm. A test of `workflow-ui` holds the lists of the POM to the `files` lists. The `version` of both packages is the Maven version
+without `-SNAPSHOT`: the script `ui/workflow/stage.js` writes it into the two collected `package.json` files before the
+JAR is packed, whatever their sources say, and lets `@cuioss/workflow-ui` need exactly that version of
+`@cuioss/ui-base`. It refuses packages that were collected without the files they export. A build with
+`-Dskip.npm.build=true` collects nothing and attaches no JAR.
 * *A host unpacks it and names the directories.* Its Maven build runs the `unpack` goal of
 `maven-dependency-plugin` in the phase `initialize`, before `npm ci`, into `target/cui-workflow-ui/` of its Node
 project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow-ui/ui-base"+` and the same for

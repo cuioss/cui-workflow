@@ -26,6 +26,8 @@
   let language = $state<(typeof LANGUAGES)[number]>('en');
 
   // The page is its own host: its message function reads the chosen language where a text is shown.
+  // What the components say is then in that language, and the page says so around them; its own
+  // headings and the names it passes stay English.
   setMessages((key, params) => TEXTS[language](key, params));
 
   /** The units that are open, the outermost first: the page keeps the way down, the viewer none. */
@@ -94,7 +96,7 @@
   <main>
     <section class="pages__example" data-example="viewer">
       <h2>A unit and where an instance stands in it</h2>
-      <div class="pages__panes">
+      <div class="pages__panes" lang={language}>
         <div class="pages__pane">
           <UnitView
             structure={shown.structure}
@@ -120,14 +122,16 @@
           />
         </div>
       </div>
-      <Findings validation={valid} scopeLabel="the north depot" />
+      <div lang={language}>
+        <Findings validation={valid} scopeLabel="the north depot" />
+      </div>
     </section>
 
     <section class="pages__example" data-example="findings">
       <h2>A unit with findings</h2>
-      <div class="pages__panes">
+      <div class="pages__panes" lang={language}>
         <div class="pages__pane">
-          <h3>The flow, which takes no choice</h3>
+          <h3 lang="en">The flow, which takes no choice</h3>
           <UnitFlow
             structure={brokenStructure}
             label="The flow of the unit with findings"
@@ -136,7 +140,7 @@
           />
         </div>
         <div class="pages__pane">
-          <h3>The outline</h3>
+          <h3 lang="en">The outline</h3>
           <UnitOutline
             structure={brokenStructure}
             label="The outline of the unit with findings"
@@ -146,7 +150,7 @@
           />
         </div>
         <div class="pages__pane pages__pane--text">
-          <h3>The text</h3>
+          <h3 lang="en">The text</h3>
           <UnitText
             text={broken.source.text}
             label="The text of the unit with findings"
@@ -158,21 +162,23 @@
           />
         </div>
       </div>
-      <Findings validation={broken.validation} onSelectLine={(line) => (brokenLine = line)} />
+      <div lang={language}>
+        <Findings validation={broken.validation} onSelectLine={(line) => (brokenLine = line)} />
+      </div>
     </section>
 
     <section class="pages__example" data-example="results">
       <h2>The other results of a validation</h2>
-      <div class="pages__panes">
+      <div class="pages__panes" lang={language}>
         <div class="pages__pane">
-          <h3>A text that does not parse, changed since</h3>
+          <h3 lang="en">A text that does not parse, changed since</h3>
           <Findings validation={unparsed} outdated />
         </div>
         <div class="pages__pane">
-          <h3>Before the first validation, with a part of the host</h3>
+          <h3 lang="en">Before the first validation, with a part of the host</h3>
           <Findings validation={null}>
             {#snippet extra()}
-              <p>Nothing has been validated yet.</p>
+              <p lang="en">Nothing has been validated yet.</p>
             {/snippet}
           </Findings>
         </div>

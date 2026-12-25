@@ -5,6 +5,7 @@ export { default as UnitText } from './UnitText.svelte';
 export { default as UnitView } from './UnitView.svelte';
 export { default as WorkflowIcon } from './WorkflowIcon.svelte';
 export {
+  VIEWS,
   type Decoration,
   type DecorationBar,
   type DecorationTone,

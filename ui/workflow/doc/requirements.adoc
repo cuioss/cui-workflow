@@ -245,7 +245,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 == Where each requirement is met
 
 The viewer is built: WFU-V1 to -V10 are met and checked by the build, and so are WFU-C1, -C2 and -C4 to -C7 for the
-viewer, and WFU-Q2 to -Q4. Of WFU-C3 the half that the components send no request is met; the client is not built.
+viewer, and WFU-Q2 to -Q4 for the viewer: the editor's tests, words and gates come with it. Of WFU-C3 the half that the components send no request is met; the client is not built.
 The editor (WFU-E1 to -E11) is not built, and WFU-Q1 is measured when pm moves.
 
 [cols="1,1",options="header"]
