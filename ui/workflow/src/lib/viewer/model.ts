@@ -286,6 +286,8 @@ export interface OutlineContext {
   resolveUnit?: (id: string) => ResolvedUnit | undefined;
   /** Whether the host opens a state whose decoration says that it opens. */
   opening?: boolean;
+  /** Whether the host opens the unit a state calls: the row of the call then opens, and no second one. */
+  calling?: boolean;
 }
 
 /**
@@ -341,7 +343,8 @@ function rowsBelow(
       call: { unit: state.call.unit, entry: state.call.entry },
     });
   }
-  if (!state.call && context.opening && context.decorations[state.id]?.opens) {
+  const byCall = Boolean(state.call) && context.calling;
+  if (!byCall && context.opening && context.decorations[state.id]?.opens) {
     rows.push({
       ...below,
       id: `${parent}:open`,

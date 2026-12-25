@@ -237,6 +237,14 @@ describe('the style of a component', () => {
     expect(styleOf(component)).toBe('p { color: var(--host-only); }');
     expect(styleOf('<p></p>')).toBe('');
   });
+
+  it('is read in the order of the source: a script that writes the start of a comment hides nothing', () => {
+    const component =
+      "<script>const marker = '<!--';</script><p></p><style>p { color: var(--host-only); }</style><!-- the end -->";
+
+    expect(styleOf(component)).toBe('p { color: var(--host-only); }');
+    expect(styleOf('<!-- <script> --><style>a{}</style><!-- </script> -->')).toBe('a{}');
+  });
 });
 
 describe('the look of the package', () => {
@@ -295,6 +303,9 @@ describe('the texts of the package', () => {
     expect(literalTexts('<button aria-label="Open">{label}</button>')).toEqual(['Open']);
     expect(literalTexts("<button aria-label='Open'>{label}</button>")).toEqual(['Open']);
     expect(literalTexts('<button aria-label=Open>{label}</button>')).toEqual(['Open']);
+    expect(literalTexts("<button aria-label='Open {label}'>{label}</button>")).toEqual(['Open']);
+    expect(literalTexts("<button aria-label='{label}'>{label}</button>")).toEqual([]);
+    expect(literalTexts('<button aria-label="{label}">{label}</button>')).toEqual([]);
     expect(literalTexts("<p>{text('workflow.flow.here')} → {target}</p>")).toEqual([]);
   });
 });

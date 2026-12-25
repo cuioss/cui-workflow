@@ -71,7 +71,12 @@ export function literalTexts(component: string): string[] {
     .replaceAll(/<style[\s\S]*?<\/style>/g, '')
     .replaceAll(/<!--[\s\S]*?-->/g, '');
   const attributes = [...markup.matchAll(READ_VALUE)].map(
-    (match) => match[1] ?? match[2] ?? match[3] ?? match[4]?.slice(1, -1) ?? '',
+    // A quoted value may hold expressions: what stands between them is written out.
+    (match) =>
+      (match[1] ?? match[2])?.replaceAll(/\{[^{}]*\}/g, ' ').trim() ??
+      match[3] ??
+      match[4]?.slice(1, -1) ??
+      '',
   );
   markup = markup.replaceAll(WRITTEN, (_, string: string) => string.slice(1, -1));
   // The innermost braces first, until none is left: an expression may hold braces of its own.

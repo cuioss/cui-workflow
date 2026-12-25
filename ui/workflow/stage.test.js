@@ -56,7 +56,7 @@ beforeEach(() => {
       },
       peerDependencies: { svelte: '^5.29.0', '@cuioss/ui-base': '^0.0.1' },
     },
-    ['dist/viewer/index.d.ts', 'dist/viewer/index.js'],
+    ['dist/viewer/index.d.ts', 'dist/viewer/index.js', 'dist/contract/messages/en.json'],
   );
 });
 
@@ -70,16 +70,28 @@ describe('the version of a package', () => {
     ['0.1.0', '0.1.0'],
     ['2.10.3-SNAPSHOT', '2.10.3'],
     ['1.0.0-rc.1', '1.0.0-rc.1'],
+    ['1.0.0-rc-1.x+build.01', '1.0.0-rc-1.x+build.01'],
+    ['10.0.0+7', '10.0.0+7'],
   ])('of the Maven version %s is %s', (version, released) => {
     expect(packageVersion(version)).toBe(released);
   });
 
-  it.each(['', '1.0', 'SNAPSHOT', '${project.version}', '1.0.0 '])(
-    'is refused for "%s", which no package can carry',
-    (version) => {
-      expect(() => packageVersion(version)).toThrow(/no version a package can carry/);
-    },
-  );
+  it.each([
+    '',
+    '1.0',
+    'SNAPSHOT',
+    '${project.version}',
+    '1.0.0 ',
+    '1.0.0-rc..1',
+    '1.0.0-',
+    '1.0.0+',
+    '1.0.0-rc.01',
+    '01.0.0',
+    '1.0.0+a..b',
+    '1.0.0-rc_1',
+  ])('is refused for "%s", which no package can carry', (version) => {
+    expect(() => packageVersion(version)).toThrow(/no version a package can carry/);
+  });
 });
 
 describe('staging the collected packages', () => {
@@ -117,6 +129,24 @@ describe('staging the collected packages', () => {
     expect(() => stage(directory, '0.2.0')).toThrow(
       '@cuioss/workflow-ui was collected without what it exports: ./dist/viewer/index.d.ts, ./dist/viewer/index.js',
     );
+  });
+
+  it('refuses a package whose pattern of exports matches no collected file', () => {
+    fs.rmSync(path.join(directory, 'workflow-ui', 'dist', 'contract'), { recursive: true });
+
+    expect(() => stage(directory, '0.2.0')).toThrow(
+      '@cuioss/workflow-ui was collected without what it exports: ./dist/contract/messages/*.json',
+    );
+  });
+
+  it('refuses a pattern that only a file of another kind would match', () => {
+    fs.rmSync(path.join(directory, 'workflow-ui', 'dist', 'contract', 'messages', 'en.json'));
+    fs.writeFileSync(
+      path.join(directory, 'workflow-ui', 'dist', 'contract', 'messages', 'en.txt'),
+      '',
+    );
+
+    expect(() => stage(directory, '0.2.0')).toThrow(/messages\/\*\.json/);
   });
 
   it('refuses a directory that holds another package', () => {

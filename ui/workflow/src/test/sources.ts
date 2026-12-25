@@ -40,9 +40,9 @@ export function nameOf(file: string): string {
  *   only writes out is none.
  */
 export function styleOf(component: string): string {
-  const markup = component
-    .replaceAll(/<!--[\s\S]*?-->/g, '')
-    .replaceAll(/<script[\s\S]*?<\/script>/g, '');
+  // One pass, so that the source is read in its order: what a script writes is no comment, and what
+  // a comment writes is no script.
+  const markup = component.replaceAll(/<!--[\s\S]*?-->|<script[\s\S]*?<\/script>/g, '');
   return [...markup.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
     .map((match) => match[1] ?? '')
     .join('\n');

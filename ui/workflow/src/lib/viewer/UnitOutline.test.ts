@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
+import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { renderBelow } from '../../test/host.js';
 import german from '../contract/messages/de.json' with { type: 'json' };
@@ -531,8 +532,53 @@ describe('UnitOutline', () => {
       row('state:accepted:open').focus();
       await user.keyboard('{Enter}');
       expect(onOpenState).toHaveBeenCalledTimes(2);
-      // A state that calls a unit opens that unit: it has the row of its call and no second one.
+    });
+
+    it('opens a state that calls a unit by its own row while the host opens no call', async () => {
+      const user = userEvent.setup();
+      const onOpenState = vi.fn();
+      render(UnitOutline, {
+        structure,
+        label,
+        decorations: { payment: { opens: true } },
+        onOpenState,
+      });
+
+      await user.click(row('state:payment:open'));
+
+      expect(onOpenState).toHaveBeenCalledExactlyOnceWith('payment');
+    });
+
+    it('leaves the opening to the row of the call where the host opens calls', async () => {
+      const user = userEvent.setup();
+      const onOpenState = vi.fn();
+      const onOpenCall = vi.fn();
+      render(UnitOutline, {
+        structure,
+        label,
+        decorations: { payment: { opens: true } },
+        onOpenState,
+        onOpenCall,
+      });
+
       expect(document.querySelector('[data-row="state:payment:open"]')).toBeNull();
+      await user.click(row('state:payment:call'));
+      expect(onOpenCall).toHaveBeenCalledOnce();
+      expect(onOpenState).not.toHaveBeenCalled();
+    });
+
+    it('keeps the stop of the Tab key on the row that has the focus when a row comes in above it', async () => {
+      const onOpenState = vi.fn();
+      const { rerender } = render(UnitOutline, { structure, label, onOpenState });
+      row('state:priced').focus();
+      await tick();
+
+      await rerender({ decorations: { accepted: { opens: true } } });
+
+      expect(row('state:accepted:open')).toBeInTheDocument();
+      expect(row('state:priced')).toHaveFocus();
+      expect(row('state:priced')).toHaveAttribute('tabindex', '0');
+      expect(document.querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1);
     });
 
     it('offers no row to open where the host opens nothing', () => {

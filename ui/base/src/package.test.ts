@@ -92,6 +92,14 @@ describe('the style of a component', () => {
     expect(styleOf(component)).toBe('p { color: var(--host-only); }');
     expect(styleOf('<p></p>')).toBe('');
   });
+
+  it('is read in the order of the source: a script that writes the start of a comment hides nothing', () => {
+    const component =
+      "<script>const marker = '<!--';</script><p></p><style>p { color: var(--host-only); }</style><!-- the end -->";
+
+    expect(styleOf(component)).toBe('p { color: var(--host-only); }');
+    expect(styleOf('<!-- <script> --><style>a{}</style><!-- </script> -->')).toBe('a{}');
+  });
 });
 
 describe('the texts of the package', () => {
@@ -117,6 +125,8 @@ describe('the texts of the package', () => {
     ['a word with an apostrophe', `<p>{"Don't close"}</p>`, ["Don't close"]],
     ['a name in single quotes', "<button aria-label='Close'>{x}</button>", ['Close']],
     ['a name without quotes', '<button aria-label=Close>{x}</button>', ['Close']],
+    ['the written part of a name', "<button aria-label='Close {label}'>{x}</button>", ['Close']],
+    ['the written part of a title', '<button title="{count} left">{x}</button>', ['left']],
     [
       'a name with an apostrophe',
       `<button aria-label={"Don't close"}>{x}</button>`,
@@ -137,6 +147,8 @@ describe('the texts of the package', () => {
     ['a text from a prop', '<p class="note">{label}</p>'],
     ['a text from the port', "<p>{text('base.field.required')}</p>"],
     ['a name from a prop', '<span aria-label={label} role="img"></span>'],
+    ['a name from a prop in single quotes', '<span aria-label=\'{label}\' role="img"></span>'],
+    ['a name from a prop in double quotes', '<span aria-label="{label}" role="img"></span>'],
     ['a class written as an expression', "<p class={'note'}>{label}</p>"],
     ['a word chosen for a class', "<p class={[size === 'sm' && 'small']}>{label}</p>"],
     ['a template with a value', '<p>{`${count} of ${total}`}</p>'],
