@@ -3,12 +3,16 @@
 The shared workflow viewer and editor, with a client for the REST API of `workflow-api`. Two entry points: the
 viewer (flow, outline, read-only text, findings) and the editor, which uses the viewer.
 
-*State:* the tools and the scripts of the package are complete, and the first function of the viewer is built:
-`stateAtLine` (`src/lib/viewer/stateAtLine.ts`). No component, no contract type and nothing of the editor is built.
+*State:* the viewer is built: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText` and `Findings`, with the contract
+types, the texts in English and German, the icons of the state kinds and a neutral example. The example pages show
+them in the token sets of both hosts, and the gates run against them. The editor and the client for the REST API
+are not built.
 
 == Build
 
 `npm run build`, `npm test`, `npm run lint` and `npm run check` in this directory, after `npm install` in `ui/`.
+`npm run pages` serves the example pages, and `npm run gates` builds them and runs the gates, after
+`npm run gates:install` once and a build of `ui-base`.
 xref:../../doc/development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules] says
 what each script runs.
 

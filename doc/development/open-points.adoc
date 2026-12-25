@@ -31,13 +31,14 @@ the repository") warns that the first analysis of `main` can end with the qualit
 its remedy.
 * *`ui/` is built and tested with the Java modules.* It is a Maven module that holds the npm workspace, as the
 web apps of Audit Notary and pm are built (ADR-0009; xref:rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]): `./mvnw clean verify` installs Node, installs the lock file and runs the build, test, lint and check
-scripts of both packages, and the gates of the catalogue of `ui-base` in a headless browser that the build
+scripts of both packages, and the gates of both, against the catalogue of `ui-base` and the example pages of
+`workflow-ui`, in a headless browser that the build
 downloads (xref:../../ui/base/doc/design.adoc#technology[Design of `ui-base`: Technology and the catalogue]). `ui-base` has eight of its nineteen
-controls; `workflow-ui` has its first function and no component. CI builds the module and analyses its sources with Sonar, and the snapshot
-deployment of `main` skips it (seen on 2026-12-23, after the merge of pull request 9).
+controls; `workflow-ui` has its viewer and no editor. The module attaches both built packages as a JAR with the
+classifier `packages` (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]). CI builds the module and analyses its sources with Sonar.
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
-* *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed; a push
+* *A push to `main` that changes code deploys snapshots* of the two Java modules and of the module `ui`, once its build has passed; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
 
 [[continue]]

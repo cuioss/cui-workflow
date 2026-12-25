@@ -69,19 +69,18 @@ package tests).
 The versions of the plugin, of Node and of npm are those of `cui-parent-pom`, as in both web apps.
 * *Coverage and Sonar:* the Maven profiles `coverage` and `sonar` run `test:coverage` in place of `test:ci`, and a
 package below 80 % fails. Sonar analyses the TypeScript files under `src` of both packages
-and reads the two reports; the entry of the catalogue, which only a browser runs, is left out of the coverage. It analyses no `.svelte` file (seen on 2026-12-24, on pull request 24), so the lint and the
+and reads the two reports; the entry of the catalogue and the entry of the example pages, which only a browser runs, are left out of the coverage. It analyses no `.svelte` file (seen on 2026-12-24, on pull request 24), so the lint and the
 tests are what checks a component; the paths are properties of
 `ui/pom.xml`.
 * *One Maven module for both packages,* because npm links `workflow-ui` to `ui-base` through the workspace and
 installs both from one lock file. `ui-base` stays a package of its own inside it: when it moves out
 (<<web-apps,What changes in each web app>>), it takes its directory and gets a `pom.xml` and a lock file of its own.
-* *The module publishes nothing yet.* The packages reach a host as a Maven artifact that holds them built, which
-the host's Maven build unpacks (ADR-0010). Until there is something to pack, the module is kept out of every deployment
-(`maven.deploy.skip`, and `skipPublishing` of `central-publishing-maven-plugin`). The form of the artifact is in
+* *The module attaches both packages, built, to its Maven artifact,* which
+the host's Maven build unpacks (ADR-0010), and it is deployed with the Java modules. The form of the artifact is in
 <<publishing,Publishing>>.
 * *The sources so far:* in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, with the
-catalogue (xref:../../ui/base/doc/types.adoc#package[Types of `ui-base`: The package]); in `workflow-ui` one function, `stateAtLine` in the viewer,
-and no component.
+catalogue (xref:../../ui/base/doc/types.adoc#package[Types of `ui-base`: The package]); in `workflow-ui` the viewer with the contract types, the
+neutral example and the example pages (xref:../../ui/workflow/doc/types.adoc#package[Types of `workflow-ui`: The package]), and no editor.
 
 *The approved tools* (ADR-0009) are the development dependencies both web apps use (their `package.json` at the commits
 of xref:open-points.adoc#sources[Open Points and Where to Continue: Sources outside this repository]), in their version ranges; where the two
@@ -286,13 +285,14 @@ Nothing here schedules it for a control that is runes already.
 
 |===
 
-*The form of the artifact* (ADR-0010; built with task UI-3):
+*The form of the artifact* (ADR-0010; `ui/pom.xml`):
 
 * *One artifact for both packages,* under the coordinates of the module: `de.cuioss:cui-workflow-ui`. The two
 packages are built and versioned together for as long as the base lives here; when it moves out it publishes its
 own.
 * *The module keeps the packaging `pom` and attaches one file,* a JAR with the classifier `packages`, built by the
-`jar` goal of `maven-jar-plugin`, so the module needs no further plugin. Maven Central asks Javadoc and sources
+`jar` goal of `maven-jar-plugin` in the phase `package`, from a directory that `copy-resources` of
+`maven-resources-plugin` fills before. Maven Central asks Javadoc and sources
 JARs of "projects with packaging other than `pom`", and a checksum and a signature of every deployed file
 (https://central.sonatype.org/publish/requirements/, read 2026-12-23). That page does not speak of an attached file
 with a classifier, and a snapshot deployment proves nothing about it, because for a snapshot "no validation is
@@ -300,8 +300,10 @@ performed" (https://central.sonatype.org/publish/publish-portal-snapshots/, read
 (`REL-1` of xref:rollout.adoc#order[Rollout: Order]) shows that it is accepted; if it is not, the module takes the packaging `jar`
 with the placeholder JARs the requirements page allows.
 * *Inside the file* are the two directories `ui-base/` and `workflow-ui/`, each as the package is built for
-publishing: its `package.json`, its `dist/` and the licence. The `version` of both packages is the Maven version
-without `-SNAPSHOT`.
+publishing: its `package.json`, its `dist/` and the licence. The compiled tests, which the build of a package
+writes into `dist/` and only the `files` list of its `package.json` leaves out, are excluded again, because nothing
+packs with npm. The `version` of both packages is the Maven version
+without `-SNAPSHOT`: it is written in each `package.json`, and a test of `workflow-ui` compares it with the POM.
 * *A host unpacks it and names the directories.* Its Maven build runs the `unpack` goal of
 `maven-dependency-plugin` in the phase `initialize`, before `npm ci`, into `target/cui-workflow-ui/` of its Node
 project. Its `package.json` names `+"@cuioss/ui-base": "file:target/cui-workflow-ui/ui-base"+` and the same for
@@ -311,9 +313,7 @@ runs the host's `./mvnw initialize` once before `npm install`.
 * *To be shown with task PM-2:* that `npm ci` accepts the host's lock file when the unpacked snapshot has changed.
 
 The packages reach a host as a Maven artifact that holds them built (ADR-0010; <<modules,The repository gains three modules>>), under the names
-`@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0 (ADR-0003). Until task UI-3 has built the artifact, the two
-hosts can consume the packages from a checkout of the repository, which is enough on a developer's machine and not
-for CI.
+`@cuioss/ui-base` and `@cuioss/workflow-ui` and the licence Apache-2.0 (ADR-0003).
 
 [[risks]]
 == Risks

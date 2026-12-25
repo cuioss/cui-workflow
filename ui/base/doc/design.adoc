@@ -188,8 +188,8 @@ to the page meanwhile and whatever a press outside does; a menu opened from a di
 that `npm run gates:install` downloads, once for each of the two token sets in each of its two themes:
 ** *axe:* the page breaks no rule of `@axe-core/playwright`;
 ** *forced colours:* every control draws its focus with an outline in a colour of the system, a chosen option, a
-state and a button that cannot be used are told apart by a system colour, and an icon is painted in the colour of
-the text around it. axe is not run under forced colours: it reported the colour of a
+state and a button that cannot be used are told apart by a system colour, a count that waits for the person is
+told from one that does not by its dot, and an icon is painted in the colour of the text around it. axe is not run under forced colours: it reported the colour of a
 text as the page wrote it against the ground the system painted (seen with `@axe-core/playwright` 4.14.1 in
 Chromium's emulation);
 ** *200 % text:* with the root font size doubled, nothing of a control lies outside the window and no label is cut;

@@ -23,7 +23,7 @@ task's state current there, in its State column, when it starts or lands.
 |---|---|---|
 | `workflow-core` | The engine: model, text format, verification, runtime, diagrams, descriptions for a user interface (package `de.cuioss.workflow`) | - |
 | `workflow-api` | The REST API of the shared user interface: a Jakarta REST interface and its records (package `de.cuioss.workflow.api`) | `workflow-core` |
-| `ui` (`cui-workflow-ui`) | The Maven module of the user interface: one Node project, the npm workspace with the two packages below. Publishes nothing yet; later a Maven artifact with the built packages (ADR-0010) | - |
+| `ui` (`cui-workflow-ui`) | The Maven module of the user interface: one Node project, the npm workspace with the two packages below. Attaches both packages, built, as a JAR with the classifier `packages` (ADR-0010) | - |
 | `ui/base` (`ui-base`, the package `@cuioss/ui-base`) | The technical base of the user interface. Imports nothing of this repository and names no workflow, so that it can move out | - |
 | `ui/workflow` (`workflow-ui`, the package `@cuioss/workflow-ui`) | The shared workflow viewer and editor | `ui-base` |
 
@@ -43,7 +43,7 @@ unverified statements. The rule holds for code comments as well.
 ```
 
 `ui/` is built from outside by `./mvnw clean verify` (`frontend-maven-plugin` installs Node and npm into `ui/target` and runs
-`npm ci` and the scripts `build`, `test:ci`, `lint` and `check`), and from inside for development: `npm install` once
+`npm ci` and the scripts `build`, `test:ci`, `gates`, `lint` and `check`), and from inside for development: `npm install` once
 in `ui/`, then `npm run <script>` there. A change of a `package.json` goes together with the regenerated
 `ui/package-lock.json`, because the full build installs exactly the lock file. `npm run lint:fix` corrects formatting and
 what the linters can correct. Each package holds its whole configuration, so a change of one usually belongs in the other

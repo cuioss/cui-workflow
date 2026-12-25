@@ -10,6 +10,9 @@ xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 How the requirements of xref:requirements.adoc[Requirements of `workflow-ui`] are met: what the viewer and the editor show, what they take from the core, and where
 the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the controls underneath are xref:../../base/doc/design.adoc[Design of `ui-base`].
 
+The viewer is built, with the contract types, the texts, the icons and the neutral example. The editor and the
+client for the REST interface are not.
+
 [[picture]]
 == The picture
 
@@ -33,10 +36,11 @@ the host begins. The types are xref:types.adoc[Types of `workflow-ui`]; the cont
 ....
 
 * *One package, two entry points:* `workflow-ui/viewer` and `workflow-ui/editor`. The editor imports the viewer;
-the viewer never imports the editor, and a lint rule keeps it so (WFU-C7).
+the viewer never imports the editor, and a lint rule and a test keep it so (WFU-C7;
+xref:types.adoc#package[Types of `workflow-ui`: The package]).
 * *The wire is one typed interface* (ADR-0011): the repository's module `workflow-api` holds a Jakarta
 REST interface and the records it sends and takes (xref:../../../workflow-api/doc/design.adoc[Design of `workflow-api`]). A client's server implements the interface under its
-own path prefix; the package ships a client for it and exports the same shapes as types (xref:types.adoc#contract[Types of `workflow-ui`: The contract types]).
+own path prefix; the package exports the same shapes as types (xref:types.adoc#contract[Types of `workflow-ui`: The contract types]) and is to ship a client for the interface.
 * *Only what the shared UI itself calls is in the interface:* the units, a unit's text and structure, the
 catalogue, validation. Offered acts, tasks, reviews, placing and activating stay each application's own API.
 
@@ -66,7 +70,9 @@ catalogue, validation. Offered acts, tasks, reviews, placing and activating stay
 |===
 
 * *A kind is a string* the dialect owns, beyond the five the core knows (terminal, auto, call, wait, step). The
-viewer has a shape for the five and shows any other with the host's icon and word (WFU-C6).
+viewer has an icon and a word for the five and shows any other with the host's icon and word (WFU-C6): the icon
+`+kind-<kind>+` of the icon port and the text `+workflow.kind.<kind>+`, and the kind as written where the host has
+neither.
 * *A stage is a string* too: the core reports `parse` and `verify`; a host may add its own after them (pm: its
 invariants and the composition) and names them through the message port. pm's stages today are `parse`, `rules`,
 `invariants` and `composition` (`pm-api`, `WorkflowFinding`): its `rules` is the core's `verify`.
@@ -92,7 +98,7 @@ callbacks and holds only its own view state (what is expanded, what has focus).
 |WFU-V2, -V3
 
 |`UnitText`
-|the text with line numbers and a gutter of marks; read-only here
+|the text with line numbers and a gutter of marks, read-only: a list of lines with one cursor line
 |WFU-V8
 
 |`Findings`
@@ -118,14 +124,22 @@ there (WFU-V3).
 * *A guarded route shows its guard.* Where an outcome has a pair of routes, each is written with the guard the unit
 gives it, between the outcome and the arrow: `+done (result.pushed) → review.cap-check+` and
 `+done (not result.pushed) → review.check+`. The outline writes its routes the same way.
-* *Selection is one value shared by all four.* The host holds `selected` (a state id) and passes it to each; a
+* *Selection is one value shared by all.* The host holds `selected` (a state id) and passes it to each; a
 component reports a choice and never changes another. So a state chosen in the flow shows its lines in the text,
 and the cursor line in the text marks its node (`aria-current`).
 * *One step down.* `Open` on a call reports the called unit; the host loads its structure and passes it with the
-`path` and a `back`. The viewer keeps no stack of its own (WFU-V4).
-* *The active state* (WFU-V5): given an instance, the node of its current state carries the mark "here", and the
-frames give the path, outermost first. For a document in review the outer unit shows `in-review` as "here", and
-one step down `document.review` shows `asked`.
+`path`, the way back with the outermost unit first. The viewer keeps no stack of its own (WFU-V4).
+* *The active state* (WFU-V5): given an instance, the node of its current state carries the mark "here". The
+instance names the outermost unit, and its frames the calls it is in: in the unit a frame names, "here" is the
+state that calls the next frame, and in the innermost unit the instance's state. For a document in review the outer
+unit shows `in-review` as "here", and one step down `document.review` shows `asked`. A unit the instance is not in
+carries no mark.
+* *The keys.* In the flow the arrow keys move between the states, `O` opens the call of the state that has the
+focus and Escape goes one step back; the flow is one stop of the tab order for its states, and each route target
+and each `Open` is a stop of its own. The outline is a tree: the arrow keys walk and fold it, Home and End reach
+its ends, Enter selects, `O` opens. In the text the arrow keys, Home and End move the cursor line.
+* *Nothing is told by colour alone.* The selected state has a frame, "here" is a word in a frame, a finding has a
+sign and its rule, and the kind of a state has an icon and a word.
 * *Decoration* (WFU-V6): the host may pass, per state id, a status (glyph, word, tone), a bar and up to two short
 facts. pm's plan view passes its run status, duration and task count this way. The viewer knows no meaning of
 them.
@@ -139,7 +153,7 @@ come from the same structure and need not look alike.
 [[editor]]
 == The editor
 
-`UnitEditor` is the workspace: a left panel with three tabs, the text, and the viewer, over a band of findings.
+Not built. `UnitEditor` is the workspace: a left panel with three tabs, the text, and the viewer, over a band of findings.
 
 ....
  ┌────────────────────────────────────────────────────────────────────────────────┐
@@ -249,9 +263,19 @@ and its placing dialog, and sets "modified" and "release" through a hook the edi
 [[checked]]
 == How it is checked
 
-* *The neutral example* (WFU-Q2): a small dialect and three units that are neither plans nor documents, with a
-structure, a catalogue and validations recorded as JSON. Every test of the package runs on them.
+* *The neutral example* (WFU-Q2; `src/lib/example`): the dialect `parcel` and three units that are neither plans nor
+documents: delivering a parcel, which calls taking a payment and sending a parcel back. Each has its text and its
+structure; with them come a catalogue, an instance that stands in the called payment, and three validations: a
+valid one, one with an error and a warning, and one of a text that does not parse. All are JSON, written by hand
+until `workflow-api` records them. Every test of the package runs on them, and a test holds them together: each
+line a structure names is the line of the text.
 * *pm is the measure of the move* (WFU-Q1): the designer's test file and pm's end-to-end suite pass with their
 assertions unchanged. A test that asserts a pm word (a level, a project) stays in pm and tests pm's view.
-* *The word test* (WFU-Q3): the package's sources contain none of the listed host words.
-* *The gates of the base* (WFU-Q4) run on the package's own example pages, in both hosts' token sets.
+* *The word test* (WFU-Q3; `src/package.test.ts`): no source a host loads contains one of the six words of
+WFU-C1, as a word of its own, in the plural, or as a part of a name. The same file holds a component to texts by
+key, a style to the tokens of the base, and the viewer to loading nothing of the editor.
+* *The gates of the base* (WFU-Q4; `gates/pages.spec.ts`) run on the package's own example pages (`src/pages`),
+built as a static page, in both hosts' token sets and both themes of each: axe, 200 % text, the width of a phone
+with its targets of 44 px, and forced colours, where the focus, the selected state, "here" and a finding must
+show without the colours of the page. The token sets are copies of the hosts' files, as the base keeps them. The
+full build runs the gates after those of the base.
