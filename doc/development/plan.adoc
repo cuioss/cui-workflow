@@ -210,10 +210,11 @@ switched on with it
 sets as test data, and the eight controls the viewer needs (UIB-*;
 xref:../../ui/base/doc/design.adoc[Design of `ui-base`], xref:../../ui/base/doc/types.adoc[Types of `ui-base`])
 |UI-1
-|settles each control's interface as it is ported (ADR-0008); shows P7 with the first control that has a text
+|settles each control's interface as it is ported (ADR-0008); shows that a control's text follows a switch of
+language (xref:../../ui/base/doc/types.adoc#messages[Types of `ui-base`: The message port])
 |the package's tests and gates pass in both token sets; the boundary test finds no import that leaves `ui/base` and
 no "workflow"
-|open
+|landed, pull request 29
 
 |UI-3
 |`workflow-ui/viewer`: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText`, `Findings`, the contract types and the

@@ -33,6 +33,10 @@ different looks use the same controls. The types are xref:types.adoc[Types of `u
 The base imports nothing but `svelte`. Nothing in the repository it lives in is imported by it, and nothing in it
 names a workflow (UIB-S2, UIB-X3).
 
+*Built:* the contract, the mechanisms but for the icon mask as a part of its own (it is `Icon`), and the eight
+controls the viewer needs: `Icon`, `Button`, `StatusLabel`, `CountBadge`, `SegmentedControl`, `TextArea`, `Field`
+and `FieldError`. The other eleven controls are not built.
+
 [[contents]]
 == What is in it
 
@@ -48,7 +52,7 @@ Three layers. A layer uses the ones above it only.
 
 |*Mechanisms*
 |unique ids; the portal for overlays; the overlay rules (focus trap, return, Escape, outside click); the icon mask; stripping control sequences from a shown text
-|pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`) and the overlay code inside pm's `Dialog` and `ActMenu`, which `RowMenu` wraps
+|pm (`uniqueId.ts`, `portal.ts`, `outputSafety.ts`, `Icon.svelte`), read at `pm-mcp-clients` `4d4c56ba`; the overlay rules are written anew, for the rules UIB-A5 names
 
 |*Controls*
 |the 19 of xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]
@@ -86,7 +90,12 @@ registry, a theme switch, and every control only one host has a use for.
 == Look: the token contract
 
 * *A control's style reads tokens and nothing else* (UIB-L1). A value that is not a token is a relation between
-tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode.
+tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode, or a length relative to the text or
+to the box around (`em`, `%`), or the hairline of a border or an outline (1 px or 2 px), or the size of one pixel
+of an element that is read and not seen (its rule clips it away, `clip-path: inset(50%)`). A test refuses any other length in a control's style: an absolute one,
+one of the root's font size and one of the window. The one width a control writes out is
+in a media condition: below 768 px, where both hosts' token files raise the height of a control, a small button and
+an option of a segmented control take that full height.
 * *The contract is the list of names*, grouped as both hosts group them today:
 
 [cols="1,1,1",options="header"]
@@ -95,7 +104,7 @@ tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode.
 
 |space, text, line, weight, radius, control, duration, ease, layer, focus
 |`+--space-2+`, `+--text-sm+`, `+--radius-md+`, `+--control-height+`
-|the host; the base ships the 44 values of these families that both hosts share today as a file a host _may_ import
+|the host; the base ships the 44 values of these families that both hosts share today as a file a host _may_ import (`structure.css`)
 
 |color, shadow, state
 |`+--color-surface+`, `+--color-danger+`, `+--shadow-popup+`
@@ -109,8 +118,9 @@ tokens (`calc`), or `currentColor`, or a system colour in forced-colours mode.
 
 * *A token local to a control* (`+--ui-icon-size+`, the line height of a text pane) is set by the control on its own
 root and is not part of the contract.
-* *A missing token is found by a test* (UIB-L3): the base exports the list, and a host's test asserts that its
-token file defines every name in every theme. Both hosts have such a token test today (`styles/tokens.test.ts`).
+* *A missing token is found by a test* (UIB-L3): the base exports the list and `missingTokens`, and a host's test
+asserts that its token file defines every name in every theme. Both hosts have such a token test today
+(`styles/tokens.test.ts`), and the base runs the check on its copy of each host's file.
 * *No brand.* The base draws no logo, no mascot and no illustration; `EmptyState` takes the host's figure as a
 snippet.
 * *What the base cannot make equal:* a control's _shape_ is the base's (where the reason of a disabled button
@@ -122,10 +132,14 @@ identical to their own older kit. That is the price of UIB-D1, and the catalogue
 
 * *Props first.* A label, a help text, a reason and an error come in as props, already resolved by the host.
 * *The message port for the rest* (UIB-T2): the host calls `setMessages(t)` once at its root. A control asks the
-port and never a catalogue.
-* *The base's own keys* live under `base.` (UIB-T3): closing a dialog, the required mark, "more acts" of a row
-menu, a count for assistive technology. The package ships them as `messages/en.json` and `messages/de.json`; a host
-merges them into its catalogue or answers the keys itself.
+port and never a catalogue. It calls the function where the text is shown, so the text follows a switch of
+language in a host whose function reads a reactive value
+(xref:types.adoc#messages[Types of `ui-base`: The message port]).
+* *The base's own keys* live under `base.` (UIB-T3). The one key the eight controls need is the mark of a required
+field; closing a dialog and "more acts" of a row menu come with their controls. The package ships the texts as
+`messages/en.json` and `messages/de.json`; a host merges them into its catalogue or answers the keys itself.
+* *A count is named by the view.* `CountBadge` takes its accessible name as a prop, because only the view knows what
+is counted; the base has no text for it.
 * *Without a host* (a test, the catalogue) the port falls back to the shipped English texts, so a control is never
 empty.
 
@@ -136,14 +150,18 @@ empty.
 `ActMenu`: focus moves in, is trapped, returns to the opener; Escape and a click outside close; the layer
 comes from the layer tokens.
 * *Lists and groups are one Tab stop* with arrow keys inside (`Tabs`, `SegmentedControl`, `RadioGroup`, the menus),
-as both hosts' design rules ask.
+as both hosts' design rules ask. `SegmentedControl` is a group of native radio buttons, which gives it both.
 * *`disabledReason`* (UIB-A3) is the one way a control says why it cannot be used: it stays focusable, carries
-`aria-disabled`, ignores activation and shows the reason, which is also its description.
+`aria-disabled`, ignores activation and shows the reason, which is also its description. `Button` shows the reason
+beneath itself; `TextArea` stays readable, takes no input and shows the reason under the field.
 * *Keys* (UIB-A4): a control handles the keys of its own widget. A shortcut that belongs to a view (`Alt`+`O` to
 switch the flow and the outline) is registered through the key port; the host's registry decides about conflicts
 and shows the shortcut in its own help. Without a host registry the port binds the key to the control's root.
 * *Never colour alone:* a state has a glyph or a word beside its colour (`StatusLabel`, the error of a field).
-* *The gates* (UIB-A2) run in the base's own build, twice: once per host token set (<<technology,Technology and the catalogue>>).
+* *Forced colours:* the focus is a transparent outline under the ring, which the system paints; the chosen option
+of a segmented control is framed in `Highlight`, the dot of a state is `CanvasText`, a button that cannot be
+used is `GrayText`, and an icon has the colour the system gives the text around it.
+* *The gates* (UIB-A2) run in the base's own build, once per host token set and theme (<<technology,Technology and the catalogue>>).
 
 [[technology]]
 == Technology and the catalogue
@@ -154,11 +172,35 @@ decided with both hosts' needs on the table (<<controls,Where each control comes
 * *Snippets, not slots.* A control that takes content takes a snippet (`children`, `icon`, `actions`).
 * *A package* `ui-base`, built with the Svelte packaging tool, with `svelte` as its only peer (UIB-X2). Subpath
 exports per control, so a host loads what it uses.
-* *The catalogue* (UIB-X5) is a small static page of the package's own, not shipped to a host: every control in
-every state, switchable between the token sets of the two hosts, in light, dark and forced colours. The gates run
-against it. It is also where a control's interface is reviewed before a host adopts it.
+* *The catalogue* (UIB-X5) is a small static page of the package's own, not shipped to a host
+(`src/catalogue/`): every control in every state, in the token set of one host and in its light or its dark
+theme, which the address of the page chooses and its links switch. A switch of language shows the texts of the
+base in English and German. `npm run catalogue` serves it for a look; it is also where a control's interface is
+reviewed before a host adopts it.
 * *The two token sets are test data.* The base keeps a copy of each host's token file with its source and commit
-(UIB-D3). They are not exported.
+(UIB-D3) under `src/test/tokens/`: `pm-web-app.css` from `pm-mcp-clients` at `4d4c56ba` and `audit-notary.css` from
+`Audit-Notary` at `f1d2ea7`. They are not exported.
+* *An overlay lies under the body.* The portal moves it there, out of every ancestor that could clip it or stack
+above it, and gives it the `data-theme` of the themed section it was written in, so it keeps that section's
+palette. While a modal overlay is open, everything else under the body is out of use (`inert`), also what comes
+to the page meanwhile and whatever a press outside does; a menu opened from a dialog has the dialog's layer and lies on it.
+* *The gates* (`gates/catalogue.spec.ts`) run against the built catalogue with Playwright, in the headless Chromium
+that `npm run gates:install` downloads, once for each of the two token sets in each of its two themes:
+** *axe:* the page breaks no rule of `@axe-core/playwright`;
+** *forced colours:* every control draws its focus with an outline in a colour of the system, a chosen option, a
+state and a button that cannot be used are told apart by a system colour, and an icon is painted in the colour of
+the text around it. axe is not run under forced colours: it reported the colour of a
+text as the page wrote it against the ground the system painted (seen with `@axe-core/playwright` 4.14.1 in
+Chromium's emulation);
+** *200 % text:* with the root font size doubled, nothing of a control lies outside the window and no label is cut;
+** *the phone width:* at 360 px the same holds, and every button and every option is at least 44 px high.
+* *The gates of what lies over a page* (`gates/layers.spec.ts`) open a page of the catalogue that no person is
+shown (`?layers`), with a dialog and a menu on it, because no control of the catalogue opens an overlay: where the
+focus goes, where the Tab key stops in both directions, a place that takes text among the stops, and the page
+behind out of use. A browser decides these, and jsdom does not take a page out of use.
+* *The gates run in the full build* and so on CI: the Maven module runs `gates:install` and `gates` after the package
+tests (`ui/pom.xml`), and `-DskipTests` skips both. The built page is read from the disk, so the gates need no
+server and no port.
 
 [[controls]]
 == Where each control comes from
@@ -166,44 +208,82 @@ against it. It is also where a control's interface is reviewed before a host ado
 The rule: *the interface is decided once, runes only, taking from both hosts* (UIB-D2). The code is taken from the
 host that is nearer to it.
 
+*The eight controls that are built,* each with the file it was ported from and the commit it was read at (UIB-D3):
+`pm-mcp-clients` at `4d4c56ba` for pm, `Audit-Notary` at `f1d2ea7` for A. The paths are below `pm-web-app/src/lib/`
+and `web-app/src/lib/`.
+
+[cols="1,2,3",options="header"]
+|===
+|Control |Ported from |What was settled
+
+|`Icon`
+|A, `components/Icon.svelte` (the same interface as pm's)
+|the prop is `name`, as in both hosts; the URL comes from the icon port in place of a host's icon map; the size and the mask are set through the CSSOM, so a host that forbids inline styles can use it
+
+|`Button`
+|A, `components/Button.svelte`
+|A's `busy`, `disabledReason` and `reasonAlign`, with the reason beneath the button; pm's `size`, and `shortcut` as the keys shown after the label, which the view binds through the key port. A's `inline`, `fill`, `wrap`, `reasonSize` and `row` and pm's `look` place a button in one host's layouts and stay there
+
+|`StatusLabel`
+|A, `components/StatusLabel.svelte`
+|the five tones both hosts share; `glyph` names an icon in place of the dot; the word always wraps beside the mark, so A's `wrap` is no prop. A's tone `sealed` and pm's `fixed`, a slot of fixed width in a list, stay each host's
+
+|`CountBadge`
+|pm, `components/CountBadge.svelte`
+|rewritten to runes; `label` is required and is the whole accessible name; pm's `attention` is the tone `attention`, without pm's own text for it
+
+|`SegmentedControl`
+|A, `components/SegmentedControl.svelte`
+|native radio buttons, as in A; the option is `{id, label, icon?}` and the props are `selected` and `onSelect`, by role; the colours are those of the contract, because A's ground is a token only A has
+
+|`Field`
+|pm, `components/Field.svelte`
+|the field hands its control the id and the ids of its description through the snippet, as A's `FieldFrame` does, and makes the ids itself; `required` in place of pm's `optional`, with the text of the base; `mark` from A, a word beside the field that is part of the description
+
+|`FieldError`
+|pm, `components/FieldError.svelte`
+|unchanged in its interface; the glyph is the base's `base.error`
+
+|`TextArea`
+|pm, `components/TextArea.svelte`
+|the props of `Field`, `value` and `element` bindable, `monospace`, and the native attributes passed through in place of pm's list of handlers; `disabledReason` keeps it focusable and readable (UIB-A3). pm's `inline` and `look`, a text area without its field, are not taken: a view that needs one brings the need to the base
+
+|===
+
+*The eleven controls that are not built,* as a proposal per control, checked only as far as
+xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] goes:
+
 [cols="1,1,1,1",options="header"]
 |===
 |Control |Code from |Why |Interface notes
 
-|`Icon`
-|either: the same interface in both
-|—
-|the mask mechanism; the host supplies the URL map (the icon port)
-
-|`ConfirmDialog`, `RowMenu`, `ActMenu`, `CountBadge`, `Marker`
+|`ConfirmDialog`, `RowMenu`, `ActMenu`, `Marker`
 |pm
 |A has none
 |rewritten to runes, but for `Marker`, which is runes already
 
-|`Button`, `IconButton`
+|`IconButton`
 |A
-|runes already; says the reason beneath itself
-|takes pm's `shortcut` and `size`; `busy` is the one word for pm's `loading`
+|runes already
+|as `Button`
 
 |`Dialog`
 |A
 |runes already
-|pm's overlay rules are the same; merged into the mechanism of <<accessibility,Accessibility and interaction>>
+|pm's overlay rules are the same; it uses the mechanism of <<accessibility,Accessibility and interaction>>
 
-|`TextField`, `TextArea`, `Field`, `FieldError`, `SelectField`, `RadioGroup`
+|`TextField`, `SelectField`, `RadioGroup`
 |pm
 |runes already in pm, and the designer's tests are written against them
-|named by role, not by A's `FieldFrame`, `Select` and `ChoiceGroup`; A's rule that a mark beside a field is part of its description is taken over
+|named by role, not by A's `Select` and `ChoiceGroup`
 
-|`Tabs`, `SegmentedControl`, `StatusLabel`, `EmptyState`
+|`Tabs`, `EmptyState`
 |A (`StageTabs` for `Tabs`)
 |runes already
-|`Tabs` loses the stage words; A's `sealed` on `StatusLabel` stays A's
+|`Tabs` loses the stage words
 
 |===
 
-* *This table is a proposal per control*, checked only as far as xref:../../../doc/evidence/current-state-ui.adoc#apps[Current State of the User Interface: The two apps side by side] goes: the interfaces of `Button` were read,
-the others were compared by RESULT-INV-01 and not read again here.
 * *A host is not forced to adopt* (UIB-D1), *and pm has a reason to.* A control that pm still has in legacy
 syntax is replaced by the base's when the base's is ready: pm then has no second rewrite to do (xref:../../../doc/development/rollout-ui.adoc#web-apps[Rollout of the User Interface Modules: What changes in each web app]). Audit
 Notary, whose controls are runes already, adopts one where the shared interface serves it.
@@ -218,7 +298,7 @@ The base is built to leave the repository without a change to its code (UIB-X3):
 |What |How it is kept movable
 
 |imports
-|none from the repository; a lint rule of the package forbids a path that leaves it
+|none from the repository; a lint rule of the package forbids a path that leaves it in a script, and a test one in a style
 
 |name and namespace
 |neutral: the package is `ui-base`, the keys `base.`, no "workflow" anywhere; a test searches for the word
@@ -227,7 +307,7 @@ The base is built to leave the repository without a change to its code (UIB-X3):
 |its own, by semantic versioning; the workflow UI names a range of it, as a host does
 
 |build and tests
-|complete inside the package directory: its own scripts, its own catalogue, its own gates
+|complete inside the package directory: its own scripts, its own catalogue, its own gates. The Maven module `ui` only calls the scripts
 
 |history
 |one directory; a history-preserving split of that directory is the move

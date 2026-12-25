@@ -1,3 +1,7 @@
 /dist/
 /coverage/
 /.svelte-kit/
+/.catalogue/
+/.gates/
+# Copies of the hosts' files, kept as they are.
+/src/test/tokens/

@@ -25,7 +25,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "peerDependencies": {
-    "svelte": "^5.0.0",
+    "svelte": "^5.29.0",
     "@cuioss/ui-base": "^0.1.0"
   },
   "devDependencies": {

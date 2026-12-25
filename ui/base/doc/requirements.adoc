@@ -89,7 +89,7 @@ is in the base only because the workflow UI must not carry general controls of i
 |P, A
 
 |UIB-T3
-|The few texts the base itself needs (close a dialog, a required mark, a count) have keys in a namespace of the base, with default texts in English and German that a host may replace.
+|The few texts the base itself needs (close a dialog, a required mark, more acts of a menu) have keys in a namespace of the base, with default texts in English and German that a host may replace.
 |orchestrator
 |P, A
 
@@ -217,26 +217,36 @@ is in the base only because the workflow UI must not carry general controls of i
 [[met]]
 == Where each requirement is met
 
-[cols="1,1",options="header"]
+The contract, the mechanisms and eight of the 19 controls are built (`Icon`, `Button`, `StatusLabel`, `CountBadge`,
+`SegmentedControl`, `TextArea`, `Field`, `FieldError`). For them each requirement is checked by the build; the
+other eleven controls meet it when they are built.
+
+[cols="1,2,2",options="header"]
 |===
-|Requirement |Met in
+|Requirement |Met in |Checked by
 
 |UIB-S1 to -S3
 |xref:design.adoc#rule[Design of `ui-base`: The one rule], xref:design.adoc#contents[What is in it]
+|the word test and the import rule (xref:types.adoc#tests[Types of `ui-base`: Tests and gates]); the scope itself is kept by review
 
 |UIB-L1 to -L4
 |xref:design.adoc#tokens[Design of `ui-base`: Look]; xref:types.adoc#tokens[Types of `ui-base`: The token contract]
+|the token test, the style rules, `missingTokens` on both hosts' token files, the gates in both themes and in forced colours
 
 |UIB-T1 to -T3
 |xref:design.adoc#texts[Design of `ui-base`: Texts]; xref:types.adoc#messages[Types of `ui-base`: The message port]
+|the literal test; the tests of the message port, one of which switches the language
 
 |UIB-A1 to -A5
 |xref:design.adoc#accessibility[Design of `ui-base`: Accessibility and interaction]; xref:types.adoc#keys-icons[Types of `ui-base`: The key port and the icon port], xref:types.adoc#controls[The overlay mechanism and the controls]
+|the unit test of each control (keyboard, `disabledReason`), of the key port and of the overlay rules; the gates
 
 |UIB-X1 to -X5
 |xref:design.adoc#technology[Design of `ui-base`: Technology and the catalogue]; xref:types.adoc#package[Types of `ui-base`: The package], xref:types.adoc#tests[Tests and gates]
+|the compiler setting `runes` (`svelte.config.js`), the import rule, the unit tests in jsdom, the test that the catalogue shows every control
 
 |UIB-D1 to -D3
 |xref:design.adoc#controls[Design of `ui-base`: Where each control comes from]; xref:../../../doc/development/rollout-ui.adoc#web-apps[Rollout of the User Interface Modules: What changes in each web app]
+|D3: the source and commit of each control and of each token file are recorded there
 
 |===
