@@ -1,3 +1,5 @@
 /dist/
 /coverage/
 /.svelte-kit/
+/.catalogue/
+/.gates/

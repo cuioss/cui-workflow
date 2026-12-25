@@ -1,0 +1,597 @@
+/*
+ * Test data: a copy of pm-web-app/src/styles/tokens.css of the repository pm-mcp-clients at commit 4d4c56ba,
+ * unchanged below this comment. The catalogue and the token tests read it; it is not part of the package.
+ */
+
+/*
+ * Design system v2 (VD-P-02, VD-P-03, VD-P-04): the tokens of both themes.
+ *
+ * The `:root` block carries what every theme shares and the light palette as the default; the
+ * system-dark media block, `[data-theme='light']` and `[data-theme='dark']` override the palette.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Identity marks (components-identity.adoc): ten fills, six epic tones each, and their letters */
+  --color-id-indigo: #3f53a3;
+  --color-id-ocean: #006c98;
+  --color-id-lagoon: #007979;
+  --color-id-pine: #117555;
+  --color-id-moss: #4f7a34;
+  --color-id-ochre: #926e10;
+  --color-id-rust: #a84811;
+  --color-id-brick: #a12e39;
+  --color-id-plum: #7b3a7f;
+  --color-id-slate: #515f6e;
+  --color-id-indigo-tone-1: #293986;
+  --color-id-indigo-tone-2: #8ba6fd;
+  --color-id-indigo-tone-3: #17226d;
+  --color-id-indigo-tone-4: #7993e8;
+  --color-id-indigo-tone-5: #374b99;
+  --color-id-indigo-tone-6: #adc2ff;
+  --color-id-ocean-tone-1: #004867;
+  --color-id-ocean-tone-2: #5eb6e6;
+  --color-id-ocean-tone-3: #003249;
+  --color-id-ocean-tone-4: #4aa3d2;
+  --color-id-ocean-tone-5: #005a7e;
+  --color-id-ocean-tone-6: #7bcfff;
+  --color-id-lagoon-tone-1: #004d4d;
+  --color-id-lagoon-tone-2: #5ebdbc;
+  --color-id-lagoon-tone-3: #003636;
+  --color-id-lagoon-tone-4: #49aaa9;
+  --color-id-lagoon-tone-5: #005f5f;
+  --color-id-lagoon-tone-6: #78d7d6;
+  --color-id-pine-tone-1: #004f38;
+  --color-id-pine-tone-2: #68bf9b;
+  --color-id-pine-tone-3: #003726;
+  --color-id-pine-tone-4: #55ac89;
+  --color-id-pine-tone-5: #006246;
+  --color-id-pine-tone-6: #82d9b4;
+  --color-id-moss-tone-1: #264e01;
+  --color-id-moss-tone-2: #8cbb73;
+  --color-id-moss-tone-3: #183700;
+  --color-id-moss-tone-4: #7aa761;
+  --color-id-moss-tone-5: #365f19;
+  --color-id-moss-tone-6: #a5d48b;
+  --color-id-ochre-tone-1: #553e00;
+  --color-id-ochre-tone-2: #cba553;
+  --color-id-ochre-tone-3: #3c2b00;
+  --color-id-ochre-tone-4: #b7933f;
+  --color-id-ochre-tone-5: #694e00;
+  --color-id-ochre-tone-6: #e5bf6d;
+  --color-id-rust-tone-1: #6f2a00;
+  --color-id-rust-tone-2: #f28c5c;
+  --color-id-rust-tone-3: #4f1c00;
+  --color-id-rust-tone-4: #de7949;
+  --color-id-rust-tone-5: #883500;
+  --color-id-rust-tone-6: #ffae89;
+  --color-id-brick-tone-1: #7f041e;
+  --color-id-brick-tone-2: #fb8083;
+  --color-id-brick-tone-3: #5c0012;
+  --color-id-brick-tone-4: #e66d71;
+  --color-id-brick-tone-5: #93202e;
+  --color-id-brick-tone-6: #ffaaa9;
+  --color-id-plum-tone-1: #632267;
+  --color-id-plum-tone-2: #d48dd8;
+  --color-id-plum-tone-3: #4b0750;
+  --color-id-plum-tone-4: #c07bc4;
+  --color-id-plum-tone-5: #753479;
+  --color-id-plum-tone-6: #efa6f2;
+  --color-id-slate-tone-1: #364452;
+  --color-id-slate-tone-2: #9dadbe;
+  --color-id-slate-tone-3: #222f3c;
+  --color-id-slate-tone-4: #8b9aab;
+  --color-id-slate-tone-5: #465463;
+  --color-id-slate-tone-6: #b6c6d7;
+  --color-on-id: #ffffff;
+  --color-on-id-tone-1: #ffffff;
+  --color-on-id-tone-2: #0e1116;
+  --color-on-id-tone-3: #ffffff;
+  --color-on-id-tone-4: #0e1116;
+  --color-on-id-tone-5: #ffffff;
+  --color-on-id-tone-6: #0e1116;
+
+  /* Typeface: Inter, self-hosted; the system stack carries the page until the file is available. */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-feature-settings: 'tnum' 1, 'cv11' 1;
+
+  /* VD-P-03 type scale: size (px), line height (px), weight */
+  --text-xs: 0.75rem; /* 12px */
+  --line-height-xs: 1rem; /* 16px */
+  --text-sm: 0.8125rem; /* 13px */
+  --line-height-sm: 1.125rem; /* 18px */
+  --text-base: 0.875rem; /* 14px */
+  --line-height-base: 1.25rem; /* 20px */
+  --text-md: 1rem; /* 16px */
+  --line-height-md: 1.5rem; /* 24px */
+  --text-lg: 1.125rem; /* 18px */
+  --line-height-lg: 1.625rem; /* 26px */
+  --text-xl: 1.375rem; /* 22px */
+  --line-height-xl: 1.75rem; /* 28px */
+  --text-2xl: 1.75rem; /* 28px */
+  --line-height-2xl: 2.125rem; /* 34px */
+  --text-3xl: 2.25rem; /* 36px */
+  --line-height-3xl: 2.625rem; /* 42px */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* VD-P-04 spacing: the 4 px scale plus 48 px and 64 px */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+
+  /* VD-P-04 radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* The band a view fills below the fixed top bar (4rem). Declared once: the object pages set their
+     minimum height from it and the work-list column sets its maximum scroll height from it. */
+  --view-band-block-size: calc(100vh - 4rem);
+
+  /* Control tokens (PLAN-150, components-fields.adoc, README.adoc § #control-tokens) */
+  --control-height: 34px;
+  --control-radius: var(--radius-md);
+  --control-bg: var(--color-bg-surface);
+  --control-border: var(--color-border-strong);
+
+  /* VD-P-04 motion; the reduced-motion block below turns it off */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* VD-P-04 breakpoints: phone below 768 px, tablet 768–1279 px, desktop from 1280 px */
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1280px;
+
+  /* Layer tokens (PLAN-149, components.adoc § #layers) */
+  --layer-sticky: 1;
+  --layer-bar: 20;
+  --layer-menu: 30;
+  --layer-toast: 90;
+  --layer-dialog: 100;
+
+  /* The fixed slot a state takes in a list (components-tags.adoc § StatusLabel; not a control token) */
+  --state-slot-width: 8.5rem;
+
+  /* VD-P-02 colour palette, light (the default) */
+  --color-bg-app: #f7f7f5;
+  --color-bg-rail: #efefeb;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-subtle: #f0f0ec;
+  --color-border: #e3e3de;
+  --color-border-strong: #888880;
+  --color-text-primary: #16181d;
+  --color-text-secondary: #3e4450;
+  --color-text-muted: #5f6672;
+  --color-brand: #5b4bdb;
+  --color-brand-hover: #4a3bc4;
+  --color-brand-subtle: #eeebff;
+  --color-attention: #b86e00;
+  --color-attention-subtle: #fff4e0;
+  --color-attention-text: #8a5200;
+  --color-running: #1f5fbf;
+  --color-danger: #c0362f;
+  --color-danger-subtle: #fdecea;
+  --color-success: #1e7a4e;
+  --color-success-subtle: #e9f6ee;
+  --color-diff-removed: #fbe3e1;
+  --color-diff-added: #ddf2e5;
+  --color-neutral: #7a808b;
+  --color-kind-project: #606700;
+  --color-kind-epic: #bb2d8c;
+  --color-kind-plan: #007785;
+  --color-on-brand: #ffffff;
+  --color-overlay: rgb(15 23 42 / 0.5);
+
+  /*
+   * The brand palette of the mascot (theme-readability.adoc, Mascot Palette Tokens): declared once
+   * here and overridden by no theme block, so both themes resolve the same values.
+   */
+  --color-mascot-fur: #e17512;
+  --color-mascot-gold: #f2b630;
+  --color-mascot-hat: #a0602e;
+  --color-mascot-cream: #f6ddb0;
+  --color-mascot-outline: #2a1a10;
+
+  /* VD-P-04 elevation */
+  --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.12), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    /* Identity marks (components-identity.adoc): ten fills, six epic tones each, and their letters */
+    --color-id-indigo: #87a0f0;
+    --color-id-ocean: #57afe0;
+    --color-id-lagoon: #50bfbe;
+    --color-id-pine: #58ba93;
+    --color-id-moss: #8cbf70;
+    --color-id-ochre: #dbb155;
+    --color-id-rust: #e7885d;
+    --color-id-brick: #e8777a;
+    --color-id-plum: #c781cb;
+    --color-id-slate: #97a7b7;
+    --color-id-indigo-tone-1: #bfd0ff;
+    --color-id-indigo-tone-2: #4458a1;
+    --color-id-indigo-tone-3: #dfe7ff;
+    --color-id-indigo-tone-4: #34468e;
+    --color-id-indigo-tone-5: #a4bbff;
+    --color-id-indigo-tone-6: #768edc;
+    --color-id-ocean-tone-1: #9cdaff;
+    --color-id-ocean-tone-2: #00658e;
+    --color-id-ocean-tone-3: #cfedff;
+    --color-id-ocean-tone-4: #005476;
+    --color-id-ocean-tone-5: #71c9fa;
+    --color-id-ocean-tone-6: #439ccc;
+    --color-id-lagoon-tone-1: #7ae6e5;
+    --color-id-lagoon-tone-2: #006c6c;
+    --color-id-lagoon-tone-3: #91fdfd;
+    --color-id-lagoon-tone-4: #005959;
+    --color-id-lagoon-tone-5: #65d2d2;
+    --color-id-lagoon-tone-6: #31a5a5;
+    --color-id-pine-tone-1: #87e8bf;
+    --color-id-pine-tone-2: #006f4f;
+    --color-id-pine-tone-3: #a1ffd6;
+    --color-id-pine-tone-4: #005c41;
+    --color-id-pine-tone-5: #73d4ac;
+    --color-id-pine-tone-6: #44a781;
+    --color-id-moss-tone-1: #afe392;
+    --color-id-moss-tone-2: #3e6c1d;
+    --color-id-moss-tone-3: #c5faa8;
+    --color-id-moss-tone-4: #2d5a04;
+    --color-id-moss-tone-5: #9ccf7f;
+    --color-id-moss-tone-6: #71a255;
+    --color-id-ochre-tone-1: #f5cb70;
+    --color-id-ochre-tone-2: #775800;
+    --color-id-ochre-tone-3: #ffe5af;
+    --color-id-ochre-tone-4: #624800;
+    --color-id-ochre-tone-5: #e1b75c;
+    --color-id-ochre-tone-6: #b48c2b;
+    --color-id-rust-tone-1: #ffc1a5;
+    --color-id-rust-tone-2: #97400d;
+    --color-id-rust-tone-3: #ffe1d3;
+    --color-id-rust-tone-4: #803200;
+    --color-id-rust-tone-5: #ffa47a;
+    --color-id-rust-tone-6: #d2764a;
+    --color-id-brick-tone-1: #ffbebd;
+    --color-id-brick-tone-2: #9d343b;
+    --color-id-brick-tone-3: #ffdfde;
+    --color-id-brick-tone-4: #89202b;
+    --color-id-brick-tone-5: #ff9f9f;
+    --color-id-brick-tone-6: #da6b6e;
+    --color-id-plum-tone-1: #fbb4ff;
+    --color-id-plum-tone-2: #814085;
+    --color-id-plum-tone-3: #fedaff;
+    --color-id-plum-tone-4: #6f2e73;
+    --color-id-plum-tone-5: #e8a0ec;
+    --color-id-plum-tone-6: #ba75be;
+    --color-id-slate-tone-1: #c3d3e4;
+    --color-id-slate-tone-2: #515f6e;
+    --color-id-slate-tone-3: #d9eafc;
+    --color-id-slate-tone-4: #414f5d;
+    --color-id-slate-tone-5: #b0c0d1;
+    --color-id-slate-tone-6: #8594a4;
+    --color-on-id: #0e1116;
+    --color-on-id-tone-1: #0e1116;
+    --color-on-id-tone-2: #ffffff;
+    --color-on-id-tone-3: #0e1116;
+    --color-on-id-tone-4: #ffffff;
+    --color-on-id-tone-5: #0e1116;
+    --color-on-id-tone-6: #0e1116;
+
+    --color-bg-app: #0e1116;
+    --color-bg-rail: #12161d;
+    --color-bg-surface: #161b22;
+    --color-bg-raised: #1c2230;
+    --color-bg-subtle: #1e2433;
+    --color-border: #2a3140;
+    --color-border-strong: #65718b;
+    --color-text-primary: #e6eaf2;
+    --color-text-secondary: #aeb6c4;
+    --color-text-muted: #8b95a7;
+    --color-brand: #8b7ef9;
+    --color-brand-hover: #a093fb;
+    --color-brand-subtle: #1e2240;
+    --color-attention: #f2a93b;
+    --color-attention-subtle: #2a2112;
+    --color-attention-text: #f6c46b;
+    --color-running: #4c9aff;
+    --color-danger: #f25f5c;
+    --color-danger-subtle: #2c1517;
+    --color-success: #3fb37f;
+    --color-success-subtle: #15271d;
+    --color-diff-removed: #3d1f24;
+    --color-diff-added: #132e22;
+    --color-neutral: #8b95a7;
+    --color-kind-project: #adcd4a;
+    --color-kind-epic: #ef8bc5;
+    --color-kind-plan: #3bcddc;
+    --color-on-brand: #0e1116;
+    --color-overlay: rgb(0 0 0 / 0.7);
+
+    --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+    --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.55);
+    --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+
+    --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+  }
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Identity marks (components-identity.adoc): ten fills, six epic tones each, and their letters */
+  --color-id-indigo: #3f53a3;
+  --color-id-ocean: #006c98;
+  --color-id-lagoon: #007979;
+  --color-id-pine: #117555;
+  --color-id-moss: #4f7a34;
+  --color-id-ochre: #926e10;
+  --color-id-rust: #a84811;
+  --color-id-brick: #a12e39;
+  --color-id-plum: #7b3a7f;
+  --color-id-slate: #515f6e;
+  --color-id-indigo-tone-1: #293986;
+  --color-id-indigo-tone-2: #8ba6fd;
+  --color-id-indigo-tone-3: #17226d;
+  --color-id-indigo-tone-4: #7993e8;
+  --color-id-indigo-tone-5: #374b99;
+  --color-id-indigo-tone-6: #adc2ff;
+  --color-id-ocean-tone-1: #004867;
+  --color-id-ocean-tone-2: #5eb6e6;
+  --color-id-ocean-tone-3: #003249;
+  --color-id-ocean-tone-4: #4aa3d2;
+  --color-id-ocean-tone-5: #005a7e;
+  --color-id-ocean-tone-6: #7bcfff;
+  --color-id-lagoon-tone-1: #004d4d;
+  --color-id-lagoon-tone-2: #5ebdbc;
+  --color-id-lagoon-tone-3: #003636;
+  --color-id-lagoon-tone-4: #49aaa9;
+  --color-id-lagoon-tone-5: #005f5f;
+  --color-id-lagoon-tone-6: #78d7d6;
+  --color-id-pine-tone-1: #004f38;
+  --color-id-pine-tone-2: #68bf9b;
+  --color-id-pine-tone-3: #003726;
+  --color-id-pine-tone-4: #55ac89;
+  --color-id-pine-tone-5: #006246;
+  --color-id-pine-tone-6: #82d9b4;
+  --color-id-moss-tone-1: #264e01;
+  --color-id-moss-tone-2: #8cbb73;
+  --color-id-moss-tone-3: #183700;
+  --color-id-moss-tone-4: #7aa761;
+  --color-id-moss-tone-5: #365f19;
+  --color-id-moss-tone-6: #a5d48b;
+  --color-id-ochre-tone-1: #553e00;
+  --color-id-ochre-tone-2: #cba553;
+  --color-id-ochre-tone-3: #3c2b00;
+  --color-id-ochre-tone-4: #b7933f;
+  --color-id-ochre-tone-5: #694e00;
+  --color-id-ochre-tone-6: #e5bf6d;
+  --color-id-rust-tone-1: #6f2a00;
+  --color-id-rust-tone-2: #f28c5c;
+  --color-id-rust-tone-3: #4f1c00;
+  --color-id-rust-tone-4: #de7949;
+  --color-id-rust-tone-5: #883500;
+  --color-id-rust-tone-6: #ffae89;
+  --color-id-brick-tone-1: #7f041e;
+  --color-id-brick-tone-2: #fb8083;
+  --color-id-brick-tone-3: #5c0012;
+  --color-id-brick-tone-4: #e66d71;
+  --color-id-brick-tone-5: #93202e;
+  --color-id-brick-tone-6: #ffaaa9;
+  --color-id-plum-tone-1: #632267;
+  --color-id-plum-tone-2: #d48dd8;
+  --color-id-plum-tone-3: #4b0750;
+  --color-id-plum-tone-4: #c07bc4;
+  --color-id-plum-tone-5: #753479;
+  --color-id-plum-tone-6: #efa6f2;
+  --color-id-slate-tone-1: #364452;
+  --color-id-slate-tone-2: #9dadbe;
+  --color-id-slate-tone-3: #222f3c;
+  --color-id-slate-tone-4: #8b9aab;
+  --color-id-slate-tone-5: #465463;
+  --color-id-slate-tone-6: #b6c6d7;
+  --color-on-id: #ffffff;
+  --color-on-id-tone-1: #ffffff;
+  --color-on-id-tone-2: #0e1116;
+  --color-on-id-tone-3: #ffffff;
+  --color-on-id-tone-4: #0e1116;
+  --color-on-id-tone-5: #ffffff;
+  --color-on-id-tone-6: #0e1116;
+
+  --color-bg-app: #f7f7f5;
+  --color-bg-rail: #efefeb;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-subtle: #f0f0ec;
+  --color-border: #e3e3de;
+  --color-border-strong: #888880;
+  --color-text-primary: #16181d;
+  --color-text-secondary: #3e4450;
+  --color-text-muted: #5f6672;
+  --color-brand: #5b4bdb;
+  --color-brand-hover: #4a3bc4;
+  --color-brand-subtle: #eeebff;
+  --color-attention: #b86e00;
+  --color-attention-subtle: #fff4e0;
+  --color-attention-text: #8a5200;
+  --color-running: #1f5fbf;
+  --color-danger: #c0362f;
+  --color-danger-subtle: #fdecea;
+  --color-success: #1e7a4e;
+  --color-success-subtle: #e9f6ee;
+  --color-diff-removed: #fbe3e1;
+  --color-diff-added: #ddf2e5;
+  --color-neutral: #7a808b;
+  --color-kind-project: #606700;
+  --color-kind-epic: #bb2d8c;
+  --color-kind-plan: #007785;
+  --color-on-brand: #ffffff;
+  --color-overlay: rgb(15 23 42 / 0.5);
+
+  --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.12), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+
+  /* Re-declared so a light subtree computes the control colours from its own palette */
+  --control-bg: var(--color-bg-surface);
+  --control-border: var(--color-border-strong);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Identity marks (components-identity.adoc): ten fills, six epic tones each, and their letters */
+  --color-id-indigo: #87a0f0;
+  --color-id-ocean: #57afe0;
+  --color-id-lagoon: #50bfbe;
+  --color-id-pine: #58ba93;
+  --color-id-moss: #8cbf70;
+  --color-id-ochre: #dbb155;
+  --color-id-rust: #e7885d;
+  --color-id-brick: #e8777a;
+  --color-id-plum: #c781cb;
+  --color-id-slate: #97a7b7;
+  --color-id-indigo-tone-1: #bfd0ff;
+  --color-id-indigo-tone-2: #4458a1;
+  --color-id-indigo-tone-3: #dfe7ff;
+  --color-id-indigo-tone-4: #34468e;
+  --color-id-indigo-tone-5: #a4bbff;
+  --color-id-indigo-tone-6: #768edc;
+  --color-id-ocean-tone-1: #9cdaff;
+  --color-id-ocean-tone-2: #00658e;
+  --color-id-ocean-tone-3: #cfedff;
+  --color-id-ocean-tone-4: #005476;
+  --color-id-ocean-tone-5: #71c9fa;
+  --color-id-ocean-tone-6: #439ccc;
+  --color-id-lagoon-tone-1: #7ae6e5;
+  --color-id-lagoon-tone-2: #006c6c;
+  --color-id-lagoon-tone-3: #91fdfd;
+  --color-id-lagoon-tone-4: #005959;
+  --color-id-lagoon-tone-5: #65d2d2;
+  --color-id-lagoon-tone-6: #31a5a5;
+  --color-id-pine-tone-1: #87e8bf;
+  --color-id-pine-tone-2: #006f4f;
+  --color-id-pine-tone-3: #a1ffd6;
+  --color-id-pine-tone-4: #005c41;
+  --color-id-pine-tone-5: #73d4ac;
+  --color-id-pine-tone-6: #44a781;
+  --color-id-moss-tone-1: #afe392;
+  --color-id-moss-tone-2: #3e6c1d;
+  --color-id-moss-tone-3: #c5faa8;
+  --color-id-moss-tone-4: #2d5a04;
+  --color-id-moss-tone-5: #9ccf7f;
+  --color-id-moss-tone-6: #71a255;
+  --color-id-ochre-tone-1: #f5cb70;
+  --color-id-ochre-tone-2: #775800;
+  --color-id-ochre-tone-3: #ffe5af;
+  --color-id-ochre-tone-4: #624800;
+  --color-id-ochre-tone-5: #e1b75c;
+  --color-id-ochre-tone-6: #b48c2b;
+  --color-id-rust-tone-1: #ffc1a5;
+  --color-id-rust-tone-2: #97400d;
+  --color-id-rust-tone-3: #ffe1d3;
+  --color-id-rust-tone-4: #803200;
+  --color-id-rust-tone-5: #ffa47a;
+  --color-id-rust-tone-6: #d2764a;
+  --color-id-brick-tone-1: #ffbebd;
+  --color-id-brick-tone-2: #9d343b;
+  --color-id-brick-tone-3: #ffdfde;
+  --color-id-brick-tone-4: #89202b;
+  --color-id-brick-tone-5: #ff9f9f;
+  --color-id-brick-tone-6: #da6b6e;
+  --color-id-plum-tone-1: #fbb4ff;
+  --color-id-plum-tone-2: #814085;
+  --color-id-plum-tone-3: #fedaff;
+  --color-id-plum-tone-4: #6f2e73;
+  --color-id-plum-tone-5: #e8a0ec;
+  --color-id-plum-tone-6: #ba75be;
+  --color-id-slate-tone-1: #c3d3e4;
+  --color-id-slate-tone-2: #515f6e;
+  --color-id-slate-tone-3: #d9eafc;
+  --color-id-slate-tone-4: #414f5d;
+  --color-id-slate-tone-5: #b0c0d1;
+  --color-id-slate-tone-6: #8594a4;
+  --color-on-id: #0e1116;
+  --color-on-id-tone-1: #0e1116;
+  --color-on-id-tone-2: #ffffff;
+  --color-on-id-tone-3: #0e1116;
+  --color-on-id-tone-4: #ffffff;
+  --color-on-id-tone-5: #0e1116;
+  --color-on-id-tone-6: #0e1116;
+
+  --color-bg-app: #0e1116;
+  --color-bg-rail: #12161d;
+  --color-bg-surface: #161b22;
+  --color-bg-raised: #1c2230;
+  --color-bg-subtle: #1e2433;
+  --color-border: #2a3140;
+  --color-border-strong: #65718b;
+  --color-text-primary: #e6eaf2;
+  --color-text-secondary: #aeb6c4;
+  --color-text-muted: #8b95a7;
+  --color-brand: #8b7ef9;
+  --color-brand-hover: #a093fb;
+  --color-brand-subtle: #1e2240;
+  --color-attention: #f2a93b;
+  --color-attention-subtle: #2a2112;
+  --color-attention-text: #f6c46b;
+  --color-running: #4c9aff;
+  --color-danger: #f25f5c;
+  --color-danger-subtle: #2c1517;
+  --color-success: #3fb37f;
+  --color-success-subtle: #15271d;
+  --color-diff-removed: #3d1f24;
+  --color-diff-added: #132e22;
+  --color-neutral: #8b95a7;
+  --color-kind-project: #adcd4a;
+  --color-kind-epic: #ef8bc5;
+  --color-kind-plan: #3bcddc;
+  --color-on-brand: #0e1116;
+  --color-overlay: rgb(0 0 0 / 0.7);
+
+  --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.55);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-brand);
+
+  /* Re-declared so a dark subtree computes the control colours from its own palette */
+  --control-bg: var(--color-bg-surface);
+  --control-border: var(--color-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --control-height: 44px;
+  }
+}

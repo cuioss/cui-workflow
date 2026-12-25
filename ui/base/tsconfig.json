@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "gates", "vite.config.ts", "catalogue.config.ts", "playwright.config.ts"]
 }

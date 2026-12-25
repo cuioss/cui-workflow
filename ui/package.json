@@ -17,7 +17,9 @@
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
-    "check": "npm run check --workspaces --if-present"
+    "check": "npm run check --workspaces --if-present",
+    "gates:install": "npm run gates:install --workspaces --if-present",
+    "gates": "npm run gates --workspaces --if-present"
   },
   "overrides": {
     "domutils": "^4.1.0",

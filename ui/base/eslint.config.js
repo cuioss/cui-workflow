@@ -9,7 +9,7 @@ import { importBoundary } from './eslint/importBoundary.js';
 import svelteConfig from './svelte.config.js';
 
 export default [
-  { ignores: ['dist/**', 'coverage/**', '.svelte-kit/**'] },
+  { ignores: ['dist/**', 'coverage/**', '.svelte-kit/**', '.catalogue/**', '.gates/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
@@ -35,8 +35,13 @@ export default [
     },
   },
   {
-    files: ['*.{js,ts}', 'eslint/**/*.js'],
+    files: ['*.{js,ts}', 'eslint/**/*.js', 'gates/**/*.ts'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // A test reads the files of the package itself, by paths it puts together.
+    files: ['**/*.test.{js,ts}', 'src/test/**/*.ts', 'gates/**/*.ts'],
+    rules: { 'security/detect-non-literal-fs-filename': 'off' },
   },
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],

@@ -16,6 +16,19 @@ async function rulesReported(declaration) {
   return results[0].warnings.map((warning) => warning.rule);
 }
 
+/**
+ * @param {string} file the path of a style sheet in the package, which need not exist
+ * @returns {Promise<string[]>} the rules the package's own configuration reports for literal colours in it
+ */
+async function coloursReported(file) {
+  const { results } = await stylelint.lint({
+    code: ':root {\n  --color-a: #fff;\n  --color-b: red;\n  --color-c: rgb(1 2 3);\n}\n',
+    codeFilename: path.join(import.meta.dirname, file),
+    configFile: path.join(import.meta.dirname, 'stylelint.config.js'),
+  });
+  return results[0].warnings.map((warning) => warning.rule).sort();
+}
+
 describe('the style rules of the package', () => {
   it.each([
     'color: #fff',
@@ -52,5 +65,22 @@ describe('the style rules of the package', () => {
     'outline-width: 10px',
   ])('accept a token, a system colour and a visible ring: %s', async (declaration) => {
     expect(await rulesReported(declaration)).toEqual([]);
+  });
+
+  it("accept a literal colour in the copy of a host's token file, which is test data", async () => {
+    expect(await coloursReported('src/test/tokens/planted.css')).toEqual([]);
+  });
+
+  it.each([
+    'src/lib/contract/planted.css',
+    'src/catalogue/planted.css',
+    'src/test/planted.css',
+    'src/test/tokens/deeper/planted.css',
+  ])('refuse a literal colour in every other style sheet: %s', async (file) => {
+    expect(await coloursReported(file)).toEqual([
+      'color-named',
+      'color-no-hex',
+      'function-disallowed-list',
+    ]);
   });
 });

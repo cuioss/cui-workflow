@@ -25,6 +25,8 @@
         <sonar.tests>base/src,workflow/src</sonar.tests>
         <sonar.test.inclusions>**/*.test.ts,**/src/test/**</sonar.test.inclusions>
         <!-- Written by the profiles sonar and coverage below. -->
+        <!-- The entry of the catalogue of ui-base runs in a browser only: the gates open it, no unit test does. -->
+        <sonar.coverage.exclusions>base/src/catalogue/main.ts</sonar.coverage.exclusions>
         <sonar.javascript.lcov.reportPaths>base/coverage/lcov.info,workflow/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
         <!-- One switch per npm script, as in the web apps of Audit Notary and pm. A value is required: the skip of
              the npm goal defaults to ${skip.npm}, the switch of npm ci (frontend-maven-plugin 2.0.2,
@@ -33,6 +35,9 @@
         <!-- -DskipTests on the command line overrides the default and skips the package tests as it skips JUnit. -->
         <skipTests>false</skipTests>
         <skip.npm.test>${skipTests}</skip.npm.test>
+        <!-- The gates of the catalogue run in a browser. They are tests, so -DskipTests skips them and the
+             download of the browser as well. -->
+        <skip.npm.gates>${skipTests}</skip.npm.gates>
         <skip.lint>false</skip.lint>
         <skip.typecheck>false</skip.typecheck>
     </properties>
@@ -90,6 +95,30 @@
                         <configuration>
                             <arguments>run test:ci</arguments>
                             <skip>${skip.npm.test}</skip>
+                        </configuration>
+                    </execution>
+                    <!-- The browser of the gates. The script runs 'playwright install', which puts the browser into
+                         the cache of the user (~/.cache/ms-playwright, as its output says), not into the project. -->
+                    <execution>
+                        <id>npm-gates-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>pre-integration-test</phase>
+                        <configuration>
+                            <arguments>run gates:install</arguments>
+                            <skip>${skip.npm.gates}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-gates</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>integration-test</phase>
+                        <configuration>
+                            <arguments>run gates</arguments>
+                            <skip>${skip.npm.gates}</skip>
                         </configuration>
                     </execution>
                     <execution>
