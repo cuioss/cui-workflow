@@ -65,8 +65,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 ## Queue annotations
 
 - PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1 — landed 2026-12-24 with the pull requests 22, 25 and 24 (`landings/`).
-- PLAN-CI-1 — Java 27 back in the CI matrix; the owner's task of 2026-12-24, not before 2026-12-26. It is no task of `plan.adoc`.
-  It may run beside PLAN-UI-2; they share `doc/development/README.adoc`.
+- PLAN-CI-1 — landed 2026-12-25 with pull request 30 (`landings/`), implemented in the orchestrator's session.
+- PLAN-UI-2 — running; pull request 29 is open.
 - Every other staged row waits for a row of this epic (`corpus dependencies`).
 - PLAN-CORE-3 — parked until pm's Artifact Flow specification is rewritten (WFP-13, `plan-marshall-documentation`). Not
   rewritten at `8e18e3b`, read 2026-12-24. PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
@@ -93,6 +93,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   not `/plan-marshall task=…`, whatever the row's `lane` says. The user starts it. PLAN-REL-1 is the exception: `/release` only.
 - 2026-12-25 — `ui/base` may use `@axe-core/playwright` ^4.14 and `@playwright/test` ^1.50 as development dependencies, for the
   gates of its catalogue (operator). PLAN-UI-2 declares them.
+- 2026-12-25 — Java 27 returns to the CI matrix while Adoptium still investigates its security incident, implemented in the
+  orchestrator's session and without a bot review (operator). It is an exception for PLAN-CI-1 alone.
 
 ## Open Defects
 
@@ -106,4 +108,6 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - `REL-1` is to answer P5, which needs the attached file of `UI-3`, but its plan row does not wait for `UI-3` — re-check when
   PLAN-CORE-7 lands
 - The three external waits of the parked rows (see Queue annotations) — re-check at each landing
-- PLAN-CI-1: read the job `build / build (27)` in the first run that builds after it lands
+- Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
+  names Java 27 releases as affected, tell the operator at once
+  (https://github.com/adoptium/infrastructure/issues/4634)

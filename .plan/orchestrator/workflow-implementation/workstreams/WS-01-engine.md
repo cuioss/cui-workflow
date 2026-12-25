@@ -23,7 +23,7 @@ The Java line of the repository: the engine built package by package along its a
 | PLAN-CORE-6-core-diagram | staged | `diagram`, the renderings |
 | PLAN-API-1-describe-and-api | staged | `describe` and `workflow-api` |
 | PLAN-CORE-7-conformance-kit | staged | the conformance kit and the module documents |
-| PLAN-CI-1-java-27 | staged | Java 27 back in the CI matrix; not a task of `plan.adoc` |
+| PLAN-CI-1-java-27 | shipped | Java 27 back in the CI matrix; not a task of `plan.adoc` |
 
 ## Sequencing and Surface Notes
 

@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-CI-1",
+  "slug": "java-27",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "ci-1-java-27",
+  "pr": "30",
+  "landing": "landings/PLAN-CI-1.md",
+  "seq": 15
+}

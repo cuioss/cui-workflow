@@ -1,1 +1,1 @@
-PLAN-CORE-1, PLAN-CORE-2 and PLAN-UI-1 landed. PLAN-UI-2 and PLAN-CI-1 are emitted: mark each running when the operator confirms; PLAN-CI-1 not before 2026-12-26. PLAN-CORE-3 stays parked until WFP-13, and the rest of the Java line waits for it. When one lands: analyze, then next. Hand-off form: /land-spec <spec>
+PLAN-CORE-1, PLAN-CORE-2, PLAN-UI-1 and PLAN-CI-1 landed. PLAN-UI-2 is running (pull request 29). PLAN-CORE-3 stays parked until WFP-13, and the rest of the Java line waits for it. When PLAN-UI-2 lands: analyze, then next. Hand-off form: /land-spec <spec>
