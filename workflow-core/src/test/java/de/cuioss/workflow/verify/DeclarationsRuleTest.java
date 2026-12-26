@@ -126,10 +126,10 @@ class DeclarationsRuleTest {
 
         assertAll(
                 () -> assertEquals(List.of(atHeader(unit),
-                        VerifyFixtures.place(RULE, unit.inputs().getFirst().location())),
+                                VerifyFixtures.place(RULE, unit.inputs().getFirst().location())),
                         verify(VerifyFixtures.withInputs(unit, inputs))),
                 () -> assertEquals(List.of(atHeader(unit),
-                        VerifyFixtures.place(RULE, unit.exits().getFirst().location())),
+                                VerifyFixtures.place(RULE, unit.exits().getFirst().location())),
                         verify(VerifyFixtures.withExits(unit, exits))));
     }
 
@@ -164,7 +164,7 @@ class DeclarationsRuleTest {
             var verification = Verifier.verify(List.of(unit), VerifyFixtures.dialect());
 
             assertEquals(List.of(), verification.findings().stream()
-                    .filter(finding -> finding.rule().equals(RULE)).toList());
+                    .filter(finding -> RULE.equals(finding.rule())).toList());
         }));
     }
 }

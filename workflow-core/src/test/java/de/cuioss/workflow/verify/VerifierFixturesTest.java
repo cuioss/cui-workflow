@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -108,7 +109,7 @@ class VerifierFixturesTest {
 
     @Test
     @DisplayName("Every refused fixture has its expected finding, and every generic rule a refused and a verified one")
-    void shouldCoverEveryRule() throws IllegalAccessException {
+    void shouldCoverEveryRule() throws Exception {
         var rules = new TreeSet<String>();
         for (var field : VerifyRules.class.getFields()) {
             if (Modifier.isStatic(field.getModifiers())) {
@@ -138,7 +139,7 @@ class VerifierFixturesTest {
             assertAll(
                     () -> assertEquals(List.of(expected.place()), VerifyFixtures.places(verification)),
                     () -> assertEquals(Severity.ERROR, verification.findings().getFirst().severity()),
-                    () -> assertTrue(!verification.findings().getFirst().message().isBlank()));
+                    () -> assertFalse(verification.findings().getFirst().message().isBlank()));
         }));
     }
 

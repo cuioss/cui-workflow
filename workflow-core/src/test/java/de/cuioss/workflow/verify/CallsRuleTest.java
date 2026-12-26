@@ -116,10 +116,10 @@ class CallsRuleTest {
         var verification = Verifier.verify(units, NeutralDialect.unresolved(), VerifyFixtures.baseline());
 
         assertEquals(List.of(
-                VerifyFixtures.place(RULE, "verified/calls.cwf", VerifyFixtures.text(VerifyFixtures.VERIFIED, FIXTURE),
-                        CALLER, 0),
-                VerifyFixtures.place(RULE, "verified/relay.cwf", VerifyFixtures.text(VerifyFixtures.VERIFIED, "relay"),
-                        "state handing", 0)),
+                        VerifyFixtures.place(RULE, "verified/calls.cwf", VerifyFixtures.text(VerifyFixtures.VERIFIED, FIXTURE),
+                                CALLER, 0),
+                        VerifyFixtures.place(RULE, "verified/relay.cwf", VerifyFixtures.text(VerifyFixtures.VERIFIED, "relay"),
+                                "state handing", 0)),
                 VerifyFixtures.places(verification));
     }
 

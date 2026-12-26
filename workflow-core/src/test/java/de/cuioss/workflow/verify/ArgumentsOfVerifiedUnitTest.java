@@ -60,7 +60,7 @@ class ArgumentsOfVerifiedUnitTest {
         var caller = units.find("caller").orElseThrow();
         return caller.states().stream().map(State::body)
                 .filter(StateBody.Call.class::isInstance).map(StateBody.Call.class::cast)
-                .filter(call -> call.unit().equals(UNIT)).findFirst().orElseThrow().args();
+                .filter(call -> UNIT.equals(call.unit())).findFirst().orElseThrow().args();
     }
 
     private static List<ActionCall> actionCalls(Unit unit) {
@@ -200,7 +200,7 @@ class ArgumentsOfVerifiedUnitTest {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> arguments.text("colour")),
                 () -> assertEquals(VerifyFixtures.expected(UNIT, text,
-                        VerifyFixtures.at(VerifyRules.BINDING, "do order.mark", 3)),
+                                VerifyFixtures.at(VerifyRules.BINDING, "do order.mark", 3)),
                         VerifyFixtures.places(verification)));
     }
 }

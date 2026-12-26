@@ -83,7 +83,7 @@ class CyclesRuleTest {
         var body = index == HOPS - 1
                 ? List.of("state first", "    auto order.pack", "        packed -> arrived", "        empty -> arrived")
                 : List.of("state first", "    call " + next, "        delivered -> second", "", "state second",
-                        "    call " + next, "        delivered -> arrived");
+                "    call " + next, "        delivered -> arrived");
         return VerifyFixtures.parse("built/hop" + index + ".cwf", Stream.of(
                 List.of("---", "type: parcel", "---", "workflow hop" + index + " version 1 format 1", "scope parcel",
                         "start first", ""),

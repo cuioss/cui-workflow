@@ -50,7 +50,7 @@ class OutcomeClassRuleTest {
         return VerifyFixtures.withStates(unit, unit.states().stream()
                 .map(state -> state.body() instanceof StateBody.Terminal(var outcome, _)
                         ? new State(state.id(), new StateBody.Terminal(outcome, outcomeClass), state.clauses(),
-                                state.location(), state.lastLine())
+                        state.location(), state.lastLine())
                         : state)
                 .toList());
     }

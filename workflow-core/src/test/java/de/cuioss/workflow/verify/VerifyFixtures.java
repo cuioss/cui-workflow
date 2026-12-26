@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import org.jspecify.annotations.Nullable;
-
 import org.junit.jupiter.api.DynamicTest;
 
 import java.io.IOException;
@@ -281,7 +280,7 @@ final class VerifyFixtures {
             return other == null
                     ? place(each.rule(), resource(VERIFIED, fixture), changed, each.snippet(), each.offset())
                     : place(each.rule(), resource(VERIFIED, other), text(VERIFIED, other), each.snippet(),
-                            each.offset());
+                    each.offset());
         }).toList();
     }
 }

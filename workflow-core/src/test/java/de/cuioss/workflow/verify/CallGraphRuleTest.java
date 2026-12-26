@@ -50,7 +50,7 @@ class CallGraphRuleTest {
     }
 
     private static Unit unit(String id, String call) {
-        return VerifyFixtures.parse(resource(id), hop(id, call, call.equals(TO_PARCEL)));
+        return VerifyFixtures.parse(resource(id), hop(id, call, TO_PARCEL.equals(call)));
     }
 
     private static String place(String id) {
