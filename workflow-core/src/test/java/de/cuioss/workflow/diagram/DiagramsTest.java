@@ -308,7 +308,7 @@ class DiagramsTest {
         /** A unit whose first state is of a step kind that the test dialect lacks, and whose ids no text admits. */
         private final Unit built = unitOf(List.of(
                 new State("", new StateBody.Step(PAUSE, List.of(new Token("a", NOWHERE), new Token("b", NOWHERE)),
-                        List.of(), List.of(new Route("done", "é x", null, List.of(), NOWHERE)), NOWHERE), List.of(),
+                                List.of(), List.of(new Route("done", "é x", null, List.of(), NOWHERE)), NOWHERE), List.of(),
                         NOWHERE, 1),
                 new State("é x", new StateBody.Terminal("done", SUCCESS), List.of(), NOWHERE, 2)), "");
 
