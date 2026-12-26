@@ -101,7 +101,8 @@ depends on nothing else of the core.
 
 |What the core keeps unread
 |`Clause` and `Token`, which the body of a dialect's step kind holds as well. A unit holds the clause on its header
-line (`Unit.headerLine`) and its whole lines (`Unit.verbatim`) as clauses too, a whole line with its text as one token
+line (`Unit.headerLine`) and its whole lines (`Unit.verbatim`) as clauses too, a whole line with its text as one token,
+and with none when the line holds its keyword alone
 
 |The values
 |`ArgValue`, which a unit text writes out or the input resolver binds, among them `ArgValue.Reference`, a name of
@@ -240,8 +241,9 @@ frontmatter, the types of an input and of a parameter that the core does not kno
 the reserved words. Beside them it names the classes of an outcome that the dialect adds to those of the core
 (`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
-(`InputType.OfDialect`, `ParameterType.OfDialect`). No unit text writes out a value of such an input: the input resolver
-binds it, as a text or a list of texts.
+(`InputType.OfDialect`, `ParameterType.OfDialect`). For such an input a unit text writes a name of several words
+(`ArgValue.Reference`), which the core keeps and does not read, or nothing: the input resolver then binds it, as a
+text or a list of texts.
 
 [[dsl]]
 == `dsl`: the text format

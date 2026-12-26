@@ -316,7 +316,7 @@ and its body. In the body each statement is one line, indentation and blank line
  frontmatter = "---" field* "---"
  field       = key ":" [ " " value ]                  one line, from its first column
  header      = "workflow" id "version" n "format" n [ clause ]
- whole       = keyword text                           a line that the dialect takes whole
+ whole       = keyword [ text ]                       a line that the dialect takes whole
  scope       = "scope" word
  start       = "start" id
  entry       = "entry" name "->" id
@@ -383,16 +383,18 @@ atom that has an alias is refused.
 (`Words.forms`). For a relation without one it submits when it declares parameters, and does nothing otherwise.
 * *A written value* of a call, of an action or of an atom is a value of an enumeration, a number, a list of values of
 an enumeration, or a name of several words with a dot between them. Such a name is kept as it is written
-(`ArgValue.Reference`): what it names is the dialect's, and only a type of the dialect takes it.
+(`ArgValue.Reference`): what it names is the dialect's, and only a type of the dialect takes it. It is only cited, so
+it may hold a keyword of the format or a reserved word.
 * *A clause* is one line, its keyword and its tokens. Where it stands follows from the statement above it: after `scope`
 in the header, after the line of a state, between the line of a step and its routes, after a `guard` line, after the
 guard of an act and before its `do`, and after a route and its guard. One clause can stand at the end of the header
 line, after the version of the format. After a `guard` line a clause that admits the guard belongs to the guard. A clause at a place it
-does not admit is refused. A line whose second token is `+->+` is a route, and neither a clause nor the body of a
+does not admit is refused (`dsl.clause-place`), and so is one between an action or a call and its routes, where no
+clause stands. A line whose second token is `+->+` is a route, and neither a clause nor the body of a
 state.
 * *A whole line* stands between the header line and `scope`. It is the keyword of a clause that the dialect places
-there, a blank or a tab, and the rest of the line, which the core keeps as one token, character for character but for
-the blanks and tabs around it. Nothing in it is read: a brace, a quote and a `#` stand for themselves, and no comment
+there and, after a blank or a tab, the rest of the line, which the core keeps as one token, character for character
+but for the blanks and tabs around it. A line that holds the keyword alone has no token. Nothing in it is read: a brace, a quote and a `#` stand for themselves, and no comment
 starts in it. The characters that no unit text holds are refused in it as anywhere else, and the same line without the
 clause of the dialect is refused, because it is no statement of the format.
 * *A step kind* opens the body of a state with its keyword, one word or several. Of two keywords that fit, the one with
@@ -402,7 +404,7 @@ starts an id: with the step kinds `pause` and `pause now`, the line `pause now.x
 kind, and what stands in the brackets of a type of the dialect are kept as the text has them, each token with its place. The dialect checks them
 (`ClauseSpec.check`, `StepKind.check`), and the parser reports what it finds.
 * *Refusals.* The parser checks the grammar and the closed vocabularies of the dialect: its scopes, unit types,
-relations, keys of the frontmatter, types, placeholders, aliases and reserved words, and that no state, entry, exit,
+relations, keys of the frontmatter, types, placeholders, aliases, reserved words and classes of an outcome, and that no state, entry, exit,
 input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
 outcomes are routed is the verifier's (<<verification,Verification>>). The first place at which a text
 leaves the grammar ends the reading with one finding, and what the dialect found in its clauses and step kinds up to
@@ -458,7 +460,7 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |*Actions*
-|id, the arguments that the text writes at it, the parameters that an actor sends, the outcomes with their classes, whether it bounds a cycle of states that do not rest, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
+|id, the arguments that the text writes at it, the parameters that an actor sends, the outcomes with their classes, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
 |an adapter over each registered pm `Primitive`
 |`doc.save`, `doc.submit`, `doc.finalize`, `doc.withdraw`, `review.approve`, `review.changes`
 
@@ -492,8 +494,8 @@ because the list of the core takes a type of the dialect as its element
 
 *A dialect names a class of an outcome of its own* with its words (`Words.Builder.outcomeClasses`). A terminal state
 then writes the word where a class of the core stands, and a step kind and an action give it to an outcome
-(`OutcomeClass.OfDialect`). The same word without the dialect is refused: by the parser at a terminal state, and by
-the builder of the dialect at an action.
+(`OutcomeClass.OfDialect`). The same word without the dialect is refused: by the parser at a terminal state, as a word
+that is none of a closed vocabulary (`dsl.unknown-word`), and by the builder of the dialect at an action.
 
 *Why clauses and not typed attributes.* pm's grammar carries plan words at every level, and git-forms needs three
 of its own on an act. One opaque mechanism serves both, keeps the round trip, and gives the core no noun to learn.

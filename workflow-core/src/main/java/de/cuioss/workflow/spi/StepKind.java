@@ -27,7 +27,7 @@ import de.cuioss.workflow.model.StateBody;
 
 /**
  * A kind of state that a dialect adds: a body of its own, the events it awaits and what an event leads to. The core keeps
- * the body as tokens and routes the outcome.
+ * the body as tokens, with the clauses that the dialect places in it, and routes the outcome.
  *
  * <p>An implementation holds no state of its own: a dialect has one instance, which is called from several threads, and
  * everything it works on comes in with the call.

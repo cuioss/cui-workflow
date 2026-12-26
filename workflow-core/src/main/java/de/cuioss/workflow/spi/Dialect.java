@@ -237,13 +237,13 @@ public final class Dialect<S, E> {
 
         /**
          * The rule of a finding: one keyword names two parts that a text could not tell apart, or a part and a keyword
-         * of the text format.
+         * of the text format, or a class of an outcome is one of the core.
          */
         public static final String KEYWORD_CLASH = "dialect.keyword-clash";
 
         /**
-         * The rule of a finding: a keyword, an alias or a type is none that a unit text can write, because it is no
-         * word of the text format.
+         * The rule of a finding: a keyword, an alias, a type or a class of an outcome is none that a unit text can
+         * write, because it is no word of the text format.
          */
         public static final String INVALID_WORD = "dialect.invalid-word";
 
@@ -505,7 +505,7 @@ public final class Dialect<S, E> {
                     .forEach(findings::add);
             for (var action : actions) {
                 action.outcomes().values().stream()
-                        .filter(outcomeClass -> outcomeClass instanceof OutcomeClass.OfDialect)
+                        .filter(OutcomeClass.OfDialect.class::isInstance)
                         .map(OutcomeClass::word)
                         .filter(word -> !named.contains(word)).distinct()
                         .map(word -> Finding.ofDialect(UNKNOWN_ID, "The action '" + action.id()

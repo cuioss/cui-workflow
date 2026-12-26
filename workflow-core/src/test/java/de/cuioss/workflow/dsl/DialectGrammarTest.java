@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +28,7 @@ import org.junit.jupiter.api.TestFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 
@@ -42,8 +42,10 @@ import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
 import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -64,6 +66,26 @@ class DialectGrammarTest {
     private static final String SCOPE = "scope shop";
     private static final String THE_ACT = "link next go [noop] ()";
     private static final String THE_ACTION = "do order.pack";
+    private static final String CLOSED = "state closed terminal done success\n";
+
+    /** A clause that takes a whole line and checks nothing, so that a line without a text is read. */
+    private record Mark() implements ClauseSpec {
+
+        @Override
+        public String keyword() {
+            return "mark";
+        }
+
+        @Override
+        public Set<Place> places() {
+            return Set.of(Place.VERBATIM);
+        }
+
+        @Override
+        public List<Finding> check(Clause clause) {
+            return List.of();
+        }
+    }
 
     /** What the test dialect takes whole in the fixture: braces, quotes, a number sign and brackets. */
     private static final String WHOLE = "{\"made\": \"2026 # no comment\", \"by\": [1, 2]}";
@@ -119,8 +141,22 @@ class DialectGrammarTest {
 
         assertAll(
                 () -> assertEquals(text, UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect())),
-                () -> assertEquals(List.of(ParseRules.STRUCTURE + " " + SALE + ":14:28"),
+                () -> assertEquals(List.of(ParseRules.UNKNOWN_WORD + " " + SALE + ":14:28"),
                         placesOf(refusedBy(plain, SALE, text))));
+    }
+
+    @TestFactory
+    @DisplayName("A clause between an action or a call and its routes stands at no place, whatever it admits")
+    Stream<DynamicTest> shouldRefuseClauseBeforeRoutes() {
+        return Stream.of("about", "with", "logs", "reads", "copy", "stamp", "every").flatMap(keyword -> Stream.of(
+                dynamicTest(keyword + " below the action of an act", () -> assertEquals(
+                        List.of(ParseRules.CLAUSE_PLACE + " " + SALE + ":12:13"),
+                        placesOf(Fixtures.refusal(SALE, sale.replace(THE_ACTION + "\n",
+                                THE_ACTION + "\n            " + keyword + " one\n"))))),
+                dynamicTest(keyword + " below a call", () -> assertEquals(
+                        List.of(ParseRules.CLAUSE_PLACE + " " + SALE + ":16:5"),
+                        placesOf(Fixtures.refusal(SALE, sale.replace(CLOSED, "state closed\n    call parcel\n    "
+                                + keyword + " one\n        delivered -> open\n")))))));
     }
 
     @Test
@@ -143,6 +179,45 @@ class DialectGrammarTest {
 
                     assertEquals(text, UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect()));
                 }));
+    }
+
+    @TestFactory
+    @DisplayName("A name of several words is a value of a call and of an atom as well")
+    Stream<DynamicTest> shouldReadDottedValueOfCallAndAtom() {
+        var call = sale.replace(CLOSED, "state closed\n    call parcel(tag = store.label, weight = 2)\n"
+                + "        delivered -> open\n");
+        var atom = sale.replace("guard paid", "guard predicate:order.filled(items = store.count) and paid");
+        return Stream.of(
+                dynamicTest("a call", () -> {
+                    var read = Fixtures.unit(SALE, call);
+
+                    var body = assertInstanceOf(StateBody.Call.class, read.states().getLast().body());
+
+                    assertAll(
+                            () -> assertEquals(new ArgValue.Reference("store.label"), body.args().get("tag")),
+                            () -> assertEquals(call, UnitPrinter.print(read, Fixtures.dialect())));
+                }),
+                dynamicTest("an atom", () -> {
+                    var read = Fixtures.unit(SALE, atom);
+
+                    assertEquals(atom, UnitPrinter.print(read, Fixtures.dialect()));
+                }));
+    }
+
+    @Test
+    @DisplayName("A whole line without a text is its keyword alone, read and printed back")
+    void shouldKeepWholeLineWithoutText() {
+        var marking = plain.toBuilder().clause(new Mark()).build().orElseThrow();
+        var text = sale.replace(SCOPE, "mark\n" + SCOPE);
+        var spaced = sale.replace(SCOPE, "mark \t \n" + SCOPE);
+
+        var read = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, text, marking)).unit();
+        var readSpaced = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, spaced, marking)).unit();
+
+        assertAll(
+                () -> assertEquals(List.of(new Clause("mark", List.of(), new Location(SALE, 5, 1))), read.verbatim()),
+                () -> assertEquals(text, UnitPrinter.print(read, marking)),
+                () -> assertEquals(text, UnitPrinter.print(readSpaced, marking)));
     }
 
     @TestFactory
@@ -249,13 +324,19 @@ class DialectGrammarTest {
     @Test
     @DisplayName("The printer writes the form that was read")
     void shouldPrintFormThatWasRead() {
-        var printed = UnitPrinter.print(Fixtures.unit(SALE, sale.replace(THE_ACT, "link stop go ()")),
-                Fixtures.dialect());
+        var overridden = sale.replace(THE_ACT, "link stop go [noop] ()");
+        var named = sale.replace(THE_ACT, "link next go [submit] ()");
 
         assertAll(
-                () -> assertTrue(printed.contains("    link stop go [submit] ()\n")),
-                () -> assertEquals(Form.SUBMIT, actOf("held").form()),
-                () -> assertTrue(reminder.contains("    link stop cancel [submit] ()\n")));
+                () -> assertEquals(sale.replace(THE_ACT, "link stop go [submit] ()"),
+                        printed(sale.replace(THE_ACT, "link stop go ()"))),
+                () -> assertEquals(sale, printed(sale.replace(THE_ACT, "link next go ()"))),
+                () -> assertEquals(overridden, printed(overridden)),
+                () -> assertEquals(named, printed(named)));
+    }
+
+    private static String printed(String text) {
+        return UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect());
     }
 
     private DynamicTest form(String name, String line, Form expected) {

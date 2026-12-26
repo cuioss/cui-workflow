@@ -63,15 +63,6 @@ public interface Action<S, E> {
     Map<String, OutcomeClass> outcomes();
 
     /**
-     * {@return whether the action bounds a cycle of states that do not rest} An action that does returns, after a
-     * number of passes that it bounds itself, an outcome whose route leaves the cycle. The verification refuses a
-     * cycle of such states on which no action says so: one step would never end it.
-     */
-    default boolean boundsCycle() {
-        return false;
-    }
-
-    /**
      * Performs the action. Whether it acts on the world itself or returns effects is the choice of the client; an action
      * that only returns effects can be run again with the same result.
      *

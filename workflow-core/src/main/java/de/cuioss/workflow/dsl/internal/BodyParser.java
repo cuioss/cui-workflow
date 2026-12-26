@@ -181,8 +181,9 @@ public final class BodyParser {
     }
 
     /**
-     * Reads a line that is not cut into tokens: its keyword, a blank, and what the text writes after it as one token,
-     * without the blanks around it. A {@code #} opens no comment in it. The characters that no unit text holds stay
+     * Reads a line that is not cut into tokens: its keyword and, after a blank or a tab, what the text writes after it
+     * as one token, without the blanks around it. A line that holds the keyword alone has no token. A {@code #} opens
+     * no comment in it. The characters that no unit text holds stay
      * refused.
      */
     private Clause whole(ClauseSpec spec) {
@@ -327,13 +328,15 @@ public final class BodyParser {
         return new StateBody.Terminal(outcome, outcomeClass(line));
     }
 
-    /** Reads the class of an outcome: one of the core, or a word that the dialect names beside them. */
+    /**
+     * Reads the class of an outcome: one of the core, or a word that the dialect names beside them. Together they are a
+     * closed vocabulary, so a word that is none of them is an unknown word.
+     */
     private OutcomeClass outcomeClass(LineCursor line) {
         var ofDialect = context.dialect().words().outcomeClasses();
-        var what = "an outcome class (" + Stream.concat(
-                Arrays.stream(OutcomeClass.Core.values()).map(OutcomeClass::word), ofDialect.stream())
-                .collect(Collectors.joining(", ")) + ")";
-        var word = names.word(line, what);
+        var coreWords = Arrays.stream(OutcomeClass.Core.values()).map(OutcomeClass::word);
+        var classes = Stream.concat(coreWords, ofDialect.stream()).collect(Collectors.joining(", "));
+        var word = names.word(line, "an outcome class (" + classes + ")");
         for (var ofCore : OutcomeClass.Core.values()) {
             if (ofCore.word().equals(word.text())) {
                 return ofCore;
@@ -342,7 +345,8 @@ public final class BodyParser {
         if (ofDialect.contains(word.text())) {
             return new OutcomeClass.OfDialect(word.text());
         }
-        throw context.expected(what, word);
+        throw context.refuse(ParseRules.UNKNOWN_WORD, word,
+                "'" + context.echo(word.text()) + "' is no outcome class (" + classes + ")");
     }
 
     /** Finds the constant that the format writes as a word: the one whose name in lower case the word is. */
@@ -540,9 +544,13 @@ public final class BodyParser {
         return new ActionCall(id, names.arguments(line), context.location(at));
     }
 
+    /**
+     * Reads the routes of a state or of an act. No clause stands between an action or a call and its routes, so the
+     * keyword of one there is a clause out of its place, whatever places it admits.
+     */
     private List<Route> routes() {
         if (!statements.nextIsRoute()) {
-            throw statements.expected(A_ROUTE);
+            throw nextClause().map(this::beforeRoutes).orElseGet(() -> statements.expected(A_ROUTE));
         }
         var routes = new ArrayList<Route>();
         while (statements.nextIsRoute()) {
@@ -573,6 +581,11 @@ public final class BodyParser {
     }
 
     /** Reads a clause from where its keyword stands to the end of the line. */
+    private Refusal beforeRoutes(ClauseSpec spec) {
+        return context.refuse(ParseRules.CLAUSE_PLACE, statements.first(),
+                "The clause '" + spec.keyword() + "' does not stand before the routes");
+    }
+
     private Clause clauseOn(ClauseSpec spec, LineCursor line, Place place) {
         var keyword = line.expect(spec.keyword());
         if (!spec.places().contains(place)) {

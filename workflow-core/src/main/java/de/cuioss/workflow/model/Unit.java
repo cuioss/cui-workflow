@@ -31,7 +31,8 @@ import java.util.Map;
  * @param headerLine  the clause of the dialect that stands on the header line, after the version of the format, or
  *                    {@code null} when the line holds none
  * @param verbatim    the clauses of the dialect between the header line and the scope, each a line that the core
- *                    does not cut into tokens: its one token is what the text writes after the keyword
+ *                    does not cut into tokens: its one token is what the text writes after the keyword, and a line
+ *                    that holds the keyword alone has none
  * @param scope       the scope of the unit, a word of the dialect
  * @param type        the type of the unit, a word of the dialect
  * @param frontmatter the fields with which the text opens, in the order of the text. The printer writes them as they

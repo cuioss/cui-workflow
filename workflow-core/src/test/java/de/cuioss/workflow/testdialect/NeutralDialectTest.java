@@ -49,6 +49,7 @@ import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParamValue;
+import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
@@ -188,6 +189,36 @@ class NeutralDialectTest {
                                 List.of(new Notice("shipped to Rome at 1970-01-01T00:00:00Z: soon"))),
                         ship.run(order(Payment.PAID, 1), NO_ARGUMENTS, new Parameters(toWithNote), INSTANCE,
                                 Instant.EPOCH)));
+    }
+
+    @Test
+    @DisplayName("The action of marking reads what the unit text wrote at it, and nothing of the inputs of the unit")
+    void shouldMark() {
+        var mark = dialect.action("order.mark").orElseThrow();
+        var order = order(Payment.PAID, 1);
+        var once = new Arguments(Map.of(OrderMark.COLOUR, new ArgValue.EnumValue("red")),
+                Map.of(OrderMark.TIMES, new ArgValue.EnumValue("twice")));
+        var twice = new Arguments(Map.of(OrderMark.COLOUR, new ArgValue.EnumValue("green"),
+                OrderMark.TIMES, new ArgValue.IntValue(2), OrderMark.NOTE, new ArgValue.Reference("store.note")),
+                Map.of());
+        var marked = new Notice("marked green with store.note");
+
+        assertAll(
+                () -> assertEquals(new ActionResult.Outcome<>("marked", List.of(new Notice("marked red"))),
+                        mark.run(order, once, NO_PARAMETERS, INSTANCE, Instant.EPOCH)),
+                () -> assertEquals(new ActionResult.Outcome<>("marked", List.of(marked, marked)),
+                        mark.run(order, twice, NO_PARAMETERS, INSTANCE, Instant.EPOCH)),
+                () -> assertEquals(List.of(OrderMark.COLOUR, OrderMark.TIMES, OrderMark.NOTE),
+                        mark.arguments().stream().map(ParameterDeclaration::name).toList()),
+                () -> assertEquals(List.of(), mark.parameters()));
+    }
+
+    @Test
+    @DisplayName("An action that declares no argument takes none from the unit text")
+    void shouldDeclareNoArgumentByDefault() {
+        assertAll(
+                () -> assertEquals(List.of(), dialect.action("order.pack").orElseThrow().arguments()),
+                () -> assertEquals(List.of(), dialect.atom("order.paid").orElseThrow().arguments()));
     }
 
     @Test

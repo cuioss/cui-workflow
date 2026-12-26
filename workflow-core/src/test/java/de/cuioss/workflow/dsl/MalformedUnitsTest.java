@@ -53,6 +53,7 @@ class MalformedUnitsTest {
     private static final List<Expected> EXPECTED = List.of(
             new Expected("anchor-in-frontmatter", ParseRules.FRONTMATTER, 3, 7),
             new Expected("atom-by-id", ParseRules.ATOM_ALIAS, 10, 15),
+            new Expected("auto-clause-out-of-place", ParseRules.CLAUSE_PLACE, 10, 5),
             new Expected("auto-without-route", ParseRules.STRUCTURE, 11, 1),
             new Expected("clause-above-scope", ParseRules.CLAUSE_PLACE, 5, 1),
             new Expected("clause-out-of-place", ParseRules.CLAUSE_PLACE, 9, 5),

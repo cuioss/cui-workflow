@@ -31,7 +31,7 @@ public enum Place {
     /**
      * On a line of its own between the header line and the scope, which the core does not cut into tokens:
      * {@link de.cuioss.workflow.model.Unit#verbatim()}. The clause holds what the text writes after its keyword as one
-     * token, a {@code #} and every mark included.
+     * token, a {@code #} and every mark included, and no token when the line holds the keyword alone.
      */
     VERBATIM,
 

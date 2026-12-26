@@ -23,8 +23,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+
+import de.cuioss.workflow.model.Form;
 
 @DisplayName("The words of a dialect")
 class WordsTest {
@@ -52,6 +56,40 @@ class WordsTest {
                 () -> assertEquals(Set.of("schema"), words.parameterTypes()),
                 () -> assertEquals(Set.of("item"), words.placeholders()),
                 () -> assertEquals(Set.of("timer"), words.reserved()));
+    }
+
+    @Test
+    @DisplayName("The forms and the classes of an outcome are kept in the order in which they were first named")
+    void shouldCollectFormsAndOutcomeClasses() {
+        var words = Words.builder()
+                .relations("next", "stop")
+                .form("stop", Form.NOOP).form("next", Form.SUBMIT).form("stop", Form.SUBMIT)
+                .outcomeClasses("parked").outcomeClasses("held", "parked")
+                .build();
+
+        assertAll(
+                () -> assertEquals(Map.of("stop", Form.SUBMIT, "next", Form.SUBMIT), words.forms()),
+                () -> assertEquals(List.of("stop", "next"), List.copyOf(words.forms().keySet())),
+                () -> assertEquals(List.of("parked", "held"), List.copyOf(words.outcomeClasses())),
+                () -> assertEquals(Map.of(), Words.builder().build().forms()),
+                () -> assertEquals(Set.of(), Words.builder().build().outcomeClasses()));
+    }
+
+    @Test
+    @DisplayName("The forms and the classes of words that were built do not change with the builder")
+    void shouldCopyFormsAndOutcomeClasses() {
+        var builder = Words.builder().relations("next").form("next", Form.SUBMIT).outcomeClasses("parked");
+
+        var words = builder.build();
+        builder.form("next", Form.NOOP).outcomeClasses("held");
+        var forms = words.forms();
+        var classes = words.outcomeClasses();
+
+        assertAll(
+                () -> assertEquals(Map.of("next", Form.SUBMIT), forms),
+                () -> assertEquals(Set.of("parked"), classes),
+                () -> assertThrows(UnsupportedOperationException.class, forms::clear),
+                () -> assertThrows(UnsupportedOperationException.class, classes::clear));
     }
 
     @Test
