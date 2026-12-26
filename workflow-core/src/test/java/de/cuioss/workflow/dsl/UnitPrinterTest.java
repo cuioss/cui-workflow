@@ -17,6 +17,7 @@ package de.cuioss.workflow.dsl;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
@@ -45,6 +46,7 @@ import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.testdialect.NamedStep;
 
 /**
  * What the printer writes for a unit that no text was read into, and that it writes a value of the frontmatter so that
@@ -133,6 +135,22 @@ class UnitPrinterTest {
 
                     assertEquals(printed, UnitPrinter.print(Fixtures.unit(RESOURCE, printed), Fixtures.dialect()));
                 }));
+    }
+
+    @Test
+    @DisplayName("One blank stands after a keyword of the dialect, and between two tokens where the text had one")
+    void shouldWriteBlankAfterKeyword() {
+        var dialect = Fixtures.dialect().toBuilder().stepKind(new NamedStep("pause now")).build().orElseThrow();
+        var text = Fixtures.wellFormed("sale").replace("scope shop\n", "scope shop\nabout:a  b.c\n")
+                .replace("    link next go [noop] ()\n        guard paid\n        do order.pack\n    ",
+                        "    pause  now:x  .y\n    ");
+
+        var printed = UnitPrinter.print(assertInstanceOf(Parsed.Ready.class, UnitParser.parse(RESOURCE, text, dialect))
+                .unit(), dialect);
+
+        assertAll(
+                () -> assertTrue(printed.contains("\nabout :a b.c\n"), printed),
+                () -> assertTrue(printed.contains("\n    pause now :x .y\n"), printed));
     }
 
     @Test

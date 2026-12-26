@@ -54,14 +54,15 @@ public record ParseContext(String resource, Dialect<?, ?> dialect) {
      * Shortens a piece of the text for a message.
      *
      * @param text the piece
-     * @return the piece, cut at the bound of the dialect and marked with {@code ...} when it is longer
+     * @return the piece, cut at the bound of the dialect and marked with {@code ...} when it is longer, and with the
+     *         number of each character that no unit text holds in its place ({@link Characters#visible(String)})
      */
     public String echo(String text) {
         var bound = dialect.options().sizes().echo();
         if (text.codePointCount(0, text.length()) <= bound) {
-            return text;
+            return Characters.visible(text);
         }
-        return text.substring(0, text.offsetByCodePoints(0, bound)) + CUT;
+        return Characters.visible(text.substring(0, text.offsetByCodePoints(0, bound))) + CUT;
     }
 
     /**

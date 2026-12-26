@@ -58,7 +58,13 @@ class LexerTest {
                 cut("a letter outside ASCII", "é", "INVALID é@1"),
                 cut("a comment after tokens", "auto x # the rest -> ignored", "WORD auto@1", "WORD x@6"),
                 cut("a comment alone", "   # nothing"),
-                cut("tabs and a carriage return as blanks", "\tauto\tx\r", "WORD auto@2", "WORD x@7"),
+                cut("tabs as blanks", "\tauto\tx\t", "WORD auto@2", "WORD x@7"),
+                cut("a carriage return within a line", "auto\rx", "WORD auto@1", "INVALID \r@5", "WORD x@6"),
+                cut("a tab and letters of any script in a comment", "x #\tgrüße 你好", "WORD x@1"),
+                cut("a character in a comment that turns the direction of the text",
+                        "x # a" + Character.toString(0x202E) + "b", "WORD x@1",
+                        "INVALID " + Character.toString(0x202E) + "@6"),
+                cut("a carriage return in a comment", "# a\rstate b", "INVALID \r@4"),
                 cut("a blank line", "    "));
     }
 
@@ -70,11 +76,11 @@ class LexerTest {
     }
 
     @Test
-    @DisplayName("Lines without a token are left out, and the others keep their number and their text")
+    @DisplayName("Lines without a token are left out; the others keep their number and their text up to its line end")
     void shouldNumberLines() {
         var lines = Lexer.tokenize("---\nskipped\n---\n\nstate a # one\r\n   \n  auto b", 4);
 
-        assertEquals(List.of("5 [state a # one\r] 2", "7 [  auto b] 2"), lines.stream()
+        assertEquals(List.of("5 [state a # one] 2", "7 [  auto b] 2"), lines.stream()
                 .map(line -> line.number() + " [" + line.text() + "] " + line.tokens().size()).toList());
     }
 

@@ -44,6 +44,12 @@ import de.cuioss.workflow.testdialect.WordsClause;
 @DisplayName("The parser refuses a text at the place where it leaves the format")
 class UnitParserRefusalTest {
 
+    /** The line that opens the act of the fixture. */
+    private static final String THE_LINK = "    link next go [noop] ()";
+
+    /** The act of the fixture, without its route. */
+    private static final String THE_ACT = THE_LINK + "\n        guard paid\n        do order.pack";
+
     private static final String RESOURCE = "sale.cwf";
 
     private final String sale = Fixtures.wellFormed("sale");
@@ -93,11 +99,23 @@ class UnitParserRefusalTest {
                 refused("a terminal state without its class", "done success", "done", ParseRules.STRUCTURE, 14, 27),
                 refused("a word after the state", "state open", "state open now", ParseRules.STRUCTURE, 8, 12),
                 refused("a line that opens no statement", "state closed", "closed", ParseRules.STRUCTURE, 14, 1),
-                refused("a body that is no body", "    link next go [noop] ()", "    wait", ParseRules.STRUCTURE, 9, 5),
-                refused("a call without a unit", "    link next go [noop] ()\n        guard paid\n        do order.pack",
+                refused("a body that is no body", THE_LINK, "    wait", ParseRules.STRUCTURE, 9, 5),
+                refused("a route where the body of a state stands", THE_LINK, "    timer -> closed",
+                        ParseRules.STRUCTURE, 9, 5),
+                refused("a reserved word as the name of an entry", "start open", "entry state -> open",
+                        ParseRules.RESERVED_WORD, 6, 7),
+                refused("a reserved word of the dialect as the name of an entry", "start open", "entry paid -> open",
+                        ParseRules.RESERVED_WORD, 6, 7),
+                refused("a reserved word as the id of an act", "link next go", "link next guard",
+                        ParseRules.RESERVED_WORD, 9, 15),
+                refused("a reserved word of the dialect as the id of an act", "link next go", "link next paid",
+                        ParseRules.RESERVED_WORD, 9, 15),
+                refused("a reserved word as the suffix of the id of an act", "link next go", "link next go:do",
+                        ParseRules.RESERVED_WORD, 9, 18),
+                refused("a reserved word as the entry of a call", THE_ACT, "    call parcel entry state", ParseRules.RESERVED_WORD, 9, 23),
+                refused("a call without a unit", THE_ACT,
                         "    call", ParseRules.STRUCTURE, 9, 9),
-                refused("an entry of a call that is no word", "    link next go [noop] ()\n        guard paid\n"
-                        + "        do order.pack", "    call parcel entry 7", ParseRules.STRUCTURE, 9, 23),
+                refused("an entry of a call that is no word", THE_ACT, "    call parcel entry 7", ParseRules.STRUCTURE, 9, 23),
                 refused("an action without an id", "do order.pack", "do", ParseRules.STRUCTURE, 11, 11),
                 refused("an act without its action", "        do order.pack\n", "", ParseRules.STRUCTURE, 11, 13),
                 refused("a route to nothing", "packed -> closed", "packed ->", ParseRules.STRUCTURE, 12, 22),
@@ -158,6 +176,43 @@ class UnitParserRefusalTest {
                         "            packed -> closed\n        with care", ParseRules.CLAUSE_PLACE, 13, 9),
                 refused("a character the format does not know in a clause", "state open", "state open\n    about a ~ b",
                         ParseRules.STRUCTURE, 9, 13));
+    }
+
+    @TestFactory
+    @DisplayName("A character that can hide or reorder what is shown is refused in a comment as anywhere else")
+    Stream<DynamicTest> shouldRefuseHiddenCharacter() {
+        return Stream.of(
+                refused("a character that turns the direction of the text", "scope shop",
+                        "scope shop # " + Character.toString(0x202E) + "x", ParseRules.STRUCTURE, 5, 14),
+                refused("a carriage return within a comment", "scope shop", "scope shop # a\rstate b terminal done success",
+                        ParseRules.STRUCTURE, 5, 15),
+                refused("a carriage return within a line", "scope shop", "scope\rshop", ParseRules.STRUCTURE, 5, 6),
+                refused("a line separator in a comment", "scope shop", "scope shop #" + Character.toString(0x2028),
+                        ParseRules.STRUCTURE, 5, 13),
+                refused("a control character in a line of its own", "scope shop",
+                        "scope shop\n# " + Character.toString(0x07), ParseRules.STRUCTURE, 6, 3),
+                refused("a blank of no width in a comment", "scope shop", "scope shop # a" + Character.toString(0x200B),
+                        ParseRules.STRUCTURE, 5, 15),
+                refused("a blank that does not break", "scope shop", "scope" + Character.toString(0x00A0) + "shop",
+                        ParseRules.STRUCTURE, 5, 6));
+    }
+
+    @Test
+    @DisplayName("A comment may hold a tab and letters of any script")
+    void shouldReadComment() {
+        var text = sale.replace("scope shop", "scope shop # \tgrüße, 你好");
+
+        assertEquals(sale, UnitPrinter.print(Fixtures.unit(RESOURCE, text), Fixtures.dialect()));
+    }
+
+    @Test
+    @DisplayName("A message names a character that hides or reorders text by its number and does not repeat it")
+    void shouldNotRepeatHiddenCharacter() {
+        var text = sale.replace("scope shop", "scope" + Character.toString(0x202E) + "shop");
+
+        var message = Fixtures.refusal(RESOURCE, text).getFirst().message();
+
+        assertEquals("Expected a scope but found 'U+202E'", message);
     }
 
     @Test

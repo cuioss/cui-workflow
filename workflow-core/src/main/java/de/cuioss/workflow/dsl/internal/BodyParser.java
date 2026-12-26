@@ -68,6 +68,7 @@ public final class BodyParser {
     private static final String OPEN_FORM = "[";
     private static final String CLOSE_FORM = "]";
     private static final String OPEN_PARAMETERS = "(";
+    private static final String THE_NAME_OF_AN_ENTRY = "the name of an entry";
     private static final String CLOSE_PARAMETERS = ")";
     private static final String COLON = ":";
     private static final String OPEN_PLACEHOLDER = "<";
@@ -187,12 +188,13 @@ public final class BodyParser {
     private void entry(Map<String, String> entries) {
         var line = statements.next();
         line.expect(Keywords.ENTRY);
-        var name = names.word(line, "the name of an entry");
+        var at = line.hasNext() ? line.peek() : line.first();
+        var name = names.name(line, THE_NAME_OF_AN_ENTRY);
         line.expect(ARROW);
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
-        if (entries.put(name.text(), state) != null) {
-            throw context.refuse(ParseRules.DUPLICATE_ID, name, "The entry '" + name.text() + "' is bound twice");
+        if (entries.put(name, state) != null) {
+            throw context.refuse(ParseRules.DUPLICATE_ID, at, "The entry '" + name + "' is bound twice");
         }
     }
 
@@ -253,7 +255,7 @@ public final class BodyParser {
 
     private StateBody body() {
         var what = "the body of a state (auto, call, link or a step of the dialect)";
-        if (!statements.hasNext()) {
+        if (!statements.hasNext() || statements.nextIsRoute()) {
             throw statements.expected(what);
         }
         if (statements.nextIs(Keywords.AUTO)) {
@@ -280,7 +282,7 @@ public final class BodyParser {
         var line = statements.next();
         line.expect(Keywords.CALL);
         var unit = names.dottedName(line, "the id of a unit");
-        var entry = line.consumeIf(Keywords.ENTRY) ? names.word(line, "the name of an entry").text() : null;
+        var entry = line.consumeIf(Keywords.ENTRY) ? names.name(line, THE_NAME_OF_AN_ENTRY) : null;
         var arguments = names.arguments(line);
         line.expectEnd();
         return new StateBody.Call(unit, entry, arguments, routes());
@@ -357,14 +359,14 @@ public final class BodyParser {
         return parameters.isEmpty() ? Form.NOOP : Form.SUBMIT;
     }
 
-    /** Reads the id of an act: a word, or a word with {@code :<placeholder>} or {@code :suffix} after it. */
+    /** Reads the id of an act: a name, or a name with {@code :<placeholder>} or {@code :suffix} after it. */
     private String actId(LineCursor line) {
-        var id = names.word(line, "the id of an act").text();
+        var id = names.name(line, "the id of an act");
         if (!line.consumeIf(COLON)) {
             return id;
         }
         if (!line.consumeIf(OPEN_PLACEHOLDER)) {
-            return id + COLON + names.word(line, "the suffix of the id of an act").text();
+            return id + COLON + names.name(line, "the suffix of the id of an act");
         }
         var placeholder = names.word(line, "a placeholder");
         if (!context.dialect().words().placeholders().contains(placeholder.text())) {

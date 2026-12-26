@@ -8,7 +8,7 @@ about Mixed-Case 007 a/b?
 start open
 
 state open
-    about(tight)
+    about (tight)
     link next go [noop] ()
         guard paid
         reads a|b

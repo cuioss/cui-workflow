@@ -17,15 +17,18 @@ package de.cuioss.workflow.dsl.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Cuts a unit text into lines of tokens. A comment runs from {@code #} to the end of its line and is dropped, and so
  * are indentation and lines without a token. A word is a run of letters, digits, {@code _} and {@code -}; a {@code -}
- * directly before {@code >} ends it, so that {@code done->next} is three tokens. The lexer refuses nothing: what the
- * format does not know becomes a token of the kind {@link Lexeme.Kind#INVALID}, which the parser refuses where it stands.
+ * directly before {@code >} ends it, so that {@code done->next} is three tokens. A blank is a blank or a tab, and a
+ * carriage return ends a line only directly before its line feed. The lexer refuses nothing: what the format does not
+ * know becomes a token of the kind {@link Lexeme.Kind#INVALID}, which the parser refuses where it stands.
  */
 public final class Lexer {
 
+    private static final char COMMENT = '#';
     private static final String ARROW = "->";
     private static final String RANGE = "..";
     private static final String SINGLE_MARKS = ".:,()[]<>|=?/";
@@ -61,9 +64,10 @@ public final class Lexer {
         var lines = new ArrayList<Line>();
         var raw = text.split("\n", -1);
         for (var index = firstLine - 1; index < raw.length; index++) {
-            var tokens = tokenizeLine(raw[index], index + 1, 0);
+            var line = raw[index].endsWith("\r") ? raw[index].substring(0, raw[index].length() - 1) : raw[index];
+            var tokens = tokenizeLine(line, index + 1, 0);
             if (!tokens.isEmpty()) {
-                lines.add(new Line(index + 1, raw[index], tokens));
+                lines.add(new Line(index + 1, line, tokens));
             }
         }
         return List.copyOf(lines);
@@ -75,17 +79,34 @@ public final class Lexer {
      * @param text   the text to cut
      * @param number the number of the line, counted from 1
      * @param offset how many characters of the line stand before {@code text}
-     * @return the tokens, in the order of the text; empty for a blank line and for a comment
+     * @return the tokens, in the order of the text; empty for a blank line and for a comment. A comment is not read,
+     *         but a character in it that no unit text holds ({@link Characters}) is the last token, of the kind
+     *         {@link Lexeme.Kind#INVALID}
      */
     public static List<Lexeme> tokenizeLine(String text, int number, int offset) {
         var tokens = new ArrayList<Lexeme>();
         var position = skipBlanks(text, 0);
-        while (position < text.length() && text.charAt(position) != '#') {
+        while (position < text.length() && text.charAt(position) != COMMENT) {
             var token = read(text, position, number, offset);
             tokens.add(token);
             position = skipBlanks(text, position + token.text().length());
         }
+        hiddenFrom(text, position, number, offset).ifPresent(tokens::add);
         return tokens;
+    }
+
+    /** Finds the first character of a comment that no unit text holds; a tab is none of them. */
+    private static Optional<Lexeme> hiddenFrom(String text, int start, int number, int offset) {
+        var position = start;
+        while (position < text.length()) {
+            var codePoint = text.codePointAt(position);
+            if (codePoint != '\t' && Characters.hidden(codePoint).isPresent()) {
+                return Optional.of(new Lexeme(Lexeme.Kind.INVALID, Character.toString(codePoint), number,
+                        offset + position + 1));
+            }
+            position += Character.charCount(codePoint);
+        }
+        return Optional.empty();
     }
 
     private static Lexeme read(String text, int position, int number, int offset) {
@@ -129,7 +150,7 @@ public final class Lexer {
     }
 
     private static boolean isBlank(char character) {
-        return character == ' ' || character == '\t' || character == '\r';
+        return character == ' ' || character == '\t';
     }
 
     /**

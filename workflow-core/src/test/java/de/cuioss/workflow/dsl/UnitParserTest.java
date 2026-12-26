@@ -25,9 +25,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ArgValue;
@@ -50,6 +53,7 @@ import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.model.UnitRef;
+import de.cuioss.workflow.testdialect.NamedStep;
 
 /**
  * What the parser reads from the fixtures of the test dialect, part by part, and where each part stands (WFC-D4).
@@ -210,6 +214,24 @@ class UnitParserTest {
                 () -> assertEquals(List.of("about the end"), closed.clauses().stream().map(UnitParserTest::written).toList()));
     }
 
+    @TestFactory
+    @DisplayName("Each class of an outcome is read from its word and written back as it")
+    Stream<DynamicTest> shouldReadOutcomeClass() {
+        var words = Map.of(OutcomeClass.SUCCESS, "success", OutcomeClass.SKIP, "skip", OutcomeClass.FAILURE, "failure",
+                OutcomeClass.INDETERMINATE, "indeterminate", OutcomeClass.UNSETTLED, "unsettled");
+        var dialect = Fixtures.dialect();
+
+        return words.entrySet().stream().map(word -> DynamicTest.dynamicTest(word.getValue(), () -> {
+            var text = Fixtures.wellFormed("sale").replace("terminal done success", "terminal done " + word.getValue());
+
+            var unit = Fixtures.unit("sale.cwf", text);
+
+            assertAll(
+                    () -> assertEquals(new StateBody.Terminal("done", word.getKey()), state(unit, "closed").body()),
+                    () -> assertEquals(text, UnitPrinter.print(unit, dialect)));
+        }));
+    }
+
     @Test
     @DisplayName("A unit that binds entries starts at the state of its first entry")
     void shouldReadEntries() {
@@ -265,6 +287,43 @@ class UnitParserTest {
         assertAll(
                 () -> assertEquals("state.timer", act.action().id()),
                 () -> assertEquals("paid.state@10:15", shape(guardOf(act).expression())));
+    }
+
+    @Test
+    @DisplayName("A type of the dialect is read from a quoted value as from a plain one, with what stands in its brackets")
+    void shouldReadQuotedTypeOfDialect() {
+        var text = Fixtures.wellFormed("sale").replace("type: order\n",
+                "type: order\ninput: note\ninput_type: \"label[a: b]?\"\ninput: file\ninput_type: \"path\"\n");
+
+        var unit = Fixtures.unit("sale.cwf", text);
+
+        assertAll(
+                () -> assertEquals(List.of(
+                        new InputDeclaration("note", new InputType.OfDialect("label", "a: b"), true,
+                                new Location("sale.cwf", 3, 1)),
+                        new InputDeclaration("file", new InputType.OfDialect("path", null), false,
+                                new Location("sale.cwf", 5, 1))),
+                        unit.inputs()),
+                () -> assertEquals(text.replace("\"path\"", "path"), UnitPrinter.print(unit, Fixtures.dialect())));
+    }
+
+    @Test
+    @DisplayName("Of two step kinds that fit a line the one with more words is taken, and none ends before a dot")
+    void shouldReadStepKindOfSeveralWords() {
+        var dialect = Fixtures.dialect().toBuilder().stepKind(new NamedStep("pause")).stepKind(new NamedStep("pause now"))
+                .build().orElseThrow();
+        var sale = Fixtures.wellFormed("sale");
+        var act = "    link next go [noop] ()\n        guard paid\n        do order.pack\n    ";
+
+        var kinds = Stream.of("pause now", "pause now x", "pause x", "pause", "pause now.x", "pause  now  [x]")
+                .map(line -> UnitParser.parse(RESOURCE, sale.replace(act, "    " + line + "\n    "), dialect))
+                .map(parsed -> assertInstanceOf(Parsed.Ready.class, parsed).unit())
+                .map(unit -> assertInstanceOf(StateBody.Step.class, state(unit, "open").body()))
+                .map(step -> step.kind() + step.tokens().stream().map(Token::text).toList())
+                .toList();
+
+        assertEquals(List.of("pause now[]", "pause now[x]", "pause[x]", "pause[]", "pause[now, ., x]",
+                "pause now[[, x, ]]"), kinds);
     }
 
     @Test

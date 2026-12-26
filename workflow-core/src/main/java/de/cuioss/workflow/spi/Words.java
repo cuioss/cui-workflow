@@ -29,8 +29,9 @@ import java.util.Set;
  * @param unitTypes       the types of a unit
  * @param relations       the relations of an act to its state
  * @param frontmatterKeys the keys of the frontmatter
- * @param inputTypes      the types of an input beyond those of the core, such as {@code path}
- * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}
+ * @param inputTypes      the types of an input beyond those of the core, such as {@code path}: each a word of the text
+ *                        format or {@code list<word>}, the word no keyword of the format
+ * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}, of the same form
  * @param placeholders    the words that can stand for an object of the client in the id of an act, such as {@code item} in
  *                        {@code pack:<item>}
  * @param reserved        the words that a unit must not use as a name

@@ -80,10 +80,35 @@ public final class Keywords {
     public static final Set<String> RESERVED = Set.of(WORKFLOW, VERSION, FORMAT, SCOPE, START, MIGRATE, STATE, TERMINAL,
             AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
 
-    /** Every keyword of the text format. A dialect takes none of them for a clause, a step kind or an alias. */
+    /**
+     * Every keyword of the text format. A dialect takes none of them for a clause, for the first word of a step kind,
+     * for an alias or for a type.
+     */
     public static final Set<String> ALL = Set.of(WORKFLOW, VERSION, FORMAT, SCOPE, START, ENTRY, MIGRATE, STATE,
             TERMINAL, AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
 
     private Keywords() {
+    }
+
+    /**
+     * Tells whether a text is a word of the text format, the only thing a unit text can write for a keyword, an alias
+     * or a name: a lower-case letter of ASCII, and after it lower-case letters and digits of ASCII, {@code _} and
+     * {@code -}.
+     *
+     * @param text the text
+     * @return whether it is a word
+     */
+    public static boolean isWord(String text) {
+        return !text.isEmpty() && isLowerCaseLetter(text.charAt(0)) && text.chars()
+                .allMatch(character -> isLowerCaseLetter(character) || isDigit(character) || character == '_'
+                        || character == '-');
+    }
+
+    private static boolean isLowerCaseLetter(int character) {
+        return character >= 'a' && character <= 'z';
+    }
+
+    private static boolean isDigit(int character) {
+        return character >= '0' && character <= '9';
     }
 }

@@ -18,6 +18,7 @@ package de.cuioss.workflow.spi;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -25,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -220,6 +222,10 @@ public final class Dialect<S, E> {
      */
     public static final class Builder<S, E> {
 
+        private static final String BLANK = " ";
+        private static final String LIST_OPEN = Keywords.LIST + "<";
+        private static final String LIST_CLOSE = ">";
+
         /** The rule of a finding: two parts of one kind have the same id, keyword or rule. */
         public static final String DUPLICATE_ID = "dialect.duplicate-id";
 
@@ -228,6 +234,12 @@ public final class Dialect<S, E> {
          * of the text format.
          */
         public static final String KEYWORD_CLASH = "dialect.keyword-clash";
+
+        /**
+         * The rule of a finding: a keyword, an alias or a type is none that a unit text can write, because it is no
+         * word of the text format.
+         */
+        public static final String INVALID_WORD = "dialect.invalid-word";
 
         /** The rule of a finding: a part is to be replaced that the builder does not hold. */
         public static final String UNKNOWN_ID = "dialect.unknown-id";
@@ -366,8 +378,10 @@ public final class Dialect<S, E> {
          *
          * <p>The parts are refused when two of one kind share an id, a keyword or a rule, when a clause and a step kind
          * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
-         * of the {@link Keywords} of the text format, when a part to replace was not there, and when an option is out of
-         * range. A builder whose replacement failed stays refused.
+         * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
+         * kind is not such words with one blank between them, when a type of an input or of a parameter is neither a
+         * word nor {@code list<word>} or its word is a keyword of the text format, when a part to replace was not there,
+         * and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -383,6 +397,7 @@ public final class Dialect<S, E> {
                     "alias of an atom", findings);
             reportSharedKeywords(findings);
             reportKeywordsOfTheFormat(findings);
+            reportWhatNoTextWrites(findings);
             reportOptions(findings);
             return findings.isEmpty() ? new Built.Ready<>(new Dialect<>(this)) : new Built.Refused<>(findings);
         }
@@ -417,6 +432,46 @@ public final class Dialect<S, E> {
                     .map(name -> Finding.ofDialect(KEYWORD_CLASH,
                             "The " + kind + " '" + name + "' takes a keyword of the text format"))
                     .forEach(findings::add);
+        }
+
+        private void reportWhatNoTextWrites(List<Finding> findings) {
+            reportNoWords(names(clauses, ClauseSpec::keyword), "clause", findings);
+            reportNoWords(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), "alias of an atom", findings);
+            names(stepKinds, StepKind::keyword).stream()
+                    .filter(keyword -> !Arrays.stream(keyword.split(BLANK, -1)).allMatch(Keywords::isWord)).distinct()
+                    .map(keyword -> Finding.ofDialect(INVALID_WORD, "The step kind '" + keyword
+                            + "' is not one word of the text format or several with one blank between them"))
+                    .forEach(findings::add);
+            reportTypes(words.inputTypes(), "type of an input", findings);
+            reportTypes(words.parameterTypes(), "type of a parameter", findings);
+        }
+
+        private static void reportNoWords(List<String> names, String kind, List<Finding> findings) {
+            names.stream().filter(name -> !Keywords.isWord(name)).distinct()
+                    .map(name -> Finding.ofDialect(INVALID_WORD,
+                            "The " + kind + " '" + name + "' is no word of the text format"))
+                    .forEach(findings::add);
+        }
+
+        /** Reports a type that is neither a word nor a list of one, and one whose word is a type of the text format. */
+        private static void reportTypes(Set<String> types, String kind, List<Finding> findings) {
+            for (var type : types.stream().sorted().toList()) {
+                var word = elementOf(type);
+                if (!Keywords.isWord(word)) {
+                    findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type
+                            + "' is neither a word of the text format nor 'list<word>'"));
+                } else if (Keywords.ALL.contains(word)) {
+                    findings.add(Finding.ofDialect(KEYWORD_CLASH,
+                            "The " + kind + " '" + type + "' takes a keyword of the text format"));
+                }
+            }
+        }
+
+        /** The word of a type: the type itself, or what stands between {@code list<} and {@code >}. */
+        private static String elementOf(String type) {
+            return type.startsWith(LIST_OPEN) && type.endsWith(LIST_CLOSE)
+                    ? type.substring(LIST_OPEN.length(), type.length() - LIST_CLOSE.length())
+                    : type;
         }
 
         private static String firstWordOf(String keyword) {

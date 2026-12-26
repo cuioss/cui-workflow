@@ -42,7 +42,8 @@ public interface GuardAtom<S> {
     /**
      * {@return the keyword that names the atom in a guard in place of its id, or empty when it has none} A unit text
      * writes an atom that has one by it alone: the parser refuses {@code predicate:<id>} for such an atom, so that a
-     * guard has one text. The keyword is no keyword of the text format ({@link Keywords}).
+     * guard has one text. The keyword is a word of the text format ({@link Keywords#isWord(String)}) and none of its
+     * keywords ({@link Keywords}).
      */
     default Optional<String> alias() {
         return Optional.empty();

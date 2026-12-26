@@ -17,7 +17,6 @@ package de.cuioss.workflow.dsl.internal;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 
@@ -29,14 +28,13 @@ import de.cuioss.workflow.model.Location;
  * Reads the frontmatter with which a unit text opens: the lines between two lines {@code ---}, each
  * {@code key: value} from its first column. The format is closed and this reader reads it itself: it reads like YAML
  * and resolves none of it, so that no tag, anchor or alias ever takes effect. A value is plain or stands between
- * double quotes ({@link Scalars}).
+ * double quotes ({@link Scalars}), which names the source of the characters that open no plain value.
  *
  * <p>A line ends with a line feed, or with a carriage return and a line feed; the end of a line is no part of it. The
  * reader refuses a missing or unclosed frontmatter, more lines than the dialect admits, a blank or indented line, a
  * line that is no {@code key: value}, a key that is neither one of the core's nor one of the dialect's, a value that
- * is neither plain nor double-quoted, a comment, and every character that could hide or reorder what a user interface
- * shows: a control character, a format character, a line separator and a paragraph separator. It gives no field a
- * meaning: what the core reads from a field is said by {@link Declarations}, and what the others mean by the dialect.
+ * is neither plain nor double-quoted, a comment, and every character that no unit text holds ({@link Characters}),
+ * the tab among them. It gives no field a meaning: what the core reads from a field is said by {@link Declarations}, and what the others mean by the dialect.
  */
 public final class FrontmatterReader {
 
@@ -47,7 +45,7 @@ public final class FrontmatterReader {
 
     private final ParseContext context;
     private final Set<String> keys;
-    private final List<Field> fields = new ArrayList<>();
+    private final List<Frontmatter.Entry> entries = new ArrayList<>();
 
     private FrontmatterReader(ParseContext context) {
         this.context = context;
@@ -81,9 +79,9 @@ public final class FrontmatterReader {
             if (number == 1) {
                 requireOpening(line);
             } else if (DELIMITER.equals(line)) {
-                return new Frontmatter(fields, number);
+                return new Frontmatter(entries, number);
             } else if (!last || !line.isEmpty()) {
-                fields.add(field(line, number));
+                entries.add(entry(line, number));
             }
             if (last) {
                 throw refuse(number, 1, "The frontmatter is not closed by a line '---'");
@@ -103,7 +101,7 @@ public final class FrontmatterReader {
         }
     }
 
-    private Field field(String line, int number) {
+    private Frontmatter.Entry entry(String line, int number) {
         refuseNoField(line, number);
         var colon = line.indexOf(':');
         if (colon < 0) {
@@ -116,12 +114,16 @@ public final class FrontmatterReader {
         }
         var rest = line.substring(colon + 1);
         if (rest.isEmpty()) {
-            return new Field(key, "", location(number));
+            return new Frontmatter.Entry(new Field(key, "", location(number)), colon + 2);
         }
         if (rest.charAt(0) != ' ') {
             throw refuse(number, colon + 2, "The key '" + context.echo(key) + "' is not followed by ': '");
         }
-        return new Field(key, value(rest.substring(1), number, colon + 3), location(number));
+        var raw = rest.substring(1);
+        var column = colon + 3;
+        var quoted = !raw.isEmpty() && raw.charAt(0) == '"';
+        return new Frontmatter.Entry(new Field(key, value(raw, number, column), location(number)),
+                quoted ? column + 1 : column);
     }
 
     private static void refuseNoField(String line, int number) {
@@ -182,26 +184,12 @@ public final class FrontmatterReader {
         var index = 0;
         while (index < line.length()) {
             var codePoint = line.codePointAt(index);
-            var category = categoryOf(codePoint);
-            if (category.isPresent()) {
-                throw refuse(number, index + 1,
-                        "The " + category.get() + " U+%04X in the frontmatter".formatted(codePoint));
+            var kind = Characters.hidden(codePoint);
+            if (kind.isPresent()) {
+                throw refuse(number, index + 1, "The " + kind.get() + " U+%04X in the frontmatter".formatted(codePoint));
             }
             index += Character.charCount(codePoint);
         }
-    }
-
-    /** Names what a character is that a frontmatter does not hold, or nothing for a character that it may hold. */
-    private static Optional<String> categoryOf(int codePoint) {
-        if (Character.isISOControl(codePoint)) {
-            return Optional.of("control character");
-        }
-        return switch (Character.getType(codePoint)) {
-            case Character.FORMAT -> Optional.of("format character");
-            case Character.LINE_SEPARATOR -> Optional.of("line separator");
-            case Character.PARAGRAPH_SEPARATOR -> Optional.of("paragraph separator");
-            default -> Optional.empty();
-        };
     }
 
     private Location location(int number) {

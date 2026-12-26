@@ -33,7 +33,7 @@ public interface ClauseSpec {
 
     /**
      * {@return the keyword that opens the clause, unique among the clauses and the step kinds of a dialect} It is one
-     * word and no keyword of the text format ({@link Keywords}).
+     * word of the text format ({@link Keywords#isWord(String)}) and none of its keywords ({@link Keywords}).
      */
     String keyword();
 

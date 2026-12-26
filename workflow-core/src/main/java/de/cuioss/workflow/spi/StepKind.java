@@ -38,8 +38,9 @@ public interface StepKind<S, E> {
 
     /**
      * {@return the keyword that opens the body, unique among the step kinds and the clauses of a dialect} It is one
-     * word, or several with one blank between them; where two keywords fit a body, the parser takes the longer one. Its
-     * first word is no keyword of the text format ({@link Keywords}).
+     * word of the text format ({@link Keywords#isWord(String)}), or several with one blank between them; where two
+     * keywords fit a body, the parser takes the longer one. Its first word is no keyword of the text format
+     * ({@link Keywords}).
      */
     String keyword();
 

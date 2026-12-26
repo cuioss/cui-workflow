@@ -40,6 +40,7 @@ import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
+import de.cuioss.workflow.testdialect.NamedStep;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -70,40 +71,6 @@ class DialectRefusalTest {
         @Override
         public Grant evaluate(Order order, Arguments args, Instance instance) {
             return new Grant.Held();
-        }
-    }
-
-    /** A step kind that has nothing but its keyword. */
-    private record NamedStep(String keyword) implements StepKind<Order, Notice> {
-
-        @Override
-        public List<Finding> check(StateBody.Step step) {
-            return List.of();
-        }
-
-        @Override
-        public Set<String> outcomes(StateBody.Step step) {
-            return Set.of();
-        }
-
-        @Override
-        public Set<String> awaitedEvents(StateBody.Step step) {
-            return Set.of();
-        }
-
-        @Override
-        public ActionResult<Notice> enter(StateBody.Step step, Order order, Instance instance) {
-            return new ActionResult.Unsettled<>("a step kind of a test");
-        }
-
-        @Override
-        public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
-            return new ActionResult.Unsettled<>("a step kind of a test");
-        }
-
-        @Override
-        public DiagramShape shape(StateBody.Step step) {
-            return new DiagramShape(keyword, keyword);
         }
     }
 
@@ -141,6 +108,58 @@ class DialectRefusalTest {
     void shouldAcceptKeywordElsewhere() {
         var built = neutral().stepKind(new NamedStep("pause state")).stepKind(new NamedStep("states"))
                 .clause(clause("automatic")).build();
+
+        assertInstanceOf(Built.Ready.class, built);
+    }
+
+    @TestFactory
+    @DisplayName("A clause, a step kind, an alias and a type that the text format cannot write are refused")
+    Stream<DynamicTest> shouldRefuseWhatNoTextWrites() {
+        return Stream.of(
+                refusal("a clause in upper case", neutral().clause(clause("With")), Dialect.Builder.INVALID_WORD, "With"),
+                refusal("a clause of two words", neutral().clause(clause("do it")), Dialect.Builder.INVALID_WORD,
+                        "do it"),
+                refusal("a clause with a dot", neutral().clause(clause("state.x")), Dialect.Builder.INVALID_WORD,
+                        "state.x"),
+                refusal("an empty clause", neutral().clause(clause("")), Dialect.Builder.INVALID_WORD, ""),
+                refusal("an alias in mixed case", neutral().atom(new NamedAtom("order.any", "isPaid")),
+                        Dialect.Builder.INVALID_WORD, "isPaid"),
+                refusal("an alias that starts with a digit", neutral().atom(new NamedAtom("order.any", "1st")),
+                        Dialect.Builder.INVALID_WORD, "1st"),
+                refusal("a step kind with two blanks", neutral().stepKind(new NamedStep("pause  now")),
+                        Dialect.Builder.INVALID_WORD, "pause  now"),
+                refusal("a step kind with a blank at its end", neutral().stepKind(new NamedStep("pause ")),
+                        Dialect.Builder.INVALID_WORD, "pause "),
+                refusal("a step kind with a blank at its start", neutral().stepKind(new NamedStep(" pause")),
+                        Dialect.Builder.INVALID_WORD, " pause"),
+                refusal("a step kind with a tab", neutral().stepKind(new NamedStep("pause\tnow")),
+                        Dialect.Builder.INVALID_WORD, "pause\tnow"),
+                refusal("a type of an input in upper case", neutral().words(typed("Path", "schema")),
+                        Dialect.Builder.INVALID_WORD, "Path"),
+                refusal("a list that is not closed", neutral().words(typed("list<path", "schema")),
+                        Dialect.Builder.INVALID_WORD, "list<path"),
+                refusal("a list of a list", neutral().words(typed("path", "list<list<schema>>")),
+                        Dialect.Builder.INVALID_WORD, "list<list<schema>>"));
+    }
+
+    @TestFactory
+    @DisplayName("A type of the dialect that takes a type of the text format is refused")
+    Stream<DynamicTest> shouldRefuseTypeOfTheFormat() {
+        return Stream.of(Keywords.TEXT, Keywords.INT, Keywords.ENUM, Keywords.LIST).flatMap(keyword -> Stream.of(
+                refusal("the type of an input " + keyword, neutral().words(typed(keyword, "schema")),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the type of a parameter " + keyword, neutral().words(typed("path", keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the type of a parameter list<" + keyword + ">",
+                        neutral().words(typed("path", "list<" + keyword + ">")), Dialect.Builder.KEYWORD_CLASH,
+                        "list<" + keyword + ">")));
+    }
+
+    @Test
+    @DisplayName("A type of the dialect is a word or a list of one, a step kind words with one blank between them")
+    void shouldAcceptWhatATextWrites() {
+        var built = neutral().words(typed("list<path>", "list<schema-2>")).stepKind(new NamedStep("pause a_b now-1"))
+                .clause(clause("x")).atom(new NamedAtom("order.any", "a-b_1")).build();
 
         assertInstanceOf(Built.Ready.class, built);
     }
@@ -233,6 +252,12 @@ class DialectRefusalTest {
 
     private static Dialect.Builder<Order, Notice> neutral() {
         return NeutralDialect.create().toBuilder();
+    }
+
+    /** The words of a dialect with one type of an input and one type of a parameter. */
+    private static Words typed(String inputType, String parameterType) {
+        return Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false).unitTypes("order").relations("next")
+                .inputTypes(inputType).parameterTypes(parameterType).build();
     }
 
     private static ClauseSpec clause(String keyword) {

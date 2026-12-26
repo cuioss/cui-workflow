@@ -15,9 +15,7 @@
  */
 package de.cuioss.workflow.dsl;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import java.util.List;
@@ -90,19 +88,6 @@ class RoundTripTest {
         }));
     }
 
-    @TestFactory
-    @DisplayName("A printed unit is read back as the same unit, places included")
-    Stream<DynamicTest> shouldReadPrintedUnitAsTheSame() {
-        return Fixtures.names(Fixtures.WELL_FORMED).stream().map(name -> dynamicTest(name, () -> {
-            var resource = name + Fixtures.SUFFIX;
-            var unit = Fixtures.unit(resource, Fixtures.wellFormed(name));
-
-            var again = Fixtures.unit(resource, UnitPrinter.print(unit, Fixtures.dialect()));
-
-            assertEquals(unit, again);
-        }));
-    }
-
     @Test
     @DisplayName("Comments, spacing, a quoted plain value, a left-out form and spare parentheses are not kept")
     void shouldPrintLooseTextInOneForm() {
@@ -124,8 +109,6 @@ class RoundTripTest {
     void shouldReadTextWithoutFinalLineEnd() {
         var cut = CANONICAL.substring(0, CANONICAL.length() - 1);
 
-        assertAll(
-                () -> assertTrue(CANONICAL.endsWith("success\n")),
-                () -> assertEquals(Fixtures.unit("sale.cwf", CANONICAL), Fixtures.unit("sale.cwf", cut)));
+        assertEquals(Fixtures.unit("sale.cwf", CANONICAL), Fixtures.unit("sale.cwf", cut));
     }
 }

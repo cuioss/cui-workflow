@@ -33,7 +33,6 @@ import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.Guard;
-import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.model.Route;
@@ -54,8 +53,8 @@ import de.cuioss.workflow.spi.Keywords;
  * header; the line {@code start}, or the entries of a unit that binds some; the migrations; and the states in their
  * order, each after a blank line, with what belongs to it indented by four blanks a level. Every act names its form. A
  * guard carries the parentheses that its expression needs and no others. A clause of the dialect and the body of one
- * of its step kinds are written back token by token, two tokens without a blank between them where the text they were
- * read from had none. Every line ends with a line feed.
+ * of its step kinds are written back token by token: one blank after the keyword, and two tokens without a blank
+ * between them where the text they were read from had none. Every line ends with a line feed.
  *
  * <p>The printer checks nothing: it writes the unit it is given. A unit that holds what no text can write, such as an
  * argument that the dialect bound, gives a text that the parser refuses or reads into another unit.
@@ -145,8 +144,8 @@ public final class UnitPrinter {
                 routes(2, routes);
             }
             case StateBody.Wait(var acts) -> acts.forEach(this::act);
-            case StateBody.Step(var kind, var tokens, var routes, var location) -> {
-                line(1, kind + tokens(location, kind, tokens));
+            case StateBody.Step(var kind, var tokens, var routes, var _) -> {
+                line(1, kind + tokens(tokens));
                 routes(2, routes);
             }
         }
@@ -178,27 +177,30 @@ public final class UnitPrinter {
     }
 
     private void clauses(int depth, List<Clause> clauses) {
-        clauses.forEach(clause -> line(depth, clause.keyword()
-                + tokens(clause.location(), clause.keyword(), clause.tokens())));
+        clauses.forEach(clause -> line(depth, clause.keyword() + tokens(clause.tokens())));
     }
 
     /**
-     * Writes the tokens after a keyword: with one blank before a token, and with none where the text the token was read
-     * from had none, which the columns say.
+     * Writes the tokens after a keyword: with one blank before the first, and before each other one a blank where the
+     * text the two tokens were read from had one, which the columns say.
      */
-    private static String tokens(Location start, String keyword, List<Token> tokens) {
+    private static String tokens(List<Token> tokens) {
         var text = new StringBuilder();
-        var line = start.line();
-        var end = start.column() + keyword.length();
+        Token before = null;
         for (var token : tokens) {
-            if (token.location().line() != line || token.location().column() != end) {
+            if (before == null || !follows(before, token)) {
                 text.append(BLANK);
             }
             text.append(token.text());
-            line = token.location().line();
-            end = token.location().column() + token.text().length();
+            before = token;
         }
         return text.toString();
+    }
+
+    /** Tells whether a token stands directly after another one, on its line and with no blank between them. */
+    private static boolean follows(Token before, Token token) {
+        return token.location().line() == before.location().line()
+                && token.location().column() == before.location().column() + before.text().length();
     }
 
     private void line(int depth, String text) {
@@ -220,11 +222,11 @@ public final class UnitPrinter {
 
     private static String value(ArgValue value) {
         return switch (value) {
-            case ArgValue.EnumValue written -> written.value();
             case ArgValue.IntValue(var number) -> String.valueOf(number);
-            case ArgValue.EnumList written -> list(written.values());
-            case ArgValue.TextValue bound -> bound.value();
-            case ArgValue.TextList bound -> list(bound.values());
+            case ArgValue.EnumValue(var word) -> word;
+            case ArgValue.TextValue(var text) -> text;
+            case ArgValue.EnumList(var words) -> list(words);
+            case ArgValue.TextList(var texts) -> list(texts);
         };
     }
 

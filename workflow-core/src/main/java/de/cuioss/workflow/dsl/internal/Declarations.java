@@ -53,7 +53,7 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
     public static final Set<String> KEYS = Set.of(TYPE_KEY, EXIT_KEY, INPUT_KEY, INPUT_TYPE_KEY);
 
     private static final String OPTIONAL = "?";
-    private static final String SEPARATOR = ": ";
+    private static final String BLANK = " ";
 
     /**
      * Copies the lists.
@@ -94,7 +94,7 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
         }
 
         private Declarations read(Frontmatter frontmatter) {
-            frontmatter.fields().forEach(this::read);
+            frontmatter.entries().forEach(this::read);
             var open = openInput;
             if (open != null) {
                 throw untyped(open, frontmatter.closingLine());
@@ -106,10 +106,11 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
             return new Declarations(read, inputs, exits);
         }
 
-        private void read(Field field) {
+        private void read(Frontmatter.Entry entry) {
+            var field = entry.field();
             var open = openInput;
             if (INPUT_TYPE_KEY.equals(field.key())) {
-                inputs.add(input(open, field));
+                inputs.add(input(open, entry));
                 openInput = null;
                 return;
             }
@@ -117,32 +118,34 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
                 throw untyped(open, field.location().line());
             }
             switch (field.key()) {
-                case TYPE_KEY -> type = type(field);
-                case EXIT_KEY -> exits.add(exit(field));
-                case INPUT_KEY -> openInput = named(field);
+                case TYPE_KEY -> type = type(entry);
+                case EXIT_KEY -> exits.add(exit(entry));
+                case INPUT_KEY -> openInput = named(entry);
                 default -> {
                     // a field of the dialect, which the core does not read
                 }
             }
         }
 
-        private String type(Field field) {
+        private String type(Frontmatter.Entry entry) {
+            var field = entry.field();
             if (type != null) {
                 throw refuse(field.location().line(), "The key 'type' stands twice in the frontmatter");
             }
             if (!context.dialect().words().unitTypes().contains(field.value())) {
-                throw new Refusal(ParseRules.UNKNOWN_WORD, field.location().line(), columnOfValue(field),
+                throw new Refusal(ParseRules.UNKNOWN_WORD, field.location().line(), entry.valueColumn(),
                         "'" + context.echo(field.value()) + "' is no type of a unit");
             }
             return field.value();
         }
 
-        private ExitDeclaration exit(Field field) {
-            var line = valueOf(field);
-            var at = firstOf(line, field);
+        private ExitDeclaration exit(Frontmatter.Entry entry) {
+            var field = entry.field();
+            var line = valueOf(entry);
+            var at = firstOf(line, entry);
             var name = names.name(line, "the name of an exit");
             line.expectEnd();
-            requireWhole(field, name);
+            requireWhole(entry, name);
             if (exits.stream().anyMatch(exit -> exit.name().equals(name))) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, at, "The exit '" + name + "' is declared twice");
             }
@@ -150,11 +153,12 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
         }
 
         /** Checks the name of an input, whose type the next field gives. */
-        private Field named(Field field) {
-            var line = valueOf(field);
+        private Field named(Frontmatter.Entry entry) {
+            var field = entry.field();
+            var line = valueOf(entry);
             var name = names.parameterName(line);
             line.expectEnd();
-            requireWhole(field, name.text());
+            requireWhole(entry, name.text());
             if (inputs.stream().anyMatch(input -> input.name().equals(name.text()))) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, name,
                         "The input '" + name.text() + "' is declared twice");
@@ -162,11 +166,12 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
             return field;
         }
 
-        private InputDeclaration input(@Nullable Field open, Field typeField) {
+        private InputDeclaration input(@Nullable Field open, Frontmatter.Entry typeEntry) {
             if (open == null) {
-                throw refuse(typeField.location().line(), "The key 'input_type' stands directly below its 'input'");
+                throw refuse(typeEntry.field().location().line(),
+                        "The key 'input_type' stands directly below its 'input'");
             }
-            var line = valueOf(typeField);
+            var line = valueOf(typeEntry);
             var inputType = types.inputType(line);
             var optional = line.consumeIf(OPTIONAL);
             line.expectEnd();
@@ -174,36 +179,35 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
         }
 
         /** Refuses a value that holds more than the name that was read from it, such as a blank around it. */
-        private void requireWhole(Field field, String name) {
+        private void requireWhole(Frontmatter.Entry entry, String name) {
+            var field = entry.field();
             if (!name.equals(field.value())) {
-                throw new Refusal(ParseRules.STRUCTURE, field.location().line(), columnOfValue(field),
+                throw new Refusal(ParseRules.STRUCTURE, field.location().line(), entry.valueColumn(),
                         "The value of '" + field.key() + "' is one name, but found '" + context.echo(field.value())
                                 + "'");
             }
         }
 
-        /** The value of a field as a line of tokens, with the columns that the printer gives it. */
-        private LineCursor valueOf(Field field) {
-            var offset = columnOfValue(field) - 1;
+        /**
+         * The value of a field as a line of tokens, each at the column at which the text writes it. The line holds
+         * blanks in place of the key, so that a column is also a place in the line.
+         */
+        private LineCursor valueOf(Frontmatter.Entry entry) {
+            var field = entry.field();
+            var offset = entry.valueColumn() - 1;
             var number = field.location().line();
             var comment = field.value().indexOf('#');
             if (comment >= 0) {
                 throw new Refusal(ParseRules.STRUCTURE, number, offset + comment + 1,
                         "Unexpected '#' in the value of '" + field.key() + "'");
             }
-            return new LineCursor(new Lexer.Line(number, field.key() + SEPARATOR + field.value(),
+            return new LineCursor(new Lexer.Line(number, BLANK.repeat(offset) + field.value(),
                     Lexer.tokenizeLine(field.value(), number, offset)), context);
         }
 
-        private Lexeme firstOf(LineCursor line, Field field) {
+        private static Lexeme firstOf(LineCursor line, Frontmatter.Entry entry) {
             return line.hasNext() ? line.peek()
-                    : new Lexeme(Lexeme.Kind.INVALID, "", field.location().line(), columnOfValue(field));
-        }
-
-        /** The column of the first character of a value, which stands after the quote when the printer quotes it. */
-        private static int columnOfValue(Field field) {
-            var quote = field.value().isEmpty() || Scalars.isPlain(field.value()) ? 0 : 1;
-            return field.key().length() + SEPARATOR.length() + quote + 1;
+                    : new Lexeme(Lexeme.Kind.INVALID, "", entry.field().location().line(), entry.valueColumn());
         }
 
         private Refusal untyped(Field input, int line) {

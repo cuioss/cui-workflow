@@ -57,6 +57,16 @@ class TextFuzzTest {
             "about", "with", "logs", "reads", "next", "alt", "back", "item", "schema", "submit", "noop", "success", "done",
             "1", "0", "007", "99999999999", "Mixed", "a-b", "_x", "-", "---", "é", "\u200B");
 
+    /** Characters that hide text, turn its direction, look like a blank or stand for no character at all. */
+    private static final List<String> HIDDEN_CHARACTERS = Stream.of(0x00, 0x07, 0x1B, 0x7F, 0x85, 0xA0, 0xAD, 0x061C,
+            0x200B, 0x200E, 0x202E, 0x2028, 0x2029, 0x2066, 0x2069, 0x3000, 0xFEFF, 0xD800, 0xDFFF, 0xE000, 0xE0001)
+            .map(Character::toString).toList();
+
+    /** What a text of any characters is put together from, beside the printable characters of ASCII. */
+    private static final List<String> ODD_PIECES = Stream.concat(HIDDEN_CHARACTERS.stream(),
+            Stream.of("\n", "\r", "\r\n", "\t", "é", "你", Character.toString(0x1F600), "---", ": ", " #", "\"", "\\"))
+            .toList();
+
     private final List<String> fixtures = Fixtures.names(Fixtures.WELL_FORMED).stream().map(Fixtures::wellFormed)
             .toList();
 
@@ -153,9 +163,22 @@ class TextFuzzTest {
     }
 
     @RepeatedTest(REPETITIONS)
+    @DisplayName("A character that hides or reorders text, anywhere in a text, refuses it")
+    void shouldRefuseHiddenCharacter() {
+        var text = fixture();
+        var at = Generators.integers(0, text.length()).next();
+        var hidden = HIDDEN_CHARACTERS.get(Generators.integers(0, HIDDEN_CHARACTERS.size() - 1).next());
+
+        assertRefused(text.substring(0, at) + hidden + text.substring(at));
+    }
+
+    @RepeatedTest(REPETITIONS)
     @DisplayName("A text of any characters ends in findings")
     void shouldAnswerAnyText() {
-        var text = Generators.strings(0, 200).next();
+        var text = Stream.generate(Generators.booleans()::next).limit(Generators.integers(0, 40).next())
+                .map(odd -> odd ? ODD_PIECES.get(Generators.integers(0, ODD_PIECES.size() - 1).next())
+                        : Generators.strings(0, 12).next())
+                .collect(Collectors.joining());
 
         assertAnswered(text);
         assertAnswered("---\n" + text);
@@ -183,7 +206,7 @@ class TextFuzzTest {
     /** Reads a text, which must not throw, and checks that what refuses it says where. */
     private static Parsed assertAnswered(String text) {
         var parsed = UnitParser.parse(RESOURCE, text, Fixtures.dialect());
-        var lastLine = (int) text.chars().filter(character -> character == '\n').count() + 1;
+        var lines = text.split("\n", -1);
         if (parsed instanceof Parsed.Refused(var findings)) {
             assertFalse(findings.isEmpty(), () -> "A refusal without a finding:\n" + text);
             assertTrue(findings.stream().anyMatch(finding -> finding.severity() == Severity.ERROR));
@@ -192,8 +215,10 @@ class TextFuzzTest {
             assertAll("The finding " + finding + " of the text:\n" + text,
                     () -> assertFalse(finding.rule().isBlank()),
                     () -> assertEquals(RESOURCE, finding.resource()),
-                    () -> assertTrue(finding.line() >= 1 && finding.line() <= lastLine),
-                    () -> assertTrue(finding.column() >= 1),
+                    () -> assertTrue(finding.line() >= 1 && finding.line() <= lines.length, "the line is one of the text"),
+                    () -> assertTrue(finding.column() >= 1
+                            && finding.column() <= lines[Math.clamp(finding.line(), 1, lines.length) - 1].length() + 1,
+                            "the column is one of the line, or the one after its end"),
                     () -> assertFalse(finding.message().isBlank()));
         }
         return parsed;
