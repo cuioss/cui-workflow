@@ -41,9 +41,12 @@ import de.cuioss.test.generator.junit.EnableGeneratorController;
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ActionCall;
 import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.Location;
+import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
@@ -181,6 +184,25 @@ class UnitPrinterTest {
         var printed = UnitPrinter.print(withFirstBody(body), Fixtures.dialect());
 
         assertTrue(printed.contains("    timer a b\n"), printed);
+    }
+
+    @Test
+    @DisplayName("A guard, a value and a type are written alone as they stand in the text of a unit")
+    void shouldWriteParts() {
+        var not = new Guard(new Guard.Not(new Guard.Or(List.of(atom("order.paid"), atom("order.filled")))), List.of());
+        var bounds = new Bounds(1, 5);
+
+        assertAll(
+                () -> assertEquals("not (paid or predicate:order.filled)", UnitPrinter.guard(not, Fixtures.dialect())),
+                () -> assertEquals("store.note", UnitPrinter.value(new ArgValue.Reference("store.note"))),
+                () -> assertEquals("[a, b]", UnitPrinter.value(new ArgValue.EnumList(List.of("a", "b")))),
+                () -> assertEquals("list<int[1..5]>",
+                        UnitPrinter.type(new ParameterType.ListType(new ParameterType.IntType(bounds)))),
+                () -> assertEquals("int[1..5]", UnitPrinter.type(new InputType.IntInput(bounds))),
+                () -> assertEquals("enum[a|b]", UnitPrinter.type(new InputType.EnumInput(List.of("a", "b")))),
+                () -> assertEquals("list<enum[a|b]>", UnitPrinter.type(new InputType.EnumListInput(List.of("a", "b")))),
+                () -> assertEquals("label[short text]",
+                        UnitPrinter.type(new InputType.OfDialect("label", "short text"))));
     }
 
     @Test

@@ -30,9 +30,9 @@ every new client.
 
 == Decision
 
-A client hands the core one object, its dialect, and that is the only way in. Parser, printer, verifier, runtime and
-diagram all take it. Its parts are words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver and
-options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
+A client hands the core one object, its dialect, and that is the only way in. Parser, printer, verifier, runtime,
+diagram and the descriptions for a user interface all take it. Its parts are words, clauses, step kinds, guard atoms,
+actions, rule sets, an input resolver, labels, building blocks and options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
 
 * *Clauses are opaque.* The core parses a clause into a keyword, its tokens and a location, lets the dialect check
 it, keeps it in the model, prints it back and never reads it. That generalises pm's grammar without changing one pm

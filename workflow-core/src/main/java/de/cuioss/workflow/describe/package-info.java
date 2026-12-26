@@ -14,8 +14,14 @@
  * limitations under the License.
  */
 /**
- * A unit, a dialect and a validation as records for a user interface: the structure of a verified unit, the
- * catalogue of a dialect's building blocks, and the validation of a text in one call.
+ * A unit, a dialect and a validation as records for a user interface: {@link de.cuioss.workflow.describe.Structures}
+ * describes a unit, {@link de.cuioss.workflow.describe.Catalogues} the building blocks of a dialect, and
+ * {@link de.cuioss.workflow.describe.Validations} checks a text in one call.
+ *
+ * <p>The records are the contract with the user interface, and each client writes them as JSON itself: a writer that
+ * takes a record by its component names, an enumeration by the names of its constants and a map by its keys needs no
+ * annotation. What a user interface reads as one string, such as the class of an outcome, is one here. A component that
+ * may be missing is marked {@code @Nullable}; a list never is, and is empty instead.
  */
 @NullMarked
 package de.cuioss.workflow.describe;

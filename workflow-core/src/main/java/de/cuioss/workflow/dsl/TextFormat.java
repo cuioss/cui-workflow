@@ -27,6 +27,18 @@ public final class TextFormat {
     /** The suffix of a unit file, for every client. */
     public static final String SUFFIX = ".cwf";
 
+    /** The key of the field of the frontmatter that names the type of the unit. */
+    public static final String TYPE_KEY = "type";
+
+    /** The key of a field of the frontmatter that names an exit. */
+    public static final String EXIT_KEY = "exit";
+
+    /** The key of a field of the frontmatter that names an input. */
+    public static final String INPUT_KEY = "input";
+
+    /** The key of the field of the frontmatter that gives the type of the input named directly above it. */
+    public static final String INPUT_TYPE_KEY = "input_type";
+
     private TextFormat() {
     }
 }

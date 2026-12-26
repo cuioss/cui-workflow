@@ -10,7 +10,7 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
 name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
-*Status:* the packages `model`, `spi`, `dsl`, `verify` and `diagram` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
+*Status:* the packages `model`, `spi`, `dsl`, `verify`, `diagram` and `describe` are built, and their Javadoc is their reference. The types of `runtime` are a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
@@ -56,6 +56,10 @@ act.
 |`+Diagrams.mermaid(Unit unit, Dialect<?, ?> dialect, @Nullable String activeState)+`
 |the diagram text; `Diagrams.terminal` with the same arguments gives the table for a terminal, and
 `+Diagrams.layout(Unit unit, Dialect<?, ?> dialect)+` the `LayoutGraph` (<<diagram,`diagram`>>)
+
+|describe
+|`Structures.of`, `Catalogues.of`, `Validations.of`
+|a `Structure`, a `Catalogue`, a `Validation` (<<describe,`describe`>>)
 
 |===
 
@@ -163,8 +167,8 @@ an act carry none: a finding about one of them names the act, the atom or the ac
 quotes, and its place, in the order of the text. It is what the printer writes back (WFC-D6). The core reads four keys
 from it into parts of their own, `type` into `Unit.type`, `exit` into `Unit.exits`, and `input` with `+input_type+` into
 `Unit.inputs`; the fields of these keys stay in the list, so a unit that is put together in code names them in both
-places. Every other key is one the dialect names (`Words.frontmatterKeys`), and what it means is the client's, as is
-what the description of a unit shows of it (<<describe,`describe`>>).
+places. Every other key is one the dialect names (`Words.frontmatter`), and what it means is the client's, as is
+what the description of a unit shows of it (`UnitLabels`).
 
 [[spi]]
 == `spi`: what a client implements
@@ -205,6 +209,10 @@ inputs of the unit
 |An unbound input
 |`InputResolver`
 
+|What a user interface shows
+|`UnitLabels`, the names and descriptions for a person; `BlockSource` with `BlockDeclaration`, the building blocks that
+the core cannot derive; `FrontmatterField`, a key of the frontmatter with the type of its value
+
 |===
 
 `Arguments` and `Parameters` are read with a typed accessor (`intValue("approvals")`, `text("note")`): the verifier has
@@ -238,7 +246,7 @@ business: by hand, through its dependency injection, through a service loader, o
 * *Composition* is `toBuilder()`: a builder that holds every part of a dialect, which itself does not change. A test
 replaces one atom or one action by its id.
 * *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, the keys of the
-frontmatter, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
+frontmatter, each with what a form asks for, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
 the reserved words. Beside them it names the classes of an outcome that the dialect adds to those of the core
 (`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
@@ -262,7 +270,8 @@ itself is in xref:design.adoc#format[Design of `workflow-core`: The text format]
 of the dialect's checks, or `Refused`, the findings
 
 |Writing
-|`UnitPrinter.print(unit, dialect)`. It checks nothing: it writes the unit it is given
+|`UnitPrinter.print(unit, dialect)`. It checks nothing: it writes the unit it is given. `UnitPrinter.guard`, `.value`
+and `.type` write one part of a unit as it stands in the text
 
 |The rules of a finding
 |`ParseRules`, the ids of the rules that the parser reports. A finding of a clause or of a step kind carries the
@@ -290,7 +299,9 @@ rule holds is in xref:design.adoc#verification[Design of `workflow-core`: Verifi
 
 |Verifying
 |`Verifier.verify(units, dialect)` and `Verifier.verify(units, dialect, baseline)` answer with `Verification`, a closed
-choice: `Verified`, the verified units with the warnings, or `Refused`, the findings
+choice: `Verified`, the verified units with the warnings, or `Refused`, the findings.
+`Verifier.findings(unit, units, dialect, baseline)` holds one unit against the same rules, reads the units it calls
+through a lookup, and answers with its findings alone: it makes no verified unit
 
 |The verified units
 |`VerifiedUnits`: the units in the order in which they were given, and each by its id, as a `UnitLookup`. It has no
@@ -472,60 +483,40 @@ A step kind contributes its shape through `StepKind.shape` (<<step-kind,A step k
 [[describe]]
 == `describe`: the descriptions
 
-* *`describe`* exports three entry points and their records, for a user interface (WFC-L2 to -L4):
+Built: the package `de.cuioss.workflow.describe`, described by its Javadoc
+(`workflow-core/src/main/java/de/cuioss/workflow/describe/`). It depends on <<model,`model`>>, <<spi,`spi`>>,
+<<dsl,`dsl`>> and <<verify,`verify`>>. What the descriptions say is in
+xref:design.adoc#descriptions[Design of `workflow-core`: Descriptions].
 
-[source,java]
-----
-public final class Structures  { public static Structure of(Unit unit, UnitLookup units) { … } }
-public final class Catalogues  { public static Catalogue of(Dialect<?, ?> dialect, VerifiedUnits units,
-                                                            String version) { … } }
-public final class Validations { public static Validation of(String resource, String text, Dialect<?, ?> dialect,
-                                                              UnitLookup units) { … } }
+[cols="1,3",options="header"]
+|===
+|Part |Types
 
-record Structure(UnitRef unit, String type, String scope, @Nullable String displayName, @Nullable String icon,
-                 List<Entry> entries, List<ExitView> exits, List<StateView> states) { }
-record StateView(String id, String kind, int line, int lastLine, List<ActView> acts, @Nullable String action,
-                 @Nullable CallView call, List<RouteView> routes) { }
-record RouteView(String outcome, @Nullable OutcomeClass outcomeClass, Target target, int line,
-                 @Nullable String guard) { }                                  // the guard as the printer writes it
-sealed interface Target {
-    record ToState(String state) implements Target { }
-    record ToExit(String exit)   implements Target { }
-}
+|The structure of a unit
+|`Structures.of(unit, units, dialect)` answers with `Structure`: `Entry`, `ExitView`, and for each state a `StateView`
+with its `ActView`, `CallView` and `RouteView`. The `Target` of a route is a closed choice: `ToState` or `ToExit`
 
-record ExitView(String name, @Nullable String description) { }
-record OutcomeView(String name, OutcomeClass outcomeClass) { }
+|The catalogue of a dialect
+|`Catalogues.of(dialect, units, version)` answers with `Catalogue`: a `Group` for each kind of `Block`, whose parts are
+`ParameterView`, `OutcomeView` and `BlockDeclaration.Variant`, and the fields of the frontmatter (`FrontmatterField`)
 
-record Catalogue(String version, String digest, List<Group> groups, List<FrontmatterField> frontmatter) { }
-record Block(String kind, String id, List<ParameterDeclaration> parameters, List<OutcomeView> outcomes,
-             List<String> usedIn, String template, List<Variant> variants, @Nullable String notHere) { }
+|The validation of a text
+|`Validations.of(resource, text, dialect, units)`, also with a `Baseline`, answers with `Validation`: each `Stage` with
+its status, each `StageFinding`, and the structure when the text parses. A client adds its own stages with
+`Validation.with` and `Validation.withoutRun`. `Validations.digest(text)` is the digest that it carries
 
-record Validation(boolean valid, List<Stage> stages, List<StageFinding> findings, @Nullable Structure structure,
-                  String digest) { }
-record StageFinding(String stage, String rule, Severity severity, String resource, int line, int column,
-                    String message, @Nullable String scope) { }     // a verifier's finding with its stage
-----
+|===
 
-** `Structures` is pm's `WorkflowStructure`, which already holds each state's first line and its transitions with a
-state or an exit as target. The line of a route is that of `Route.location`, and the lines of a state are those of
-`State.location` and `State.lastLine` (<<places,Where a part stands>>). What it shows of the frontmatter it reads from
-`Unit.frontmatter` (<<frontmatter,The frontmatter>>).
-** `Catalogues` derives a block for every keyword of the grammar and for every clause, atom, action, relation and
-callable unit of the dialect, with the template that inserts it. What it cannot derive a dialect adds:
-`Dialect.Builder.blocks(BlockSource)` (pm: its roles and declarable parameters). The builder gains the method with
-this package, and what it names of a block is then a type of `spi`, which may not name `describe`. A block has no text:
-its summary is a message key of the client.
-** `Validations` runs parse and verify and reports them as two stages. A client that checks more (pm: its
-invariants, the composition against a project) appends its own stages to the record.
-** No record is written as JSON here. Each client's server does that, and xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] is the same contract as types of
-the browser. The listing above is abridged (`Entry`, `ActView`, `CallView`, `Group`, `FrontmatterField`, `Variant`
-and `Stage` are not shown). Where the two sides differed, the records are the contract (ADR-0011).
+No record is written as JSON here: each client's server does that. The records are the contract of the REST API
+(xref:../../workflow-api/doc/design.adoc#interface[Design of `workflow-api`: The interface and its records]), and
+xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] is the same contract as types of
+the browser (ADR-0011).
 
 [[lands]]
 == Where each requirement lands
 
-The types of <<model,`model`>>, <<spi,`spi`>>, <<dsl,`dsl`>>, <<verify,`verify`>> and <<diagram,`diagram`>> are built.
-The others, those of `runtime` and `describe`, are not.
+The types of <<model,`model`>>, <<spi,`spi`>>, <<dsl,`dsl`>>, <<verify,`verify`>>, <<diagram,`diagram`>> and
+<<describe,`describe`>> are built. Those of `runtime` are not.
 
 [cols="1,1",options="header"]
 |===
@@ -574,7 +565,13 @@ the rules `VerifyRules.GRAPH` and `VerifyRules.CALLS`
 |WFC-L1
 |`Diagrams`, `LayoutGraph`
 
-|WFC-L2 to -L4
-|`Structures`, `Catalogues`, `Validations` and their records
+|WFC-L2
+|`Structures` with `Structure` and its parts; `UnitLabels`
+
+|WFC-L3
+|`Catalogues` with `Catalogue` and its parts; `BlockSource`, `BlockDeclaration`, `FrontmatterField`
+
+|WFC-L4
+|`Validations` with `Validation`, `Stage` and `StageFinding`; `Verifier.findings`
 
 |===

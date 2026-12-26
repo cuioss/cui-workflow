@@ -186,7 +186,7 @@ xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`])
 |CORE-4
 |shows in the recorded example every field in which the browser types follow the records (ADR-0011)
 |the recorded example is written by a Java test of `workflow-api` (WFA-4) and is the file the packages under `ui/` read
-|open
+|started, spec `PLAN-API-1-describe-and-api`
 
 |===
 

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tngtech.archunit.core.domain.JavaMember;
@@ -67,6 +68,7 @@ import de.cuioss.workflow.spi.Parameters;
 import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.spi.Scope;
 import de.cuioss.workflow.spi.StepKind;
+import de.cuioss.workflow.spi.UnitLabels;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.spi.Words;
 import de.cuioss.workflow.testdialect.Order.Payment;
@@ -102,6 +104,8 @@ class NeutralDialectTest {
                 () -> assertFalse(dialect.actions().isEmpty()),
                 () -> assertFalse(dialect.checks().isEmpty()),
                 () -> assertTrue(dialect.inputResolver().isPresent()),
+                () -> assertNotSame(UnitLabels.NONE, dialect.labels()),
+                () -> assertTrue(dialect.blockSources().stream().anyMatch(source -> !source.blocks().isEmpty())),
                 () -> assertNotEquals(Options.DEFAULTS, dialect.options()));
     }
 

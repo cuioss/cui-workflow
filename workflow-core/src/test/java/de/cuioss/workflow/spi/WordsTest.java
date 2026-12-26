@@ -93,6 +93,20 @@ class WordsTest {
     }
 
     @Test
+    @DisplayName("A key of the frontmatter is an optional text unless more is said, and a later statement replaces it")
+    void shouldCollectFrontmatter() {
+        var colour = new FrontmatterField("colour", FrontmatterField.Type.ENUM, List.of("red"), true);
+
+        var words = Words.builder().frontmatterKeys("colour", "name").frontmatter(colour).build();
+
+        assertAll(
+                () -> assertEquals(List.of(colour,
+                                new FrontmatterField("name", FrontmatterField.Type.TEXT, List.of(), false)),
+                        words.frontmatter()),
+                () -> assertEquals(List.of("colour", "name"), List.copyOf(words.frontmatterKeys())));
+    }
+
+    @Test
     @DisplayName("A scope is found by its word with its two traits")
     void shouldFindScope() {
         var parcel = new Scope("parcel", Scope.Terminal.REQUIRED, true);

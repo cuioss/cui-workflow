@@ -99,7 +99,28 @@ class DialectTest {
                 () -> assertTrue(empty.atomByAlias("paid").isEmpty()),
                 () -> assertTrue(empty.action("order.ship").isEmpty()),
                 () -> assertTrue(empty.checks().isEmpty()),
-                () -> assertTrue(empty.inputResolver().isEmpty()));
+                () -> assertTrue(empty.inputResolver().isEmpty()),
+                () -> assertSame(UnitLabels.NONE, empty.labels()),
+                () -> assertTrue(empty.blockSources().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("Labels replace those set before, block sources add up, and both go into a dialect that extends it")
+    void shouldCarryLabelsAndBlocks() {
+        var labels = new UnitLabels() {
+        };
+        BlockSource first = List::of;
+        BlockSource second = List::of;
+
+        var dialect = Dialect.<Order, Notice>builder().labels(UnitLabels.NONE).labels(labels).blocks(first)
+                .blocks(second).build().orElseThrow();
+        var extended = dialect.toBuilder().build().orElseThrow();
+
+        assertAll(
+                () -> assertSame(labels, dialect.labels()),
+                () -> assertEquals(List.of(first, second), dialect.blockSources()),
+                () -> assertSame(labels, extended.labels()),
+                () -> assertEquals(List.of(first, second), extended.blockSources()));
     }
 
     @Test
