@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 import de.cuioss.workflow.dsl.Fixtures;
@@ -124,7 +125,7 @@ class StructuresTest {
                 () -> assertEquals(lineOf(text, "about the end"), states.getLast().lastLine()),
                 () -> assertEquals(lineOf(text, "logs cancelled"), states.getFirst().lastLine()),
                 () -> assertEquals(List.of("order.pack"),
-                        states.stream().map(StateView::action).filter(action -> action != null).toList()),
+                        states.stream().map(StateView::action).filter(Objects::nonNull).toList()),
                 () -> assertEquals(List.of("sent"),
                         states.stream().filter(state -> state.call() != null).map(StateView::id).toList()));
     }

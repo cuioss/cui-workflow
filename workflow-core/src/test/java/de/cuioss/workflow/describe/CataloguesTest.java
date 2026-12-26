@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 import de.cuioss.workflow.dsl.Fixtures;
 import de.cuioss.workflow.dsl.Parsed;
 import de.cuioss.workflow.dsl.UnitParser;
+import de.cuioss.workflow.dsl.internal.Declarations;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.StateBody;
@@ -303,6 +304,16 @@ class CataloguesTest {
         private String filled(String text) {
             return "---\ntype: order\n---\nworkflow filled version 1 format 1\nscope shop\nstart a\nstate a\n"
                     + text.replace("<relation>", "next").replaceAll("<[a-z]+>", "x");
+        }
+
+        @Test
+        @DisplayName("every key of the frontmatter that the parser reads itself, for a dialect that names none")
+        void shouldHoldEveryKeyOfTheCore() {
+            var empty = Dialect.<Order, Notice>builder().words(Words.builder().build()).build().orElseThrow();
+
+            var keys = Catalogues.of(empty, verify(), VERSION).frontmatter().stream().map(FrontmatterField::key).toList();
+
+            assertEquals(new TreeSet<>(Declarations.KEYS), new TreeSet<>(keys));
         }
 
         @Test
