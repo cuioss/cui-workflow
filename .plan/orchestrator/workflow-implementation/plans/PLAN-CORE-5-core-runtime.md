@@ -83,15 +83,17 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 ## Claim Labels
 
 - OBSERVED: the donor is `WorkflowEngine` with `GuardEvaluator`, in `pm-workflow/src/main/java/de/planmarshall/workflow/engine/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: WorkflowEngine and GuardEvaluator are in pm-workflow engine at e763c0d37 and 19bd9a945 (engine +54 lines since)
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: WorkflowEngine.java and GuardEvaluator.java are in pm-workflow engine
 - HYPOTHESIS: no earlier task logs, so this one declares `cui-java-tools` — confirm/refute at `workflow-core/pom.xml` § `dependencies` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Depends on CORE-3 and CORE-4, not built; today workflow-core/pom.xml:18-43 declares no cui-java-tools and no main source logs
+  - verdict: unverifiable | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: CORE-4 is not built; workflow-core/pom.xml:18-43 declares no cui-java-tools and no main source logs today
 - HYPOTHESIS: the interpreter runs with ids, clock, metrics and history outside it (P4) — confirm/refute at `WorkflowEngine.java` of `pm-mcp-core` § `WorkflowEngine` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows (P4); WorkflowEngine.java:247-253 takes clock and ids as ports, history is recorded inside its Run (:1303, :1586-1596)
+  - verdict: unverifiable | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows (P4); pm 19bd9a945 engine/WorkflowEngine.java:248-254 takes clock and random as ports, history inside its Run :1303
 - OBSERVED: O3 is this task's to settle (`doc/development/plan.adoc`): no result of `StepKind.enter` says "entered, and waiting" — read at `doc/development/open-points.adoc` § `Open decisions` at `0034e1a`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: plan.adoc:150-154 settles O3 here; open-points.adoc:84-89; spi/ActionResult.java:26-66 has Outcome and Unsettled only
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: doc/development/plan.adoc:153-160 gives O3 to CORE-5; open-points.adoc:75-80; spi/ActionResult.java:40, :56
 - OBSERVED: `start` takes arguments, but an `Instance` holds arguments in its frames only, so those of the outermost unit are gone after the start — read at `workflow-core/src/main/java/de/cuioss/workflow/model/Instance.java` § `Instance` at `0034e1a`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/Instance.java:30 (unit, state, frames); Frame.java:29 holds the args; design.adoc:155, :192
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/Instance.java:30 (unit, state, frames); model/Frame.java:29; workflow-core/doc/design.adoc:155
+- OBSERVED: the entry of a call may be absent in the model (`StateBody.Call.entry` is `@Nullable`), and a unit with `start` has no entry name, while the design starts a unit with an entry — read at `workflow-core/src/main/java/de/cuioss/workflow/model/StateBody.java` § `Call` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/StateBody.java:64 @Nullable entry; dsl/internal/BodyParser.java:165-172; design.adoc:155
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

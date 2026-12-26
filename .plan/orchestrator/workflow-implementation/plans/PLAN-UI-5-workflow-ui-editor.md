@@ -47,7 +47,7 @@ Read before starting, all in this repository unless said otherwise:
 9. The test of the example pages named "do not open a unit the example does not hold" opens a unit the example does not hold: today it opens a unit that calls nothing and never reaches the guard in `Pages.svelte` (landing of PLAN-UI-3, L2-1).
    - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
    - Persona: module-tester
-10. A test checks each file of the example against the contract types, as the comment in `src/lib/example/index.ts` says: today the files are cast and no test fails when a field is missing (landing of PLAN-UI-3, L2-3). When `API-1` has landed, its recorded example is the one checked.
+10. A test checks each file of the example against the contract types, as the comment in `src/lib/example/index.ts` says: today the four unit files are typed by assignment, the others are cast, and `example.test.ts` fails only for the fields it reads (landing of PLAN-UI-3, L2-3). When `API-1` has landed, its recorded example is the one checked.
    - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
    - Persona: module-tester
 
@@ -103,11 +103,13 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 ## Claim Labels
 
 - OBSERVED: the donors are `ProcessDesigner.svelte`, `BlockPalette.svelte`, `frontmatter.ts` and `lineDiff.ts` of `pm-web-app` in `pm-mcp-clients` at `4d4c56ba` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: All four exist in pm-web-app at 4d4c56ba and at 86656972 (ProcessDesigner differs by CSS only); unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-clients 3487d41c: ProcessDesigner.svelte, BlockPalette.svelte, frontmatter.ts, lineDiff.ts in pm-web-app/src/lib
 - HYPOTHESIS: the cut through the designer runs along the host port as the types page draws it — confirm/refute at `ProcessDesigner.svelte` of `pm-mcp-clients` § `runValidation` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; ProcessDesigner.svelte:1921-1987 runValidation sends more than text; the port is validate(text, signal) (ui/workflow/doc/types.adoc:255-257); the donor section stands (:318-372); unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
+  - verdict: unverifiable | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; 3487d41c ProcessDesigner.svelte:1921-1952 runValidation sends more than the port validate(text, signal) of types.adoc:256
 - OBSERVED: the viewer is built (`UI-3`, `96ee358`). A test of the package holds that `exports` has no key that contains `edit`, so the entry `./editor` changes that test. The word test refuses, in every file of `src/lib` that is no test and in `package.json`, a word that starts with one of six host words, among them the name of the DOM global, so a component reaches the DOM without naming it. `UnitGroup`, `UnitEntry` and `UnitSource` are contract types already, and `UnitText` is a read-only list of lines: the editable text comes with this task — read at `ui/workflow/src/package.test.ts` § `HOST_WORDS` at `96ee358`
-  - verdict: corroborated | checked_at: 9315da1 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/package.test.ts:19-26 HOST_WORDS, :179 no export key with edit; contract/types.ts:175-191 UnitEntry, UnitGroup, UnitSource; unchanged by 9315da1, which touches AGENTS.md and rollout-ui.adoc in passages no claim rests on
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/package.test.ts:13-26, :179; src/lib/contract/types.ts:175-196
+- OBSERVED: the printer keeps no comment and no spacing (WFC-D6), so an editor that saves a printed unit drops them; a comment survives only where the editor changes lines of the text — read at `workflow-core/doc/requirements.adoc` § `Definition` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/doc/requirements.adoc:67-68 (WFC-D6): a comment and the spacing are not kept
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 

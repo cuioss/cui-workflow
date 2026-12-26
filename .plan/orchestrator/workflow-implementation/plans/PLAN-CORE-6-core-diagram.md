@@ -14,7 +14,7 @@ Build the package `diagram`: the Mermaid and the terminal rendering of a unit, e
 Read before starting, all in this repository unless said otherwise:
 
 - `workflow-core/doc/design.adoc`, _Text and diagram_ (`#text-diagram`)
-- `workflow-core/doc/types.adoc`, _From text to a running act_ (`#flow`), _`dsl`, `verify`, `diagram`, `describe`_ (`#describe`)
+- `workflow-core/doc/types.adoc`, _From text to a running act_ (`#flow`), _`verify`, `diagram`, `describe`_ (`#describe`)
 - Requirement WFC-L1
 
 ## Deliverables
@@ -72,11 +72,13 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: the donors are `MermaidRenderer`, `LayoutGraph` and `UnitLayoutGraph` in `pm-workflow/src/main/java/de/planmarshall/workflow/diagram/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: MermaidRenderer, LayoutGraph, UnitLayoutGraph are in pm-workflow diagram at e763c0d37 and 19bd9a945
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: MermaidRenderer, LayoutGraph, UnitLayoutGraph are in pm-workflow diagram
 - HYPOTHESIS: the renderers come over without a plan type — confirm/refute at `MermaidRenderer.java` of `pm-mcp-core` § `MermaidRenderer` (verify-at-outline)
-  - verdict: contradicted | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: yes | evidence: MermaidRenderer.java:23 imports ast.Phase and :80 groups by Phase.ofUnit; StateTransitions.java:121-138 switches over pm state variants; UnitLayoutGraph.java:21-22 takes pm ast types; the spec now says so in an OBSERVED claim
+  - verdict: contradicted | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: yes | evidence: The renderers name pm types at 19bd9a945: MermaidRenderer.java:23, :80 Phase.ofUnit; StateTransitions.java:121-138; UnitLayoutGraph.java:21-22; claim 2 states what is true
 - OBSERVED: the renderers do name types of pm: `MermaidRenderer` groups the states by `Phase.ofUnit` of pm's `ast`, `StateTransitions` beside it switches over pm's state variants (`JobStep`, `ModelJob`, `QuestionWait`), and `UnitLayoutGraph` takes `WorkflowDefinition` and `StateNode`; `LayoutGraph` alone imports none. They are written against the model of the core, and the grouping by phase stays with the client — read at `MermaidRenderer.java` of `pm-mcp-core` § `renderUnit` at `19bd9a945`
-  - verdict: corroborated | checked_at: ffe8065 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: MermaidRenderer.java:23, :80 Phase.ofUnit; StateTransitions.java:121-138; UnitLayoutGraph.java:21-22; LayoutGraph imports no pm type (orchestrator's read)
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: 19bd9a945: MermaidRenderer.java:23, :80; StateTransitions.java:121-138; UnitLayoutGraph.java:21-22; LayoutGraph imports no pm type
+- OBSERVED: the printed form of a guard is private to the printer (`UnitPrinter.expression`), and `diagram` may not depend on `dsl` — read at `workflow-core/src/test/java/de/cuioss/workflow/PackageArrowsTest.java` § `PackageArrowsTest` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/UnitPrinter.java:258 private expression; PackageArrowsTest.java:57 diagram may access model and spi only
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
