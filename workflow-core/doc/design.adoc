@@ -255,12 +255,12 @@ checks are the graph-only parts of pm's rules:
 
 |3 graph
 |`verify.graph`
-|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none
+|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none
 |abort terminals, reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
 
 |5 migration
 |`verify.migration`
-|all of it: a migration moves a state that the unit no longer has, once, to a state of the unit; every state name of the baseline is a state of the unit or is moved
+|all of it: a migration moves a state that the unit no longer has, once, to a state of the unit, directly or through a chain of migrations, which `normalise` follows to its end (<<runtime,The runtime>>); every state name of the baseline is a state of the unit or is moved
 |—
 
 |6 calls

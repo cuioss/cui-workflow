@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 
 import de.cuioss.workflow.model.Act;
@@ -39,8 +40,9 @@ import de.cuioss.workflow.verify.VerifyRules;
 
 /**
  * The rule {@link VerifyRules#DECLARATIONS}: what a unit declares holds together. Its scope is one of the dialect; its
- * type, its exits and its inputs are those that the fields of its frontmatter name, which the printer writes; no input,
- * exit or parameter is declared twice; and no range has its low bound above its high one.
+ * type, its exits and its inputs are those that the fields of its frontmatter name, which the printer writes, the type
+ * of an input in the field directly below the one with its name; no input, exit or parameter is declared twice; and no
+ * range has its low bound above its high one.
  *
  * <p>The parser builds a unit that holds most of this. A unit that code builds is held to it here.
  */
@@ -50,6 +52,9 @@ final class DeclarationsCheck implements Check {
     private static final String EXIT_KEY = "exit";
     private static final String INPUT_KEY = "input";
     private static final String INPUT_TYPE_KEY = "input_type";
+
+    /** What stands between the words of a type, with or without a blank around it. */
+    private static final List<String> PUNCTUATION = List.of("[", "]", "<", ">", "|", "?", "..");
 
     private final Dialect<?, ?> dialect;
 
@@ -82,9 +87,7 @@ final class DeclarationsCheck implements Check {
         if (!valuesOf(unit, EXIT_KEY).equals(unit.exits().stream().map(ExitDeclaration::name).toList())) {
             findings.add(error(unit, "The exits are not those that the frontmatter names"));
         }
-        if (!valuesOf(unit, INPUT_KEY).equals(unit.inputs().stream().map(InputDeclaration::name).toList())
-                || !valuesOf(unit, INPUT_TYPE_KEY).stream().map(DeclarationsCheck::withoutBlanks).toList()
-                .equals(unit.inputs().stream().map(DeclarationsCheck::written).toList())) {
+        if (!namesInputs(unit)) {
             findings.add(error(unit, "The inputs are not those that the frontmatter names"));
         }
     }
@@ -93,15 +96,61 @@ final class DeclarationsCheck implements Check {
         return unit.frontmatter().stream().filter(field -> field.key().equals(key)).map(Field::value).toList();
     }
 
-    /** Writes the type of an input as the frontmatter does, without a blank. */
-    private static String written(InputDeclaration input) {
-        var type = switch (input.type()) {
-            case InputType.EnumInput(var values) -> enumeration(values);
-            case InputType.IntInput(var bounds) -> "int" + range(bounds);
-            case InputType.EnumListInput(var values) -> "list<" + enumeration(values) + ">";
-            case InputType.OfDialect(var word, var argument) -> word + (argument == null ? "" : "[" + argument + "]");
+    /**
+     * Tells whether the fields name the inputs of the unit, in their order: each is a field {@code input} with its
+     * name and directly below it a field {@code input_type} with its type.
+     */
+    private boolean namesInputs(Unit unit) {
+        var inputs = unit.inputs().iterator();
+        var open = Optional.<String>empty();
+        for (var field : unit.frontmatter()) {
+            var isType = INPUT_TYPE_KEY.equals(field.key());
+            if (isType != open.isPresent()) {
+                return false;
+            }
+            if (isType) {
+                if (!inputs.hasNext() || !isWritten(inputs.next(), open.orElseThrow(), field.value())) {
+                    return false;
+                }
+                open = Optional.empty();
+            } else if (INPUT_KEY.equals(field.key())) {
+                open = Optional.of(field.value());
+            }
+        }
+        return open.isEmpty() && !inputs.hasNext();
+    }
+
+    /**
+     * Tells whether a text with this name and this type reads as the input: each value of an enumeration is one word,
+     * a type of the dialect is one that it names, and the argument of such a type is taken as it stands.
+     */
+    private boolean isWritten(InputDeclaration input, String name, String type) {
+        var mark = input.optional() ? "?" : "";
+        if (!input.name().equals(name)) {
+            return false;
+        }
+        return switch (input.type()) {
+            case InputType.EnumInput(var values) -> areWords(values)
+                    && compact(type).equals(enumeration(values) + mark);
+            case InputType.IntInput(var bounds) -> compact(type).equals("int" + range(bounds) + mark);
+            case InputType.EnumListInput(var values) -> areWords(values)
+                    && compact(type).equals("list<" + enumeration(values) + ">" + mark);
+            case InputType.OfDialect(var word, var argument) -> dialect.words().inputTypes().contains(word)
+                    && (argument == null ? compact(type).equals(word + mark)
+                    : isWritten(word, argument, mark, type));
         };
-        return withoutBlanks(type + (input.optional() ? "?" : ""));
+    }
+
+    private static boolean isWritten(String word, String argument, String mark, String type) {
+        var opening = type.indexOf('[');
+        var closing = type.lastIndexOf(']');
+        return opening >= 0 && closing > opening && type.substring(opening + 1, closing).equals(argument)
+                && compact(type.substring(0, opening)).equals(word)
+                && compact(type.substring(closing + 1)).equals(mark);
+    }
+
+    private static boolean areWords(List<String> values) {
+        return values.stream().allMatch(value -> value.matches("[A-Za-z][A-Za-z0-9_-]*"));
     }
 
     private static String range(@Nullable Bounds bounds) {
@@ -112,9 +161,15 @@ final class DeclarationsCheck implements Check {
         return "enum[" + String.join("|", values) + "]";
     }
 
-    private static String withoutBlanks(String text) {
-        return text.chars().filter(character -> character != ' ' && character != 9)
-                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+    /** {@return a type without the blanks around its punctuation; one between two words stays, since it parts them} */
+    private static String compact(String type) {
+        var compact = new StringBuilder();
+        for (var part : type.split("[ \\t]+")) {
+            var before = compact.toString();
+            var parted = PUNCTUATION.stream().anyMatch(mark -> before.endsWith(mark) || part.startsWith(mark));
+            compact.append(before.isEmpty() || parted ? "" : " ").append(part);
+        }
+        return compact.toString();
     }
 
     /** Reports an input, an exit and a parameter of an act that is declared a second time, at the second one. */

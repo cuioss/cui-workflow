@@ -21,10 +21,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.model.Route;
@@ -66,21 +70,19 @@ final class CyclesCheck implements Check {
     @Override
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
-        var passing = new Walk(units).passing(unit);
-        var bounding = unit.states().stream().filter(this::bounds).toList();
-        var stuck = stuck(unit, bounding, passing);
-        var covered = new HashSet<String>();
+        var states = Units.statesById(unit);
+        var passing = new Walk(unit, units).passing();
+        var stuck = stuck(states, passing);
+        var components = componentsOf(states, passing);
+        var reported = new HashSet<String>();
         for (var state : unit.states()) {
             if (stuck.contains(state.id())) {
                 findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
                         + "' bounds a cycle of states that do not rest, and none of its routes leaves the cycle"));
-            } else if (passing.contains(state.id()) && !covered.contains(state.id())) {
-                var reached = reachedFrom(unit, state, passing);
-                if (reached.contains(state.id())) {
-                    findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
-                            + "' lies on a cycle of states that do not rest, and no action on it bounds the cycle"));
-                    reached.stream().filter(other -> leadsTo(unit, other, state.id(), passing)).forEach(covered::add);
-                }
+            } else if (Units.routes(state).stream().anyMatch(route -> leadsBack(state, route, components))
+                    && reported.add(components.get(state.id()))) {
+                findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
+                        + "' lies on a cycle of states that do not rest, and no action on it bounds the cycle"));
             }
         }
         return findings;
@@ -91,36 +93,35 @@ final class CyclesCheck implements Check {
      * a route that does not lead back to it through states which pass at once or are stuck themselves. So the states
      * that leave are found first, and each of them ends the way back for the others, until no further one is found.
      */
-    private static Set<String> stuck(Unit unit, List<State> bounding, Set<String> passing) {
-        var stuck = new LinkedHashSet<String>();
-        bounding.stream().map(State::id).forEach(stuck::add);
-        var moving = new HashSet<>(passing);
-        moving.addAll(stuck);
+    private Set<String> stuck(Map<String, State> states, Set<String> passing) {
+        var stuck = states.values().stream().filter(this::bounds).map(State::id)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         var found = true;
         while (found) {
-            var leaving = bounding.stream().filter(state -> stuck.contains(state.id()))
-                    .filter(state -> leaves(unit, state, moving)).map(State::id).toList();
-            leaving.forEach(stuck::remove);
-            leaving.forEach(moving::remove);
-            found = !leaving.isEmpty();
+            var moving = new LinkedHashSet<>(passing);
+            moving.addAll(stuck);
+            var components = componentsOf(states, moving);
+            found = stuck.removeIf(id -> leaves(states.get(id), components));
         }
         return stuck;
     }
 
-    /** Tells whether one route of a state does not lead back to it through the given states, or it has no route. */
-    private static boolean leaves(Unit unit, State state, Set<String> moving) {
+    /** Tells whether one route of a state does not lead back to it, or it has no route. */
+    private static boolean leaves(State state, Map<String, String> components) {
         var routes = Units.routes(state);
-        return routes.isEmpty()
-                || routes.stream().anyMatch(route -> !leadsTo(unit, route.target(), state.id(), moving));
+        return routes.isEmpty() || routes.stream().anyMatch(route -> !leadsBack(state, route, components));
     }
 
-    /** Tells whether a state is another one, or leads to it through the given states, of which it is one. */
-    private static boolean leadsTo(Unit unit, String from, String id, Set<String> moving) {
-        if (!moving.contains(from)) {
-            return false;
-        }
-        return from.equals(id) || Units.state(unit, from)
-                .filter(found -> reachedFrom(unit, found, moving).contains(id)).isPresent();
+    /** Tells whether a route of a state leads back to it: both ends of the route are in one component. */
+    private static boolean leadsBack(State state, Route route, Map<String, String> components) {
+        var component = components.get(state.id());
+        return component != null && component.equals(components.get(route.target()));
+    }
+
+    /** {@return the components of the graph that the given states and the routes between them are} */
+    private static Map<String, String> componentsOf(Map<String, State> states, Set<String> ids) {
+        return Components.of(ids.stream().collect(Collectors.toMap(Function.identity(),
+                id -> Units.routes(states.get(id)).stream().map(Route::target).toList())));
     }
 
     /** Tells whether a state runs an action that bounds a cycle: it passes at once all the same. */
@@ -129,34 +130,56 @@ final class CyclesCheck implements Check {
                 && dialect.action(action.id()).filter(Action::boundsCycle).isPresent();
     }
 
+    /** A unit with its states by their id. */
+    private record Read(Unit unit, Map<String, State> states) {
+
+        Read(Unit unit) {
+            this(unit, Units.statesById(unit));
+        }
+    }
+
     /**
-     * One walk over a unit and the units that it calls. What it finds for a unit is kept, so that a unit which many
-     * calls lead to is read once. A unit that is open on the way counts as resting: a cycle of calls is the business
-     * of another rule.
+     * One walk over a unit and every unit below it. At first each call counts as one that rests. A unit is looked at
+     * again after a unit that it calls was read or more of its states pass at once, until nothing changes: so the
+     * order of the units and of their calls says nothing, and a call that only leads back to its own unit rests.
      */
     private final class Walk {
 
-        private final UnitLookup units;
-        private final Set<String> open = new HashSet<>();
+        private final String root;
+        private final Map<String, Read> read = new LinkedHashMap<>();
+        private final Map<String, Set<String>> callers = new HashMap<>();
         private final Map<String, Set<String>> known = new HashMap<>();
 
-        Walk(UnitLookup units) {
-            this.units = units;
+        Walk(Unit unit, UnitLookup units) {
+            root = unit.ref().id();
+            read.put(root, new Read(unit));
+            var next = new ArrayDeque<>(List.of(unit));
+            while (!next.isEmpty()) {
+                var caller = next.poll();
+                for (var state : caller.states()) {
+                    if (state.body() instanceof StateBody.Call(var name, _, _, _)) {
+                        callers.computeIfAbsent(name, _ -> new LinkedHashSet<>()).add(caller.ref().id());
+                        units.find(name).filter(_ -> !read.containsKey(name)).ifPresent(called -> {
+                            read.put(name, new Read(called));
+                            next.add(called);
+                        });
+                    }
+                }
+            }
         }
 
-        /** {@return the ids of the states of a unit that pass at once and bound no cycle} */
-        Set<String> passing(Unit unit) {
-            var id = unit.ref().id();
-            var found = known.get(id);
-            if (found != null) {
-                return found;
+        /** {@return the ids of the states of the unit that pass at once and bound no cycle} */
+        Set<String> passing() {
+            var open = new LinkedHashSet<>(List.copyOf(read.keySet()).reversed());
+            while (!open.isEmpty()) {
+                var id = open.removeFirst();
+                var passing = read.get(id).states().values().stream().filter(this::passes).map(State::id)
+                        .collect(Collectors.toCollection(LinkedHashSet::new));
+                if (!passing.equals(known.put(id, passing))) {
+                    open.addAll(callers.getOrDefault(id, Set.of()));
+                }
             }
-            open.add(id);
-            var passing = new LinkedHashSet<String>();
-            unit.states().stream().filter(this::passes).map(State::id).forEach(passing::add);
-            open.remove(id);
-            known.put(id, passing);
-            return passing;
+            return known.getOrDefault(root, Set.of());
         }
 
         private boolean passes(State state) {
@@ -165,22 +188,22 @@ final class CyclesCheck implements Check {
                         .filter(found -> !found.boundsCycle()).isPresent();
                 case StateBody.Step step -> dialect.stepKind(step.kind())
                         .filter(kind -> kind.awaitedEvents(step).isEmpty()).isPresent();
-                case StateBody.Call(var name, var entry, _, _) -> units.find(name)
-                        .filter(called -> !open.contains(called.ref().id()))
-                        .filter(called -> reachesEnd(called, entry, passing(called))).isPresent();
+                case StateBody.Call(var name, var entry, _, _) -> Optional.ofNullable(read.get(name))
+                        .filter(called -> reachesEnd(called, entry, known.getOrDefault(name, Set.of()))).isPresent();
                 case StateBody.Wait _, StateBody.Terminal _ -> false;
             };
         }
     }
 
     /** Tells whether a called unit can be passed through, from the entry of the call to an end, without resting. */
-    private boolean reachesEnd(Unit called, @Nullable String entry, Set<String> passing) {
-        var exits = Units.exitNames(called);
+    private boolean reachesEnd(Read called, @Nullable String entry, Set<String> passing) {
+        var unit = called.unit();
+        var exits = Units.exitNames(unit);
         var seen = new HashSet<String>();
         var next = new ArrayDeque<String>();
-        next.add(entry == null ? called.start() : called.entries().getOrDefault(entry, called.start()));
+        next.add(entry == null ? unit.start() : unit.entries().getOrDefault(entry, unit.start()));
         while (!next.isEmpty()) {
-            var state = Units.state(called, next.poll()).filter(found -> seen.add(found.id()));
+            var state = Optional.ofNullable(called.states().get(next.poll())).filter(found -> seen.add(found.id()));
             if (state.filter(found -> found.body() instanceof StateBody.Terminal).isPresent()) {
                 return true;
             }
@@ -192,19 +215,5 @@ final class CyclesCheck implements Check {
             next.addAll(targets);
         }
         return false;
-    }
-
-    /** {@return the ids of the passing states that the routes reach from a state, the state itself only by a cycle} */
-    private static Set<String> reachedFrom(Unit unit, State from, Set<String> passing) {
-        var reached = new LinkedHashSet<String>();
-        var next = new ArrayDeque<State>(List.of(from));
-        while (!next.isEmpty()) {
-            for (var route : Units.routes(next.poll())) {
-                if (passing.contains(route.target()) && reached.add(route.target())) {
-                    Units.state(unit, route.target()).ifPresent(next::add);
-                }
-            }
-        }
-        return reached;
     }
 }

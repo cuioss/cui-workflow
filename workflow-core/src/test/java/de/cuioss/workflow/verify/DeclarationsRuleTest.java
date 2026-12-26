@@ -28,7 +28,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 
@@ -36,6 +38,7 @@ import de.cuioss.workflow.dsl.Parsed;
 import de.cuioss.workflow.dsl.UnitParser;
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.Bounds;
+import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.InputDeclaration;
 import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.State;
@@ -113,6 +116,78 @@ class DeclarationsRuleTest {
                         verify(VerifyFixtures.withInputs(unit, unit.inputs().reversed()))),
                 () -> assertEquals(List.of(atHeader(unit)),
                         verify(VerifyFixtures.withInputs(unit, unit.inputs().subList(1, unit.inputs().size())))));
+    }
+
+    @Test
+    @DisplayName("The field input_type of a unit that code builds stands directly below its input, as in a text")
+    void shouldRefuseTypeApartFromItsInput() {
+        var unit = fixture();
+        var fields = new ArrayList<>(unit.frontmatter());
+        var input = IntStream.range(0, fields.size()).filter(index -> "input".equals(fields.get(index).key()))
+                .findFirst().orElseThrow();
+        Collections.swap(fields, input, input + 1);
+        var between = new ArrayList<>(unit.frontmatter());
+        between.add(input + 1, new Field("name", "Declarations", unit.location()));
+
+        assertAll(
+                () -> assertEquals("input_type", fields.get(input).key()),
+                () -> assertEquals(List.of(atHeader(unit)), verify(VerifyFixtures.withFrontmatter(unit, fields))),
+                () -> assertEquals(List.of(atHeader(unit)), verify(VerifyFixtures.withFrontmatter(unit, between))));
+    }
+
+    @Test
+    @DisplayName("The argument of a type of the dialect is the one of the frontmatter, its blanks included")
+    void shouldCompareArgumentAsWritten() {
+        var unit = fixture();
+        var inputs = new ArrayList<>(unit.inputs());
+        var note = inputs.getLast();
+        inputs.set(inputs.size() - 1, new InputDeclaration(note.name(), new InputType.OfDialect("label", "shorttext"),
+                note.optional(), note.location()));
+
+        assertAll(
+                () -> assertEquals(new InputType.OfDialect("label", "short text"), note.type()),
+                () -> assertEquals(List.of(atHeader(unit)), verify(VerifyFixtures.withInputs(unit, inputs))));
+    }
+
+    @TestFactory
+    @DisplayName("A type that code builds is refused when a text with its field reads as another one, or as none")
+    Stream<DynamicTest> shouldRefuseTypeThatTextReadsOtherwise() {
+        return Stream.of(
+                misread("one value that holds the sign between two", new InputType.EnumInput(List.of("a|b")),
+                        "enum[a|b]"),
+                misread("a word that holds its argument", new InputType.OfDialect("label[short text]", null),
+                        "label[short text]"),
+                misread("a word that holds the sign of an optional input", new InputType.OfDialect("path?", null),
+                        "path?"),
+                misread("a word that is a type of the core", new InputType.OfDialect("int", null), "int"),
+                misread("a line feed after the type", new InputType.IntInput(null), "int\n"));
+    }
+
+    /** The unit whose last input is required and has a type, below which the frontmatter writes a value. */
+    private static DynamicTest misread(String name, InputType type, String written) {
+        return dynamicTest(name, () -> {
+            var unit = fixture();
+            var inputs = new ArrayList<>(unit.inputs());
+            var last = inputs.removeLast();
+            inputs.add(new InputDeclaration(last.name(), type, false, last.location()));
+            var fields = unit.frontmatter().stream().map(field -> "label[short text]?".equals(field.value())
+                    ? new Field(field.key(), written, field.location()) : field).toList();
+            var built = VerifyFixtures.withFrontmatter(VerifyFixtures.withInputs(unit, inputs), fields);
+
+            assertEquals(List.of(atHeader(unit)), verify(built));
+        });
+    }
+
+    @TestFactory
+    @DisplayName("Blanks between the parts of a type say nothing")
+    Stream<DynamicTest> shouldAcceptBlanksBetweenParts() {
+        return Stream.of(
+                VerifyFixtures.expectVerified("around the argument of a type of the dialect", FIXTURE,
+                        "label[short text]?", "label  [short text]  ?"),
+                VerifyFixtures.expectVerified("an argument with brackets and blanks of its own", FIXTURE,
+                        "label[short text]?", "label[ a [b c] ]"),
+                VerifyFixtures.expectVerified("between the values of a list", FIXTURE, "list<enum[a|b]>",
+                        "list < enum[ a | b ] >"));
     }
 
     @Test

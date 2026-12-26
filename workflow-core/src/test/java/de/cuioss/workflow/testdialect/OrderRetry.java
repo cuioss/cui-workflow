@@ -29,8 +29,8 @@ import de.cuioss.workflow.spi.Arguments;
 import de.cuioss.workflow.spi.Parameters;
 
 /**
- * The action {@code order.retry}, which bounds a cycle of states that do not rest: it answers {@code again} while the
- * order has an item left to try with, and {@code spent} when it has none.
+ * The action {@code order.retry}, which bounds a cycle of states that do not rest. An order keeps no count of its
+ * tries, so the bound is none: the action never answers {@code again} and leaves the cycle at the first pass.
  */
 public final class OrderRetry implements Action<Order, Notice> {
 
@@ -56,6 +56,6 @@ public final class OrderRetry implements Action<Order, Notice> {
 
     @Override
     public ActionResult<Notice> run(Order order, Arguments args, Parameters params, Instance instance, Instant now) {
-        return new ActionResult.Outcome<>(order.items() > 0 ? "again" : "spent", List.of());
+        return new ActionResult.Outcome<>("spent", List.of());
     }
 }

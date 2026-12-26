@@ -17,13 +17,14 @@ package de.cuioss.workflow.verify.internal;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 
-import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Check;
@@ -36,10 +37,10 @@ import de.cuioss.workflow.verify.VerifyRules;
 /**
  * The rule {@link VerifyRules#GRAPH}: the states and routes of a unit form one graph. No id is given twice: a unit
  * among those verified together, a state, an act in its state, and no exit has the name of a state, because the target
- * of a route names either. The start state, the state of every entry and the target of every route exist. Every state
- * is reached from the start state or from the state of an entry, and every exit is left through. A unit whose scope
- * demands a terminal state has one, and each of its states leads to a terminal state or to an exit; a unit whose scope
- * forbids one has none.
+ * of a route names either. The start state, the state of every entry and the target of every route exist, and the
+ * start state of a unit with entries is the state of the first one. Every state is reached from the start state or from
+ * the state of an entry, and every exit is left through. A unit whose scope demands a terminal state has one, and each
+ * of its states leads to a terminal state or to an exit; a unit whose scope forbids one has none.
  *
  * <p>A finding about the start state or an entry stands at the header of the unit: the model keeps no place for
  * either. A unit that begins at a state that does not exist is held to nothing that follows from where it begins: what
@@ -109,6 +110,9 @@ final class GraphCheck implements Check {
         }
         if (!states.contains(unit.start())) {
             findings.add(error(unit, "The start state '" + unit.start() + "' does not exist"));
+        } else if (!roots.getFirst().equals(unit.start())) {
+            findings.add(error(unit, "The start state '" + unit.start() + "' is not the state '" + roots.getFirst()
+                    + "' of the first entry"));
         }
         unit.entries().forEach((entry, state) -> {
             if (!states.contains(state)) {
@@ -132,11 +136,11 @@ final class GraphCheck implements Check {
     private static Set<String> reachedFrom(Unit unit, Set<String> roots) {
         var reached = new LinkedHashSet<String>();
         var open = new ArrayDeque<>(roots);
+        var states = Units.statesById(unit);
         while (!open.isEmpty()) {
-            var id = open.poll();
-            var state = Units.state(unit, id);
-            if (state.isPresent() && reached.add(id)) {
-                Units.routes(state.get()).forEach(route -> open.add(route.target()));
+            var state = states.get(open.poll());
+            if (state != null && reached.add(state.id())) {
+                Units.routes(state).forEach(route -> open.add(route.target()));
             }
         }
         return reached;
@@ -181,23 +185,17 @@ final class GraphCheck implements Check {
     /** {@return the ids of the states from which a terminal state or an exit is reached, the terminal ones included} */
     private static Set<String> ending(Unit unit) {
         var exits = Units.exitNames(unit);
-        var ending = new HashSet<String>();
-        var grown = true;
-        while (grown) {
-            grown = false;
-            for (var state : unit.states()) {
-                if (!ending.contains(state.id()) && ends(state, exits, ending)) {
-                    ending.add(state.id());
-                    grown = true;
-                }
+        var ends = new HashSet<String>();
+        var sources = new HashMap<String, List<String>>();
+        for (var state : unit.states()) {
+            var routes = Units.routes(state);
+            if (state.body() instanceof StateBody.Terminal
+                    || routes.stream().map(Route::target).anyMatch(exits::contains)) {
+                ends.add(state.id());
             }
+            routes.forEach(route -> sources.computeIfAbsent(route.target(), _ -> new ArrayList<>()).add(state.id()));
         }
-        return ending;
-    }
-
-    private static boolean ends(State state, Set<String> exits, Set<String> ending) {
-        return state.body() instanceof StateBody.Terminal || Units.routes(state).stream()
-                .anyMatch(route -> exits.contains(route.target()) || ending.contains(route.target()));
+        return Units.leadingTo(ends, sources);
     }
 
     /**

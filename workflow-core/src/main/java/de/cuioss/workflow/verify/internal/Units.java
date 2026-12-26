@@ -15,9 +15,11 @@
  */
 package de.cuioss.workflow.verify.internal;
 
+import java.util.ArrayDeque;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -47,9 +49,26 @@ final class Units {
         return unit.exits().stream().map(ExitDeclaration::name).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    /** {@return the first state of a unit with an id, or nothing} */
-    static Optional<State> state(Unit unit, String id) {
-        return unit.states().stream().filter(state -> state.id().equals(id)).findFirst();
+    /** {@return the states of a unit by their id; of two states with one id the first} */
+    static Map<String, State> statesById(Unit unit) {
+        var states = new LinkedHashMap<String, State>();
+        unit.states().forEach(state -> states.putIfAbsent(state.id(), state));
+        return states;
+    }
+
+    /**
+     * {@return the ends and every id that leads to one of them}
+     *
+     * @param ends    where the ways end
+     * @param sources for each id those that lead to it directly
+     */
+    static Set<String> leadingTo(Set<String> ends, Map<String, List<String>> sources) {
+        var leading = new LinkedHashSet<>(ends);
+        var next = new ArrayDeque<>(ends);
+        while (!next.isEmpty()) {
+            sources.getOrDefault(next.poll(), List.of()).stream().filter(leading::add).forEach(next::add);
+        }
+        return leading;
     }
 
     /** {@return every route that leaves a state, whatever its body is} */

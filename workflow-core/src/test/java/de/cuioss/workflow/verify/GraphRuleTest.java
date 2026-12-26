@@ -89,6 +89,19 @@ class GraphRuleTest {
     }
 
     @Test
+    @DisplayName("A unit with entries that code builds starts in the state of its first entry, which the text does not say")
+    void shouldRefuseStartBesideFirstEntry() {
+        var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, "parcel");
+        var built = VerifyFixtures.withStart(unit, "arrived");
+
+        var verification = Verifier.verify(VerifyFixtures.replacing(built), VerifyFixtures.dialect(),
+                VerifyFixtures.baseline());
+
+        assertEquals(List.of("packing", "sending"), List.copyOf(unit.entries().values()));
+        assertEquals(List.of(VerifyFixtures.place(RULE, unit.location())), VerifyFixtures.places(verification));
+    }
+
+    @Test
     @DisplayName("A state that code builds a second time under one id is refused at the second one")
     void shouldRefuseStateTwiceInBuiltUnit() {
         var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, FIXTURE);

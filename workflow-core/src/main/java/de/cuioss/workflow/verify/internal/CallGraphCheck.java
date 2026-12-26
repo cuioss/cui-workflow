@@ -15,13 +15,13 @@
  */
 package de.cuioss.workflow.verify.internal;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.OptionalInt;
 
 
 import de.cuioss.workflow.model.State;
@@ -56,10 +56,9 @@ final class CallGraphCheck implements Check {
     @Override
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
-        var depths = new HashMap<String, Integer>();
         for (var state : unit.states()) {
             if (state.body() instanceof StateBody.Call(var name, _, _, _)) {
-                units.find(name).flatMap(called -> finding(unit, state, called, units, depths))
+                units.find(name).flatMap(called -> finding(unit, state, called, units))
                         .ifPresent(findings::add);
             }
         }
@@ -67,59 +66,61 @@ final class CallGraphCheck implements Check {
     }
 
     /** {@return what a call of a unit breaks: it leads back to the unit that calls, or it opens too long a chain} */
-    private Optional<Finding> finding(Unit unit, State state, Unit called, UnitLookup units,
-            Map<String, Integer> depths) {
+    private Optional<Finding> finding(Unit unit, State state, Unit called, UnitLookup units) {
         var limit = dialect.options().callDepth();
-        if (reaches(called, unit.ref().id(), units, new HashSet<>())) {
+        var calls = callsFrom(called, units);
+        if (calls.containsKey(unit.ref().id())) {
             return Optional.of(error(state, "calls the unit '" + called.ref().id()
                     + "', whose calls lead back to the unit '" + unit.ref().id() + "'"));
         }
-        if (!entersCycle(called, units, new HashSet<>(), new HashSet<>())
-                && 1 + depth(called, units, depths) > limit) {
-            return Optional.of(error(state, "opens a chain of more than " + limit + " calls"));
-        }
-        return Optional.empty();
+        var below = depth(called.ref().id(), calls);
+        return below.isPresent() && 1 + below.getAsInt() > limit
+                ? Optional.of(error(state, "opens a chain of more than " + limit + " calls"))
+                : Optional.empty();
     }
 
-    /** Tells whether the calls of a unit reach the unit with a given id, the unit itself included. */
-    private static boolean reaches(Unit from, String id, UnitLookup units, Set<String> seen) {
-        if (from.ref().id().equals(id)) {
-            return true;
+    /** {@return the ids that a unit calls and those that each unit below it calls, by the id of the caller} */
+    private static Map<String, List<String>> callsFrom(Unit unit, UnitLookup units) {
+        var calls = new HashMap<String, List<String>>();
+        var next = new ArrayDeque<>(List.of(unit));
+        while (!next.isEmpty()) {
+            var caller = next.poll();
+            if (!calls.containsKey(caller.ref().id())) {
+                var called = calledBy(caller, units);
+                calls.put(caller.ref().id(), called.stream().map(each -> each.ref().id()).toList());
+                next.addAll(called);
+            }
         }
-        if (!seen.add(from.ref().id())) {
-            return false;
-        }
-        return calledBy(from, units).stream().anyMatch(called -> reaches(called, id, units, seen));
+        return calls;
     }
 
-    /** Tells whether the calls of a unit lead into a cycle: to a unit that is open on the way to it. */
-    private static boolean entersCycle(Unit unit, UnitLookup units, Set<String> open, Set<String> closed) {
-        var id = unit.ref().id();
-        if (closed.contains(id)) {
-            return false;
+    /**
+     * Counts the calls that can be open at a time below a unit: a unit is counted once every caller of it is. A unit
+     * on a cycle never is, so nothing is answered when the calls lead into one.
+     */
+    private static OptionalInt depth(String id, Map<String, List<String>> calls) {
+        var callers = new HashMap<String, Integer>();
+        calls.values().forEach(called -> called.forEach(each -> callers.merge(each, 1, Integer::sum)));
+        if (callers.containsKey(id)) {
+            return OptionalInt.empty();
         }
-        if (!open.add(id)) {
-            return true;
-        }
-        var cyclic = calledBy(unit, units).stream().anyMatch(called -> entersCycle(called, units, open, closed));
-        open.remove(id);
-        closed.add(id);
-        return cyclic;
-    }
-
-    /** Counts the calls that can be open at a time below a unit whose calls lead into no cycle. */
-    private static int depth(Unit unit, UnitLookup units, Map<String, Integer> depths) {
-        var id = unit.ref().id();
-        var known = depths.get(id);
-        if (known != null) {
-            return known;
-        }
+        var depths = new HashMap<>(Map.of(id, 0));
+        var next = new ArrayDeque<>(List.of(id));
+        var counted = 0;
         var deepest = 0;
-        for (var called : calledBy(unit, units)) {
-            deepest = Math.max(deepest, 1 + depth(called, units, depths));
+        while (!next.isEmpty()) {
+            var caller = next.poll();
+            var depth = depths.get(caller);
+            counted++;
+            deepest = Math.max(deepest, depth);
+            for (var called : calls.get(caller)) {
+                depths.merge(called, depth + 1, Math::max);
+                if (callers.merge(called, -1, Integer::sum) == 0) {
+                    next.add(called);
+                }
+            }
         }
-        depths.put(id, deepest);
-        return deepest;
+        return counted == calls.size() ? OptionalInt.of(deepest) : OptionalInt.empty();
     }
 
     private static List<Unit> calledBy(Unit unit, UnitLookup units) {

@@ -45,14 +45,15 @@ public final class VerifyRules {
 
     /**
      * The graph of the unit is broken: an id is given twice, a start state, the state of an entry or the target of a
-     * route does not exist, a state cannot be reached, an exit is never left through, or the unit does not end as its
-     * scope demands.
+     * route does not exist, a unit with entries does not start in the state of the first one, a state cannot be
+     * reached, an exit is never left through, or the unit does not end as its scope demands.
      */
     public static final String GRAPH = "verify.graph";
 
     /**
-     * The migrations do not fit: one leads to a state that does not exist, one moves a state that the unit still has,
-     * a state is moved twice, or a state of the baseline is neither kept nor moved.
+     * The migrations do not fit: one leads to no state of the unit, neither directly nor through further migrations,
+     * one moves a state that the unit still has, a state is moved twice, or a state of the baseline is neither kept nor
+     * moved.
      */
     public static final String MIGRATION = "verify.migration";
 

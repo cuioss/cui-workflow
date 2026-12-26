@@ -26,6 +26,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 import java.util.List;
@@ -61,6 +63,9 @@ class CyclesRuleTest {
 
             state closed""";
 
+    private static final String TYPE_PARCEL = "type: parcel";
+    private static final String ARRIVED = "state arrived terminal delivered success";
+
     private static final String SPIN = """
             state spin
                 auto order.pack
@@ -85,27 +90,27 @@ class CyclesRuleTest {
                 : List.of("state first", "    call " + next, "        delivered -> second", "", "state second",
                 "    call " + next, "        delivered -> arrived");
         return VerifyFixtures.parse("built/hop" + index + ".cwf", Stream.of(
-                List.of("---", "type: parcel", "---", "workflow hop" + index + " version 1 format 1", "scope parcel",
+                List.of("---", TYPE_PARCEL, "---", "workflow hop" + index + " version 1 format 1", "scope parcel",
                         "start first", ""),
-                body, List.of("", "state arrived terminal delivered success", ""))
+                body, List.of("", ARRIVED, ""))
                 .flatMap(List::stream).collect(Collectors.joining("\n")));
     }
 
     /** A unit that is passed through without resting: one state, which runs a given action, and its end. */
     private static Unit swift(String action, String first, String second) {
-        return VerifyFixtures.parse("built/swift.cwf", String.join("\n", "---", "type: parcel", "---",
+        return VerifyFixtures.parse("built/swift.cwf", String.join("\n", "---", TYPE_PARCEL, "---",
                 "workflow swift version 1 format 1", "scope parcel", "start packing", "", "state packing",
                 "    auto " + action, "        " + first + " -> arrived", "        " + second + " -> arrived", "",
-                "state arrived terminal delivered success", ""));
+                ARRIVED, ""));
     }
 
     /** A unit that rests on the way to its terminal state and is passed through to its exit. */
     private static Unit swiftThroughExit() {
-        return VerifyFixtures.parse("built/swift.cwf", String.join("\n", "---", "type: parcel", "exit: delivered",
+        return VerifyFixtures.parse("built/swift.cwf", String.join("\n", "---", TYPE_PARCEL, "exit: delivered",
                 "---", "workflow swift version 1 format 1", "scope parcel", "start packing", "", "state packing",
                 "    auto order.pack", "        packed -> pausing", "        empty -> delivered", "",
                 "state pausing", "    timer pause", "        expired -> arrived", "",
-                "state arrived terminal delivered success", ""));
+                ARRIVED, ""));
     }
 
     private static List<String> verifyWith(String cycles, Unit swift) {
@@ -161,6 +166,30 @@ class CyclesRuleTest {
 
         assertEquals(VerifyFixtures.expected(FIXTURE, cycles, at(RULE, "state packing")),
                 verifyWith(cycles, swift("order.retry", "again", "spent")));
+    }
+
+    @ParameterizedTest
+    @DisplayName("Units that call each other are read alike, whichever of them the unit names first")
+    @ValueSource(strings = {"ping", "pong entry main"})
+    void shouldReadCircleOfCallsInAnyOrder(String called) {
+        var ping = VerifyFixtures.parse("built/ping.cwf", String.join("\n", "---", TYPE_PARCEL, "---",
+                "workflow ping version 1 format 1", "scope parcel", "start calling", "", "state calling",
+                "    call pong", "        delivered -> arrived", "", ARRIVED, ""));
+        var pong = VerifyFixtures.parse("built/pong.cwf", String.join("\n", "---", TYPE_PARCEL, "---",
+                "workflow pong version 1 format 1", "scope parcel", "entry main -> packing", "entry back -> calling",
+                "", "state packing", "    auto order.pack", "        packed -> calling", "        empty -> arrived", "",
+                "state calling", "    call ping", "        delivered -> arrived", "", ARRIVED, ""));
+        var cycles = VerifyFixtures.changed(FIXTURE, TIMER, "call pong entry back\n        delivered -> packing")
+                .replace("spent -> closed", "spent -> asking")
+                .replace("state packing", "state asking\n    call " + called
+                        + "\n        delivered -> closed\n\nstate packing");
+        var units = VerifyFixtures.replacing(VerifyFixtures.parse("verified/cycles.cwf", cycles), ping, pong);
+
+        var places = VerifyFixtures.places(Verifier.verify(units, VerifyFixtures.dialect(),
+                VerifyFixtures.baseline()));
+
+        assertEquals(VerifyFixtures.expected(FIXTURE, cycles, at(RULE, "state packing")),
+                places.stream().filter(place -> place.startsWith(RULE)).toList());
     }
 
     @TestFactory

@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,25 +38,41 @@ import java.util.stream.Stream;
 
 /**
  * The rule {@code verify.migration}: a state of an earlier version is still there or is moved once, to a state of the
- * unit. The baseline is an argument of the verifier (WFC-D5).
+ * unit, directly or through a chain. The baseline is an argument of the verifier (WFC-D5).
  */
 @DisplayName("The rule migration")
 class MigrationRuleTest {
 
     private static final String RULE = VerifyRules.MIGRATION;
     private static final String FIXTURE = "migration";
+    private static final String MIGRATE_DRAFT = "migrate old.draft -> closed";
 
     @TestFactory
     @DisplayName("A migration moves a state that is gone, once, to a state of the unit")
     Stream<DynamicTest> shouldRefuseBrokenMigration() {
         return Stream.of(
-                expectRefused("a migration to a state that does not exist", FIXTURE, "migrate old.draft -> closed",
+                expectRefused("a migration to a state that does not exist", FIXTURE, MIGRATE_DRAFT,
                         "migrate old.draft -> shut", at(RULE, "migrate old.draft")),
                 expectRefused("a migration of a state that the unit still has, which leaves the old one unmoved",
                         FIXTURE, "migrate packed -> open", "migrate closed -> open", at(RULE, "migrate closed"),
                         at(RULE, "workflow ")),
                 expectRefused("two migrations of one state", FIXTURE, "migrate packed -> open\n",
-                        "migrate packed -> open\nmigrate packed -> closed\n", at(RULE, "migrate packed -> closed")));
+                        "migrate packed -> open\nmigrate packed -> closed\n", at(RULE, "migrate packed -> closed")),
+                expectRefused("a chain whose last migration leads to no state, which is where it is refused", FIXTURE,
+                        MIGRATE_DRAFT, "migrate old.draft -> sent\nmigrate sent -> shut", at(RULE, "migrate sent")),
+                expectRefused("a chain that runs in a circle, at each migration that never arrives", FIXTURE,
+                        MIGRATE_DRAFT, "migrate old.draft -> sent\nmigrate sent -> kept\nmigrate kept -> sent",
+                        at(RULE, "migrate old.draft"), at(RULE, "migrate sent"), at(RULE, "migrate kept")));
+    }
+
+    @TestFactory
+    @DisplayName("A chain of migrations is followed to its end, a state of the unit (ADR-0007)")
+    Stream<DynamicTest> shouldAcceptChain() {
+        return Stream.of(
+                expectVerified("in the order of the versions", FIXTURE, MIGRATE_DRAFT,
+                        "migrate old.draft -> sent\nmigrate sent -> kept\nmigrate kept -> closed"),
+                expectVerified("the latest version first", FIXTURE, MIGRATE_DRAFT,
+                        "migrate sent -> closed\nmigrate old.draft -> sent"));
     }
 
     @Test

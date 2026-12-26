@@ -39,6 +39,7 @@ import de.cuioss.workflow.dsl.Parsed;
 import de.cuioss.workflow.dsl.TextFormat;
 import de.cuioss.workflow.dsl.UnitParser;
 import de.cuioss.workflow.model.ExitDeclaration;
+import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.InputDeclaration;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.State;
@@ -253,6 +254,20 @@ final class VerifyFixtures {
     /** {@return a unit with other exits} */
     static Unit withExits(Unit unit, List<ExitDeclaration> exits) {
         return copy(unit, unit.scope(), unit.type(), unit.inputs(), exits, unit.states());
+    }
+
+    /** {@return a unit with another start state} */
+    static Unit withStart(Unit unit, String start) {
+        return new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
+                unit.frontmatter(), unit.header(), unit.inputs(), unit.entries(), unit.exits(), start, unit.states(),
+                unit.migrations(), unit.location());
+    }
+
+    /** {@return a unit with other fields in its frontmatter} */
+    static Unit withFrontmatter(Unit unit, List<Field> frontmatter) {
+        return new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
+                frontmatter, unit.header(), unit.inputs(), unit.entries(), unit.exits(), unit.start(), unit.states(),
+                unit.migrations(), unit.location());
     }
 
     private static Unit copy(Unit unit, String scope, String type, List<InputDeclaration> inputs,
