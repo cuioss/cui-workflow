@@ -1,0 +1,15 @@
+---
+type: order
+---
+workflow migration version 2 format 1
+scope shop
+start open
+migrate packed -> open
+migrate old.draft -> closed
+
+state open
+    auto order.pack
+        packed -> closed
+        empty -> closed
+
+state closed terminal done success

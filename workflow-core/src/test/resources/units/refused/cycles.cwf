@@ -1,0 +1,22 @@
+---
+type: order
+---
+workflow cycles version 1 format 1
+scope shop
+start trying
+
+state trying
+    auto order.pack
+        packed -> packing
+        empty -> closed
+
+state packing
+    auto order.pack
+        packed -> resting
+        empty -> trying
+
+state resting
+    timer pause
+        expired -> packing
+
+state closed terminal done failure

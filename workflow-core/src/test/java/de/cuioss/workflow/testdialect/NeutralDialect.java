@@ -40,6 +40,19 @@ public final class NeutralDialect {
      * @return a dialect that uses every extension point
      */
     public static Dialect<Order, Notice> create() {
+        return extended().inputResolver(new LabelResolver()).build().orElseThrow();
+    }
+
+    /**
+     * Builds the dialect without its input resolver, so that nothing binds an input that a call leaves out.
+     *
+     * @return the dialect of {@link #create()}, but for the resolver
+     */
+    public static Dialect<Order, Notice> unresolved() {
+        return extended().build().orElseThrow();
+    }
+
+    private static Dialect.Builder<Order, Notice> extended() {
         return parts(words()
                 .relations("stop")
                 .form("stop", Form.SUBMIT)
@@ -47,9 +60,7 @@ public final class NeutralDialect {
                 .build())
                 .clause(new WordsClause("copy", Set.of(Place.HEADER_LINE)))
                 .clause(new WordsClause("stamp", Set.of(Place.VERBATIM)))
-                .clause(new WordsClause(TimerStep.EVERY, Set.of(Place.STEP)))
-                .build()
-                .orElseThrow();
+                .clause(new WordsClause(TimerStep.EVERY, Set.of(Place.STEP)));
     }
 
     /**
@@ -59,7 +70,7 @@ public final class NeutralDialect {
      * @return the dialect, which reads a text as the core alone reads it at those places
      */
     public static Dialect<Order, Notice> plain() {
-        return parts(words().build()).build().orElseThrow();
+        return parts(words().build()).inputResolver(new LabelResolver()).build().orElseThrow();
     }
 
     private static Dialect.Builder<Order, Notice> parts(Words words) {
@@ -71,13 +82,14 @@ public final class NeutralDialect {
                 .clause(new WordsClause("logs", Set.of(Place.ROUTE)))
                 .clause(new WordsClause("reads", Set.of(Place.GUARD)))
                 .stepKind(new TimerStep())
+                .stepKind(new GateStep())
                 .atom(new OrderPaid())
                 .atom(new OrderFilled())
                 .action(new OrderPack())
                 .action(new OrderShip())
                 .action(new OrderMark())
-                .ruleSet(List.of(new CallsParcelsOnly()))
-                .inputResolver(new LabelResolver());
+                .action(new OrderRetry())
+                .ruleSet(List.of(new CallsParcelsOnly()));
     }
 
     private static Words.Builder words() {

@@ -1,0 +1,21 @@
+---
+type: order
+---
+workflow outcomes version 1 format 1
+scope shop
+start open
+
+state open
+    link next pack [noop] ()
+        do order.pack
+            packed -> waiting
+            empty -> closed
+                guard paid
+            empty -> open
+                guard not paid
+
+state waiting
+    timer pause
+        expired -> closed
+
+state closed terminal done success

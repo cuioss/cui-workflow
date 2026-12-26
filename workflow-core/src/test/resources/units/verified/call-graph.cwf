@@ -1,0 +1,12 @@
+---
+type: order
+---
+workflow call-graph version 1 format 1
+scope shop
+start open
+
+state open
+    call relay
+        delivered -> closed
+
+state closed terminal done success

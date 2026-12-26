@@ -1,0 +1,118 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.verify.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+
+import de.cuioss.workflow.model.InputDeclaration;
+import de.cuioss.workflow.model.InputType;
+import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.StateBody;
+import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Check;
+import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyRules;
+
+/**
+ * The rule {@link VerifyRules#CALLS}: a call fits the unit it calls. The unit is one of those verified together and
+ * has a scope that can be called. The entry that the call names is one of the unit, and a call that names none calls a
+ * unit with at most one. Every argument is an input of the unit and fits its type, and every required input is
+ * written; one whose type is a word of the dialect may be left to the input resolver of a dialect that has one. What
+ * the unit can end with, its exits and the outcomes of its terminal states, is routed as the outcomes of an action
+ * are.
+ */
+final class CallsCheck implements Check {
+
+    private final Dialect<?, ?> dialect;
+
+    CallsCheck(Dialect<?, ?> dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public String rule() {
+        return VerifyRules.CALLS;
+    }
+
+    @Override
+    public List<Finding> check(Unit unit, UnitLookup units) {
+        var findings = new ArrayList<Finding>();
+        for (var state : unit.states()) {
+            if (state.body() instanceof StateBody.Call call) {
+                units.find(call.unit()).ifPresentOrElse(called -> call(state, call, called, findings),
+                        () -> findings.add(error(state, "calls the unit '" + call.unit()
+                                + "', which is not among the units that are verified together")));
+            }
+        }
+        return findings;
+    }
+
+    private void call(State state, StateBody.Call call, Unit called, List<Finding> findings) {
+        if (dialect.words().scope(called.scope()).filter(scope -> !scope.callable()).isPresent()) {
+            findings.add(error(state, "calls the unit '" + call.unit() + "', whose scope '" + called.scope()
+                    + "' cannot be called"));
+        }
+        entry(state, call, called, findings);
+        arguments(state, call, called, findings);
+        findings.addAll(RouteCoverage.findings(rule(), "the unit '" + call.unit() + "'", Units.ends(called),
+                call.routes(), state.location()));
+    }
+
+    private void entry(State state, StateBody.Call call, Unit called, List<Finding> findings) {
+        var entry = call.entry();
+        if (entry == null && called.entries().size() > 1) {
+            findings.add(error(state, "names none of the entries of the unit '" + call.unit() + "'"));
+        }
+        if (entry != null && !called.entries().containsKey(entry)) {
+            findings.add(error(state, "names the entry '" + entry + "', which the unit '" + call.unit()
+                    + "' has not"));
+        }
+    }
+
+    private void arguments(State state, StateBody.Call call, Unit called, List<Finding> findings) {
+        var inputs = called.inputs().stream().collect(Collectors.toMap(InputDeclaration::name, each -> each,
+                (first, _) -> first));
+        call.args().forEach((name, value) -> {
+            var input = inputs.get(name);
+            if (input == null) {
+                findings.add(error(state, "writes '" + name + "', which is no input of the unit '" + call.unit()
+                        + "'"));
+            } else if (!Fit.fits(value, input.type())) {
+                findings.add(error(state, "writes a value for the input '" + name + "' of the unit '"
+                        + call.unit() + "' that has not its type"));
+            }
+        });
+        called.inputs().stream().filter(input -> !call.args().containsKey(input.name()) && isOwed(input))
+                .map(input -> error(state, "leaves out the input '" + input.name() + "' of the unit '"
+                        + call.unit() + "'"))
+                .forEach(findings::add);
+    }
+
+    /** Tells whether a call has to write an input out: a required one that the dialect does not bind itself. */
+    private boolean isOwed(InputDeclaration input) {
+        return !input.optional()
+                && !(input.type() instanceof InputType.OfDialect && dialect.inputResolver().isPresent());
+    }
+
+    private Finding error(State state, String what) {
+        return Finding.error(rule(), state.location(), "The state '" + state.id() + "' " + what);
+    }
+}

@@ -1,0 +1,21 @@
+---
+type: order
+---
+workflow calls version 1 format 1
+scope shop
+start open
+
+state open
+    call parcel entry main(weight = 3, speed = fast, stops = [north, south], tag = store.label)
+        delivered -> closed
+        lost -> refund
+            guard paid
+        lost -> closed
+            guard not paid
+
+state refund
+    call parcel entry express(weight = 1)
+        delivered -> closed
+        lost -> closed
+
+state closed terminal done success
