@@ -24,4 +24,5 @@ module de.cuioss.workflow {
     exports de.cuioss.workflow.dsl;
     exports de.cuioss.workflow.model;
     exports de.cuioss.workflow.spi;
+    exports de.cuioss.workflow.verify;
 }

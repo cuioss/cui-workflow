@@ -1,0 +1,23 @@
+---
+type: order
+name: Declarations
+input: amount
+input_type: int[1..9]
+input: colour
+input_type: enum[red|Green]?
+input: tags
+input_type: list<enum[a|b]>
+input: note
+input_type: label[short text]?
+exit: handed
+---
+workflow declarations version 1 format 1
+scope shop
+start open
+
+state open
+    auto order.pack
+        packed -> handed
+        empty -> closed
+
+state closed terminal done success
