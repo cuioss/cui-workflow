@@ -15,15 +15,6 @@
  */
 package de.cuioss.workflow.api;
 
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-
-
-import de.cuioss.workflow.describe.Catalogue;
-import de.cuioss.workflow.describe.Structure;
-import de.cuioss.workflow.describe.Validation;
-
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -32,6 +23,14 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+
+
+import de.cuioss.workflow.describe.Catalogue;
+import de.cuioss.workflow.describe.Structure;
+import de.cuioss.workflow.describe.Validation;
 
 /**
  * What the shared user interface asks a server: the units, the text and the structure of one, the building blocks, and
