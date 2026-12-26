@@ -104,8 +104,8 @@ class CataloguesTest {
             assertAll(
                     () -> assertEquals(VERSION, catalogue.version()),
                     () -> assertEquals(List.of(BlockDeclaration.KEYWORD, BlockDeclaration.CLAUSE,
-                            BlockDeclaration.RELATION, BlockDeclaration.ATOM, BlockDeclaration.ACTION,
-                            BlockDeclaration.STEP, BlockDeclaration.UNIT, Shelves.KIND),
+                                    BlockDeclaration.RELATION, BlockDeclaration.ATOM, BlockDeclaration.ACTION,
+                                    BlockDeclaration.STEP, BlockDeclaration.UNIT, Shelves.KIND),
                             catalogue.groups().stream().map(Group::kind).toList()),
                     () -> assertTrue(catalogue.groups().stream().allMatch(group -> group.blocks().stream()
                             .allMatch(block -> block.kind().equals(group.kind())))));
@@ -134,8 +134,8 @@ class CataloguesTest {
         void shouldOfferWordsAsVariants() {
             assertAll(
                     () -> assertEquals(List.of(new BlockDeclaration.Variant("shop", "scope shop\n"),
-                            new BlockDeclaration.Variant("counter", "scope counter\n"),
-                            new BlockDeclaration.Variant("parcel", "scope parcel\n")),
+                                    new BlockDeclaration.Variant("counter", "scope counter\n"),
+                                    new BlockDeclaration.Variant("parcel", "scope parcel\n")),
                             block(catalogue, BlockDeclaration.KEYWORD, "scope").variants()),
                     () -> assertEquals(List.of("success", "skip", "failure", "indeterminate", "unsettled", "parked"),
                             block(catalogue, BlockDeclaration.KEYWORD, "terminal").variants().stream()
@@ -154,7 +154,7 @@ class CataloguesTest {
                     () -> assertEquals("copy", block(catalogue, BlockDeclaration.CLAUSE, "copy").template(),
                             "it stands on the header line"),
                     () -> assertEquals(Map.of("with", "link", "logs", "route", "reads", "guard", "copy", "workflow",
-                            "stamp", "unit", "every", "step"),
+                                    "stamp", "unit", "every", "step"),
                             group(catalogue, BlockDeclaration.CLAUSE).stream()
                                     .filter(block -> !"about".equals(block.id()))
                                     .collect(Collectors.toMap(Block::id, block -> block.usedIn().getFirst()))));
@@ -199,8 +199,8 @@ class CataloguesTest {
                     () -> assertEquals(List.of("link", STATE), pack.usedIn()),
                     () -> assertEquals("do order.pack\n    empty -> <state>\n    packed -> <state>\n", pack.template()),
                     () -> assertEquals(List.of(new BlockDeclaration.Variant("do", pack.template()),
-                            new BlockDeclaration.Variant("auto",
-                                    "auto order.pack\n    empty -> <state>\n    packed -> <state>\n")),
+                                    new BlockDeclaration.Variant("auto",
+                                            "auto order.pack\n    empty -> <state>\n    packed -> <state>\n")),
                             pack.variants()),
                     () -> assertEquals(List.of("link"), ship.usedIn()),
                     () -> assertEquals(List.of(), ship.variants()));
@@ -231,10 +231,10 @@ class CataloguesTest {
                     () -> assertEquals(List.of(new OutcomeView("delivered", "SUCCESS"), new OutcomeView("lost", null)),
                             parcel.outcomes()),
                     () -> assertEquals(List.of(
-                            new BlockDeclaration.Variant("main",
-                                    "call parcel entry main(weight = <weight>)\n" + routes),
-                            new BlockDeclaration.Variant("express",
-                                    "call parcel entry express(weight = <weight>)\n" + routes)),
+                                    new BlockDeclaration.Variant("main",
+                                            "call parcel entry main(weight = <weight>)\n" + routes),
+                                    new BlockDeclaration.Variant("express",
+                                            "call parcel entry express(weight = <weight>)\n" + routes)),
                             parcel.variants()),
                     () -> assertEquals(parcel.variants().getFirst().template(), parcel.template()));
         }
@@ -344,10 +344,10 @@ class CataloguesTest {
             assertAll(
                     () -> assertEquals("depot", catalogue.groups().getLast().kind()),
                     () -> assertEquals(List.of(new Block("depot", "north",
-                            List.of(new ParameterView("gate", "text", true, null)),
-                            List.of(new ParameterView("name", "text", true, null)),
-                            List.of(new OutcomeView("held", "parked"), new OutcomeView("open", "SUCCESS")),
-                            List.of("timer"), "north", List.of(new BlockDeclaration.Variant("late", "north late")), null)),
+                                    List.of(new ParameterView("gate", "text", true, null)),
+                                    List.of(new ParameterView("name", "text", true, null)),
+                                    List.of(new OutcomeView("held", "parked"), new OutcomeView("open", "SUCCESS")),
+                                    List.of("timer"), "north", List.of(new BlockDeclaration.Variant("late", "north late")), null)),
                             group(catalogue, "depot")));
         }
 
@@ -486,9 +486,9 @@ class CataloguesTest {
                 Fixtures.unit("made.cwf", text).states().getFirst().body()).acts().getFirst();
 
         assertEquals(List.of(new ParameterView("p0", "text", false, "0..80"),
-                new ParameterView("p1", "int", false, "1..5"),
-                new ParameterView("p2", "list<int[1..5]>", false, null),
-                new ParameterView("p3", "enum[a|b]", false, null)),
+                        new ParameterView("p1", "int", false, "1..5"),
+                        new ParameterView("p2", "list<int[1..5]>", false, null),
+                        new ParameterView("p3", "enum[a|b]", false, null)),
                 act.parameters().stream().map(ParameterView::of).toList());
     }
 }

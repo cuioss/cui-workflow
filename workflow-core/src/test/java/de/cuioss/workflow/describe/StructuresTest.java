@@ -138,19 +138,19 @@ class StructuresTest {
 
         assertAll(
                 () -> assertEquals(List.of(
-                        new ActView("pack", "next", "order.pack", lineOf(text, "link next pack")),
-                        new ActView("ship:<item>", "alt", "order.ship", lineOf(text, "link alt ship")),
-                        new ActView("cancel:late", "back", "order.pack", lineOf(text, "link back cancel"))),
+                                new ActView("pack", "next", "order.pack", lineOf(text, "link next pack")),
+                                new ActView("ship:<item>", "alt", "order.ship", lineOf(text, "link alt ship")),
+                                new ActView("cancel:late", "back", "order.pack", lineOf(text, "link back cancel"))),
                         open.acts()),
                 () -> assertEquals(List.of(
-                        new RouteView("packed", "SUCCESS", new Target.ToState("packing"),
-                                lineOf(text, "packed -> packing"), null),
-                        new RouteView("empty", "SKIP", new Target.ToState("closed"), lineOf(text, "empty -> closed"),
-                                "not paid"),
-                        new RouteView("shipped", "SUCCESS", new Target.ToState("waiting"),
-                                lineOf(text, "shipped -> waiting"), null),
-                        new RouteView("packed", "SUCCESS", new Target.ToState("closed"),
-                                lineOf(text, "packed -> closed"), null)),
+                                new RouteView("packed", "SUCCESS", new Target.ToState("packing"),
+                                        lineOf(text, "packed -> packing"), null),
+                                new RouteView("empty", "SKIP", new Target.ToState("closed"), lineOf(text, "empty -> closed"),
+                                        "not paid"),
+                                new RouteView("shipped", "SUCCESS", new Target.ToState("waiting"),
+                                        lineOf(text, "shipped -> waiting"), null),
+                                new RouteView("packed", "SUCCESS", new Target.ToState("closed"),
+                                        lineOf(text, "packed -> closed"), null)),
                         open.routes()));
     }
 

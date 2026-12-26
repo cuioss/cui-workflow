@@ -154,7 +154,7 @@ public final class Catalogues {
                         action.outcomes().keySet().stream().sorted().toList()))).toList();
         return new BlockDeclaration(BlockDeclaration.ACTION, action.id(), action.arguments(), action.parameters(),
                 action.outcomes(), inState ? List.of(KeywordBlocks.IN_ACT, KeywordBlocks.IN_STATE)
-                : List.of(KeywordBlocks.IN_ACT), variants.getFirst().template(), inState ? variants : List.of());
+                        : List.of(KeywordBlocks.IN_ACT), variants.getFirst().template(), inState ? variants : List.of());
     }
 
     private static BlockDeclaration step(StepKind<?, ?> kind) {

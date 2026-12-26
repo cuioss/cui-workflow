@@ -101,7 +101,7 @@ class WordsTest {
 
         assertAll(
                 () -> assertEquals(List.of(colour,
-                        new FrontmatterField("name", FrontmatterField.Type.TEXT, List.of(), false)),
+                                new FrontmatterField("name", FrontmatterField.Type.TEXT, List.of(), false)),
                         words.frontmatter()),
                 () -> assertEquals(List.of("colour", "name"), List.copyOf(words.frontmatterKeys())));
     }
