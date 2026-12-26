@@ -193,7 +193,7 @@ class NeutralDialectTest {
     @DisplayName("The timer moves on with its event and no other, and shows its name in a diagram")
     void shouldRunTimer() {
         var timer = dialect.stepKind("timer").orElseThrow();
-        var step = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of());
+        var step = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), LOCATION);
         var order = order(Payment.OPEN, 1);
 
         assertAll(
@@ -217,9 +217,9 @@ class NeutralDialectTest {
     void shouldCheckTimer() {
         var timer = dialect.stepKind("timer").orElseThrow();
         var second = new Location("order.cwf", 7, 20);
-        var one = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of());
+        var one = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), LOCATION);
         var two = new StateBody.Step("timer", List.of(new Token("pause", LOCATION), new Token("long", second)),
-                List.of());
+                List.of(), LOCATION);
 
         assertAll(
                 () -> assertEquals(List.of(), timer.check(one)),
@@ -285,11 +285,11 @@ class NeutralDialectTest {
     }
 
     private static State calling(String unit) {
-        return new State("called", new StateBody.Call(unit, "main", Map.of(), List.of()), List.of(), LOCATION);
+        return new State("called", new StateBody.Call(unit, "main", Map.of(), List.of()), List.of(), LOCATION, 1);
     }
 
     private static Unit unit(String id, String type, List<State> states) {
-        return new Unit(new UnitRef(id, 1), 1, "shop", type, List.of(), List.of(), Map.of(), List.of(), "called", states,
-                List.of(), LOCATION);
+        return new Unit(new UnitRef(id, 1), 1, "shop", type, List.of(), List.of(), List.of(), Map.of(), List.of(), "called",
+                states, List.of(), LOCATION);
     }
 }

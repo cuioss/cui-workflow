@@ -24,9 +24,11 @@ import java.util.List;
  * @param body     what the state does
  * @param clauses  the clauses of the dialect on the state
  * @param location where the state starts
+ * @param lastLine the last line of the state in the text, counted from 1; the line of {@code location} for a state of
+ *                 one line
  * @since 0.1.0
  */
-public record State(String id, StateBody body, List<Clause> clauses, Location location) {
+public record State(String id, StateBody body, List<Clause> clauses, Location location, int lastLine) {
 
     /**
      * Copies the list.

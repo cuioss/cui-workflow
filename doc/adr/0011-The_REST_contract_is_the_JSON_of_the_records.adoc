@@ -81,5 +81,5 @@ the paths and the shapes only.
 * xref:../../workflow-api/doc/requirements.adoc[Requirements of `workflow-api`]
 * xref:../../workflow-api/doc/design.adoc[Design of `workflow-api`]
 * xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] and xref:../../ui/workflow/doc/types.adoc#client[The client of the REST API]
-* xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`]
+* xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `diagram`, `describe`]
 * ADR-0008, ADR-0012

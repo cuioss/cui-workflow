@@ -93,8 +93,9 @@ with which plugin, is decided and built (ADR-0009).
 (xref:rollout.adoc#order[Rollout: Order]): pm-workflow → `workflow-core`; git-forms → `workflow-core`; Audit Notary →
 `git-forms` and `workflow-core`. Each repository records its edge under its own rule, with its own step.
 
-A precondition in another repository: pm's Artifact Flow specification is rewritten before donor code of pm-workflow
-is published here (WFP-13, ADR-0003). It blocks the first task that copies donor code, `CORE-3`.
+A precondition in another repository is met: pm's Artifact Flow specification is rewritten (WFP-13, ADR-0003;
+`doc/specification/module-structure.adoc` of `plan-marshall-documentation`, _What leaves the product_), so donor code
+of pm-workflow is published here. `CORE-3` is the first task that copies some.
 
 [[engine]]
 == The engine: `workflow-core` and `workflow-api`
@@ -135,9 +136,11 @@ test dialect, which uses every extension point (WFC-Q5)
 |`dsl`: lexer, parser, printer and findings, from pm's donor code; clauses and step-kind bodies are kept and printed
 back unread (WFC-D1, -D4, -D6, -E2). A dialect whose clause, step kind or alias takes a keyword of the format is refused
 |CORE-2; the rewritten Artifact Flow specification of pm
-|settles O2: the parts of a unit that carry a location; settles O4: where the frontmatter is held
+|which parts of a unit carry a location, and that a state carries its last line
+(xref:../../workflow-core/doc/types.adoc#places[Types of `workflow-core`: Where a part stands]); where the frontmatter is held
+(xref:../../workflow-core/doc/types.adoc#frontmatter[The frontmatter])
 |`print(parse(text)) = text` for every fixture of the test dialect; every malformed fixture ends in findings
-|open
+|landed, pull request 40
 
 |CORE-4
 |`verify`: the verifier, the generic checks as one class per rule id, rule sets of a client, verified units

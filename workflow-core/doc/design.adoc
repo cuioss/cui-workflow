@@ -88,7 +88,7 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |Concept |The core models |The core does not model
 
 |*Unit*
-|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) or of a type the dialect names, and whether required; start state; states; migrations
+|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) or of a type the dialect names, and whether required; start state; states; migrations; the fields of its frontmatter, in the order of the text
 |what a unit is _for_: pm's six unit types, the origin (default, machine, project), the author, the icon; pm's four slot-bound input types (`text`, `+commit_message+`, `path`, `+list<path>+`) and its `slot` declarations, which are dialect words read by the input resolver. The core keeps the word of such a type and its argument and reads neither
 
 |*Scope*
@@ -286,14 +286,121 @@ same shape (rule, resource, line, column, message).
 | |The core has |Stays with the client
 
 |`dsl`
-|lexer, parser, printer (a round trip), refusals with rule, resource, line, column. A unit file has the suffix `.cwf` (WFC-D7)
-|the frontmatter's keys and their checks; pm's instance header line; pm's `unit-limits.properties`
+|lexer, parser, printer (a round trip), refusals with rule, resource, line, column (<<format,The text format>>). A unit file has the suffix `.cwf` (WFC-D7)
+|the keys of the frontmatter beyond the four the core reads, and their checks; pm's instance header line; pm's `unit-limits.properties`
 
 |`diagram`
 |Mermaid and terminal renderings of a unit, with an optional active state; a neutral layout graph
 |pm's plan-instance forms (`PlanInstance`), the grouping by phase, the State Catalogue's AsciiDoc columns, the layout as JSON (Jackson)
 
 |===
+
+[[format]]
+=== The text format
+
+It is built: the package `dsl` (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`]). A unit text is its frontmatter
+and its body. In the body each statement is one line, indentation and blank lines mean nothing, and a comment runs from
+`#` to the end of its line.
+
+....
+ unit        = frontmatter header scope clause* ( start | entry+ ) migrate* state+
+
+ frontmatter = "---" field* "---"
+ field       = key ":" [ " " value ]                  one line, from its first column
+ header      = "workflow" id "version" n "format" n
+ scope       = "scope" word
+ start       = "start" id
+ entry       = "entry" name "->" id
+ migrate     = "migrate" id "->" id
+
+ state       = "state" id "terminal" name class clause*
+             | "state" id clause* body
+ body        = "auto" call route+
+             | "call" id [ "entry" word ] [ arguments ] route+
+             | act+
+             | kind token* route+                     a step kind of the dialect
+ act         = "link" relation act-id [ "[" form "]" ] "(" [ parameter { "," parameter } ] ")"
+               [ guard ] clause* "do" call route+
+ act-id      = name [ ":" ( name | "<" placeholder ">" ) ]
+ route       = name "->" id [ guard ] clause*
+ clause      = keyword token*                         a clause of the dialect
+
+ guard       = "guard" expression clause*
+ expression  = conjunction { "or" conjunction }
+ conjunction = factor { "and" factor }
+ factor      = [ "not" ] ( atom | "(" expression ")" )
+ atom        = ( alias | "predicate" ":" id ) [ arguments ]
+
+ call        = id [ arguments ]
+ arguments   = "(" [ name "=" value { "," name "=" value } ] ")"
+ value       = enum-value | n | "[" [ enum-value { "," enum-value } ] "]"
+ parameter   = name ":" type [ "?" ]
+ type        = scalar | "list" "<" scalar ">"
+ scalar      = "text" [ bounds ] | "int" [ bounds ] | "enum" "[" enum-value { "|" enum-value } "]"
+             | dialect-word [ "[" token* "]" ]
+ bounds      = "[" n ".." n "]"
+....
+
+* *Words.* A word is a run of lower-case letters, digits, `_` and `-` that starts with a letter. An id is one or more
+words with a dot between them. A value of an enumeration is a word that may hold upper-case letters. A number has no
+sign and no zero before it. The form is `submit` or `noop`, and the class of an outcome is `success`, `skip`, `failure`,
+`indeterminate` or `unsettled`. A blank or a tab stands between two tokens, and a carriage return only before the line
+feed that ends a line.
+* *Names.* A name is a word that the unit gives or that another unit gave: its id, the id of a state and of an act, an
+entry, an outcome, an exit, an input, a parameter, an argument, the target of a route, the unit and the entry of a
+call. It is no reserved word: no keyword of the format other than `entry`, and no reserved word of the dialect. The
+name of an input, of a parameter and of an argument holds no `-`. An id that the dialect gives, of an action or of an
+atom, is only cited and may hold a reserved word.
+* *Characters.* No unit text holds a character that can hide what it says, turn the direction in which it is shown or
+look like a blank: a control character other than the line feed, the carriage return before it and, after the
+frontmatter, the tab; a format character; a line separator or a paragraph separator; a space other than the blank;
+half of a pair of surrogates; a character of private use; and a character that is not assigned. The kind of a
+character is its general category as `java.lang.Character.getType` reports it. The rule holds in a comment as
+anywhere else, and the message of a finding names such a character by its number and does not repeat it.
+* *The frontmatter.* A field is `key: value` from the first column of its line, or `key:` for an empty value. A value is
+plain, or it stands between double quotes with `\"` and `\\` as the only escapes. The reader is closed: it reads this
+and nothing else, and it refuses a comment, an indented or blank line, a value that starts with an indicator character
+of YAML (https://yaml.org/spec/1.2.2/#53-indicator-characters[YAML 1.2.2, 5.3 Indicator Characters]), and a tab. The core reads four keys: `type`, once, a unit type of the dialect; `exit`, the
+name of an exit; and `input`, the name of an input, with `+input_type+` directly below it: `+enum[a|b]+`, `int` with
+optional bounds, `+list<enum[a|b]>+`, or a type of the dialect, a word or `+list<word>+`, with what stands in brackets
+after it, and `?` at the end for an input that may be left out. Every other key is one the dialect names, and its check is the client's. The model
+keeps every field (xref:types.adoc#frontmatter[Types of `workflow-core`: The frontmatter]).
+* *The start.* A unit has the line `start` or binds its entries, never both. A unit that binds entries starts at the
+state of its first entry.
+* *An atom* is written by its alias when the dialect gives it one, and as `+predicate:<id>+` otherwise. The id of an
+atom that has an alias is refused.
+* *The form of an act* may be left out. The act then submits when it declares parameters, and does nothing otherwise.
+* *A clause* is one line, its keyword and its tokens. Where it stands follows from the statement above it: after `scope`
+in the header, after the line of a state, after a `guard` line, after the guard of an act and before its `do`, and after
+a route and its guard. After a `guard` line a clause that admits the guard belongs to the guard. A clause at a place it
+does not admit is refused. A line whose second token is `+->+` is a route, and neither a clause nor the body of a
+state.
+* *A step kind* opens the body of a state with its keyword, one word or several. Of two keywords that fit, the one with
+more words is taken. A keyword of several words is not taken where a dot follows it, because the word before a dot
+starts an id: with the step kinds `pause` and `pause now`, the line `pause now.x` is the step `pause`.
+* *What the core keeps unread.* The tokens of a clause, the tokens after the keyword of a step kind, and what stands in
+the brackets of a type of the dialect are kept as the text has them, each token with its place. The dialect checks them
+(`ClauseSpec.check`, `StepKind.check`), and the parser reports what it finds.
+* *Refusals.* The parser checks the grammar and the closed vocabularies of the dialect: its scopes, unit types,
+relations, keys of the frontmatter, types, placeholders, aliases and reserved words, and that no state, entry, exit,
+input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
+outcomes are routed is the verifier's (<<verification,Verification>>). The first place at which a text
+leaves the grammar ends the reading with one finding, and what the dialect found in its clauses and step kinds up to
+there is reported with it. Every finding names its rule, the resource, the line and the column (WFC-D4), and no text
+ends in an exception (WFC-B6). The rules are `dsl.size`, `dsl.frontmatter`, `dsl.structure`, `dsl.format-version`,
+`dsl.missing-scope`, `dsl.unknown-word`, `dsl.reserved-word`, `dsl.duplicate-id`, `dsl.clause-place` and
+`dsl.atom-alias`. The dialect bounds the length of a text and the lines of a frontmatter (`Options`), and a guard nests
+at most 32 parentheses deep.
+* *The form of the printer.* The printer writes one form: the frontmatter with each value plain where a plain value can
+carry it; the header, the scope, the clauses of the header, the start or the entries, and the migrations from the first
+column; a blank line before each state; four blanks for each level below a state; the form of every act; the
+parentheses that a guard needs and no others; an atom by its alias; a line feed at the end of every line. Of the tokens
+that the core keeps unread, the first stands one blank after its keyword, and two of them stand without a blank between
+them where the text had none. For a text in this form
+`print(parse(text)) = text` (WFC-D6). A comment, other spacing, a carriage return before a line feed, a quoted value
+that could stand plain, a left-out form and spare parentheses are read and not kept. The printer checks nothing, the
+length that the dialect admits included: this form can be longer than the text a unit was read from, and the parser
+refuses a text beyond that length.
 
 [[dialect]]
 == The dialect: the one extension surface
@@ -350,6 +457,15 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |depth 1, a chain limit of a few states, its own size bounds, off
 
 |===
+
+*A dialect takes no keyword of the format and only what a text can write.* The builder refuses a dialect whose clause,
+whose step kind with its first word or whose alias of an atom is a keyword of the text format, and one whose clause is
+the first word of a step kind: the parser could not tell the two apart. It refuses a clause or an alias that is no word
+of the format, a step kind that is not such words with one blank between them, a type of a parameter that is no word,
+a type of an input that is neither a word nor `+list<word>+`, and a type whose word is a keyword: no unit text could
+write them, or the type would take the place of one of the core. A list is no type of a parameter of the dialect,
+because the list of the core takes a type of the dialect as its element
+(xref:types.adoc#binding[Types of `workflow-core`: Binding]).
 
 *Why clauses and not typed attributes.* pm's grammar carries plan words at every level, and git-forms needs three
 of its own on an act. One opaque mechanism serves both, keeps the round trip, and gives the core no noun to learn.
@@ -552,15 +668,24 @@ packages hold 29,305 lines, but they are not generic as they stand:
 |===
 
 *Comes over largely as it is:* the lexer and parser core, the printer, the graph (`UnitGraph`), the call stack, the
-three-valued guard evaluation, the fuzzer, the Mermaid and terminal renderers, the layout graph.
+three-valued guard evaluation, the fuzzer of transitions (`TransitionFuzzer`), the Mermaid and terminal renderers, the
+layout graph.
+
+*Moved with `dsl`,* from pm at `1fb49bb58`: the lexer; of the parser the cursor over a line, the descent of a guard, the
+types, the values and the refusal with its place; of the printer its one form; and the reader of the frontmatter with
+its refusals. The statements of a plan stayed in pm: what a unit text needs of them is a clause or a step kind of pm's
+dialect. The fuzzer of malformed texts in the tests of `dsl` has no donor: pm's fuzzer walks transitions.
 
 [[boundary]]
 == How the boundary is kept
 
-The first four checks are built, and of the fifth the half on checked exceptions. They run in every build of the
-module and hold for every package from its first type: the closed list is an enforcer rule in `workflow-core/pom.xml`,
-and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and `ClientTermAbsenceTest`. That the parts of
-a dialect which do not fit together end in findings is shown by the tests of `spi`. The other checks
+The first four checks and the sixth are built, and of the fifth the half on checked exceptions and what a text can
+show. They run in every build of the module and hold for every package from its first type: the closed list is an
+enforcer rule in `workflow-core/pom.xml`, and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and
+`ClientTermAbsenceTest`. That the parts of a dialect which do not fit together end in findings is shown by the tests of
+`spi`. That every malformed fixture and every fuzzed text that is malformed by the way it is made ends in findings,
+that no fuzzed text at all ends in an exception, and that every well-formed fixture is printed back as it was read, is shown by the tests of `dsl` (`MalformedUnitsTest`, `TextFuzzTest`, `RoundTripTest`) on
+the unit texts of the test dialect (`workflow-core/src/test/resources/units`). The other checks
 come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
 
 [cols="1,1,1",options="header"]

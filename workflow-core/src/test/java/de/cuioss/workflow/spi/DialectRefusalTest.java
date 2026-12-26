@@ -17,6 +17,7 @@ package de.cuioss.workflow.spi;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -32,11 +33,13 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
+import de.cuioss.workflow.testdialect.NamedStep;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -73,6 +76,96 @@ class DialectRefusalTest {
     private final Dialect.Builder<Order, Notice> builder = neutral();
 
     @TestFactory
+    @DisplayName("A clause, the first word of a step kind and an alias that take a keyword of the text format are refused")
+    Stream<DynamicTest> shouldRefuseKeywordOfTheFormat() {
+        return Keywords.ALL.stream().sorted().flatMap(keyword -> Stream.of(
+                refusal("the clause " + keyword, neutral().clause(clause(keyword)), Dialect.Builder.KEYWORD_CLASH,
+                        keyword),
+                refusal("the step kind " + keyword, neutral().stepKind(new NamedStep(keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the step kind " + keyword + " long", neutral().stepKind(new NamedStep(keyword + " long")),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the alias " + keyword, neutral().atom(new NamedAtom("order.any", keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword)));
+    }
+
+    @Test
+    @DisplayName("The keywords of the text format are the reserved words and the word entry")
+    void shouldNameKeywords() {
+        var positional = new TreeSet<>(Keywords.ALL);
+        positional.removeAll(Keywords.RESERVED);
+
+        assertAll(
+                () -> assertEquals(Set.of(Keywords.ENTRY), positional),
+                () -> assertTrue(Keywords.ALL.containsAll(Keywords.RESERVED)),
+                () -> assertTrue(Keywords.RESERVED.containsAll(Set.of(Keywords.WORKFLOW, Keywords.STATE, Keywords.LINK,
+                        Keywords.GUARD, Keywords.DO, Keywords.PREDICATE))));
+    }
+
+    @Test
+    @DisplayName("A step kind may share a later word with the text format, and a word that only starts like a keyword")
+    void shouldAcceptKeywordElsewhere() {
+        var built = neutral().stepKind(new NamedStep("pause state")).stepKind(new NamedStep("states"))
+                .clause(clause("automatic")).build();
+
+        assertInstanceOf(Built.Ready.class, built);
+    }
+
+    @TestFactory
+    @DisplayName("A clause, a step kind, an alias and a type that the text format cannot write are refused")
+    Stream<DynamicTest> shouldRefuseWhatNoTextWrites() {
+        return Stream.of(
+                refusal("a clause in upper case", neutral().clause(clause("With")), Dialect.Builder.INVALID_WORD, "With"),
+                refusal("a clause of two words", neutral().clause(clause("do it")), Dialect.Builder.INVALID_WORD,
+                        "do it"),
+                refusal("a clause with a dot", neutral().clause(clause("state.x")), Dialect.Builder.INVALID_WORD,
+                        "state.x"),
+                refusal("an empty clause", neutral().clause(clause("")), Dialect.Builder.INVALID_WORD, ""),
+                refusal("an alias in mixed case", neutral().atom(new NamedAtom("order.any", "isPaid")),
+                        Dialect.Builder.INVALID_WORD, "isPaid"),
+                refusal("an alias that starts with a digit", neutral().atom(new NamedAtom("order.any", "1st")),
+                        Dialect.Builder.INVALID_WORD, "1st"),
+                refusal("a step kind with two blanks", neutral().stepKind(new NamedStep("pause  now")),
+                        Dialect.Builder.INVALID_WORD, "pause  now"),
+                refusal("a step kind with a blank at its end", neutral().stepKind(new NamedStep("pause ")),
+                        Dialect.Builder.INVALID_WORD, "pause "),
+                refusal("a step kind with a blank at its start", neutral().stepKind(new NamedStep(" pause")),
+                        Dialect.Builder.INVALID_WORD, " pause"),
+                refusal("a step kind with a tab", neutral().stepKind(new NamedStep("pause\tnow")),
+                        Dialect.Builder.INVALID_WORD, "pause\tnow"),
+                refusal("a type of an input in upper case", neutral().words(typed("Path", "schema")),
+                        Dialect.Builder.INVALID_WORD, "Path"),
+                refusal("a list that is not closed", neutral().words(typed("list<path", "schema")),
+                        Dialect.Builder.INVALID_WORD, "list<path"),
+                refusal("a list of a list", neutral().words(typed("list<list<path>>", "schema")),
+                        Dialect.Builder.INVALID_WORD, "list<list<path>>"),
+                refusal("a list as a type of a parameter, which the list of the core writes",
+                        neutral().words(typed("path", "list<schema>")), Dialect.Builder.INVALID_WORD, "list<schema>"));
+    }
+
+    @TestFactory
+    @DisplayName("A type of the dialect that takes a type of the text format is refused")
+    Stream<DynamicTest> shouldRefuseTypeOfTheFormat() {
+        return Stream.of(Keywords.TEXT, Keywords.INT, Keywords.ENUM, Keywords.LIST).flatMap(keyword -> Stream.of(
+                refusal("the type of an input " + keyword, neutral().words(typed(keyword, "schema")),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the type of a parameter " + keyword, neutral().words(typed("path", keyword)),
+                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                refusal("the type of an input list<" + keyword + ">",
+                        neutral().words(typed("list<" + keyword + ">", "schema")), Dialect.Builder.KEYWORD_CLASH,
+                        "list<" + keyword + ">")));
+    }
+
+    @Test
+    @DisplayName("A type of an input is a word or a list of one, a step kind words with one blank between them")
+    void shouldAcceptWhatATextWrites() {
+        var built = neutral().words(typed("list<path>", "schema-2")).stepKind(new NamedStep("pause a_b now-1"))
+                .clause(clause("x")).atom(new NamedAtom("order.any", "a-b_1")).build();
+
+        assertInstanceOf(Built.Ready.class, built);
+    }
+
+    @TestFactory
     @DisplayName("Two parts with one id, one keyword, one rule or one alias are one finding, which names it")
     Stream<DynamicTest> shouldRefuseSharedName() {
         var atom = new NamedAtom("order.any", null);
@@ -90,6 +183,8 @@ class DialectRefusalTest {
                 refusal("a scope", neutral().words(words), Dialect.Builder.DUPLICATE_ID, "shop"),
                 refusal("a clause and a step kind", neutral().clause(clause("timer")),
                         Dialect.Builder.KEYWORD_CLASH, "timer"),
+                refusal("a clause and the first word of a step kind", neutral().stepKind(new NamedStep("about now")),
+                        Dialect.Builder.KEYWORD_CLASH, "about"),
                 refusal("an alias of two atoms", neutral().atom(new NamedAtom("order.settled", "paid")),
                         Dialect.Builder.KEYWORD_CLASH, "paid"));
     }
@@ -158,6 +253,12 @@ class DialectRefusalTest {
 
     private static Dialect.Builder<Order, Notice> neutral() {
         return NeutralDialect.create().toBuilder();
+    }
+
+    /** The words of a dialect with one type of an input and one type of a parameter. */
+    private static Words typed(String inputType, String parameterType) {
+        return Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false).unitTypes("order").relations("next")
+                .inputTypes(inputType).parameterTypes(parameterType).build();
     }
 
     private static ClauseSpec clause(String keyword) {

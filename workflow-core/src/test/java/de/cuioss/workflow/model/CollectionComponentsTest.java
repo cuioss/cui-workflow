@@ -51,15 +51,15 @@ class CollectionComponentsTest {
     private static final Location LOCATION = new Location("order.cwf", 4, 5);
     private static final Token TOKEN = new Token("fast", LOCATION);
     private static final Clause CLAUSE = new Clause("with", List.of(TOKEN), LOCATION);
-    private static final ActionCall ACTION = new ActionCall("order.ship", Map.of());
-    private static final Route ROUTE = new Route("shipped", "closed", null, List.of());
-    private static final Guard.Expression TERM = new Guard.Atom("order.paid", Map.of());
+    private static final ActionCall ACTION = new ActionCall("order.ship", Map.of(), LOCATION);
+    private static final Route ROUTE = new Route("shipped", "closed", null, List.of(), LOCATION);
+    private static final Guard.Expression TERM = new Guard.Atom("order.paid", Map.of(), LOCATION);
     private static final ArgValue ARG = new ArgValue.IntValue(2);
     private static final ParamValue.Scalar ELEMENT = new ParamValue.TextValue("soon");
     private static final ParamValue PARAM = new ParamValue.ListValue(List.of(ELEMENT));
     private static final StateBody BODY = new StateBody.Terminal("shipped", OutcomeClass.SUCCESS);
-    private static final Unit UNIT = new Unit(REF, 1, "shop", "order", List.of(), List.of(), Map.of(), List.of(),
-            "open", List.of(), List.of(), LOCATION);
+    private static final Unit UNIT = new Unit(REF, 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
+            List.of(), "open", List.of(), List.of(), LOCATION);
 
     @TestFactory
     @DisplayName("The record is independent of the collection and hands out an unmodifiable one")
@@ -86,7 +86,7 @@ class CollectionComponentsTest {
                         given -> act(given, List.of(), List.of()).parameters()),
                 list("Act.routes", ROUTE, given -> act(List.of(), given, List.of()).routes()),
                 list("Act.clauses", CLAUSE, given -> act(List.of(), List.of(), given).clauses()),
-                map("ActionCall.args", ARG, given -> new ActionCall("order.ship", given).args()),
+                map("ActionCall.args", ARG, given -> new ActionCall("order.ship", given, LOCATION).args()),
                 list("ArgValue.EnumList.values", "red", given -> new ArgValue.EnumList(given).values()),
                 list("Clause.tokens", TOKEN, given -> new Clause("with", given, LOCATION).tokens()),
                 map("Event.Act.params", PARAM, given -> new Event.Act("open", "ship", given).params()),
@@ -96,39 +96,42 @@ class CollectionComponentsTest {
                 list("Guard.clauses", CLAUSE, given -> new Guard(TERM, given).clauses()),
                 list("Guard.And.terms", TERM, given -> new Guard.And(given).terms()),
                 list("Guard.Or.terms", TERM, given -> new Guard.Or(given).terms()),
-                map("Guard.Atom.args", ARG, given -> new Guard.Atom("order.paid", given).args()),
+                map("Guard.Atom.args", ARG, given -> new Guard.Atom("order.paid", given, LOCATION).args()),
                 list("InputType.EnumInput.values", "red", given -> new InputType.EnumInput(given).values()),
                 list("InputType.EnumListInput.values", "red", given -> new InputType.EnumListInput(given).values()),
                 list("Instance.frames", new Frame(REF, "main", "open", Map.of()),
                         given -> new Instance(REF, "open", given).frames()),
                 list("ParamValue.ListValue.values", ELEMENT, given -> new ParamValue.ListValue(given).values()),
                 list("ParameterType.EnumType.values", "red", given -> new ParameterType.EnumType(given).values()),
-                list("Route.clauses", CLAUSE, given -> new Route("shipped", "closed", null, given).clauses()),
-                list("State.clauses", CLAUSE, given -> new State("open", BODY, given, LOCATION).clauses()),
+                list("Route.clauses", CLAUSE, given -> new Route("shipped", "closed", null, given, LOCATION).clauses()),
+                list("State.clauses", CLAUSE, given -> new State("open", BODY, given, LOCATION, 4).clauses()),
                 list("StateBody.Auto.routes", ROUTE, given -> new StateBody.Auto(ACTION, given).routes()),
                 map("StateBody.Call.args", ARG,
                         given -> new StateBody.Call("parcel", "main", given, List.of()).args()),
                 list("StateBody.Call.routes", ROUTE,
                         given -> new StateBody.Call("parcel", "main", Map.of(), given).routes()),
-                list("StateBody.Step.tokens", TOKEN, given -> new StateBody.Step("timer", given, List.of()).tokens()),
-                list("StateBody.Step.routes", ROUTE, given -> new StateBody.Step("timer", List.of(), given).routes()),
+                list("StateBody.Step.tokens", TOKEN, given -> new StateBody.Step("timer", given, List.of(), LOCATION).tokens()),
+                list("StateBody.Step.routes", ROUTE, given -> new StateBody.Step("timer", List.of(), given, LOCATION).routes()),
                 list("StateBody.Wait.acts", act(List.of(), List.of(), List.of()),
                         given -> new StateBody.Wait(given).acts()),
-                list("Unit.header", CLAUSE, given -> new Unit(REF, 1, "shop", "order", given, UNIT.inputs(),
+                list("Unit.frontmatter", new Field("name", "Order", LOCATION),
+                        given -> new Unit(REF, 1, "shop", "order", given, UNIT.header(), UNIT.inputs(), UNIT.entries(),
+                                UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).frontmatter()),
+                list("Unit.header", CLAUSE, given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), given, UNIT.inputs(),
                         UNIT.entries(), UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).header()),
                 list("Unit.inputs", new InputDeclaration("amount", new InputType.IntInput(null), false, LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.header(), given, UNIT.entries(), UNIT.exits(),
+                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), given, UNIT.entries(), UNIT.exits(),
                                 "open", UNIT.states(), UNIT.migrations(), LOCATION).inputs()),
-                map("Unit.entries", "open", given -> new Unit(REF, 1, "shop", "order", UNIT.header(), UNIT.inputs(),
+                map("Unit.entries", "open", given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
                         given, UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).entries()),
                 list("Unit.exits", new ExitDeclaration("shipped", LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.header(), UNIT.inputs(), UNIT.entries(), given,
+                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(), given,
                                 "open", UNIT.states(), UNIT.migrations(), LOCATION).exits()),
-                list("Unit.states", new State("open", BODY, List.of(), LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.header(), UNIT.inputs(), UNIT.entries(),
+                list("Unit.states", new State("open", BODY, List.of(), LOCATION, 4),
+                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(),
                                 UNIT.exits(), "open", given, UNIT.migrations(), LOCATION).states()),
-                list("Unit.migrations", new Migration("packed", "open"),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.header(), UNIT.inputs(), UNIT.entries(),
+                list("Unit.migrations", new Migration("packed", "open", LOCATION),
+                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(),
                                 UNIT.exits(), "open", UNIT.states(), given, LOCATION).migrations()));
     }
 

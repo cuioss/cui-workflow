@@ -18,9 +18,10 @@ package de.cuioss.workflow.model;
 /**
  * Where an instance moves that rests in a state which this version of the unit no longer has.
  *
- * @param from the id of the removed state
- * @param to   the id of the state that takes its place
+ * @param from     the id of the removed state
+ * @param to       the id of the state that takes its place
+ * @param location where the migration starts
  * @since 0.1.0
  */
-public record Migration(String from, String to) {
+public record Migration(String from, String to, Location location) {
 }

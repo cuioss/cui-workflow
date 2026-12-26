@@ -8,7 +8,7 @@
 xref:../../../doc/README.adoc[cui-workflow documentation] » `workflow-ui`
 
 How the specification of xref:design.adoc[Design of `workflow-ui`] becomes a Svelte package: the contract types, the viewer's components, the editor and
-the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `dsl`, `verify`, `diagram`, `describe`] is the Java
+the ports a host implements. xref:requirements.adoc[Requirements of `workflow-ui`] states what the two parts must do; xref:../../base/doc/types.adoc[Types of `ui-base`] is the base underneath; xref:../../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `diagram`, `describe`] is the Java
 side of the contract.
 
 *Status:* <<package,The package>>, <<contract,The contract types>> and <<viewer,The viewer>> say what is built. The

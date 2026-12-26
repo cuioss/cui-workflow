@@ -18,6 +18,7 @@ package de.cuioss.workflow.spi;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -25,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -220,11 +222,26 @@ public final class Dialect<S, E> {
      */
     public static final class Builder<S, E> {
 
+        private static final String BLANK = " ";
+        private static final String CLAUSE = "clause";
+        private static final String ALIAS = "alias of an atom";
+        private static final String LIST_OPEN = Keywords.LIST + "<";
+        private static final String LIST_CLOSE = ">";
+
         /** The rule of a finding: two parts of one kind have the same id, keyword or rule. */
         public static final String DUPLICATE_ID = "dialect.duplicate-id";
 
-        /** The rule of a finding: one keyword names two parts that a text could not tell apart. */
+        /**
+         * The rule of a finding: one keyword names two parts that a text could not tell apart, or a part and a keyword
+         * of the text format.
+         */
         public static final String KEYWORD_CLASH = "dialect.keyword-clash";
+
+        /**
+         * The rule of a finding: a keyword, an alias or a type is none that a unit text can write, because it is no
+         * word of the text format.
+         */
+        public static final String INVALID_WORD = "dialect.invalid-word";
 
         /** The rule of a finding: a part is to be replaced that the builder does not hold. */
         public static final String UNKNOWN_ID = "dialect.unknown-id";
@@ -362,22 +379,28 @@ public final class Dialect<S, E> {
          * Builds the dialect. The builder can be used on; a dialect that was built does not change with it.
          *
          * <p>The parts are refused when two of one kind share an id, a keyword or a rule, when a clause and a step kind
-         * share a keyword, when two atoms share an alias, when a part to replace was not there, and when an option is out
-         * of range. A builder whose replacement failed stays refused. The keywords of the text format itself are not compared.
+         * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
+         * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
+         * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
+         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a part to
+         * replace was not there,
+         * and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
         public Built<S, E> build() {
             var findings = new ArrayList<>(failedReplacements);
             reportRepeated(names(words.scopes(), Scope::word), DUPLICATE_ID, "scope", findings);
-            reportRepeated(names(clauses, ClauseSpec::keyword), DUPLICATE_ID, "clause", findings);
+            reportRepeated(names(clauses, ClauseSpec::keyword), DUPLICATE_ID, CLAUSE, findings);
             reportRepeated(names(stepKinds, StepKind::keyword), DUPLICATE_ID, "step kind", findings);
             reportRepeated(names(atoms, GuardAtom::id), DUPLICATE_ID, "atom", findings);
             reportRepeated(names(actions, Action::id), DUPLICATE_ID, "action", findings);
             reportRepeated(names(checks, Check::rule), DUPLICATE_ID, "check", findings);
             reportRepeated(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), KEYWORD_CLASH,
-                    "alias of an atom", findings);
+                    ALIAS, findings);
             reportSharedKeywords(findings);
+            reportKeywordsOfTheFormat(findings);
+            reportWhatNoTextWrites(findings);
             reportOptions(findings);
             return findings.isEmpty() ? new Built.Ready<>(new Dialect<>(this)) : new Built.Refused<>(findings);
         }
@@ -394,11 +417,74 @@ public final class Dialect<S, E> {
         }
 
         private void reportSharedKeywords(List<Finding> findings) {
-            var kinds = names(stepKinds, StepKind::keyword);
+            var kinds = names(stepKinds, kind -> firstWordOf(kind.keyword()));
             names(clauses, ClauseSpec::keyword).stream().filter(kinds::contains).distinct()
                     .map(keyword -> Finding.ofDialect(KEYWORD_CLASH,
-                            "A clause and a step kind are both named '" + keyword + "'"))
+                            "A clause and a step kind both start with '" + keyword + "'"))
                     .forEach(findings::add);
+        }
+
+        private void reportKeywordsOfTheFormat(List<Finding> findings) {
+            reportTaken(names(clauses, ClauseSpec::keyword), CLAUSE, findings);
+            reportTaken(names(stepKinds, kind -> firstWordOf(kind.keyword())), "step kind", findings);
+            reportTaken(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), ALIAS, findings);
+        }
+
+        private static void reportTaken(List<String> names, String kind, List<Finding> findings) {
+            names.stream().filter(Keywords.ALL::contains).distinct()
+                    .map(name -> Finding.ofDialect(KEYWORD_CLASH,
+                            "The " + kind + " '" + name + "' takes a keyword of the text format"))
+                    .forEach(findings::add);
+        }
+
+        private void reportWhatNoTextWrites(List<Finding> findings) {
+            reportNoWords(names(clauses, ClauseSpec::keyword), CLAUSE, findings);
+            reportNoWords(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), ALIAS, findings);
+            names(stepKinds, StepKind::keyword).stream()
+                    .filter(keyword -> !Arrays.stream(keyword.split(BLANK, -1)).allMatch(Keywords::isWord)).distinct()
+                    .map(keyword -> Finding.ofDialect(INVALID_WORD, "The step kind '" + keyword
+                            + "' is not one word of the text format or several with one blank between them"))
+                    .forEach(findings::add);
+            reportTypes(words.inputTypes(), true, findings);
+            reportTypes(words.parameterTypes(), false, findings);
+        }
+
+        private static void reportNoWords(List<String> names, String kind, List<Finding> findings) {
+            names.stream().filter(name -> !Keywords.isWord(name)).distinct()
+                    .map(name -> Finding.ofDialect(INVALID_WORD,
+                            "The " + kind + " '" + name + "' is no word of the text format"))
+                    .forEach(findings::add);
+        }
+
+        /**
+         * Reports a type that is no word, or for an input neither a word nor a list of one, and one whose word is a
+         * keyword of the text format. A list is no type of a parameter: the list of the core takes a type of the
+         * dialect as its element, and a text could not tell the two apart.
+         */
+        private static void reportTypes(Set<String> types, boolean ofInput, List<Finding> findings) {
+            var kind = ofInput ? "type of an input" : "type of a parameter";
+            var form = ofInput ? "neither a word of the text format nor 'list<word>'" : "no word of the text format";
+            for (var type : types.stream().sorted().toList()) {
+                var word = ofInput ? elementOf(type) : type;
+                if (!Keywords.isWord(word)) {
+                    findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type + "' is " + form));
+                } else if (Keywords.ALL.contains(word)) {
+                    findings.add(Finding.ofDialect(KEYWORD_CLASH,
+                            "The " + kind + " '" + type + "' takes a keyword of the text format"));
+                }
+            }
+        }
+
+        /** The word of a type: the type itself, or what stands between {@code list<} and {@code >}. */
+        private static String elementOf(String type) {
+            return type.startsWith(LIST_OPEN) && type.endsWith(LIST_CLOSE)
+                    ? type.substring(LIST_OPEN.length(), type.length() - LIST_CLOSE.length())
+                    : type;
+        }
+
+        private static String firstWordOf(String keyword) {
+            var end = keyword.indexOf(' ');
+            return end < 0 ? keyword : keyword.substring(0, end);
         }
 
         private void reportOptions(List<Finding> findings) {

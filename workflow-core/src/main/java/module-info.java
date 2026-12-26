@@ -20,6 +20,7 @@
 module de.cuioss.workflow {
     requires static org.jspecify;
 
+    exports de.cuioss.workflow.dsl;
     exports de.cuioss.workflow.model;
     exports de.cuioss.workflow.spi;
 }

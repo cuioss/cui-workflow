@@ -1,0 +1,62 @@
+---
+type: order
+name: Order of a shop
+author: "Ada: the \"first\" \\ one"
+input: amount
+input_type: int[1..9]
+input: colour
+input_type: enum[red|Green]?
+input: tags
+input_type: list<enum[a|b]>
+input: source
+input_type: path
+input: note
+input_type: label[short text]?
+exit: done
+exit: lost
+---
+workflow order version 3 format 1
+scope shop
+about orders of the shop
+start open
+migrate packed -> open
+migrate old.draft -> closed
+
+state open
+    about the first state
+    link next pack [noop] ()
+        guard paid and predicate:order.filled(items = 2)
+        reads stock.level
+        with care
+        do order.pack
+            packed -> packing
+            empty -> closed
+                guard not paid
+                reads the-ledger
+                logs empty order
+    link alt ship:<item> [submit] (to: schema[address], note: text[0..80]?, count: int, kind: enum[fast|Slow], tags: list<text>, sizes: list<int[1..5]>)
+        do order.ship(mode = fast, stops = [a, b], weight = 3)
+            shipped -> waiting
+    link back cancel:late [noop] ()
+        guard (paid or predicate:order.filled(items = 1)) and not (paid and paid)
+        do order.pack
+            packed -> closed
+                logs cancelled
+
+state packing
+    auto order.pack
+        packed -> waiting
+        empty -> closed
+
+state waiting
+    timer pause
+        expired -> sent
+            guard paid or paid and not paid
+
+state sent
+    call parcel entry main(speed = fast, stops = [], weight = 0)
+        delivered -> closed
+        lost -> lost
+
+state closed terminal done success
+    about the end

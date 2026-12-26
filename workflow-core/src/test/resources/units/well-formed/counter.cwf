@@ -1,0 +1,11 @@
+---
+type: order
+author:
+---
+workflow sale.counter version 1 format 1
+scope counter
+start open
+
+state open
+    timer
+        expired -> open

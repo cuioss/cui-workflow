@@ -39,8 +39,8 @@ class DialectTypeTest {
         var delivered = new ExitDeclaration("delivered", LOCATION);
         var lost = new ExitDeclaration("lost", new Location("parcel.cwf", 5, 5));
 
-        var unit = new Unit(new UnitRef("parcel", 1), 1, "shop", "parcel", List.of(), List.of(), Map.of("main", "sent"),
-                List.of(lost, delivered), "sent", List.of(), List.of(), LOCATION);
+        var unit = new Unit(new UnitRef("parcel", 1), 1, "shop", "parcel", List.of(), List.of(), List.of(),
+                Map.of("main", "sent"), List.of(lost, delivered), "sent", List.of(), List.of(), LOCATION);
 
         assertEquals(List.of(lost, delivered), unit.exits());
     }
@@ -49,10 +49,10 @@ class DialectTypeTest {
     @DisplayName("A guard holds its clauses beside its expression, on an act and on a route")
     void shouldHoldClausesOfGuard() {
         var reads = new Clause("reads", List.of(new Token("stock", LOCATION)), LOCATION);
-        var guard = new Guard(new Guard.Not(new Guard.Atom("order.paid", Map.of())), List.of(reads));
+        var guard = new Guard(new Guard.Not(new Guard.Atom("order.paid", Map.of(), LOCATION)), List.of(reads));
 
-        var route = new Route("packed", "sent", guard, List.of());
-        var act = new Act("next", Form.NOOP, "pack", List.of(), guard, new ActionCall("order.pack", Map.of()),
+        var route = new Route("packed", "sent", guard, List.of(), LOCATION);
+        var act = new Act("next", Form.NOOP, "pack", List.of(), guard, new ActionCall("order.pack", Map.of(), LOCATION),
                 List.of(route), List.of(), LOCATION);
 
         assertAll(

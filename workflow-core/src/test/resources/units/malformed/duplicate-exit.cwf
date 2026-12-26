@@ -1,0 +1,16 @@
+---
+type: order
+exit: done
+exit: done
+---
+workflow sale version 1 format 1
+scope shop
+start open
+
+state open
+    link next go [noop] ()
+        guard paid
+        do order.pack
+            packed -> closed
+
+state closed terminal done success

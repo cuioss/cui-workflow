@@ -83,10 +83,11 @@ public record Guard(Expression expression, List<Clause> clauses) {
     /**
      * A condition of the dialect, named by its id.
      *
-     * @param id   the id of the atom
-     * @param args the arguments that the text writes out, by name and in the order of the text
+     * @param id       the id of the atom
+     * @param args     the arguments that the text writes out, by name and in the order of the text
+     * @param location where the atom stands
      */
-    public record Atom(String id, Map<String, ArgValue> args) implements Expression {
+    public record Atom(String id, Map<String, ArgValue> args, Location location) implements Expression {
 
         /**
          * Copies the map and keeps its order.

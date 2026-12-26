@@ -32,7 +32,8 @@ import de.cuioss.workflow.model.Clause;
 public interface ClauseSpec {
 
     /**
-     * {@return the keyword that opens the clause, unique among the clauses and the step kinds of a dialect}
+     * {@return the keyword that opens the clause, unique among the clauses and the step kinds of a dialect} It is one
+     * word of the text format ({@link Keywords#isWord(String)}) and none of its keywords ({@link Keywords}).
      */
     String keyword();
 
