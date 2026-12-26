@@ -15,10 +15,14 @@
  */
 package de.cuioss.workflow.runtime;
 
+import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.act;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inBox;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inCrate;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.refusalOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -36,6 +40,7 @@ import java.util.stream.Stream;
 
 
 import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Frame;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.UnitRef;
@@ -97,6 +102,31 @@ class NormaliseTest {
         var args = current(atDesk("open", before, inCrate())).frames().getFirst().args();
 
         assertEquals(Map.of("weight", new ArgValue.IntValue(3)), args);
+    }
+
+    @Test
+    @DisplayName("moves an open run into a terminal state as it is declared: no step ends it, and it offers and takes nothing")
+    void shouldMoveIntoTerminal() {
+        var scrapped = new Instance(EARLIER_DESK, "scrapped", List.of());
+
+        assertAll(
+                () -> assertEquals(atDesk("closed"), current(scrapped)),
+                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of()),
+                        runtime.offer(scrapped, by(SENT))),
+                () -> assertEquals(Refusal.Code.UNKNOWN_ACT,
+                        refusalOf(runtime.advance(scrapped, act("closed", "pack"), by(SENT))).code()));
+    }
+
+    @Test
+    @DisplayName("moves a waiting step without entering it, so only an event of the step that is there now moves it on")
+    void shouldMoveWaitingStepWithoutEntering() {
+        var ringing = new Instance(EARLIER_DESK, "ringing", List.of());
+
+        assertAll(
+                () -> assertEquals(atDesk("pausing"), current(ringing)),
+                () -> assertInstanceOf(Step.Ended.class, runtime.advance(ringing, RuntimeFixtures.ELAPSED, by(SENT))),
+                () -> assertEquals(Refusal.Code.STALE_STATE, refusalOf(runtime.advance(ringing,
+                        new Event.OfStepKind("gate", "opened", Map.of()), by(SENT))).code()));
     }
 
     @TestFactory

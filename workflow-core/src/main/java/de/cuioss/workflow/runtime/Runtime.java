@@ -112,6 +112,12 @@ public interface Runtime<S, E> {
      * the call does not write keeps the value that was bound when the call was made; one that the called unit declares
      * only since then stays unbound.
      *
+     * <p>No state is entered, so nothing asks the client for anything, and the current units do not say what the state
+     * was that they no longer have. Two things follow for a migration. When it leads from a waiting step to another one,
+     * the instance waits for what the new step awaits: an event of another kind or name that is still under way is
+     * refused. When it leads an open run to a terminal state of the outermost unit, no {@link Step.Ended} tells
+     * its end: a client that has not recorded the end finds the instance in a terminal state and records it.
+     *
      * @param instance where the run stands
      * @return the instance as the current units see it, or {@link Refusal.Code#NO_MIGRATION}: for a unit that is no
      *         longer there, a state that is gone and has no migration, a calling state that does not call the unit any

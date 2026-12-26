@@ -16,6 +16,7 @@
 package de.cuioss.workflow.runtime;
 
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ELAPSED;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.KEEP;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.PACK;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
@@ -287,6 +288,17 @@ class UnsettledTest {
         assertAll(
                 () -> assertInstanceOf(Step.Resting.class, limited(3).advance(atDesk("open"), PACK, by(SENT))),
                 () -> assertInstanceOf(Step.Unsettled.class, limited(2).advance(atDesk("open"), PACK, by(SENT))));
+    }
+
+    @Test
+    @DisplayName("when returning through the calls passes the limit: a caller that routes on is a state passed as well")
+    void shouldCountCallersOnReturn() {
+        var returning = by(new Order(Order.Payment.PAID, 0, "sent"));
+
+        assertAll(
+                () -> assertInstanceOf(Step.Ended.class, limited(3).advance(deep(), KEEP, returning)),
+                () -> assertFault("CUI_WORKFLOW-202", "A step passed through more than 2 states without resting, the"
+                        + " last one 'closed' of the unit 'desk'", limited(2).advance(deep(), KEEP, returning)));
     }
 
     @Test

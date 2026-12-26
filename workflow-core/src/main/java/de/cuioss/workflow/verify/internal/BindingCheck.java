@@ -35,6 +35,7 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Action;
 import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.VerifyRules;
@@ -131,8 +132,23 @@ final class BindingCheck implements Check {
             } else {
                 written("the atom '" + atom.id() + "'", atom.args(), found.get().arguments(), atom.location(),
                         findings);
+                afterDot(atom, found.get(), findings);
             }
         }
+    }
+
+    /**
+     * Holds the argument that an atom takes after a dot to a word: a text can write nothing else there, so only a unit
+     * that code builds can break this. A value that has not the declared type is reported already.
+     */
+    private void afterDot(Guard.Atom atom, GuardAtom<?> declared, List<Finding> findings) {
+        declared.arguments().stream()
+                .filter(argument -> declared.dottedArgument().filter(argument.name()::equals).isPresent())
+                .filter(argument -> atom.args().get(argument.name()) instanceof ArgValue value
+                        && !(value instanceof ArgValue.EnumValue) && Fit.fits(value, argument.type()))
+                .map(argument -> Finding.error(rule(), atom.location(), "The argument '" + argument.name()
+                        + "' of the atom '" + atom.id() + "' stands after a dot and has to be a word"))
+                .forEach(findings::add);
     }
 
     /** Holds what the text writes at an action or an atom against the arguments that it declares. */

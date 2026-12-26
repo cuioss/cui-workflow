@@ -283,7 +283,7 @@ final class Passage<S, E> {
         }
         var open = instance.frames();
         instance = new Instance(instance.unit(), open.getLast().callerState(), open.subList(0, open.size() - 1));
-        return route(outcome, ((StateBody.Call) state().body()).routes());
+        return passing().or(() -> route(outcome, ((StateBody.Call) state().body()).routes()));
     }
 
     private Optional<Step<E>> call(StateBody.Call call) {

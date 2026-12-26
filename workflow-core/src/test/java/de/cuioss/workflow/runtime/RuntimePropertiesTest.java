@@ -27,9 +27,11 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 
@@ -156,20 +158,18 @@ class RuntimePropertiesTest {
     @DisplayName("The walks rest in the outermost and in the innermost unit, and reach every kind of result")
     void shouldWalkEverywhere() {
         var units = new ArrayList<String>();
-        var results = new ArrayList<String>();
+        var results = new HashSet<Class<?>>();
         for (var walks = 0; walks < REPETITIONS; walks++) {
             walk().forEach(station -> {
                 units.add(station.instance().frames().isEmpty() ? station.instance().unit().id()
                         : station.instance().frames().getLast().unit().id());
-                results.add(runtime.advance(station.instance(), station.event(), by(station.order())).getClass()
-                        .getSimpleName());
+                results.add(runtime.advance(station.instance(), station.event(), by(station.order())).getClass());
             });
         }
 
         assertAll(
                 () -> assertTrue(units.containsAll(List.of("desk", "crate")), units::toString),
-                () -> assertTrue(results.containsAll(List.of("Resting", "Ended", "Refused", "Unsettled")),
-                        results::toString));
+                () -> assertEquals(Set.of(Step.class.getPermittedSubclasses()), results));
     }
 
     @Test

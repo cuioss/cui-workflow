@@ -7,6 +7,8 @@ start open
 migrate draft -> proof
 migrate proof -> open
 migrate posting -> sending
+migrate scrapped -> closed
+migrate ringing -> pausing
 
 state open
     link next pack [noop] ()

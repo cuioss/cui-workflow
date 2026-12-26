@@ -418,7 +418,7 @@ of the words
 
 |verify (the rule `verify.binding`)
 |the arguments that the text writes at an atom or an action are among its `arguments()`, have their types and leave no
-required one out; an act's parameters equal the `parameters()` of its action
+required one out; the value of a `dottedArgument()` is a word; an act's parameters equal the `parameters()` of its action
 |a finding
 
 |verify (the rule `verify.outcomes`)

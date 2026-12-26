@@ -156,8 +156,8 @@ opaque client value; it gains nothing typed.
 === The runtime
 
 It is built: the package `runtime` (xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]). Its four functions
-`start`, `advance`, `offer` and `normalise` take an instance, or the unit to start, and an invocation: the subject and
-the time. Their two type parameters are the client's: `S` the subject, `E` the effect
+are `start`, `advance`, `offer` and `normalise`. The first three take an invocation: the subject and the time. `start`
+takes the unit to start, and the other three an instance; `normalise` takes nothing else. The two type parameters are the client's: `S` the subject, `E` the effect
 (xref:types.adoc#type-parameters[Types of `workflow-core`: The two type parameters]).
 
 ....
@@ -208,6 +208,12 @@ resolver, so its caller gives every required input.
 call leaves out keeps the value of the frame: the resolver bound it, or an earlier text of the call wrote it, and a
 frame does not tell the two apart. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
 then and that the call leaves out stays unbound.
+* *A migration enters no state,* so it returns no effect, and the current units do not say what the state was that they no longer
+have. Whoever writes one answers for two things. A waiting step moves to a step that awaits the same event, or the
+client arranges the new wait itself: an event of another kind or name that is still under way is refused. And an open
+run that moves to a terminal state of the outermost unit gets no `Step.Ended`: the client, which records the end of
+a run, finds the instance in a terminal state and records it. An instance that had ended before arrives in the
+same way, and the runtime cannot tell the two apart.
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that names what the unit text names and holds no subject, argument or parameter value. The one
 exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where a
@@ -215,7 +221,8 @@ negated atom holds, because no atom gave one. `start` refuses with `PARAMETERS` 
 entry is not there, or the arguments do not fit.
 * *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that an action or a step does not
 declare, a reason that an atom does not declare, a step that waits and awaits no event, a part that the dialect of the
-runtime does not have, and more states passed in one step than the chain limit admits
+runtime does not have, and more states passed in one step than the chain limit admits. The state of a call counts when
+the unit is entered and again when it routes the end of the unit
 (xref:LogMessages.adoc[Log Messages of `workflow-core`]). `offer` shows an act whose atom does so as undecided. An
 exception that a client's code throws is not caught.
 * *A guarded pair of routes* is decided by the core through the dialect's atom: held takes the route that carries
@@ -251,7 +258,7 @@ checks are the graph-only parts of pm's rules:
 
 |1 binding
 |`verify.binding`
-|the id of every action, atom and step kind resolves in the dialect; what the text writes at an action or an atom is an argument that it declares, has its type, and leaves no required one out; an act's parameters equal those of its action; a state without an actor runs no action that needs a parameter
+|the id of every action, atom and step kind resolves in the dialect; what the text writes at an action or an atom is an argument that it declares, has its type, and leaves no required one out; an argument that stands after a dot is a word; an act's parameters equal those of its action; a state without an actor runs no action that needs a parameter
 |entity kinds, role names, question classes, configuration keys, fact kinds, job-starting outcomes
 
 |2 outcomes
