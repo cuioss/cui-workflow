@@ -104,7 +104,7 @@ public final class MermaidRenderer {
     private void unit(Unit unit, UnitDrawing drawing, @Nullable String activeState) {
         var edges = drawing.edges();
         var aliases = aliases(unit, drawing.states(), edges);
-        var exits = unit.exits().stream().map(ExitDeclaration::name)
+        var exits = unit.exits().stream().map(ExitDeclaration::name).distinct()
                 .filter(exit -> edges.stream().anyMatch(edge -> leadsOut(edge, exit))).toList();
         line(0, "stateDiagram-v2");
         drawing.states().forEach(state -> declare(state.id(), aliases));

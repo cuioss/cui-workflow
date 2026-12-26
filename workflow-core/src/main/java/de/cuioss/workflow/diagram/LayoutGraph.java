@@ -23,10 +23,11 @@ import java.util.List;
  * unit into one.
  *
  * <p>The nodes and the edges stand in a fixed order, so that a layout which breaks every tie by that order gives the
- * same drawing for the same unit: the first node is the one at which the unit starts. An edge names its two nodes by
- * their ids. The record checks nothing: a graph that is put together in code holds what it is given.
+ * same drawing for the same unit: the first node is the state at which the unit starts, where the start of the unit
+ * names one of its states. An edge names its two nodes by their ids. The record checks nothing: a graph that is put
+ * together in code holds what it is given.
  *
- * @param nodes the nodes, the start first
+ * @param nodes the nodes, the start state first where the unit has it
  * @param edges the edges, in the order of the routes they stand for
  * @since 0.1.0
  */

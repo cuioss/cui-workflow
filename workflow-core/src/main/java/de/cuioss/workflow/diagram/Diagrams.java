@@ -38,6 +38,9 @@ import de.cuioss.workflow.spi.Dialect;
  * target is no state of the unit is drawn to the exit of that name. Where the unit has no such exit either, the two
  * texts name the target as it is written, and the graph has no edge for the route.
  *
+ * <p>A guard is drawn by its expression. The clauses of the dialect, on a state, an act, a route or a guard, are not
+ * drawn.
+ *
  * <p>The two texts mark the state in which an instance rests when its id is given. An id that names no state of the
  * unit marks nothing, as the id of a state does that a later version of the unit has removed.
  *
@@ -95,7 +98,9 @@ public final class Diagrams {
      *
      * @param unit    the unit
      * @param dialect the dialect of the unit
-     * @return the graph, the start state as its first node
+     * @return the graph, with the start state as its first node where the start of the unit names one of its states;
+     *         for another unit the states keep their order, so who draws a unit that is not verified compares the id
+     *         of the first node with {@link Unit#start()}
      */
     public static LayoutGraph layout(Unit unit, Dialect<?, ?> dialect) {
         Objects.requireNonNull(unit, UNIT);

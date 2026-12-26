@@ -36,7 +36,7 @@ import de.cuioss.test.generator.junit.EnableGeneratorController;
 
 /**
  * A text for Mermaid holds as itself only what Mermaid shows as it stands, and an entity code for everything else.
- * Each written text of {@link #shouldWriteText()} was parsed and drawn by Mermaid 13.0.0, which showed the text it
+ * Each written text of the three lists below was parsed and drawn by Mermaid 13.0.0, which showed the text it
  * stands for, with a line feed as the end of a line and a tab as a blank.
  */
 @EnableGeneratorController
@@ -66,19 +66,28 @@ class MermaidTextTest {
             ":(?![a-zA-Z0-9Ä])|(?<![a-zA-Z0-9Ä])_|_(?![a-zA-Z0-9Ä])|(?i:direction)|\\]\\(|\\[\\[|^ *- ");
 
     @TestFactory
-    @DisplayName("A character that Mermaid reads as syntax or as markup is written as its entity code")
-    Stream<DynamicTest> shouldWriteText() {
+    @DisplayName("What Mermaid shows as it stands is written as itself")
+    Stream<DynamicTest> shouldWriteTextAsItself() {
         return Stream.of(
                 written("words and the punctuation of a label",
                         "go [noop] (a = 1, b = [x, y]) / it's | e? f! g+h - i@j.",
                         "go [noop] (a = 1, b = [x, y]) / it's | e? f! g+h - i@j."),
                 written("a colon before a word", "predicate:order.filled", "predicate:order.filled"),
                 written("a colon before a digit", "at:1", "at:1"),
+                written("an underscore in a word", "in_stock", "in_stock"),
+                written("a parenthesis after a blank", "[x] (y)", "[x] (y)"),
+                written("a hyphen at the start of a word", "-a", "-a"),
+                written("a letter beyond ASCII", "Ärger", "Ärger"));
+    }
+
+    @TestFactory
+    @DisplayName("A character that Mermaid reads as syntax or as markup is written as its entity code")
+    Stream<DynamicTest> shouldWriteSyntaxAsCode() {
+        return Stream.of(
                 written("a colon at the end", "a:", "a#58;"),
                 written("a colon before a blank", "a: b", "a#58; b"),
                 written("two colons", "a::b", "a#58;:b"),
                 written("a placeholder in angle brackets", "ship:<item>", "ship#58;#60;item#62;"),
-                written("an underscore in a word", "in_stock", "in_stock"),
                 written("underscores around a word", "_a_", "#95;a#95;"),
                 written("two underscores", "a__b", "a#95;#95;b"),
                 written("asterisks around a word", "**a**", "#42;#42;a#42;#42;"),
@@ -93,18 +102,22 @@ class MermaidTextTest {
                 written("other signs of ASCII", "a%b$c~d^e", "a#37;b#36;c#126;d#94;e"),
                 written("a letter and a sign beyond ASCII", "Ä→b", "Ä#8594;b"),
                 written("a character beyond the basic plane", "x\uD83D\uDE00y", "x#128512;y"),
-                written("a line feed and a tab", "a\nb\tc", "a#10;b#9;c"),
+                written("a line feed and a tab", "a\nb\tc", "a#10;b#9;c"));
+    }
+
+    @TestFactory
+    @DisplayName("A character that Mermaid reads with its neighbours is written as its entity code there")
+    Stream<DynamicTest> shouldWriteByNeighbours() {
+        return Stream.of(
                 written("the word of a direction statement", "direction lr", "#100;irection lr"),
                 written("that word within a word and in capitals", "reDIRECTION", "re#68;IRECTION"),
                 written("that word after a colon and after an underscore", "a:direction_direction",
                         "a#58;#100;irection#95;#100;irection"),
                 written("a link of Markdown", "[x](y)", "[x]#40;y)"),
-                written("a parenthesis after a blank", "[x] (y)", "[x] (y)"),
                 written("two opening brackets", "a[[fork]]", "a#91;[fork]]"),
                 written("a hyphen and a blank at the start", "- a - b", "#45; a - b"),
                 written("a hyphen and a blank after blanks", "  - a", "  #45; a"),
                 written("a hyphen and a blank after a line feed", "a\n - b", "a#10; - b"),
-                written("a hyphen at the start of a word", "-a", "-a"),
                 written("blanks only", "   ", "#32;"),
                 written("no character", "", "#32;"));
     }

@@ -29,6 +29,10 @@ import java.util.Map;
 
 
 import de.cuioss.workflow.dsl.Fixtures;
+import de.cuioss.workflow.model.Act;
+import de.cuioss.workflow.model.ActionCall;
+import de.cuioss.workflow.model.ExitDeclaration;
+import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.Route;
@@ -412,6 +416,54 @@ class DiagramsTest {
             var graph = Diagrams.layout(unitOf(built.states(), "gone"), dialect);
 
             assertEquals(List.of("", "é x"), graph.nodes().stream().map(LayoutGraph.Node::id).toList());
+        }
+
+        @Test
+        @DisplayName("A table gives each of two equal acts in a row its own cells")
+        void shouldKeepEqualActsApart() {
+            var call = new ActionCall("order.pack", Map.of(), NOWHERE);
+            var route = new Route("packed", "closed", null, List.of(), NOWHERE);
+            var act = new Act("next", Form.NOOP, "pack", List.of(), null, call, List.of(route), List.of(), NOWHERE);
+            var waiting = new State("open", new StateBody.Wait(List.of(act, act)), List.of(), NOWHERE, 1);
+            var unit = unitOf(List.of(waiting), "open");
+
+            var table = Diagrams.terminal(unit, dialect, null);
+
+            assertEquals("""
+                    ┌───────┬────────────────┬──────────────┬───────────────────┬─────────────┐
+                    │ State │ Act (relation) │ Offered when │ Outcome -> Target │ Routed when │
+                    ├───────┼────────────────┼──────────────┼───────────────────┼─────────────┤
+                    │ open  │ pack (next)    │ -            │ packed -> closed  │ -           │
+                    │  link │ pack (next)    │ -            │ packed -> closed  │ -           │
+                    └───────┴────────────────┴──────────────┴───────────────────┴─────────────┘
+                    """, table);
+        }
+
+        @Test
+        @DisplayName("Two exits of one name are one state of a Mermaid diagram and one node of the graph")
+        void shouldDrawExitOfOneNameOnce() {
+            var leaving = new StateBody.Step(PAUSE, List.of(),
+                    List.of(new Route("done", "out", null, List.of(), NOWHERE)), NOWHERE);
+            var out = new ExitDeclaration("out", NOWHERE);
+            var unit = new Unit(new UnitRef("built", 1), 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
+                    List.of(out, out), "open", List.of(new State("open", leaving, List.of(), NOWHERE, 1)), List.of(),
+                    NOWHERE);
+
+            var diagram = Diagrams.mermaid(unit, dialect, null);
+            var graph = Diagrams.layout(unit, dialect);
+
+            assertAll(
+                    () -> assertEquals("""
+                            stateDiagram-v2
+                                state "open" as open
+                                state "out" as out
+                                open : pause
+                                out : exit
+                                [*] --> open
+                                open --> out : pause / done
+                            """, diagram),
+                    () -> assertEquals(List.of("open", "out"),
+                            graph.nodes().stream().map(LayoutGraph.Node::id).toList()));
         }
 
         private static Unit unitOf(List<State> states, String start) {

@@ -304,15 +304,17 @@ of the unit. They check nothing, so they also draw a unit that the verification 
 (<<dialect,The dialect>>). A step kind that the dialect does not have is described by its keyword and its tokens.
 * *A route* is one transition. Its label names what takes the route, the guards and the outcome:
 `<trigger> [<guard of the act>] [<guard of the route>] / <outcome>`. The trigger is `auto`, `call`, the route label of
-the shape of a step kind, or for an act its relation, its id and its form (`next pack [noop]`). A guard is written as
-the text format writes it. The table keeps the two guards in columns of their own, _Offered when_ and _Routed when_.
+the shape of a step kind, or for an act its relation, its id and its form (`next pack [noop]`). A guard is written by
+its expression, as the text format writes it. The table keeps the two guards in columns of their own, _Offered when_
+and _Routed when_. The clauses of the dialect, on a state, an act, a route or a guard, are not shown.
 * *An exit* that a route leads to is a state with the description `exit` in the Mermaid diagram and a node of the kind
 `exit` in the layout graph. The table names it as the target of the route. A route to a name that is neither a state
 nor an exit of the unit is shown in the two texts with the name as it is written, and the layout graph has no edge
 for it.
 * *An entry* is, in the Mermaid diagram, an arrow from the start marker to the state of the entry, labelled
 `entry <name>`; a unit without entries has one arrow to its start state. The layout graph has the start state as its
-first node. The table shows neither the start nor an entry.
+first node where the start names a state of the unit; who draws a unit that is not verified compares the id of the
+first node with the start of the unit. The table shows neither the start nor an entry.
 * *The active state* is marked in the two texts where its id is given: in the Mermaid diagram by the class `active`, in
 the table by `*` before the id and the line `(ACTIVE)`. An id that names no state of the unit marks nothing, because an
 instance can rest in a state that a later version of its unit no longer has. The layout graph holds no active state,

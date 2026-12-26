@@ -135,10 +135,19 @@ public record UnitDrawing(List<DrawnState> states) {
     }
 
     /**
+     * An act where it stands in its state.
+     *
+     * @param act   the act
+     * @param place the place of the act among the acts of its state, counted from 0, which tells two equal acts apart
+     */
+    public record ActUse(Act act, int place) {
+    }
+
+    /**
      * One route of a state, as an edge.
      *
      * @param source      the id of the state that the edge leaves
-     * @param act         the act whose action the route belongs to, or {@code null} for a route that the state takes
+     * @param use         the act whose action the route belongs to, or {@code null} for a route that the state takes
      *                    without an actor
      * @param trigger     what takes the edge: {@code <relation> <act> [<form>]} for the route of an act, and
      *                    {@code auto}, {@code call} or the route label of the step kind otherwise
@@ -147,8 +156,8 @@ public record UnitDrawing(List<DrawnState> states) {
      * @param routedWhen  the condition of the route, or {@code null} when it has none
      * @param target      where the route leads
      */
-    public record Edge(String source, @Nullable Act act, String trigger, @Nullable String offeredWhen, String outcome,
-    @Nullable String routedWhen, Target target) {
+    public record Edge(String source, @Nullable ActUse use, String trigger, @Nullable String offeredWhen,
+    String outcome, @Nullable String routedWhen, Target target) {
 
         /**
          * {@return the text of the edge: the trigger, the condition of the act and the condition of the route, each in
@@ -190,10 +199,12 @@ public record UnitDrawing(List<DrawnState> states) {
                     yield new DrawnState(state, Keywords.CALL, Keywords.CALL + " " + unit, edges);
                 }
                 case StateBody.Wait(var acts) -> {
-                    for (var act : acts) {
+                    for (var place = 0; place < acts.size(); place++) {
+                        var use = new ActUse(acts.get(place), place);
+                        var act = use.act();
                         var form = act.form().name().toLowerCase(Locale.ROOT);
                         var trigger = act.relation() + " " + act.id() + " [" + form + "]";
-                        act.routes().forEach(route -> edges.add(edge(id, act, trigger, route)));
+                        act.routes().forEach(route -> edges.add(edge(id, use, trigger, route)));
                     }
                     yield new DrawnState(state, Keywords.LINK, Keywords.LINK, edges);
                 }
@@ -205,10 +216,10 @@ public record UnitDrawing(List<DrawnState> states) {
             };
         }
 
-        private Edge edge(String source, @Nullable Act act, String trigger, Route route) {
-            var offered = act != null ? act.guard() : null;
+        private Edge edge(String source, @Nullable ActUse use, String trigger, Route route) {
+            var offered = use != null ? use.act().guard() : null;
             var routed = route.guard();
-            return new Edge(source, act, trigger, offered != null ? GuardText.of(offered, dialect) : null,
+            return new Edge(source, use, trigger, offered != null ? GuardText.of(offered, dialect) : null,
                     route.outcome(), routed != null ? GuardText.of(routed, dialect) : null,
                     new Target(route.target(), end(route.target())));
         }

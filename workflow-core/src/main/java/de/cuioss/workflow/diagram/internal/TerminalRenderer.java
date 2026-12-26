@@ -23,7 +23,6 @@ import java.util.List;
 
 import de.cuioss.workflow.diagram.internal.UnitDrawing.DrawnState;
 import de.cuioss.workflow.diagram.internal.UnitDrawing.Edge;
-import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Dialect;
 
@@ -53,6 +52,9 @@ public final class TerminalRenderer {
     private static final String NONE = "-";
     private static final String ACTIVE_MARK = "*";
     private static final String CONTINUATION = " ";
+
+    /** The place of an act that no act has. */
+    private static final int NO_ACT = -1;
     private static final int CONTROL_PICTURES = 0x2400;
     private static final int DELETE = 0x7F;
     private static final int DELETE_PICTURE = 0x2421;
@@ -110,20 +112,21 @@ public final class TerminalRenderer {
     /** Writes the four cells of every route; an act and its condition stand on its first route only. */
     private static List<List<String>> routes(List<Edge> edges) {
         var routes = new ArrayList<List<String>>();
-        Act before = null;
+        var before = NO_ACT;
         for (var edge : edges) {
-            var act = edge.act();
+            var use = edge.use();
             var outcome = shown(edge.outcome() + " -> " + edge.target().name());
             var routedWhen = orNone(edge.routedWhen());
-            if (act == null) {
+            if (use == null) {
                 routes.add(List.of(NONE, NONE, outcome, routedWhen));
-            } else if (act.equals(before)) {
+            } else if (use.place() == before) {
                 routes.add(List.of("", "", outcome, routedWhen));
             } else {
+                var act = use.act();
                 routes.add(List.of(shown(act.id() + " (" + act.relation() + ")"), orNone(edge.offeredWhen()), outcome,
                         routedWhen));
             }
-            before = act;
+            before = use != null ? use.place() : NO_ACT;
         }
         return routes.isEmpty() ? List.of(NO_ROUTE) : routes;
     }

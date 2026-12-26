@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import de.cuioss.workflow.diagram.LayoutGraph;
 import de.cuioss.workflow.diagram.internal.UnitDrawing.DrawnState;
 import de.cuioss.workflow.diagram.internal.UnitDrawing.End;
+import de.cuioss.workflow.model.ExitDeclaration;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Dialect;
 
@@ -29,8 +30,9 @@ import de.cuioss.workflow.spi.Dialect;
  * to, and one edge for every route that leads to one of them.
  *
  * <p>The start state is the first node, the other states follow in the order of the unit, and the exits in the order
- * in which the unit declares them. A state is a node of its kind with its description as the label
- * ({@link UnitDrawing}), an exit a node of the kind {@code exit}. An edge has the outcome of its route as its kind and
+ * in which the unit declares them, each name once. A unit whose start names no state keeps the order of its states.
+ * A state is a node of its kind with its description as the label ({@link UnitDrawing}), an exit a node of the kind
+ * {@code exit}. An edge has the outcome of its route as its kind and
  * the label of the route ({@link UnitDrawing.Edge#label()}); the edges stand state by state in the order of the unit.
  * A route to a name that is neither a state nor an exit of the unit is no edge, because an edge names two nodes.
  *
@@ -67,8 +69,8 @@ public final class UnitLayout {
             }
             edges.add(new LayoutGraph.Edge(edge.source(), target.name(), edge.outcome(), edge.label()));
         }
-        unit.exits().stream().filter(exit -> left.contains(exit.name()))
-                .forEach(exit -> nodes.add(new LayoutGraph.Node(exit.name(), UnitDrawing.EXIT, UnitDrawing.EXIT)));
+        unit.exits().stream().map(ExitDeclaration::name).distinct().filter(left::contains)
+                .forEach(exit -> nodes.add(new LayoutGraph.Node(exit, UnitDrawing.EXIT, UnitDrawing.EXIT)));
         return new LayoutGraph(nodes, edges);
     }
 
