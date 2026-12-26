@@ -33,9 +33,9 @@ import de.cuioss.workflow.spi.Dialect;
  * alias a guard writes an atom, and how a state of one of its step kinds is shown
  * ({@link de.cuioss.workflow.spi.StepKind#shape(de.cuioss.workflow.model.StateBody.Step)}).
  *
- * <p>The forms check nothing: they draw the unit they are given, also one that the verification refuses. A route to a
- * name that the unit gives no state is drawn to an exit of that name, and in the two texts to the name as it stands
- * where there is no such exit either.
+ * <p>The forms check nothing: they draw the unit they are given, also one that the verification refuses. A route whose
+ * target is no state of the unit is drawn to the exit of that name. Where the unit has no such exit either, the two
+ * texts name the target as it is written, and the graph has no edge for the route.
  *
  * <p>The two texts mark the state in which an instance rests when its id is given. An id that names no state of the
  * unit marks nothing, as the id of a state does that a later version of the unit has removed.

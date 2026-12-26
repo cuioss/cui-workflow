@@ -111,4 +111,4 @@ The repository holds two more modules beside the Java one: `ui-base`, the techni
 and `workflow-ui`, the shared viewer and editor for workflows. Workflows are to be set up and adapted in Audit Notary as
 well, not only in pm, and the technical base is a module of its own so that it can move out later (ADR-0008). Their evidence is xref:../evidence/current-state-ui.adoc[Current State of the User Interface], their requirements xref:../../ui/base/doc/requirements.adoc[Requirements of `ui-base`] and xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], and their rollout xref:rollout-ui.adoc[Rollout of the User Interface Modules].
 
-The Java module gains one package for them, `describe` (WFC-L2 to -L4; xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `diagram`, `describe`]).
+The Java module gains one package for them, `describe` (WFC-L2 to -L4; xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `describe`]).

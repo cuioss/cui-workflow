@@ -164,7 +164,7 @@ is a value (WFC-B6)
 |CORE-3
 |—
 |golden files of the test dialect's units
-|open
+|landed, pull request 45
 
 |CORE-7
 |The conformance kit as the test jar, the module documents the cuioss rules ask for (usage, extending, log

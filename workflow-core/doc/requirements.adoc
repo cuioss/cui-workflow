@@ -193,6 +193,9 @@ work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`]); what
 [[diagram]]
 == Diagram and description
 
+WFC-L1 is built: the package `diagram` (xref:types.adoc#diagram[Types of `workflow-core`: `diagram`]). The descriptions
+of WFC-L2 to WFC-L4 come with the package `describe`.
+
 [cols="1,1,1,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
@@ -349,10 +352,10 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc#context[Design of `workflow-core`: Context] (what stays in pm-core); ADR-0006
 
 |WFC-L1
-|xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]
+|xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]; xref:types.adoc#diagram[Types of `workflow-core`: `diagram`]
 
 |WFC-L2 to -L4
-|xref:design.adoc#packages[Design of `workflow-core`: Packages] (the package `describe`); xref:types.adoc#describe[Types of `workflow-core`: `verify`, `diagram`, `describe`]; xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] (the same as TypeScript types)
+|xref:design.adoc#packages[Design of `workflow-core`: Packages] (the package `describe`); xref:types.adoc#describe[Types of `workflow-core`: `verify`, `describe`]; xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] (the same as TypeScript types)
 
 |WFC-B1 to WFC-B8
 |xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept] (the checks), xref:design.adoc#fit[Fit, client by client] (the fit per client)
