@@ -13,7 +13,7 @@ Build the package `describe` of the core (`Structures`, `Catalogues`, `Validatio
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/types.adoc`, _`verify`, `describe`_ (`#describe`); `workflow-core/doc/design.adoc`, _Packages_ (`#packages`)
+- `workflow-core/doc/types.adoc`, _`describe`_ (`#describe`); `workflow-core/doc/design.adoc`, _Packages_ (`#packages`)
 - `workflow-api/doc/design.adoc` and `workflow-api/doc/requirements.adoc`, whole
 - `ui/workflow/doc/types.adoc`, _The contract types_ (`#contract`)
 - `doc/development/rollout-ui.adoc`, _The repository gains three modules_ (`#modules`: no build edge between the Java modules and the packages)
@@ -36,6 +36,9 @@ Read before starting, all in this repository unless said otherwise:
 5. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
+6. The class of an outcome reaches the browser as one string, a class of the core and a class of the dialect alike (landing of PLAN-CORE-4, L2-4): the records of `describe` carry it in a form that a JSON library writes as a string without an annotation, the pages say which string it is, and the browser type admits a word of the dialect beside the five names.
+   - Skills: pm-dev-java:java-core, pm-dev-frontend:javascript, pm-documents:ref-asciidoc
+   - Persona: implementer
 
 ### Pages this task rewrites
 
@@ -64,6 +67,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - every field in which the browser types follow the records is visible in the recorded example (ADR-0011)
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- the recorded example holds a route or an outcome with a class that the dialect of the example names, written as a string; the type `OutcomeClass` of `ui/workflow/src/lib/contract/types.ts` admits it, and `npm run check` and the tests of the example pass with it
 
 ## Standing Constraints
 
@@ -85,21 +89,25 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: ADR-0012 approves no JSON library, not for tests either — read at `doc/adr/0012-The_dependencies_of_the_modules.adoc` § `Decision`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: doc/adr/0012-The_dependencies_of_the_modules.adoc:29-66 lists no JSON library; workflow-api/pom.xml:18-37 declares none (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: doc/adr/0012-The_dependencies_of_the_modules.adoc:29-66 lists no JSON library; workflow-api/pom.xml:18-37 declares none (re-read at 8352297: holds)
 - OBSERVED: the types page gives `Dialect.Builder` a method `blocks(BlockSource)`, while `Block` is a record of `describe` and `spi` may name `model` only — read at `workflow-core/doc/types.adoc` § `describe`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/doc/types.adoc:445 blocks(BlockSource), :430 record Block; the section heading is verify, diagram, describe (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/doc/types.adoc:515 blocks(BlockSource), :500 record Block; :516-517 say that what the builder names of a block is then a type of spi (re-read at 8352297: holds)
 - HYPOTHESIS: the example can live where both sides read it without a file of `ui/base` being involved — confirm/refute at `ui/workflow/doc/types.adoc` § `The package` (verify-at-outline)
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/lib/example/ exists; ui/workflow/doc/types.adoc:30-31, :402-404; package.json:21 leaves it out; no Java writer yet (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/lib/example/ exists; ui/workflow/doc/types.adoc:30-31, :402-404; package.json:21 leaves it out; no Java writer yet (re-read at 8352297: holds)
 - HYPOTHESIS: `WorkflowStructure` and `BuildingBlockCatalogue` of pm are the donors as described — confirm/refute at `BuildingBlockCatalogue.java` of `pm-mcp-core` § `BuildingBlockCatalogue` (verify-at-outline)
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm 19bd9a945 verify/WorkflowStructure.java:46, unit/BuildingBlockCatalogue.java:79 as starting points; the catalogue shape differs from types.adoc:430 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm 19bd9a945 verify/WorkflowStructure.java:46, unit/BuildingBlockCatalogue.java:79 as starting points; the catalogue shape differs from types.adoc:430 (re-read at 8352297: holds)
 - OBSERVED: the structure asks for the line of an entry and a description of entries and exits, and the model has neither; the catalogue asks for the type, options and need of each frontmatter key, and `Words.frontmatterKeys` holds names alone — read at `ui/workflow/doc/types.adoc` § `The contract types` at `96ee358`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/doc/types.adoc:76-77, :107-108 ask for them; model/Unit.java:49, ExitDeclaration.java:26, spi/Words.java:41 have none (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/doc/types.adoc:76-77, :107-108 ask for them; model/Unit.java:49, ExitDeclaration.java:26, spi/Words.java:41 have none (re-read at 8352297: holds)
 - OBSERVED: the example exists, hand-written by `UI-3`, in `ui/workflow/src/lib/example/`: thirteen JSON files that `index.ts` imports by their names, so the Java test keeps the names or changes that file. The files are cast to the contract types and no test checks their shape. `npm run lint` runs `prettier --check` over the package and `.prettierignore` does not leave the example out, so the JSON a Java test writes passes prettier or is left out there — read at `ui/workflow/src/lib/example/index.ts` § `ExampleUnit` at `96ee358`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/lib/example/index.ts:5-17 thirteen files; the four unit files are typed by assignment :38-47, :69; example.test.ts checks some shape, not the full types (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/lib/example/index.ts:5-17 thirteen files; the four unit files are typed by assignment :38-47, :69; example.test.ts checks some shape, not the full types (re-read at 8352297: holds)
 - OBSERVED: `BuildingBlockCatalogue` is in the package `unit` of `pm-workflow`, not in `verify` — listed with `git ls-files` in `pm-mcp-core` at `19bd9a945`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: pm-workflow unit/BuildingBlockCatalogue.java:79 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: pm-workflow unit/BuildingBlockCatalogue.java:79 (re-read at 8352297: holds)
 - OBSERVED: the types page wants a guard "as the printer writes it", and the method that writes it, `UnitPrinter.expression`, is private; the printed text of a unit can pass the size the dialect admits, and a text that starts with a byte order mark is refused — read at `workflow-core/src/main/java/de/cuioss/workflow/dsl/UnitPrinter.java` § `UnitPrinter` at `1fd1642`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/UnitPrinter.java:258 private, :59-62 text can pass the limit (UnitParser.java:90); U+FEFF is refused (dsl/internal/Characters.java:47-48) (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/UnitPrinter.java:265 expression is private; its Javadoc says the printed text can pass the length the dialect admits (re-read at 8352297: holds)
+- OBSERVED: the class of an outcome is a sealed choice since `CORE-4`, a class of the core or a word of the dialect, while the browser type closes it to five names; no page says what JSON a word of the dialect has — read at `workflow-core/src/main/java/de/cuioss/workflow/model/OutcomeClass.java` § `OutcomeClass` at `8352297`
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/analyze | rescoped: n/a | evidence: model/OutcomeClass.java:26 sealed, Core and OfDialect; ui/workflow/src/lib/contract/types.ts:17 and ui/workflow/doc/types.adoc:71 five names; workflow-api/doc/design.adoc:50 names the component names only
+- OBSERVED: `Block` has one list `parameters`, while an action declares its written arguments apart from the parameters an actor sends, and an atom declares written arguments only; no page says which of them the block shows — read at `workflow-core/doc/types.adoc` § `describe` at `8352297`
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/analyze | rescoped: n/a | evidence: workflow-core/doc/types.adoc:500-501 record Block; spi/Action.java arguments() beside parameters()
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -118,6 +126,9 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - OBSERVED: `doc/development/README.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
+- OBSERVED: `workflow-core/doc/types.adoc`
+- OBSERVED: `workflow-api/doc/design.adoc`
+- OBSERVED: `ui/workflow/src/lib/contract/`
 
 ## Dependencies and Sequencing
 

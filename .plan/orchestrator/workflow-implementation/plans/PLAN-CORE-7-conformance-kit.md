@@ -83,13 +83,13 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: every push to `main` that changes code deploys the snapshots — read at `.github/project.yml` § `enable-snapshot-deploy`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:17 enable-snapshot-deploy true; AGENTS.md:157 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: .github/project.yml:17 enable-snapshot-deploy true; AGENTS.md:157 (re-read at 8352297: holds)
 - HYPOTHESIS: the deployment takes the attached test jar without a change of `.github/project.yml` — confirm/refute at `workflow-core/pom.xml` § `build`, with the deployment run (verify-at-outline)
-  - verdict: unverifiable | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a deploy run; workflow-core/pom.xml build holds only maven-enforcer-plugin :44-60, no test-jar execution yet (re-read at 796395a: the source is unchanged in substance)
+  - verdict: unverifiable | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a deploy run; workflow-core/pom.xml build holds only maven-enforcer-plugin :44-60, no test-jar execution yet (re-read at 8352297: holds)
 - OBSERVED: of the 14 words that are never an alias, the tests of `diagram` try `note`, `default` and `root` and the ending `direction`; the page says each case is a test — read at `workflow-core/src/main/java/de/cuioss/workflow/diagram/internal/MermaidRenderer.java` § `NO_ALIAS` at `796395a`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/analyze | rescoped: n/a | evidence: MermaidRenderer.java:79-80 holds 14 words; DiagramsTest.java:105-113, 158 try note, default, root; design.adoc:326-327 says each case is a test
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: MermaidRenderer.java:79-80 holds 14 words; DiagramsTest.java:105-113, 158 try note, default, root; design.adoc:326-327 says each case is a test (re-read at 8352297: holds)
 - OBSERVED: the pages promise pm's golden diagrams byte-identical through the plan dialect, and the core's table has five neutral columns — read at `workflow-core/doc/design.adoc` § `How the boundary is kept` at `796395a`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/analyze | rescoped: n/a | evidence: design.adoc:779 and doc/clients/pm-design.adoc:76; TerminalRenderer.java:112-127 writes five columns with neutral headers
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: design.adoc:779 and doc/clients/pm-design.adoc:76; TerminalRenderer.java:112-127 writes five columns with neutral headers (re-read at 8352297: holds)
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
