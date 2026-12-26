@@ -38,7 +38,8 @@ import de.cuioss.workflow.model.Unit;
 
 /**
  * The rule {@code verify.cycles}: a cycle of states that do not rest holds an action that bounds it. One finding stands
- * for each cycle, at its first state.
+ * for each cycle without such an action, at its first state, and one at each state whose action bounds a cycle that
+ * none of its routes leaves.
  */
 @DisplayName("The rule cycles")
 class CyclesRuleTest {
@@ -48,6 +49,17 @@ class CyclesRuleTest {
     private static final String TIMER = "timer pause\n        expired -> packing";
     private static final String BOUNDED = "auto order.retry\n        again -> packing\n        spent -> closed";
     private static final String UNBOUNDED = "auto order.pack\n        packed -> packing\n        empty -> closed";
+
+    private static final String PACKING = "auto order.pack\n        packed -> resting\n        empty -> trying";
+    private static final String RESTING = "state resting\n    timer pause\n        expired -> packing\n\n";
+    private static final String RETRYING = "auto order.retry\n        again -> trying\n        spent -> trying";
+    private static final String SECOND = """
+            state second
+                auto order.retry
+                    again -> trying
+                    spent -> closed
+
+            state closed""";
 
     private static final String SPIN = """
             state spin
@@ -114,7 +126,12 @@ class CyclesRuleTest {
                         VerifyFixtures.changed(FIXTURE, "empty -> trying", "empty -> packing")
                                 .replace("spent -> closed", "spent -> spin")
                                 .replace("state closed", SPIN),
-                        at(RULE, "state packing"), at(RULE, "state spin")));
+                        at(RULE, "state packing"), at(RULE, "state spin")),
+                refusedText("a cycle that another one leads to, each with its finding", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, BOUNDED, UNBOUNDED)
+                                .replace("empty -> closed", "empty -> spin")
+                                .replace("state closed", SPIN),
+                        at(RULE, "state trying"), at(RULE, "state spin")));
     }
 
     @TestFactory
@@ -155,7 +172,23 @@ class CyclesRuleTest {
                 refusedText("a route leads back to the state itself", FIXTURE,
                         resting.replace("spent -> closed", "spent -> trying"), at(RULE, "state trying")),
                 refusedText("a route leads to a state that rests, which is none", FIXTURE,
-                        resting.replace("spent -> closed", "spent -> resting")));
+                        resting.replace("spent -> closed", "spent -> resting")),
+                refusedText("two bounding actions that lead only to each other", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, PACKING, RETRYING).replace(RESTING, "")
+                                .replace("spent -> closed", "spent -> packing"),
+                        at(VerifyRules.GRAPH, "state closed"), at(RULE, "state trying"), at(RULE, "state packing")));
+    }
+
+    @TestFactory
+    @DisplayName("One action with a way out bounds a cycle, also beside another action that bounds and has none")
+    Stream<DynamicTest> shouldAcceptCycleThatOneActionLeaves() {
+        var twice = VerifyFixtures.changed(FIXTURE, PACKING, RETRYING).replace(RESTING, "");
+        var nested = VerifyFixtures.changed(FIXTURE, PACKING, UNBOUNDED.replace("-> closed", "-> trying")
+                .replace("-> packing", "-> trying")).replace(RESTING, "");
+        return Stream.of(
+                refusedText("a second bounding action whose routes all lead back", FIXTURE, twice),
+                refusedText("a cycle left through a second one, which its own action leaves", FIXTURE,
+                        nested.replace("spent -> closed", "spent -> second").replace("state closed", SECOND)));
     }
 
     @Test

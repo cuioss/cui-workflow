@@ -44,7 +44,9 @@ import de.cuioss.workflow.verify.VerifyRules;
  * state passes at once: a state that runs an action, a step that awaits nothing, and a call of a unit that can be
  * passed through without resting. One step of the runtime would never leave a cycle of such states, so one of them
  * runs an action that bounds the cycle ({@link Action#boundsCycle()}), and one route of that state leaves the cycle:
- * the action answers, after the passes that it bounds, an outcome that leads out.
+ * the action answers, after the passes that it bounds, an outcome that leads out. A route leaves the cycle when it
+ * does not lead back to its state through states that pass at once; a state whose action bounds its cycle in this
+ * way ends the way back, so that a cycle is left also through a second one that is bounded.
  */
 final class CyclesCheck implements Check {
 
@@ -65,21 +67,19 @@ final class CyclesCheck implements Check {
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
         var passing = new Walk(units).passing(unit);
-        var moving = new HashSet<>(passing);
-        unit.states().stream().filter(this::bounds).map(State::id).forEach(moving::add);
+        var bounding = unit.states().stream().filter(this::bounds).toList();
+        var stuck = stuck(unit, bounding, passing);
         var covered = new HashSet<String>();
         for (var state : unit.states()) {
-            if (bounds(state)) {
-                if (staysOnCycle(unit, state, moving)) {
-                    findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
-                            + "' bounds a cycle of states that do not rest, and none of its routes leaves the cycle"));
-                }
+            if (stuck.contains(state.id())) {
+                findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
+                        + "' bounds a cycle of states that do not rest, and none of its routes leaves the cycle"));
             } else if (passing.contains(state.id()) && !covered.contains(state.id())) {
                 var reached = reachedFrom(unit, state, passing);
                 if (reached.contains(state.id())) {
                     findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
                             + "' lies on a cycle of states that do not rest, and no action on it bounds the cycle"));
-                    covered.addAll(reached);
+                    reached.stream().filter(other -> leadsTo(unit, other, state.id(), passing)).forEach(covered::add);
                 }
             }
         }
@@ -87,20 +87,39 @@ final class CyclesCheck implements Check {
     }
 
     /**
-     * Tells whether a state that bounds a cycle lies on one that none of its routes leaves: each of them leads, through
-     * states that do not rest, back to the state.
+     * {@return the ids of the states that bound a cycle which none of their routes leaves} A state leaves its cycle by
+     * a route that does not lead back to it through states which pass at once or are stuck themselves. So the states
+     * that leave are found first, and each of them ends the way back for the others, until no further one is found.
      */
-    private static boolean staysOnCycle(Unit unit, State state, Set<String> moving) {
-        var routes = Units.routes(state);
-        return !routes.isEmpty()
-                && routes.stream().allMatch(route -> leadsBack(unit, route.target(), state.id(), moving));
+    private static Set<String> stuck(Unit unit, List<State> bounding, Set<String> passing) {
+        var stuck = new LinkedHashSet<String>();
+        bounding.stream().map(State::id).forEach(stuck::add);
+        var moving = new HashSet<>(passing);
+        moving.addAll(stuck);
+        var found = true;
+        while (found) {
+            var leaving = bounding.stream().filter(state -> stuck.contains(state.id()))
+                    .filter(state -> leaves(unit, state, moving)).map(State::id).toList();
+            leaving.forEach(stuck::remove);
+            leaving.forEach(moving::remove);
+            found = !leaving.isEmpty();
+        }
+        return stuck;
     }
 
-    private static boolean leadsBack(Unit unit, String target, String id, Set<String> moving) {
-        if (!moving.contains(target)) {
+    /** Tells whether one route of a state does not lead back to it through the given states, or it has no route. */
+    private static boolean leaves(Unit unit, State state, Set<String> moving) {
+        var routes = Units.routes(state);
+        return routes.isEmpty()
+                || routes.stream().anyMatch(route -> !leadsTo(unit, route.target(), state.id(), moving));
+    }
+
+    /** Tells whether a state is another one, or leads to it through the given states, of which it is one. */
+    private static boolean leadsTo(Unit unit, String from, String id, Set<String> moving) {
+        if (!moving.contains(from)) {
             return false;
         }
-        return target.equals(id) || Units.state(unit, target)
+        return from.equals(id) || Units.state(unit, from)
                 .filter(found -> reachedFrom(unit, found, moving).contains(id)).isPresent();
     }
 

@@ -280,7 +280,7 @@ checks are the graph-only parts of pm's rules:
 
 |11 cycles
 |`verify.cycles`
-|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`), on a state of which one route leaves the cycle. A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
+|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`), on a state of which one route leaves the cycle: it does not lead back to the state through states that do not rest, and a state that bounds its own cycle in this way ends the way back. A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
 |the measures and events of jobs and tasks
 
 |12 relation and form
