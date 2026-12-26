@@ -49,7 +49,7 @@ final class ParcelServer implements WorkflowResource {
     static final String PAY = "parcel.pay";
     static final String RETURN = "parcel.return";
 
-    private static final Path UNITS = Path.of("src", "test", "resources", "example");
+    private static final Path DIRECTORY = Path.of("src", "test", "resources", "example");
 
     private final Dialect<Object, Object> dialect = ParcelDialect.create();
     private final List<Unit> units = List.of(read(DELIVER), read(PAY), read(RETURN));
@@ -80,8 +80,8 @@ final class ParcelServer implements WorkflowResource {
 
     @Override
     public Validation validate(ValidationRequest request) {
-        var resource = request.unit() == null ? "new" : request.unit();
-        return Validations.of(resource, request.text(), dialect, this::find);
+        var unit = request.unit();
+        return Validations.of(unit == null ? "new" : unit, request.text(), dialect, this::find);
     }
 
     private UnitGroup group(String scope) {
@@ -109,7 +109,7 @@ final class ParcelServer implements WorkflowResource {
 
     private static String textOf(String id) {
         try {
-            return Files.readString(UNITS.resolve(id + ".cwf"), StandardCharsets.UTF_8);
+            return Files.readString(DIRECTORY.resolve(id + ".cwf"), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

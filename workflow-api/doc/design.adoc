@@ -60,7 +60,7 @@ of the unit that the text is to replace.
 * *`Structure`, `Catalogue`, `Validation`* and their parts are the records of the core's package `describe`
 (xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `describe`]). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
 record carries an annotation of a JSON library. An enumeration is written by the name of its constant, and a component
-without a value as `null`.
+without a value as `null`, as in the recorded example, or left out.
 * *The class of an outcome is one string:* the name of a class of the core (`SUCCESS`) or the word of a class of the
 dialect (xref:../../workflow-core/doc/design.adoc#descriptions[Design of `workflow-core`: Descriptions]). It stands so in
 the route of a structure and in the outcome of a block.

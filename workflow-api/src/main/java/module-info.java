@@ -20,4 +20,6 @@ module de.cuioss.workflow.api {
     requires transitive de.cuioss.workflow;
     requires transitive jakarta.ws.rs;
     requires static org.jspecify;
+
+    exports de.cuioss.workflow.api;
 }

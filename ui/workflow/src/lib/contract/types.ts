@@ -153,7 +153,7 @@ export interface Block {
   notHere?: string | null;
 }
 
-/** A field of the frontmatter a dialect defines. */
+/** A field of the frontmatter: one of the core, such as `type`, or one a dialect defines. */
 export interface FrontmatterField {
   key: string;
   type: 'TEXT' | 'LONGTEXT' | 'ENUM' | 'ICON' | 'INTERFACE';

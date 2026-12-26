@@ -15,7 +15,6 @@
  */
 package de.cuioss.workflow.describe;
 
-import static de.cuioss.workflow.describe.DescribeFixtures.labelled;
 import static de.cuioss.workflow.describe.DescribeFixtures.lineOf;
 import static de.cuioss.workflow.describe.DescribeFixtures.lookup;
 import static de.cuioss.workflow.describe.DescribeFixtures.verified;
@@ -25,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +36,7 @@ import java.util.Map;
 import de.cuioss.workflow.dsl.Fixtures;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.model.UnitRef;
+import de.cuioss.workflow.spi.UnitLabels;
 import de.cuioss.workflow.spi.UnitLookup;
 
 /**
@@ -62,7 +63,7 @@ class StructuresTest {
     @Test
     @DisplayName("It names the unit, its type and scope, and what the dialect has for a person to read")
     void shouldDescribeHeader() {
-        var structure = Structures.of(wellFormed("parcel"), NO_UNITS, labelled());
+        var structure = of(wellFormed("parcel"), NO_UNITS);
 
         assertAll(
                 () -> assertEquals(new UnitRef("shop.parcel", 12), structure.unit()),
@@ -79,7 +80,9 @@ class StructuresTest {
     @Test
     @DisplayName("Without labels of the dialect nothing stands in place of an id")
     void shouldLeaveLabelsOut() {
-        var structure = of(wellFormed("parcel"), NO_UNITS);
+        var plain = Fixtures.dialect().toBuilder().labels(UnitLabels.NONE).build().orElseThrow();
+
+        var structure = Structures.of(wellFormed("parcel"), NO_UNITS, plain);
 
         assertAll(
                 () -> assertNull(structure.displayName()),
@@ -91,7 +94,7 @@ class StructuresTest {
     @Test
     @DisplayName("A unit with a line 'start' has the one entry 'start', which a label can describe")
     void shouldDescribeStartAsEntry() {
-        var structure = Structures.of(wellFormed("sale"), NO_UNITS, labelled());
+        var structure = of(wellFormed("sale"), NO_UNITS);
 
         assertEquals(List.of(new Entry("start", "open", "enters sale at start")), structure.entries());
     }
@@ -275,7 +278,7 @@ class StructuresTest {
                 "state a", call, outcome + " -> b", "state b terminal done success");
     }
 
-    private static String entryOf(Unit caller, UnitLookup units) {
+    private static @Nullable String entryOf(Unit caller, UnitLookup units) {
         return state(of(caller, units), "a").call().entry();
     }
 }

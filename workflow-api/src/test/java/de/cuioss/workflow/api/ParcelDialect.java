@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.api;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -209,14 +211,14 @@ final class ParcelDialect {
             return unit.states().stream().map(State::body)
                     .filter(StateBody.Wait.class::isInstance).map(StateBody.Wait.class::cast)
                     .flatMap(wait -> wait.acts().stream())
-                    .filter(act -> act.guard() != null && isAnybody(act.guard().expression()))
+                    .filter(act -> isAnybody(act.guard()))
                     .map(act -> Finding.warning(GUARD_RULE, act.location(),
                             "The guard of the act " + act.id() + " lets everybody take it"))
                     .toList();
         }
 
-        private static boolean isAnybody(Guard.Expression expression) {
-            return expression instanceof Guard.Atom atom
+        private static boolean isAnybody(@Nullable Guard guard) {
+            return guard != null && guard.expression() instanceof Guard.Atom atom
                     && "counter.anybody".equals(atom.id());
         }
     }

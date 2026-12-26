@@ -89,7 +89,9 @@ public final class NeutralDialect {
                 .action(new OrderShip())
                 .action(new OrderMark())
                 .action(new OrderRetry())
-                .ruleSet(List.of(new CallsParcelsOnly()));
+                .ruleSet(List.of(new CallsParcelsOnly()))
+                .labels(new NameLabels())
+                .blocks(new Shelves());
     }
 
     private static Words.Builder words() {

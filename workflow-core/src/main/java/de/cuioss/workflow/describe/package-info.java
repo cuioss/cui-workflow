@@ -15,7 +15,7 @@
  */
 /**
  * A unit, a dialect and a validation as records for a user interface: {@link de.cuioss.workflow.describe.Structures}
- * describes a verified unit, {@link de.cuioss.workflow.describe.Catalogues} the building blocks of a dialect, and
+ * describes a unit, {@link de.cuioss.workflow.describe.Catalogues} the building blocks of a dialect, and
  * {@link de.cuioss.workflow.describe.Validations} checks a text in one call.
  *
  * <p>The records are the contract with the user interface, and each client writes them as JSON itself: a writer that

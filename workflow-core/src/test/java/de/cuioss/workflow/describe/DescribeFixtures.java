@@ -16,55 +16,21 @@
 package de.cuioss.workflow.describe;
 
 import java.util.Arrays;
-import java.util.Optional;
 
 
 import de.cuioss.workflow.dsl.Fixtures;
-import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.Unit;
-import de.cuioss.workflow.spi.Dialect;
-import de.cuioss.workflow.spi.UnitLabels;
 import de.cuioss.workflow.spi.UnitLookup;
-import de.cuioss.workflow.testdialect.Notice;
-import de.cuioss.workflow.testdialect.Order;
 
 /**
- * What the tests of the descriptions share: units of the test dialect, and labels read from their frontmatter.
+ * What the tests of the descriptions share: units of the test dialect, and where a piece of
+ * their text stands.
  */
 final class DescribeFixtures {
 
     static final String VERIFIED = "verified";
 
     private DescribeFixtures() {
-    }
-
-    /** Reads the name of a unit from its key {@code name}, and describes the entry and the exit it is asked for. */
-    static final class Labels implements UnitLabels {
-
-        @Override
-        public Optional<String> displayName(Unit unit) {
-            return unit.frontmatter().stream().filter(field -> "name".equals(field.key())).map(Field::value)
-                    .findFirst();
-        }
-
-        @Override
-        public Optional<String> icon(Unit unit) {
-            return Optional.of("box").filter(_ -> "parcel".equals(unit.type()));
-        }
-
-        @Override
-        public Optional<String> entryDescription(Unit unit, String entry) {
-            return Optional.of("enters " + unit.ref().id() + " at " + entry);
-        }
-
-        @Override
-        public Optional<String> exitDescription(Unit unit, String exit) {
-            return Optional.of("left by " + exit).filter(_ -> !"lost".equals(exit));
-        }
-    }
-
-    static Dialect<Order, Notice> labelled() {
-        return Fixtures.dialect().toBuilder().labels(new Labels()).build().orElseThrow();
     }
 
     static Unit wellFormed(String name) {

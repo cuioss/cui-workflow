@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 import com.fasterxml.jackson.core.util.DefaultIndenter;
 import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -183,7 +184,7 @@ class RecordedExampleTest {
                 || content instanceof Map<?, ?> map && map.isEmpty();
     }
 
-    private static Object read(Record held, RecordComponent component) {
+    private static @Nullable Object read(Record held, RecordComponent component) {
         try {
             return component.getAccessor().invoke(held);
         } catch (ReflectiveOperationException e) {

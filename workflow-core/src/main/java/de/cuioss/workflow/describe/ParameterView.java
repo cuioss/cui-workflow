@@ -31,7 +31,7 @@ import de.cuioss.workflow.spi.Keywords;
  *
  * @param name     the name
  * @param type     the type as a unit text writes it, but for the bounds of a text or of an integer
- * @param optional whether the value may be left out
+ * @param optional whether the value may be left out, also because the dialect binds it where a text does not write it
  * @param bounds   the bounds of the length of a text or of an integer, as {@code <low>..<high>}, or {@code null} where the
  *                 type has none. The bounds of the elements of a list stay in its type
  * @since 0.1.0
@@ -49,10 +49,19 @@ public record ParameterView(String name, String type, boolean optional, @Nullabl
         };
     }
 
-    static ParameterView of(InputDeclaration input) {
-        return input.type() instanceof InputType.IntInput(var bounds)
-                ? bounded(input.name(), Keywords.INT, input.optional(), bounds)
-                : new ParameterView(input.name(), UnitPrinter.type(input.type()), input.optional(), null);
+    /**
+     * Describes an input of a unit as what a call of the unit writes.
+     *
+     * @param input    the input
+     * @param resolved whether the dialect binds an input of a type of its own that a call leaves out
+     */
+    static ParameterView of(InputDeclaration input, boolean resolved) {
+        return switch (input.type()) {
+            case InputType.IntInput(var bounds) -> bounded(input.name(), Keywords.INT, input.optional(), bounds);
+            case InputType.OfDialect type ->
+                new ParameterView(input.name(), UnitPrinter.type(type), input.optional() || resolved, null);
+            case InputType type -> new ParameterView(input.name(), UnitPrinter.type(type), input.optional(), null);
+        };
     }
 
     private static ParameterView bounded(String name, String type, boolean optional, @Nullable Bounds bounds) {

@@ -49,8 +49,10 @@ import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.FrontmatterField;
 import de.cuioss.workflow.spi.Keywords;
 import de.cuioss.workflow.spi.Words;
+import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
+import de.cuioss.workflow.testdialect.Shelves;
 import de.cuioss.workflow.verify.Verification;
 import de.cuioss.workflow.verify.VerifiedUnits;
 import de.cuioss.workflow.verify.Verifier;
@@ -103,7 +105,7 @@ class CataloguesTest {
                     () -> assertEquals(VERSION, catalogue.version()),
                     () -> assertEquals(List.of(BlockDeclaration.KEYWORD, BlockDeclaration.CLAUSE,
                             BlockDeclaration.RELATION, BlockDeclaration.ATOM, BlockDeclaration.ACTION,
-                            BlockDeclaration.STEP, BlockDeclaration.UNIT),
+                            BlockDeclaration.STEP, BlockDeclaration.UNIT, Shelves.KIND),
                             catalogue.groups().stream().map(Group::kind).toList()),
                     () -> assertTrue(catalogue.groups().stream().allMatch(group -> group.blocks().stream()
                             .allMatch(block -> block.kind().equals(group.kind())))));
@@ -225,16 +227,31 @@ class CataloguesTest {
                     () -> assertEquals(List.of(new ParameterView("weight", "int", false, "1..50"),
                             new ParameterView("speed", "enum[slow|fast]", true, null),
                             new ParameterView("stops", "list<enum[north|south]>", true, null),
-                            new ParameterView("tag", "label", false, null)), parcel.arguments()),
+                            new ParameterView("tag", "label", true, null)), parcel.arguments()),
                     () -> assertEquals(List.of(new OutcomeView("delivered", "SUCCESS"), new OutcomeView("lost", null)),
                             parcel.outcomes()),
                     () -> assertEquals(List.of(
                             new BlockDeclaration.Variant("main",
-                                    "call parcel entry main(weight = <weight>, tag = <tag>)\n" + routes),
+                                    "call parcel entry main(weight = <weight>)\n" + routes),
                             new BlockDeclaration.Variant("express",
-                                    "call parcel entry express(weight = <weight>, tag = <tag>)\n" + routes)),
+                                    "call parcel entry express(weight = <weight>)\n" + routes)),
                             parcel.variants()),
                     () -> assertEquals(parcel.variants().getFirst().template(), parcel.template()));
+        }
+
+        @Test
+        @DisplayName("an input of a type of the dialect as owed when the dialect has nothing that binds it")
+        void shouldOweInputWithoutResolver() {
+            var dialect = NeutralDialect.unresolved();
+            var units = assertInstanceOf(Verification.Verified.class,
+                    Verifier.verify(List.of(verified("parcel")), dialect)).units();
+
+            var parcel = block(Catalogues.of(dialect, units, VERSION), BlockDeclaration.UNIT, "parcel");
+
+            assertAll(
+                    () -> assertEquals(new ParameterView("tag", "label", false, null), parcel.arguments().getLast()),
+                    () -> assertTrue(parcel.template().startsWith(
+                            "call parcel entry main(weight = <weight>, tag = <tag>)\n"), parcel::template));
         }
 
         @Test
@@ -267,6 +284,19 @@ class CataloguesTest {
 
             assertAll(texts.stream().map(text -> () -> assertInstanceOf(Parsed.Ready.class,
                     UnitParser.parse("filled.cwf", filled(text), Fixtures.dialect()), text)));
+        }
+
+        @Test
+        @DisplayName("a terminal state as the whole line that the grammar takes")
+        void shouldOfferTerminalAsLine() {
+            var terminal = block(catalogue, BlockDeclaration.KEYWORD, "terminal");
+
+            assertAll(Stream.concat(Stream.of(terminal.template().replace("<class>", "success")),
+                    terminal.variants().stream().map(BlockDeclaration.Variant::template))
+                    .map(text -> () -> assertInstanceOf(Parsed.Ready.class, UnitParser.parse("filled.cwf",
+                            "---\ntype: order\n---\nworkflow filled version 1 format 1\nscope shop\nstart x\n"
+                                    + text.replaceAll("<[a-z]+>", "x"), Fixtures.dialect()), text)));
+            assertEquals(List.of("unit"), terminal.usedIn());
         }
 
         /** Puts a text into the body of a state and a word in the place of everything a person fills in. */
@@ -337,11 +367,12 @@ class CataloguesTest {
         @Test
         @DisplayName("the reason why a block cannot be used here")
         void shouldNameReason() {
-            var catalogue = of(with(dialect -> dialect.blocks(List::of).blocks(new Source(List.of()))));
+            var catalogue = of(with(dialect -> dialect.blocks(new Source(List.of()))));
 
             assertAll(
                     () -> assertEquals("no.shipping",
                             block(catalogue, BlockDeclaration.ACTION, "order.ship").notHere()),
+                    () -> assertEquals("SHELF_FULL", block(catalogue, Shelves.KIND, "lower").notHere()),
                     () -> assertNull(block(catalogue, BlockDeclaration.ACTION, "order.pack").notHere()));
         }
 
@@ -402,6 +433,45 @@ class CataloguesTest {
             assertAll(
                     () -> assertEquals(digests.size(), digests.stream().distinct().count(), digests::toString),
                     () -> assertNotEquals(catalogue.digest(), digests.getFirst()));
+        }
+
+        @Test
+        @DisplayName("that the reason why a block cannot be used changes")
+        void shouldChangeDigestWithReason() {
+            var digests = Stream.of("no.shipping", "no.packing").map(reason -> of(with(dialect -> dialect
+                    .blocks(new Reasoned(reason)))).digest());
+
+            assertEquals(3, Stream.concat(digests, Stream.of(catalogue.digest())).distinct().count());
+        }
+
+        @Test
+        @DisplayName("that every part of a field of the frontmatter changes")
+        void shouldChangeDigestWithFrontmatter() {
+            var digests = Stream.of(
+                    FrontmatterField.text("colour"),
+                    FrontmatterField.text("shade"),
+                    new FrontmatterField("colour", FrontmatterField.Type.LONGTEXT, List.of(), false),
+                    new FrontmatterField("colour", FrontmatterField.Type.TEXT, List.of("red"), false),
+                    new FrontmatterField("colour", FrontmatterField.Type.TEXT, List.of(), true))
+                    .map(field -> Words.builder().frontmatter(field).build())
+                    .map(words -> Dialect.<Order, Notice>builder().words(words).build().orElseThrow())
+                    .map(dialect -> Catalogues.of(dialect, verify(), VERSION).digest()).toList();
+
+            assertEquals(5, digests.stream().distinct().count(), digests::toString);
+        }
+
+        /** Gives one reason why an action cannot be used. */
+        private record Reasoned(String reason) implements BlockSource {
+
+            @Override
+            public List<BlockDeclaration> blocks() {
+                return List.of();
+            }
+
+            @Override
+            public Optional<String> notHere(String kind, String id) {
+                return Optional.of(reason).filter(_ -> "order.ship".equals(id));
+            }
         }
     }
 

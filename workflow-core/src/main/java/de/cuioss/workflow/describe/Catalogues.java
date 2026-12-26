@@ -45,12 +45,14 @@ import de.cuioss.workflow.verify.VerifiedUnits;
 
 /**
  * Describes what a unit text of a dialect can be put together from: a building block for every keyword of the text
- * format, for every clause, relation, atom, action and step kind of the dialect, and for every unit that can be called,
+ * format but for {@code version}, {@code format} and {@code predicate}, which only stand within the text of another
+ * block, for every clause, relation, atom, action and step kind of the dialect, and for every unit that can be called,
  * each with the text that is put in for it. What cannot be derived a client adds
  * ({@link Dialect.Builder#blocks(de.cuioss.workflow.spi.BlockSource)}).
  *
  * <p>Equal dialects and units give an equal catalogue with an equal digest: every list has the order of the dialect, of
- * the units or of the names.
+ * the units or of the names. The order of the dialect is the one in which its words and parts were given, so a client
+ * that gives them in an order of its own at each start, as {@code Set.of} has one, gets another digest each time.
  *
  * @since 0.1.0
  */
@@ -165,7 +167,8 @@ public final class Catalogues {
     }
 
     private Block unit(Unit unit) {
-        var inputs = unit.inputs().stream().map(ParameterView::of).toList();
+        var resolved = dialect.inputResolver().isPresent();
+        var inputs = unit.inputs().stream().map(input -> ParameterView.of(input, resolved)).toList();
         var ends = OutcomeView.endsOf(unit);
         var exits = ends.stream().map(OutcomeView::name).toList();
         var variants = unit.entries().keySet().stream().map(entry -> new BlockDeclaration.Variant(entry,

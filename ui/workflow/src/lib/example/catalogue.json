@@ -1,6 +1,6 @@
 {
   "version" : "parcel-3",
-  "digest" : "sha256:93ad781db15f3d226d543eef85b5ec1d9e69268643d7b81cf194cebeb54bfb98",
+  "digest" : "sha256:d8754f133c206568c5e8a8b7f94c06504e990601fffbc9d8217dc24cd821da04",
   "groups" : [
     {
       "kind" : "keyword",
@@ -99,33 +99,33 @@
           "parameters" : [ ],
           "outcomes" : [ ],
           "usedIn" : [
-            "state"
+            "unit"
           ],
-          "template" : "terminal <outcome> <class>",
+          "template" : "state <id> terminal <outcome> <class>\n",
           "variants" : [
             {
               "label" : "success",
-              "template" : "terminal <outcome> success"
+              "template" : "state <id> terminal <outcome> success\n"
             },
             {
               "label" : "skip",
-              "template" : "terminal <outcome> skip"
+              "template" : "state <id> terminal <outcome> skip\n"
             },
             {
               "label" : "failure",
-              "template" : "terminal <outcome> failure"
+              "template" : "state <id> terminal <outcome> failure\n"
             },
             {
               "label" : "indeterminate",
-              "template" : "terminal <outcome> indeterminate"
+              "template" : "state <id> terminal <outcome> indeterminate\n"
             },
             {
               "label" : "unsettled",
-              "template" : "terminal <outcome> unsettled"
+              "template" : "state <id> terminal <outcome> unsettled\n"
             },
             {
               "label" : "postponed",
-              "template" : "terminal <outcome> postponed"
+              "template" : "state <id> terminal <outcome> postponed\n"
             }
           ],
           "notHere" : null

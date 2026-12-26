@@ -517,8 +517,8 @@ refuses a text beyond that length.
 [[dialect]]
 == The dialect: the one extension surface
 
-A client hands the core one object, its *dialect*. Parser, printer, verifier, runtime and diagram all take it. It
-is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
+A client hands the core one object, its *dialect*. Parser, printer, verifier, runtime, diagram and the
+descriptions all take it. It is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
 JVM (git-forms' own, the same with Audit Notary's rule set, the neutral test dialect) and WFC-B4 allows no state between
 calls. A client may assemble its dialect as it likes, a service loader or generated code included; reading
 annotations at run time is excluded by WFC-B7. It is built: the package `spi`
@@ -562,6 +562,16 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |finds an input no call binds
 |slot, configuration fallback, default
 |none: every argument is written out
+
+|*Labels*
+|what a user interface shows a person of a unit: its name and icon, and the description of an entry and of an exit
+|the display name that its designer shows
+|none: no requirement names one
+
+|*Building blocks*
+|blocks of the catalogue that the core cannot derive, and the reason why a block cannot be used where the catalogue is shown (<<descriptions,Descriptions>>)
+|its roles and its declarations
+|none: no requirement names one
 
 |*Options*
 |call depth, chain limit, size bounds, the implicit `+step_out+`
@@ -627,6 +637,9 @@ action and step kind of the dialect, and for every verified unit whose scope can
 in the block of an atom.
 * *A block says what a text writes at it apart from what an actor sends* (`arguments` and `parameters`), as the core
 keeps the two apart (<<definition,The definition>>).
+* *A terminal state is one block,* the whole line `state … terminal …`, because no other body stands on that line.
+* *An input that the dialect binds is no argument a text owes:* with an input resolver, an input of a type of the dialect
+is shown as one that may be left out, as the verification takes it.
 * *A block says where it stands:* `unit`, `state`, `link`, `route`, `guard`, `step`, `workflow` (the header line) and
 `+input_type+`. A client's block names the places the client means.
 * *A dialect adds blocks* (`BlockSource`). A block of the same kind and id takes the place of the one the core derives,

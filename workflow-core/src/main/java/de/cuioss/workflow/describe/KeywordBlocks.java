@@ -62,8 +62,8 @@ final class KeywordBlocks {
                 block(Keywords.ENTRY, "entry <name> -> <state>\n", IN_UNIT),
                 block(Keywords.MIGRATE, "migrate <removed> -> <state>\n", IN_UNIT),
                 block(Keywords.STATE, "state <id>\n", IN_UNIT),
-                withVariants(block(Keywords.TERMINAL, "terminal <outcome> <class>", IN_STATE), outcomeClasses(words)
-                        .map(word -> new BlockDeclaration.Variant(word, "terminal <outcome> " + word)).toList()),
+                withVariants(block(Keywords.TERMINAL, terminal("<class>"), IN_UNIT), outcomeClasses(words)
+                        .map(word -> new BlockDeclaration.Variant(word, terminal(word))).toList()),
                 block(Keywords.AUTO, action(Keywords.AUTO), IN_STATE),
                 block(Keywords.CALL, "call <unit>\n    <exit> -> <state>\n", IN_STATE),
                 withVariants(block(Keywords.LINK, act("<relation>", ""), IN_STATE),
@@ -99,6 +99,11 @@ final class KeywordBlocks {
         (outcomes.isEmpty() ? List.of("<outcome>") : outcomes)
                 .forEach(outcome -> lines.add(INDENT + outcome + " -> <state>"));
         return String.join("\n", lines) + "\n";
+    }
+
+    /** {@return the text of a terminal state} It is one line: no other body stands beside the word {@code state}. */
+    private static String terminal(String outcomeClass) {
+        return "state <id> terminal <outcome> " + outcomeClass + "\n";
     }
 
     private static String action(String keyword) {
