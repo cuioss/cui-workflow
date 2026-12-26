@@ -12,7 +12,7 @@ stated. State: 2026-12-26.
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl`, `verify` and `diagram` of `workflow-core`
+* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl`, `verify`, `runtime` and `diagram` of `workflow-core`
 with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.
@@ -72,12 +72,14 @@ checked by hand before a pull request, with `verify-links` of `pm-documents:ref-
 the executor `.plan/execute-script.py`, which is not part of the repository (<<state,State of the repository>>), so
 CI cannot run it as it is.
 
-|O3
-|How entering a state of a step kind says that the step now rests
-|`StepKind.enter` answers with an `ActionResult`, which is an outcome or none, and `awaitedEvents` names what a step waits
-for (xref:../../workflow-core/doc/types.adoc#step-kind[Types of `workflow-core`: A step kind]). No result says "entered, and waiting", which a step that awaits an event has to say, with
-its effects. Either the runtime takes a step with awaited events to rest and does not route the outcome of `enter`, or the
-result gains a third case. `CORE-5` settles it, because the runtime is what reads the answer.
+|O5
+|What the option of the implicit act `+step_out+` does
+|A dialect can switch on that an actor leaves a called unit through the act `+step_out+`, which no unit declares
+(`Options.implicitStepOut`; xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]). Nothing reads the option: the runtime refuses the
+act as unknown, `offer` does not list it, and the verifier asks no call to route the outcome `+stepped_out+`. pm needs
+it: every call of its units routes `+stepped_out+` (P2). git-forms has it off. So the act does not pass the test
+_Two clients_ of xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule] today. Either the core gains the act with the
+verifier's part, or the option goes and pm's adapter performs the act. `PM-1` needs the answer.
 
 |===
 
@@ -107,7 +109,7 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (ADR-0001)
 
 |P2
-|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures. The core's own fixtures hold it: each of the ten generic rules is a class of its own that reads a unit and the units beside it, each refused unit of the test dialect ends in one finding, of the rule that it breaks, and the unit of the same id that holds the rule is verified with the others (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm's validator hands its checks one list that none of them reads, so no verdict of it rests on another check. Differences of a verdict are known in two rules. pm's contract of a call is the exits of the called unit and `+stepped_out+` for every unit (`WorkflowValidator.java:1669-1673` at `57cfe75f0`), the core's is the exits and the outcomes of the terminal states of the called unit, and the verifier does not read the option of the implicit `+step_out+`. pm reads the migrations of a released state that is gone, and asks that one of them leads directly to a state (`WorkflowValidator.java:3263-3287` there). The core holds every migration of a unit: a chain that ends at a state passes, as its runtime follows one (ADR-0007), and a second migration of a state, one of a state that the unit still has and one that leads nowhere are refused
+|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures. The core's own fixtures hold it: each of the ten generic rules is a class of its own that reads a unit and the units beside it, each refused unit of the test dialect ends in one finding, of the rule that it breaks, and the unit of the same id that holds the rule is verified with the others (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm's validator hands its checks one list that none of them reads, so no verdict of it rests on another check. The differences of a verdict that are known are <<verdicts,below>>
 |`PM-1`, for pm's fixtures
 |the mixed rules stay in pm and the core starts with fewer generic checks
 
@@ -117,8 +119,10 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |`Frame` gains one opaque client value (xref:../../workflow-core/doc/design.adoc#instance[Design of `workflow-core`: The instance])
 
 |P4
-|the interpreter runs with ids, clock, metrics and history outside it
-|`CORE-5` for the test dialect, `PM-1` for pm
+|the interpreter runs with ids, clock, metrics and history outside it. For the test dialect it does: the time comes in
+with the invocation and reaches an action from there, no function of the runtime takes or returns an id, and the build refuses a
+clock and a source of ids in the core (xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept])
+|`PM-1` for pm
 |the invocation grows; it never gains a port that acts
 
 |P5
@@ -130,6 +134,58 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |`npm ci` accepts a host's lock file when the unpacked snapshot has changed
 |`PM-2`
 |nothing is designed for that case (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing])
+
+|===
+
+[[verdicts]]
+==== Where the verifier and pm's validator differ
+
+Each row is a difference of a verdict that is known for P2. The lines are those of `WorkflowValidator.java` of pm at `6bb81fd8a`. A rule of
+pm's dialect can add a finding and take none away. So it restores pm's verdict where the core admits what pm refuses,
+and not where the core refuses what pm admits.
+
+[cols="2,3,3,2",options="header"]
+|===
+|What |pm's validator |The core |A rule of pm
+
+|Depth of calls
+|refuses the fifth open call: the unit and the units called one from the other are five at most (`2254`). Its runtime
+admits five open calls (`WorkflowStatus.MAX_CALL_DEPTH`)
+|counts the open calls and refuses more than `Options.callDepth`; with pm's 5 it admits what pm's runtime does
+|restores it; `callDepth` 4 does so without a rule
+
+|A bounding action without a route out of its cycle
+|admits a cycle of states that do not rest when one of its actions has a cycle measure (`3132-3143`)
+|asks in addition that a route of that state leaves the cycle (`verify.cycles`)
+|cannot restore it: the core refuses more
+
+|A cycle through a call of a unit that rests
+|takes every call for a state that does not rest, so a cycle of calls and `auto` states needs a cycle measure
+(`3118-3130`)
+|a call rests when the called unit cannot be passed through without resting, and the cycle needs nothing else
+|restores it
+
+|A call of a unit without entries
+|refuses it (`762-770`)
+|admits a call that names no entry, and enters the unit at its start state
+|restores it
+
+|A `submit` act without parameters
+|refuses it (`1410-1418`)
+|admits it: the rule `verify.form` asks the form of an act with parameters only
+|restores it
+
+|The outcome `+stepped_out+` of a call
+|is part of the contract of every called unit (`1669-1673`)
+|is routed where a terminal state of the called unit has it. The option of the implicit `+step_out+` is not read (O5)
+|restores it for a call that leaves the route out; cannot where a call routes `+stepped_out+` of a unit without such a terminal
+state, which the core refuses
+
+|Migrations
+|reads those of a released state that is gone, and asks that one of them leads directly to a state (`3263-3287`)
+|holds every migration: it admits a chain that ends at a state, and refuses a second migration of a state, one of a state that
+the unit still has and one that leads nowhere
+|restores it for the chain; cannot for the others
 
 |===
 

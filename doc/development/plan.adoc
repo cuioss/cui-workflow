@@ -158,7 +158,7 @@ from the inputs of the unit and from what an actor sends
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time
 (WFC-X1 to -X7, -D5, -I1; xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime])
 |CORE-4
-|settles O3: how entering a step kind says that the step rests; settles P4 for the test dialect
+|settles how entering a step kind says that the step rests, and P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
 is a value (WFC-B6)
 |started, with the staged spec `PLAN-CORE-5-core-runtime`
