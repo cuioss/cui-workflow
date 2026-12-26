@@ -10,11 +10,15 @@ export interface UnitRef {
   version: number;
 }
 
-/** The kind of a state: one of the five every dialect has, or a word a dialect adds. */
+/**
+ * The kind of a state: one of the four every dialect has, or the keyword of a step kind of the dialect.
+ * The package has a word and an icon for the four and for the keyword `step`.
+ */
 export type StateKind = 'terminal' | 'auto' | 'call' | 'wait' | 'step' | (string & {});
 
-/** The class of an outcome, by the names of the enumeration on the server. */
-export type OutcomeClass = 'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'UNSETTLED';
+/** The class of an outcome: one of the five of the core by its name, or a word a dialect adds. */
+export type OutcomeClass =
+  'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'UNSETTLED' | (string & {});
 
 /** Where a route leads: to a state of the unit, or out of it through an exit. */
 export type RouteTarget = { state: string } | { exit: string };
@@ -24,8 +28,6 @@ export interface StructureEntry {
   name: string;
   /** The state the entry leads to. */
   state: string;
-  /** The line of the text the entry stands on, counted from 1. */
-  line: number;
   description?: string | null;
 }
 
@@ -46,13 +48,16 @@ export interface StructureAct {
 /** The unit a state calls. */
 export interface StructureCall {
   unit: string;
-  entry: string;
+  /** The entry; none where the text names none and the called unit does not have exactly one. */
+  entry?: string | null;
+  /** The arguments by the names of the inputs, each as the text writes it. */
   args: Record<string, string>;
 }
 
 /** A route of a state: an outcome and where it leads. */
 export interface StructureRoute {
   outcome: string;
+  /** The class of the outcome; none where the server cannot tell it. */
   outcomeClass?: OutcomeClass | null;
   /** The guard of one route of a guarded pair. */
   guard?: string | null;
@@ -121,27 +126,39 @@ export interface Validation {
   digest: string;
 }
 
+/** A value a block takes: its name, its type as a unit text writes it, and its bounds apart from it. */
+export interface BlockParameter {
+  name: string;
+  type: string;
+  optional: boolean;
+  bounds?: string | null;
+}
+
 /** A building block of a dialect. */
 export interface Block {
   kind: string;
   id: string;
-  parameters: { name: string; type: string; optional: boolean; bounds?: string | null }[];
-  outcomes: { name: string; outcomeClass: OutcomeClass }[];
-  /** The clauses and unit types that take the block. */
+  /** What a unit text writes at the block. */
+  arguments: BlockParameter[];
+  /** What a person sends with an act that runs the block. */
+  parameters: BlockParameter[];
+  outcomes: { name: string; outcomeClass?: OutcomeClass | null }[];
+  /** The places of a unit text that take the block. */
   usedIn: string[];
   /** The text that inserting the block puts at the cursor. */
   template: string;
-  /** The entries of a callable unit, each with its own text. */
-  variants?: { label: string; template: string }[] | null;
+  /** The forms of the block, such as the entries of a unit, each with its own text; may be empty. */
+  variants: { label: string; template: string }[];
   /** The key of the reason why the block cannot be inserted in this unit. */
   notHere?: string | null;
 }
 
-/** A field of the frontmatter a dialect defines. */
+/** A field of the frontmatter: one of the core, such as `type`, or one a dialect defines. */
 export interface FrontmatterField {
   key: string;
-  type: 'text' | 'longtext' | 'enum' | 'icon' | 'interface';
-  options?: string[] | null;
+  type: 'TEXT' | 'LONGTEXT' | 'ENUM' | 'ICON' | 'INTERFACE';
+  /** The values to choose from; empty but for an `ENUM`. */
+  options: string[];
   required: boolean;
 }
 

@@ -175,7 +175,7 @@
     }
     const call = structure.states.find((state) => state.id === row.state)?.call;
     if (call && onOpenCall) {
-      onOpenCall(call.unit, call.entry);
+      onOpenCall(call.unit, call.entry ?? null);
       return true;
     }
     if (row.decoration?.opens && onOpenState) {

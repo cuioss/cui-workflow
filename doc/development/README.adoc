@@ -29,7 +29,9 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 holds its description only: a package is exported when it has its first type
 
 |`workflow-api`
-|An empty structure with the dependency on the Jakarta REST API
+|The Jakarta REST interface and its four records, with the test that writes the recorded example of the packages under
+`ui/`
+(xref:../../workflow-api/doc/design.adoc#equal[Design of `workflow-api`: How the two sides are kept equal])
 
 |`ui` with `ui/base`, `ui/workflow`
 |A Maven module that holds one Node project: the npm workspace `ui/` with a `package.json` for each package. The

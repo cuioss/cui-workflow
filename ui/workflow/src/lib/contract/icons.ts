@@ -1,6 +1,6 @@
 /**
- * The icons of the package: the entry and the exit of a unit and the five kinds of state every
- * dialect has. A host resolves every other id through the icon port of the base, and may answer
+ * The icons of the package: the entry and the exit of a unit, the four kinds of state every dialect
+ * has, and a step kind named `step`. A host resolves every other id through the icon port of the base, and may answer
  * these seven with drawings of its own.
  */
 import type { IconResolver } from '@cuioss/ui-base';
@@ -38,8 +38,8 @@ export const workflowIcons: IconResolver = (id) => OWN.get(id)?.();
 
 /**
  * @param kind the kind of a state
- * @returns the id of its icon: one of the package's for the five kinds every dialect has, and one
- *   only the host can resolve for a kind a dialect adds
+ * @returns the id of its icon: one of the package's for a kind it has a drawing of, and one only the host
+ *   can resolve for any other
  */
 export function kindIcon(kind: string): string {
   return `kind-${kind}`;

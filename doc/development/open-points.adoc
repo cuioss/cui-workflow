@@ -13,7 +13,8 @@ stated. State: 2026-12-26.
 == State of the repository
 
 * *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl`, `verify`, `diagram` and `describe` of `workflow-core`
-with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
+with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the module `workflow-api` with the REST interface, its records and
+the test that writes the recorded example, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.
 * *plan-marshall is set up.* `.plan/marshal.json`, `.plan/project-architecture/` and the ledger of the orchestrator
@@ -21,7 +22,7 @@ epics (`.plan/orchestrator/`, without its logs) are part of the repository. The 
 own, `.plan/local/worktrees/_orchestrator` on the branch `chore/orchestrator-ledger`, and reaches `main` only through
 `/plan-marshall:plan-orchestrator land`; the copy in any other checkout is not edited. The
 executor `.plan/execute-script.py` is not: `/marshall-steward` generates it on each machine. The build command
-`module-tests` resolves on `workflow-core`. On another module it does once the module has its first test and
+`module-tests` resolves on `workflow-core`. On `workflow-api`, which has tests, it does once
 `architecture discover --force` has run.
 * *Sonar is switched on and analyses the Java sources and the TypeScript files under `ui/`.* `sonar.enabled` is `true`, and the SonarCloud project
 `cuioss_cui-workflow` is in the organization `cuioss-github` with `main` as its main branch. CI analyses a pull

@@ -67,7 +67,7 @@ describe('Findings', () => {
 
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Error');
-    expect(items[0]).toHaveTextContent('route.target');
+    expect(items[0]).toHaveTextContent('verify.graph');
     expect(items[0]).toHaveTextContent('Verify');
     expect(items[0]).toHaveTextContent(first?.message as string);
     expect(items[0]).toHaveTextContent(`Line ${first?.line}, column ${first?.column}`);
@@ -76,7 +76,15 @@ describe('Findings', () => {
     expect(items[1]?.querySelector('.status')).toHaveAttribute('data-tone', 'attention');
     // What a finding was checked against is shown where the server names it.
     expect(items[1]).toHaveTextContent(second?.scope as string);
-    expect(items[0]).not.toHaveTextContent('shipment');
+  });
+
+  it('names no scope for a finding the server gives none', () => {
+    render(Findings, { validation: unparsed });
+    const [item] = within(screen.getByRole('list', { name: 'Findings' })).getAllByRole('listitem');
+
+    expect(item).toHaveTextContent(unparsed.findings[0]?.message as string);
+    expect(item).not.toHaveTextContent('null');
+    expect(item).not.toHaveTextContent('shipment');
   });
 
   it('reports the line of the finding a person chooses', async () => {
