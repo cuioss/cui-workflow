@@ -229,10 +229,7 @@ describe('the catalogue of the example', () => {
     ]);
   });
 
-  it('names the fields of the frontmatter, each of a type the contract knows', () => {
-    const types = catalogue.frontmatter.map((field) => field.type);
-
-    expect([...new Set(types)].sort()).toEqual(['ENUM', 'ICON', 'INTERFACE', 'LONGTEXT', 'TEXT']);
+  it('offers values for a field of the frontmatter that takes one of a list, and for no other', () => {
     for (const field of catalogue.frontmatter) {
       expect(field.options.length > 0).toBe(field.type === 'ENUM');
     }

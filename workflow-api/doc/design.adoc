@@ -96,10 +96,11 @@ texts (`src/test/resources/example`) and an implementation of the interface over
 `target/example` and compares it with the file of the same name in `ui/workflow/src/lib/example`, character for
 character. A difference fails the build. When it is meant, the written file takes the place of the recorded one.
 * *Every component of every record of an answer is seen with a value* in the recorded files; the same test checks it.
-`ValidationRequest` is sent and never answered, so no file holds it. The class of an outcome is recorded in both forms: as the
+`ValidationRequest` is sent and never answered, so no file holds it. Every constant of an enumeration is seen too. The class of an outcome is recorded in both forms: as the
 name of a class of the core and as a word of the dialect (`postponed`).
 * *A test of the package holds the browser types against the files:* `keys.test.ts` compares the members of each type with
-those of its objects, so a member that the types lack, or name otherwise, fails there or in the type check. Every test of
+those of its objects, and the closed lists of values with the values in the files, so a member or a value that the types
+lack, or name otherwise, fails there or in the type check. Every test of
 the viewer runs on the files.
 * *An instance is not recorded,* because no operation answers one: `instance.json` is written by hand beside the others.
 

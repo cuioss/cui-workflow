@@ -56,7 +56,7 @@ final class ParcelServer implements WorkflowResource {
 
     @Override
     public List<UnitGroup> units(@Nullable String scope) {
-        return List.of(group("shipment"), group("payment"));
+        return units.stream().map(Unit::scope).distinct().map(this::group).toList();
     }
 
     @Override

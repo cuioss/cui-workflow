@@ -198,7 +198,36 @@ const RECORDED: [string, string[], object[]][] = [
   ],
 ];
 
+/** Each closed list of values of the contract, with the values in the example, which shows all of them. */
+const VALUES: [string, string[], string[]][] = [
+  [
+    'FrontmatterField.type',
+    keysOf<Record<FrontmatterField['type'], true>>({
+      TEXT: true,
+      LONGTEXT: true,
+      ENUM: true,
+      ICON: true,
+      INTERFACE: true,
+    }),
+    catalogue.frontmatter.map((field) => field.type),
+  ],
+  [
+    'ValidationStage.status',
+    keysOf<Record<ValidationStage['status'], true>>({ PASSED: true, FAILED: true, NOT_RUN: true }),
+    validations.flatMap((validation) => validation.stages.map((stage) => stage.status)),
+  ],
+  [
+    'Finding.severity',
+    keysOf<Record<Finding['severity'], true>>({ ERROR: true, WARNING: true }),
+    validations.flatMap((validation) => validation.findings.map((finding) => finding.severity)),
+  ],
+];
+
 describe('the types of the contract', () => {
+  it.each(VALUES)('name the recorded values: %s', (_, values, recorded) => {
+    expect([...new Set(recorded)].sort()).toEqual(values);
+  });
+
   it.each(RECORDED)('have the members of the recorded objects: %s', (_, members, objects) => {
     expect(objects.length).toBeGreaterThan(0);
     for (const object of objects) {

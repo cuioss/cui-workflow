@@ -35,6 +35,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,7 @@ import java.util.stream.Stream;
 
 import de.cuioss.workflow.describe.RouteView;
 import de.cuioss.workflow.describe.StageFinding;
+import de.cuioss.workflow.spi.FrontmatterField;
 
 /**
  * The JSON of the neutral example, which every test of the packages under {@code ui/} reads, is what the server of the
@@ -70,10 +72,10 @@ class RecordedExampleTest {
 
     private Map<String, Object> answers() {
         var answers = new LinkedHashMap<String, Object>();
-        for (var id : List.of(ParcelServer.DELIVER, ParcelServer.PAY, ParcelServer.RETURN)) {
+        server.units(null).stream().flatMap(group -> group.entries().stream()).map(UnitEntry::id).forEach(id -> {
             answers.put("unit-" + id + JSON, server.unit(id, null));
             answers.put("structure-" + id + JSON, server.structure(id, null));
-        }
+        });
         answers.put("units.json", server.units(null));
         answers.put("catalogue.json", server.catalogue(null));
         answers.put("validation-valid.json", server.validate(request(deliver())));
@@ -140,6 +142,19 @@ class RecordedExampleTest {
     }
 
     @Test
+    @DisplayName("Every constant of an enumeration in the answers is seen, so that the browser types can name them all")
+    void shouldShowEveryConstant() {
+        var declared = new HashSet<Object>();
+        var seen = new HashSet<Object>();
+
+        answers().values().forEach(answer -> collectConstants(answer, declared, seen));
+
+        assertAll(
+                () -> assertTrue(declared.contains(FrontmatterField.Type.ICON), declared::toString),
+                () -> assertEquals(declared, seen));
+    }
+
+    @Test
     @DisplayName("The class of an outcome that the dialect names is written as its word")
     void shouldWriteOutcomeClassOfDialect() {
         var noted = server.structure(ParcelServer.DELIVER, null).states().stream()
@@ -177,6 +192,22 @@ class RecordedExampleTest {
             case Collection<?> held -> held.forEach(each -> collect(each, declared, seen));
             default -> {
                 // a text, a number, a map of texts or a constant
+            }
+        }
+    }
+
+    /** Collects the constants of each enumeration that a record in a value holds, and those of them that it shows. */
+    private static void collectConstants(@Nullable Object value, Set<Object> declared, Set<Object> seen) {
+        switch (value) {
+            case Record held -> Arrays.stream(held.getClass().getRecordComponents())
+                    .forEach(component -> collectConstants(read(held, component), declared, seen));
+            case Collection<?> held -> held.forEach(each -> collectConstants(each, declared, seen));
+            case Enum<?> constant -> {
+                declared.addAll(List.of(constant.getDeclaringClass().getEnumConstants()));
+                seen.add(constant);
+            }
+            case null, default -> {
+                // nothing, a text, a number or a map of texts
             }
         }
     }
