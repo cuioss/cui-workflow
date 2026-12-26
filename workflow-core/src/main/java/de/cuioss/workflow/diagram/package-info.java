@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 /**
- * Renderings of a unit as diagram text, with the active state marked where one is given.
+ * Renderings of a unit: {@link de.cuioss.workflow.diagram.Diagrams} draws it as a state diagram of Mermaid and as a
+ * table for a terminal, each with the active state marked where one is given, and reads it into a
+ * {@link de.cuioss.workflow.diagram.LayoutGraph}, which a client lays out and draws itself.
+ *
+ * <p>The package names the definition of a unit and the dialect only. It writes a guard as a unit text does, without
+ * the printer of the text format.
  */
 @NullMarked
 package de.cuioss.workflow.diagram;
