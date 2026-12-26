@@ -48,6 +48,14 @@ class VerifierFixturesTest {
 
     /** The rule of the test dialect: a unit calls units of the type parcel only. */
     private static final String CLIENT_RULE = "shop.calls-parcels-only";
+    private static final String CALL_OF_PARCEL = """
+            call parcel entry express(weight = 1)
+                    delivered -> closed
+                    lost -> closed""";
+    private static final String CALL_OF_GRAPH = """
+            call graph
+                    done -> closed
+                    handed -> closed""";
 
     /**
      * What the verifier answers for a refused fixture.
@@ -168,8 +176,7 @@ class VerifierFixturesTest {
     @Test
     @DisplayName("The generic rules run before the rules of the client for each unit, unit by unit")
     void shouldOrderFindingsByUnitAndCheck() {
-        var calls = VerifyFixtures.changed("calls", "call parcel entry express(weight = 1)\n        delivered -> closed"
-                + "\n        lost -> closed", "call graph\n        done -> closed\n        handed -> closed");
+        var calls = VerifyFixtures.changed("calls", CALL_OF_PARCEL, CALL_OF_GRAPH);
         var units = VerifyFixtures.replacing(VerifyFixtures.parse("verified/calls.cwf", calls));
 
         var verification = Verifier.verify(units, VerifyFixtures.dialect(), VerifyFixtures.baseline());

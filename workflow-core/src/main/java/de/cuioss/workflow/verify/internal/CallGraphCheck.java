@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 
@@ -55,25 +56,29 @@ final class CallGraphCheck implements Check {
     @Override
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
-        var limit = dialect.options().callDepth();
         var depths = new HashMap<String, Integer>();
         for (var state : unit.states()) {
-            if (!(state.body() instanceof StateBody.Call call)) {
-                continue;
-            }
-            var called = units.find(call.unit());
-            if (called.isEmpty()) {
-                continue;
-            }
-            if (reaches(called.get(), unit.ref().id(), units, new HashSet<>())) {
-                findings.add(error(state, "calls the unit '" + call.unit() + "', whose calls lead back to the unit '"
-                        + unit.ref().id() + "'"));
-            } else if (!entersCycle(called.get(), units, new HashSet<>(), new HashSet<>())
-                    && 1 + depth(called.get(), units, depths) > limit) {
-                findings.add(error(state, "opens a chain of more than " + limit + " calls"));
+            if (state.body() instanceof StateBody.Call(var name, _, _, _)) {
+                units.find(name).flatMap(called -> finding(unit, state, called, units, depths))
+                        .ifPresent(findings::add);
             }
         }
         return findings;
+    }
+
+    /** {@return what a call of a unit breaks: it leads back to the unit that calls, or it opens too long a chain} */
+    private Optional<Finding> finding(Unit unit, State state, Unit called, UnitLookup units,
+            Map<String, Integer> depths) {
+        var limit = dialect.options().callDepth();
+        if (reaches(called, unit.ref().id(), units, new HashSet<>())) {
+            return Optional.of(error(state, "calls the unit '" + called.ref().id()
+                    + "', whose calls lead back to the unit '" + unit.ref().id() + "'"));
+        }
+        if (!entersCycle(called, units, new HashSet<>(), new HashSet<>())
+                && 1 + depth(called, units, depths) > limit) {
+            return Optional.of(error(state, "opens a chain of more than " + limit + " calls"));
+        }
+        return Optional.empty();
     }
 
     /** Tells whether the calls of a unit reach the unit with a given id, the unit itself included. */

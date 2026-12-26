@@ -36,8 +36,14 @@ class OutcomesRuleTest {
 
     private static final String RULE = VerifyRules.OUTCOMES;
     private static final String FIXTURE = "outcomes";
-    private static final String PAIR = "            empty -> closed\n                guard paid\n            empty -> open\n"
-            + "                guard not paid\n";
+    private static final String GUARDED = """
+                        empty -> open
+                            guard not paid
+            """;
+    private static final String PAIR = """
+                        empty -> closed
+                            guard paid
+            """ + GUARDED;
 
     @TestFactory
     @DisplayName("Every outcome of an action and of a step has a route, and no route names another")
@@ -58,8 +64,7 @@ class OutcomesRuleTest {
     @DisplayName("An outcome is routed once without a guard, or twice under a guard and its negation")
     Stream<DynamicTest> shouldRefuseOtherRouting() {
         return Stream.of(
-                refused("one route under a guard alone", FIXTURE, "            empty -> open\n"
-                        + "                guard not paid\n", "", at(RULE, "empty -> closed")),
+                refused("one route under a guard alone", FIXTURE, GUARDED, "", at(RULE, "empty -> closed")),
                 refused("two routes without a guard", FIXTURE, PAIR,
                         "            empty -> closed\n            empty -> open\n", at(RULE, "empty -> open")),
                 refused("two routes under the same guard", FIXTURE, "guard not paid", "guard paid",

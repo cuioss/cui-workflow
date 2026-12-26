@@ -20,13 +20,17 @@ import static de.cuioss.workflow.verify.VerifyFixtures.refused;
 import static de.cuioss.workflow.verify.VerifyFixtures.refusedText;
 import static de.cuioss.workflow.verify.VerifyFixtures.verified;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 
@@ -44,6 +48,36 @@ class CyclesRuleTest {
     private static final String TIMER = "timer pause\n        expired -> packing";
     private static final String BOUNDED = "auto order.retry\n        again -> packing\n        spent -> closed";
     private static final String UNBOUNDED = "auto order.pack\n        packed -> packing\n        empty -> closed";
+
+    private static final String SPIN = """
+            state spin
+                auto order.pack
+                    packed -> spin
+                    empty -> closed
+
+            state closed""";
+    private static final String WAITING = """
+            link next pack [noop] ()
+                    do order.pack
+                        packed -> packing
+                        empty -> packing""";
+
+    /** How many units call each other in a chain: far more than a walk without a memory ends in. */
+    private static final int HOPS = 40;
+
+    /** A unit of a chain: two states that each call the next unit, and the last one of the chain, which calls none. */
+    private static Unit hop(int index) {
+        var next = "hop" + (index + 1);
+        var body = index == HOPS - 1
+                ? List.of("state first", "    auto order.pack", "        packed -> arrived", "        empty -> arrived")
+                : List.of("state first", "    call " + next, "        delivered -> second", "", "state second",
+                        "    call " + next, "        delivered -> arrived");
+        return VerifyFixtures.parse("built/hop" + index + ".cwf", Stream.of(
+                List.of("---", "type: parcel", "---", "workflow hop" + index + " version 1 format 1", "scope parcel",
+                        "start first", ""),
+                body, List.of("", "state arrived terminal delivered success", ""))
+                .flatMap(List::stream).collect(Collectors.joining("\n")));
+    }
 
     /** A unit that is passed through without resting: one state, which runs a given action, and its end. */
     private static Unit swift(String action, String first, String second) {
@@ -79,8 +113,7 @@ class CyclesRuleTest {
                 refusedText("two cycles, each with its finding", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, "empty -> trying", "empty -> packing")
                                 .replace("spent -> closed", "spent -> spin")
-                                .replace("state closed", "state spin\n    auto order.pack\n        packed -> spin\n"
-                                        + "        empty -> closed\n\nstate closed"),
+                                .replace("state closed", SPIN),
                         at(RULE, "state packing"), at(RULE, "state spin")));
     }
 
@@ -89,8 +122,7 @@ class CyclesRuleTest {
     Stream<DynamicTest> shouldAcceptRestingCycle() {
         return Stream.of(
                 verified("a step that awaits an event", FIXTURE, "empty -> trying", "empty -> resting"),
-                verified("a state that waits for an actor", FIXTURE, TIMER, "link next pack [noop] ()\n"
-                        + "        do order.pack\n            packed -> packing\n            empty -> packing"),
+                verified("a state that waits for an actor", FIXTURE, TIMER, WAITING),
                 verified("a call of a unit that rests", FIXTURE, TIMER, "call relay\n        delivered -> packing"));
     }
 
@@ -111,6 +143,31 @@ class CyclesRuleTest {
 
         assertEquals(VerifyFixtures.expected(FIXTURE, cycles, at(RULE, "state packing")),
                 verifyWith(cycles, swift("order.retry", "again", "spent")));
+    }
+
+    @TestFactory
+    @DisplayName("An action bounds a cycle only when a route of its state leaves the cycle")
+    Stream<DynamicTest> shouldRefuseBoundingActionWithoutWayOut() {
+        var resting = VerifyFixtures.changed(FIXTURE, "expired -> packing", "expired -> closed");
+        return Stream.of(
+                refusedText("both routes lead to the next state of the cycle", FIXTURE,
+                        resting.replace("spent -> closed", "spent -> packing"), at(RULE, "state trying")),
+                refusedText("a route leads back to the state itself", FIXTURE,
+                        resting.replace("spent -> closed", "spent -> trying"), at(RULE, "state trying")),
+                refusedText("a route leads to a state that rests, which is none", FIXTURE,
+                        resting.replace("spent -> closed", "spent -> resting")));
+    }
+
+    @Test
+    @DisplayName("A chain of units that each call the next twice is read once for each unit")
+    void shouldReadEachCalledUnitOnce() {
+        var units = IntStream.range(0, HOPS).mapToObj(CyclesRuleTest::hop).toList();
+
+        var places = assertTimeoutPreemptively(Duration.ofSeconds(30),
+                () -> VerifyFixtures.places(Verifier.verify(units, VerifyFixtures.dialect())));
+
+        assertEquals(List.of(), places.stream().filter(place -> place.startsWith(RULE)).toList());
+        assertEquals(72, places.stream().filter(place -> place.startsWith(VerifyRules.CALL_GRAPH)).count());
     }
 
     @Test

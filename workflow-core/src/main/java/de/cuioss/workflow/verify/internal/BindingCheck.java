@@ -80,8 +80,8 @@ final class BindingCheck implements Check {
         switch (state.body()) {
             case StateBody.Auto(var action, _) -> withoutActor(action, findings);
             case StateBody.Wait(var acts) -> acts.forEach(act -> act(act, findings));
-            case StateBody.Step step when dialect.stepKind(step.kind()).isEmpty() -> findings.add(Finding.error(
-                    rule(), step.location(), "'" + step.kind() + "' is no step kind of the dialect"));
+            case StateBody.Step(var kind, _, _, _, var location) when dialect.stepKind(kind).isEmpty() -> findings
+                    .add(Finding.error(rule(), location, "'" + kind + "' is no step kind of the dialect"));
             case StateBody.Step _, StateBody.Call _, StateBody.Terminal _ -> {
                 // nothing of these names an action or an atom
             }

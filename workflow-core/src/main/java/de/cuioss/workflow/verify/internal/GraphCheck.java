@@ -47,6 +47,8 @@ import de.cuioss.workflow.verify.VerifyRules;
  */
 final class GraphCheck implements Check {
 
+    private static final String THE_STATE = "The state '";
+
     private final Dialect<?, ?> dialect;
 
     GraphCheck(Dialect<?, ?> dialect) {
@@ -70,7 +72,7 @@ final class GraphCheck implements Check {
         }
         var reached = reachedFrom(unit, roots);
         unit.states().stream().filter(state -> !reached.contains(state.id()))
-                .map(state -> Finding.error(rule(), state.location(), "The state '" + state.id()
+                .map(state -> Finding.error(rule(), state.location(), THE_STATE + state.id()
                         + "' is reached neither from the start state nor from an entry"))
                 .forEach(findings::add);
         exits(unit, reached, findings);
@@ -83,11 +85,11 @@ final class GraphCheck implements Check {
         var states = new HashSet<String>();
         for (var state : unit.states()) {
             if (!states.add(state.id())) {
-                findings.add(Finding.error(rule(), state.location(), "The state '" + state.id() + "' stands twice"));
+                findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id() + "' stands twice"));
             }
             var acts = new HashSet<String>();
             Units.acts(state).stream().filter(act -> !acts.add(act.id()))
-                    .map(act -> Finding.error(rule(), act.location(), "The state '" + state.id()
+                    .map(act -> Finding.error(rule(), act.location(), THE_STATE + state.id()
                             + "' has two acts with the id '" + act.id() + "'"))
                     .forEach(findings::add);
         }
@@ -171,7 +173,7 @@ final class GraphCheck implements Check {
         }
         var ending = ending(unit);
         unit.states().stream().filter(state -> reached.contains(state.id()) && !ending.contains(state.id()))
-                .map(state -> Finding.error(rule(), state.location(), "The state '" + state.id()
+                .map(state -> Finding.error(rule(), state.location(), THE_STATE + state.id()
                         + "' leads neither to a terminal state nor to an exit"))
                 .forEach(findings::add);
     }

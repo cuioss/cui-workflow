@@ -92,13 +92,14 @@ class VerifierTest {
         var verified = assertInstanceOf(Verification.Verified.class,
                 Verifier.verify(given, VerifyFixtures.dialect()));
         var units = verified.units();
+        var kept = units.units();
 
         assertAll(
                 () -> assertEquals(given, units.units()),
                 () -> assertEquals(Optional.of(given.getLast()), units.find("parcel")),
                 () -> assertEquals(Optional.empty(), units.find("missing")),
                 () -> assertEquals("VerifiedUnits[relay, parcel]", units.toString()),
-                () -> assertThrows(UnsupportedOperationException.class, () -> units.units().removeFirst()),
+                () -> assertThrows(UnsupportedOperationException.class, kept::removeFirst),
                 () -> assertEquals(List.of(), verified.findings()));
     }
 
@@ -160,6 +161,7 @@ class VerifierTest {
         var given = List.of(relay(), parcel());
 
         var verified = assertInstanceOf(Verification.Verified.class, Verifier.verify(given, noting()));
+        var warnings = verified.warnings();
 
         assertAll(
                 () -> assertEquals(List.of(VerifyFixtures.place(NOTE, given.getFirst().location()),
@@ -167,7 +169,7 @@ class VerifierTest {
                 () -> assertEquals(verified.warnings(), verified.findings()),
                 () -> assertTrue(verified.warnings().stream()
                         .allMatch(finding -> finding.severity() == Severity.WARNING)),
-                () -> assertThrows(UnsupportedOperationException.class, () -> verified.warnings().removeFirst()));
+                () -> assertThrows(UnsupportedOperationException.class, warnings::removeFirst));
     }
 
     @Test
@@ -176,13 +178,14 @@ class VerifierTest {
         var given = List.of(relay());
 
         var refused = assertInstanceOf(Verification.Refused.class, Verifier.verify(given, noting()));
+        var findings = refused.findings();
 
         assertAll(
                 () -> assertEquals(List.of(VerifyRules.CALLS, NOTE),
                         refused.findings().stream().map(Finding::rule).toList()),
                 () -> assertEquals(List.of(Severity.ERROR, Severity.WARNING),
                         refused.findings().stream().map(Finding::severity).toList()),
-                () -> assertThrows(UnsupportedOperationException.class, () -> refused.findings().removeFirst()),
+                () -> assertThrows(UnsupportedOperationException.class, findings::removeFirst),
                 () -> assertFalse(refused.findings().isEmpty()));
     }
 
