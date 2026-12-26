@@ -15,14 +15,14 @@
  */
 package de.cuioss.workflow.dsl;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-
-import org.jspecify.annotations.Nullable;
 
 import de.cuioss.workflow.dsl.internal.FrontmatterReader;
 import de.cuioss.workflow.dsl.internal.Scalars;

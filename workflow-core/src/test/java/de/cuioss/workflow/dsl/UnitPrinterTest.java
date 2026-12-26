@@ -22,6 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,14 +35,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.RepeatedTest;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestFactory;
 
 import de.cuioss.test.generator.Generators;
 import de.cuioss.test.generator.junit.EnableGeneratorController;
+import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ActionCall;
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Field;
@@ -45,6 +47,7 @@ import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
+import de.cuioss.workflow.model.Token;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.testdialect.NamedStep;
 
@@ -170,8 +173,8 @@ class UnitPrinterTest {
     @Test
     @DisplayName("A token read on another line than the one before it is set apart by a blank")
     void shouldSetTokensOfOtherLinesApart() {
-        var tokens = List.of(new de.cuioss.workflow.model.Token("a", new Location(RESOURCE, 9, 11)),
-                new de.cuioss.workflow.model.Token("b", new Location(RESOURCE, 10, 12)));
+        var tokens = List.of(new Token("a", new Location(RESOURCE, 9, 11)),
+                new Token("b", new Location(RESOURCE, 10, 12)));
         var body = new StateBody.Step("timer", tokens, List.of(new Route("expired", "closed", null, List.of(), NOWHERE)),
                 new Location(RESOURCE, 9, 5));
 
@@ -223,7 +226,7 @@ class UnitPrinterTest {
     private Unit withGuard(Guard.Expression expression) {
         var wait = (StateBody.Wait) sale.states().getFirst().body();
         var act = wait.acts().getFirst();
-        var guarded = new de.cuioss.workflow.model.Act(act.relation(), act.form(), act.id(), act.parameters(),
+        var guarded = new Act(act.relation(), act.form(), act.id(), act.parameters(),
                 new Guard(expression, List.of()), act.action(), act.routes(), act.clauses(), act.location());
         return withFirstBody(new StateBody.Wait(List.of(guarded)));
     }

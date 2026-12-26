@@ -15,12 +15,12 @@
  */
 package de.cuioss.workflow.dsl.internal;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.Set;
 
-
-import org.jspecify.annotations.Nullable;
 
 import de.cuioss.workflow.dsl.ParseRules;
 import de.cuioss.workflow.model.Bounds;

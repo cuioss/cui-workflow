@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.dsl.internal;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -24,8 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-
-import org.jspecify.annotations.Nullable;
 
 import de.cuioss.workflow.dsl.ParseRules;
 import de.cuioss.workflow.dsl.TextFormat;
@@ -145,7 +145,7 @@ public final class BodyParser {
         if (!statements.nextIs(Keywords.SCOPE)) {
             throw statements.hasNext()
                     ? context.refuse(ParseRules.MISSING_SCOPE, statements.first(),
-                            "The unit names no scope; found '" + context.echo(statements.first().text()) + "'")
+                    "The unit names no scope; found '" + context.echo(statements.first().text()) + "'")
                     : statements.refuseAtEnd(ParseRules.MISSING_SCOPE, "The unit names no scope");
         }
         var line = statements.next();

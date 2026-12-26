@@ -33,12 +33,11 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 
-import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
-import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
 import de.cuioss.workflow.testdialect.NamedStep;
 import de.cuioss.workflow.testdialect.NeutralDialect;
@@ -93,7 +92,7 @@ class DialectRefusalTest {
     @Test
     @DisplayName("The keywords of the text format are the reserved words and the word entry")
     void shouldNameKeywords() {
-        var positional = new java.util.TreeSet<>(Keywords.ALL);
+        var positional = new TreeSet<>(Keywords.ALL);
         positional.removeAll(Keywords.RESERVED);
 
         assertAll(

@@ -21,16 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestFactory;
 
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ArgValue;
@@ -82,7 +83,7 @@ class UnitParserTest {
     void shouldKeepFrontmatter() {
         assertAll(
                 () -> assertEquals(List.of("type", "name", "author", "input", "input_type", "input", "input_type",
-                        "input", "input_type", "input", "input_type", "input", "input_type", "exit", "exit"),
+                                "input", "input_type", "input", "input_type", "input", "input_type", "exit", "exit"),
                         order.frontmatter().stream().map(Field::key).toList()),
                 () -> assertEquals(new Field("author", "Ada: the \"first\" \\ one", at(4, 1)),
                         order.frontmatter().get(2)),
@@ -94,11 +95,11 @@ class UnitParserTest {
     void shouldReadDeclarations() {
         assertAll(
                 () -> assertEquals(List.of(
-                        new InputDeclaration("amount", new InputType.IntInput(new Bounds(1, 9)), false, at(5, 1)),
-                        new InputDeclaration("colour", new InputType.EnumInput(List.of("red", "Green")), true, at(7, 1)),
-                        new InputDeclaration("tags", new InputType.EnumListInput(List.of("a", "b")), false, at(9, 1)),
-                        new InputDeclaration("source", new InputType.OfDialect("path", null), false, at(11, 1)),
-                        new InputDeclaration("note", new InputType.OfDialect("label", "short text"), true, at(13, 1))),
+                                new InputDeclaration("amount", new InputType.IntInput(new Bounds(1, 9)), false, at(5, 1)),
+                                new InputDeclaration("colour", new InputType.EnumInput(List.of("red", "Green")), true, at(7, 1)),
+                                new InputDeclaration("tags", new InputType.EnumListInput(List.of("a", "b")), false, at(9, 1)),
+                                new InputDeclaration("source", new InputType.OfDialect("path", null), false, at(11, 1)),
+                                new InputDeclaration("note", new InputType.OfDialect("label", "short text"), true, at(13, 1))),
                         order.inputs()),
                 () -> assertEquals(List.of(new ExitDeclaration("done", at(15, 1)), new ExitDeclaration("lost", at(16, 1))),
                         order.exits()));
@@ -153,14 +154,14 @@ class UnitParserTest {
                 () -> assertEquals(Form.SUBMIT, act.form()),
                 () -> assertNull(act.guard()),
                 () -> assertEquals(List.of(
-                        new ParameterDeclaration("to", new ParameterType.OfDialect("schema", "address"), false),
-                        new ParameterDeclaration("note", new ParameterType.TextType(new Bounds(0, 80)), true),
-                        new ParameterDeclaration("count", new ParameterType.IntType(null), false),
-                        new ParameterDeclaration("kind", new ParameterType.EnumType(List.of("fast", "Slow")), false),
-                        new ParameterDeclaration("tags", new ParameterType.ListType(new ParameterType.TextType(null)),
-                                false),
-                        new ParameterDeclaration("sizes",
-                                new ParameterType.ListType(new ParameterType.IntType(new Bounds(1, 5))), false)),
+                                new ParameterDeclaration("to", new ParameterType.OfDialect("schema", "address"), false),
+                                new ParameterDeclaration("note", new ParameterType.TextType(new Bounds(0, 80)), true),
+                                new ParameterDeclaration("count", new ParameterType.IntType(null), false),
+                                new ParameterDeclaration("kind", new ParameterType.EnumType(List.of("fast", "Slow")), false),
+                                new ParameterDeclaration("tags", new ParameterType.ListType(new ParameterType.TextType(null)),
+                                        false),
+                                new ParameterDeclaration("sizes",
+                                        new ParameterType.ListType(new ParameterType.IntType(new Bounds(1, 5))), false)),
                         act.parameters()));
     }
 
@@ -299,10 +300,10 @@ class UnitParserTest {
 
         assertAll(
                 () -> assertEquals(List.of(
-                        new InputDeclaration("note", new InputType.OfDialect("label", "a: b"), true,
-                                new Location("sale.cwf", 3, 1)),
-                        new InputDeclaration("file", new InputType.OfDialect("path", null), false,
-                                new Location("sale.cwf", 5, 1))),
+                                new InputDeclaration("note", new InputType.OfDialect("label", "a: b"), true,
+                                        new Location("sale.cwf", 3, 1)),
+                                new InputDeclaration("file", new InputType.OfDialect("path", null), false,
+                                        new Location("sale.cwf", 5, 1))),
                         unit.inputs()),
                 () -> assertEquals(text.replace("\"path\"", "path"), UnitPrinter.print(unit, Fixtures.dialect())));
     }
