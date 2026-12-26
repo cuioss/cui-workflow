@@ -198,7 +198,7 @@ and the verifier work with a dialect (xref:types.adoc#dsl[Types of `workflow-cor
 == Diagram and description
 
 WFC-L1 is built: the package `diagram` (xref:types.adoc#diagram[Types of `workflow-core`: `diagram`]). The descriptions
-of WFC-L2 to WFC-L4 come with the package `describe`.
+of WFC-L2 to WFC-L4 are built as well: the package `describe` (xref:types.adoc#describe[Types of `workflow-core`: `describe`]).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -210,7 +210,7 @@ of WFC-L2 to WFC-L4 come with the package `describe`.
 |D, P
 
 |WFC-L2
-|The core describes a verified unit as data a user interface draws without parsing the text: its states with kind and lines, its routes with their targets, its entries and exits.
+|The core describes a unit as data a user interface draws without parsing the text: its states with kind and lines, its routes with their targets and the class of each outcome, its entries and exits. A unit that the verification refuses is described too, so that a person sees where it is wrong.
 |ADR-0008; pm (`WorkflowStructure`)
 |D, P
 
@@ -359,7 +359,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram]; xref:types.adoc#diagram[Types of `workflow-core`: `diagram`]
 
 |WFC-L2 to -L4
-|xref:design.adoc#packages[Design of `workflow-core`: Packages] (the package `describe`); xref:types.adoc#describe[Types of `workflow-core`: `describe`]; xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] (the same as TypeScript types)
+|xref:design.adoc#descriptions[Design of `workflow-core`: Descriptions]; xref:types.adoc#describe[Types of `workflow-core`: `describe`]; xref:../../ui/workflow/doc/types.adoc#contract[Types of `workflow-ui`: The contract types] (the same as TypeScript types)
 
 |WFC-B1 to WFC-B8
 |xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept] (the checks), xref:design.adoc#fit[Fit, client by client] (the fit per client)

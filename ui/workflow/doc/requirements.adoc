@@ -51,7 +51,7 @@ _finding_ is one refusal of the verifier, with rule, line and column.
 |P, A
 
 |WFU-C6
-|An icon is named by an id. The viewer ships the icons of the five state kinds of the core (terminal, auto, call, wait, step) and of a unit's entry and exit; the host resolves every other id and may leave one unresolved.
+|An icon is named by an id. The viewer ships the icons of the four state kinds of the core (terminal, auto, call, wait), of a step kind named `step`, and of a unit's entry and exit; the host resolves every other id and may leave one unresolved.
 |pm (`workflowIcons.ts`: 42 icons, 39 of them pm's own words, among them 20 of units and phases; generic are `flow-entry`, `flow-exit` and `workflow-default`)
 |P, A
 

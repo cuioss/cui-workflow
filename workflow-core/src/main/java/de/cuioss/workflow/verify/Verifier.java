@@ -73,7 +73,7 @@ public final class Verifier {
         Objects.requireNonNull(baseline, "baseline");
         var given = List.copyOf(units);
         var lookup = lookupOf(given);
-        var checks = Stream.concat(GenericChecks.of(dialect, baseline).stream(), dialect.checks().stream()).toList();
+        var checks = checksOf(dialect, baseline);
         var findings = new ArrayList<Finding>();
         var ids = new HashSet<String>();
         for (var unit : given) {
@@ -87,6 +87,31 @@ public final class Verifier {
         return findings.stream().anyMatch(finding -> finding.severity() == Severity.ERROR)
                 ? new Verification.Refused(findings)
                 : new Verification.Verified(new VerifiedUnits(given), findings);
+    }
+
+    /**
+     * Holds one unit against every rule and follows its calls through a lookup, for a unit that is written while the
+     * units it calls are at rest. The units that it calls are read and not verified: what is wrong with one of them is
+     * no finding here, and the answer makes nothing that can be run. The lookup answers for the id of the unit itself
+     * with this unit.
+     *
+     * @param unit     the unit
+     * @param units    finds the units that it calls
+     * @param dialect  the dialect of the client
+     * @param baseline the state names of the earlier version of the unit
+     * @return what is wrong with the unit, in the order of the rules; empty when it holds all of them
+     */
+    public static List<Finding> findings(Unit unit, UnitLookup units, Dialect<?, ?> dialect, Baseline baseline) {
+        Objects.requireNonNull(unit, "unit");
+        Objects.requireNonNull(units, "units");
+        Objects.requireNonNull(dialect, "dialect");
+        Objects.requireNonNull(baseline, "baseline");
+        UnitLookup lookup = id -> unit.ref().id().equals(id) ? Optional.of(unit) : units.find(id);
+        return checksOf(dialect, baseline).stream().flatMap(check -> check.check(unit, lookup).stream()).toList();
+    }
+
+    private static List<Check> checksOf(Dialect<?, ?> dialect, Baseline baseline) {
+        return Stream.concat(GenericChecks.of(dialect, baseline).stream(), dialect.checks().stream()).toList();
     }
 
     /** Finds a unit by its id among the given ones; of two units with one id the first, which a check reports. */

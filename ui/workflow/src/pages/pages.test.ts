@@ -42,7 +42,7 @@ describe('the example pages', () => {
     await user.click(example('viewer').querySelector('[data-select="at-door"]') as HTMLElement);
     expect(viewer.getByRole('option', { selected: true })).toHaveTextContent('state at-door');
 
-    await user.click(viewer.getByRole('option', { name: /state lost$/ }));
+    await user.click(viewer.getByRole('option', { name: /state lost terminal lost failure$/ }));
     expect(example('viewer').querySelector('[aria-current="true"]')).toHaveAttribute(
       'data-select',
       'lost',
@@ -67,14 +67,14 @@ describe('the example pages', () => {
 
     await user.click(viewer.getByRole('button', { name: 'Open Take a payment' }));
 
-    expect(viewer.getByRole('listbox')).toHaveTextContent('unit: parcel.pay');
+    expect(viewer.getByRole('listbox')).toHaveTextContent('workflow parcel.pay version 1');
     expect(example('viewer').querySelector('[data-here]')).toHaveAttribute('data-state', 'asked');
     // What the page knows of the first unit is not laid on the second.
     expect(example('viewer').querySelector('.status--success .ui-icon')).toBeNull();
 
     await user.click(viewer.getByRole('button', { name: 'Deliver a parcel' }));
 
-    expect(viewer.getByRole('listbox')).toHaveTextContent('unit: parcel.deliver');
+    expect(viewer.getByRole('listbox')).toHaveTextContent('workflow parcel.deliver version 3');
     expect(viewer.queryByRole('navigation')).toBeNull();
   });
 
@@ -120,7 +120,7 @@ describe('the example pages', () => {
     );
     expect(findings.getByRole('option', { selected: true })).toHaveTextContent('state payment');
 
-    await user.click(findings.getByRole('option', { name: /state lost$/ }));
+    await user.click(findings.getByRole('option', { name: /state lost terminal lost failure$/ }));
     expect(findings.getByRole('treeitem', { selected: true })).toHaveTextContent('lost');
   });
 

@@ -4,14 +4,15 @@ The workflow engine. It reads a workflow unit (a text file with the suffix `.cwf
 the grammar and a client's dialect, offers and performs acts on an instance, renders diagrams, and describes a unit, a
 dialect and a validation as records for a user interface. It knows no client: a client supplies a dialect.
 
-*State:* five packages are built, with their Javadoc: `model`, the records of a unit, of an instance and of an event;
+*State:* six packages are built, with their Javadoc: `model`, the records of a unit, of an instance and of an event;
 `spi`, the dialect and what a client implements for it; `dsl`, the parser and the printer of the text format, with
 the findings that refuse a text; `verify`, the verifier with its generic rules and the verified units that it alone
-makes; and `diagram`, the Mermaid diagram, the table for a terminal and the layout graph of a unit. The tests hold a
+makes; `diagram`, the Mermaid diagram, the table for a terminal and the layout graph of a unit; and `describe`, the
+structure of a unit, the catalogue of a dialect and the validation of a text for a user interface. The tests hold a
 neutral dialect that uses every part of `spi`, its unit texts (`src/test/resources/units`): well-formed and malformed
 ones for the text format, verified and refused ones for the verifier, and the golden files of the diagrams of the
 well-formed ones (`src/test/resources/diagrams`). The checks that keep the boundary of the module run in its build. The
-other packages are empty.
+package `runtime` is empty.
 
 == Documentation
 

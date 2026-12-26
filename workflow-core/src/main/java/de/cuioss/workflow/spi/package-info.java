@@ -18,7 +18,9 @@
  * {@link de.cuioss.workflow.spi.GuardAtom}, an {@link de.cuioss.workflow.spi.Action}, a
  * {@link de.cuioss.workflow.spi.ClauseSpec}, a {@link de.cuioss.workflow.spi.Check}, a
  * {@link de.cuioss.workflow.spi.StepKind} or an {@link de.cuioss.workflow.spi.InputResolver}, names its
- * {@link de.cuioss.workflow.spi.Words} and {@link de.cuioss.workflow.spi.Options}, and hands all of them in as one
+ * {@link de.cuioss.workflow.spi.Words} and {@link de.cuioss.workflow.spi.Options}, says with
+ * {@link de.cuioss.workflow.spi.UnitLabels} and a {@link de.cuioss.workflow.spi.BlockSource} what a user interface shows
+ * beyond what the core derives, and hands all of them in as one
  * {@link de.cuioss.workflow.spi.Dialect}. The core discovers nothing.
  *
  * <p>No implementation holds state of its own: a dialect has one instance of it, which is called from several threads.

@@ -24,12 +24,14 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 |Module |State
 
 |`workflow-core`
-|The packages `model`, `spi`, `dsl`, `verify` and `diagram` are built and exported, and the checks of the module's boundary run in its build
-(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The packages `runtime` and
-`describe` hold their descriptions only: a package is exported when it has its first type
+|The packages `model`, `spi`, `dsl`, `verify`, `diagram` and `describe` are built and exported, and the checks of the module's boundary run in its build
+(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The package `runtime`
+holds its description only: a package is exported when it has its first type
 
 |`workflow-api`
-|An empty structure with the dependency on the Jakarta REST API
+|The Jakarta REST interface and its four records, with the test that writes the recorded example of the packages under
+`ui/`
+(xref:../../workflow-api/doc/design.adoc#equal[Design of `workflow-api`: How the two sides are kept equal])
 
 |`ui` with `ui/base`, `ui/workflow`
 |A Maven module that holds one Node project: the npm workspace `ui/` with a `package.json` for each package. The

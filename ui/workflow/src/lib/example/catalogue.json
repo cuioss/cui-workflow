@@ -1,170 +1,816 @@
 {
-  "version": "parcel-3",
-  "digest": "sha256:0c0a77667220fd30ca0f9f5b11bff8b5d4e170250c4c5fe4f8b437139886d0d2",
-  "groups": [
+  "version" : "parcel-3",
+  "digest" : "sha256:93ad781db15f3d226d543eef85b5ec1d9e69268643d7b81cf194cebeb54bfb98",
+  "groups" : [
     {
-      "kind": "keyword",
-      "blocks": [
+      "kind" : "keyword",
+      "blocks" : [
         {
-          "kind": "keyword",
-          "id": "state",
-          "parameters": [],
-          "outcomes": [],
-          "usedIn": ["unit"],
-          "template": "state <id>\n"
+          "kind" : "keyword",
+          "id" : "workflow",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "workflow <id> version 1 format 1\n",
+          "variants" : [ ],
+          "notHere" : null
         },
         {
-          "kind": "keyword",
-          "id": "entry",
-          "parameters": [],
-          "outcomes": [],
-          "usedIn": ["unit"],
-          "template": "entry <name> -> <state>\n"
+          "kind" : "keyword",
+          "id" : "scope",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "scope <scope>\n",
+          "variants" : [
+            {
+              "label" : "shipment",
+              "template" : "scope shipment\n"
+            },
+            {
+              "label" : "payment",
+              "template" : "scope payment\n"
+            }
+          ],
+          "notHere" : null
         },
         {
-          "kind": "keyword",
-          "id": "exit",
-          "parameters": [],
-          "outcomes": [],
-          "usedIn": ["unit"],
-          "template": "exit <name>\n"
+          "kind" : "keyword",
+          "id" : "start",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "start <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "entry",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "entry <name> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "migrate",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "migrate <removed> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "state",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "unit"
+          ],
+          "template" : "state <id>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "terminal",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "terminal <outcome> <class>",
+          "variants" : [
+            {
+              "label" : "success",
+              "template" : "terminal <outcome> success"
+            },
+            {
+              "label" : "skip",
+              "template" : "terminal <outcome> skip"
+            },
+            {
+              "label" : "failure",
+              "template" : "terminal <outcome> failure"
+            },
+            {
+              "label" : "indeterminate",
+              "template" : "terminal <outcome> indeterminate"
+            },
+            {
+              "label" : "unsettled",
+              "template" : "terminal <outcome> unsettled"
+            },
+            {
+              "label" : "postponed",
+              "template" : "terminal <outcome> postponed"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "auto",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "auto <action>\n    <outcome> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "call",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "call <unit>\n    <exit> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "link",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "link <relation> <id> ()\n    do <action>\n        <outcome> -> <state>\n",
+          "variants" : [
+            {
+              "label" : "submit",
+              "template" : "link <relation> <id> [submit] ()\n    do <action>\n        <outcome> -> <state>\n"
+            },
+            {
+              "label" : "noop",
+              "template" : "link <relation> <id> [noop] ()\n    do <action>\n        <outcome> -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "guard",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "link",
+            "route"
+          ],
+          "template" : "guard <condition>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "do",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "link"
+          ],
+          "template" : "do <action>\n    <outcome> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "and",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "and <condition>",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "or",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "or <condition>",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "not",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "not <condition>",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "text",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "link"
+          ],
+          "template" : "text",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "int",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "input_type",
+            "link"
+          ],
+          "template" : "int",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "enum",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "input_type",
+            "link"
+          ],
+          "template" : "enum[<value>|<value>]",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "keyword",
+          "id" : "list",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "input_type",
+            "link"
+          ],
+          "template" : "list<<type>>",
+          "variants" : [ ],
+          "notHere" : null
         }
       ]
     },
     {
-      "kind": "action",
-      "blocks": [
+      "kind" : "relation",
+      "blocks" : [
         {
-          "kind": "action",
-          "id": "parcel.weigh",
-          "parameters": [
-            {
-              "name": "weight",
-              "type": "number",
-              "optional": false,
-              "bounds": "0..31500"
-            }
+          "kind" : "relation",
+          "id" : "next",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
           ],
-          "outcomes": [
-            {
-              "name": "recorded",
-              "outcomeClass": "SUCCESS"
-            }
-          ],
-          "usedIn": ["link"],
-          "template": "do parcel.weigh\n"
-        },
-        {
-          "kind": "action",
-          "id": "parcel.price",
-          "parameters": [],
-          "outcomes": [
-            {
-              "name": "done",
-              "outcomeClass": "SUCCESS"
-            },
-            {
-              "name": "failed",
-              "outcomeClass": "FAILURE"
-            }
-          ],
-          "usedIn": ["state"],
-          "template": "do parcel.price\n"
-        },
-        {
-          "kind": "action",
-          "id": "payment.take",
-          "parameters": [
-            {
-              "name": "amount",
-              "type": "number",
-              "optional": false
-            }
-          ],
-          "outcomes": [
-            {
-              "name": "recorded",
-              "outcomeClass": "SUCCESS"
-            }
-          ],
-          "usedIn": ["link"],
-          "template": "do payment.take\n",
-          "notHere": "workflow.block.reason.scope"
+          "template" : "link next <id> ()\n    do <action>\n        <outcome> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
         }
       ]
     },
     {
-      "kind": "unit",
-      "blocks": [
+      "kind" : "atom",
+      "blocks" : [
         {
-          "kind": "unit",
-          "id": "parcel.pay",
-          "parameters": [
+          "kind" : "atom",
+          "id" : "counter.staffed",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "staffed",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "atom",
+          "id" : "payment.prepaid",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "prepaid",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "atom",
+          "id" : "counter.anybody",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "guard"
+          ],
+          "template" : "anybody",
+          "variants" : [ ],
+          "notHere" : null
+        }
+      ]
+    },
+    {
+      "kind" : "action",
+      "blocks" : [
+        {
+          "kind" : "action",
+          "id" : "parcel.weigh",
+          "arguments" : [ ],
+          "parameters" : [
             {
-              "name": "amount",
-              "type": "number",
-              "optional": false
+              "name" : "weight",
+              "type" : "int",
+              "optional" : false,
+              "bounds" : "0..31500"
             }
           ],
-          "outcomes": [
+          "outcomes" : [
             {
-              "name": "paid",
-              "outcomeClass": "SUCCESS"
+              "name" : "recorded",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link"
+          ],
+          "template" : "do parcel.weigh\n    recorded -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "parcel.refuse",
+          "arguments" : [ ],
+          "parameters" : [
+            {
+              "name" : "reason",
+              "type" : "text",
+              "optional" : true,
+              "bounds" : "0..200"
+            }
+          ],
+          "outcomes" : [
+            {
+              "name" : "recorded",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do parcel.refuse\n    recorded -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do parcel.refuse\n    recorded -> <state>\n"
             },
             {
-              "name": "declined",
-              "outcomeClass": "FAILURE"
+              "label" : "auto",
+              "template" : "auto parcel.refuse\n    recorded -> <state>\n"
             }
           ],
-          "usedIn": ["state"],
-          "template": "call parcel.pay entry start (amount: <amount>)\n",
-          "variants": [
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "parcel.price",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
             {
-              "label": "start",
-              "template": "call parcel.pay entry start (amount: <amount>)\n"
+              "name" : "done",
+              "outcomeClass" : "SUCCESS"
+            },
+            {
+              "name" : "failed",
+              "outcomeClass" : "FAILURE"
             }
-          ]
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do parcel.price\n    done -> <state>\n    failed -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do parcel.price\n    done -> <state>\n    failed -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto parcel.price\n    done -> <state>\n    failed -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "parcel.hand-over",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "recorded",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do parcel.hand-over\n    recorded -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do parcel.hand-over\n    recorded -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto parcel.hand-over\n    recorded -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "parcel.note",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "noted",
+              "outcomeClass" : "postponed"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do parcel.note\n    noted -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do parcel.note\n    noted -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto parcel.note\n    noted -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "parcel.label",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "done",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do parcel.label\n    done -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do parcel.label\n    done -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto parcel.label\n    done -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "payment.take",
+          "arguments" : [ ],
+          "parameters" : [
+            {
+              "name" : "amount",
+              "type" : "int",
+              "optional" : false,
+              "bounds" : null
+            }
+          ],
+          "outcomes" : [
+            {
+              "name" : "recorded",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link"
+          ],
+          "template" : "do payment.take\n    recorded -> <state>\n",
+          "variants" : [ ],
+          "notHere" : "workflow.block.reason.scope"
+        },
+        {
+          "kind" : "action",
+          "id" : "payment.cancel",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "recorded",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do payment.cancel\n    recorded -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do payment.cancel\n    recorded -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto payment.cancel\n    recorded -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        },
+        {
+          "kind" : "action",
+          "id" : "payment.check",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "bounced",
+              "outcomeClass" : "FAILURE"
+            },
+            {
+              "name" : "cleared",
+              "outcomeClass" : "SUCCESS"
+            },
+            {
+              "name" : "unknown",
+              "outcomeClass" : "UNSETTLED"
+            }
+          ],
+          "usedIn" : [
+            "link",
+            "state"
+          ],
+          "template" : "do payment.check\n    bounced -> <state>\n    cleared -> <state>\n    unknown -> <state>\n",
+          "variants" : [
+            {
+              "label" : "do",
+              "template" : "do payment.check\n    bounced -> <state>\n    cleared -> <state>\n    unknown -> <state>\n"
+            },
+            {
+              "label" : "auto",
+              "template" : "auto payment.check\n    bounced -> <state>\n    cleared -> <state>\n    unknown -> <state>\n"
+            }
+          ],
+          "notHere" : null
+        }
+      ]
+    },
+    {
+      "kind" : "step",
+      "blocks" : [
+        {
+          "kind" : "step",
+          "id" : "handover",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "handover\n    <outcome> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "step",
+          "id" : "step",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "step\n    <outcome> -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        }
+      ]
+    },
+    {
+      "kind" : "unit",
+      "blocks" : [
+        {
+          "kind" : "unit",
+          "id" : "parcel.deliver",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "delivered",
+              "outcomeClass" : "SUCCESS"
+            },
+            {
+              "name" : "returned",
+              "outcomeClass" : "SKIP"
+            },
+            {
+              "name" : "lost",
+              "outcomeClass" : "FAILURE"
+            }
+          ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "call parcel.deliver\n    delivered -> <state>\n    returned -> <state>\n    lost -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "unit",
+          "id" : "parcel.pay",
+          "arguments" : [
+            {
+              "name" : "amount",
+              "type" : "money",
+              "optional" : false,
+              "bounds" : null
+            },
+            {
+              "name" : "attempts",
+              "type" : "int",
+              "optional" : true,
+              "bounds" : "1..5"
+            }
+          ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "paid",
+              "outcomeClass" : "SUCCESS"
+            },
+            {
+              "name" : "declined",
+              "outcomeClass" : "FAILURE"
+            }
+          ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "call parcel.pay(amount = <amount>)\n    paid -> <state>\n    declined -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        },
+        {
+          "kind" : "unit",
+          "id" : "parcel.return",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [
+            {
+              "name" : "done",
+              "outcomeClass" : "SUCCESS"
+            }
+          ],
+          "usedIn" : [
+            "state"
+          ],
+          "template" : "call parcel.return\n    done -> <state>\n",
+          "variants" : [ ],
+          "notHere" : null
+        }
+      ]
+    },
+    {
+      "kind" : "courier",
+      "blocks" : [
+        {
+          "kind" : "courier",
+          "id" : "bicycle",
+          "arguments" : [ ],
+          "parameters" : [ ],
+          "outcomes" : [ ],
+          "usedIn" : [
+            "handover"
+          ],
+          "template" : "bicycle",
+          "variants" : [ ],
+          "notHere" : null
         }
       ]
     }
   ],
-  "frontmatter": [
+  "frontmatter" : [
     {
-      "key": "unit",
-      "type": "text",
-      "required": true
+      "key" : "type",
+      "type" : "ENUM",
+      "options" : [
+        "parcel"
+      ],
+      "required" : true
     },
     {
-      "key": "version",
-      "type": "text",
-      "required": true
+      "key" : "input",
+      "type" : "INTERFACE",
+      "options" : [ ],
+      "required" : false
     },
     {
-      "key": "type",
-      "type": "enum",
-      "options": ["parcel"],
-      "required": true
+      "key" : "input_type",
+      "type" : "INTERFACE",
+      "options" : [ ],
+      "required" : false
     },
     {
-      "key": "scope",
-      "type": "enum",
-      "options": ["shipment", "payment"],
-      "required": true
+      "key" : "exit",
+      "type" : "INTERFACE",
+      "options" : [ ],
+      "required" : false
     },
     {
-      "key": "name",
-      "type": "text",
-      "required": false
+      "key" : "name",
+      "type" : "TEXT",
+      "options" : [ ],
+      "required" : false
     },
     {
-      "key": "icon",
-      "type": "icon",
-      "required": false
+      "key" : "icon",
+      "type" : "ICON",
+      "options" : [ ],
+      "required" : false
     },
     {
-      "key": "interface",
-      "type": "interface",
-      "required": false
+      "key" : "notes",
+      "type" : "LONGTEXT",
+      "options" : [ ],
+      "required" : false
     }
   ]
 }

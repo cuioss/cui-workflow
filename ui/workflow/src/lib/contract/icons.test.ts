@@ -8,7 +8,7 @@ import { ENTRY_ICON, EXIT_ICON, WORKFLOW_ICONS, kindIcon, workflowIcons } from '
 const ICONS = path.join(LIB, 'contract', 'icons');
 
 describe('the icons of the package', () => {
-  it('are seven: an entry, an exit and the five kinds of state every dialect has', () => {
+  it('are seven: an entry, an exit, the four kinds of state every dialect has and a step', () => {
     expect(WORKFLOW_ICONS).toEqual([
       'flow-entry',
       'flow-exit',

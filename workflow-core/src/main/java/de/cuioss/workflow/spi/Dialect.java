@@ -34,7 +34,8 @@ import de.cuioss.workflow.model.OutcomeClass;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
- * input resolver and options. Parser, printer, verifier, runtime and diagram all take it.
+ * input resolver, options, labels and building blocks. Parser, printer, verifier, runtime, diagram and the descriptions
+ * for a user interface all take it.
  *
  * <p>A dialect never changes and holds no static state, so several can exist side by side. A client extends the dialect
  * of another one with {@link #toBuilder()}, which leaves the original as it is.
@@ -63,6 +64,8 @@ public final class Dialect<S, E> {
     private final Map<String, Action<S, E>> actions;
     private final List<Check> checks;
     private final @Nullable InputResolver<S> inputResolver;
+    private final UnitLabels labels;
+    private final List<BlockSource> blockSources;
 
     private Dialect(Builder<S, E> parts) {
         words = parts.words;
@@ -73,6 +76,8 @@ public final class Dialect<S, E> {
         actions = byName(parts.actions, Action::id);
         checks = List.copyOf(parts.checks);
         inputResolver = parts.inputResolver;
+        labels = parts.labels;
+        blockSources = List.copyOf(parts.blockSources);
     }
 
     /**
@@ -101,6 +106,8 @@ public final class Dialect<S, E> {
         builder.actions.addAll(actions.values());
         builder.checks.addAll(checks);
         builder.inputResolver = inputResolver;
+        builder.labels = labels;
+        builder.blockSources.addAll(blockSources);
         return builder;
     }
 
@@ -210,6 +217,20 @@ public final class Dialect<S, E> {
         return Optional.ofNullable(inputResolver);
     }
 
+    /**
+     * {@return what a person reads in place of the ids of a unit; {@link UnitLabels#NONE} when none was set}
+     */
+    public UnitLabels labels() {
+        return labels;
+    }
+
+    /**
+     * {@return what the client says about its building blocks, in the order in which it was added; unmodifiable}
+     */
+    public List<BlockSource> blockSources() {
+        return blockSources;
+    }
+
     private static <T> Map<String, T> byName(List<T> parts, Function<T, String> nameOf) {
         var byName = new LinkedHashMap<String, T>();
         parts.forEach(part -> byName.put(nameOf.apply(part), part));
@@ -218,7 +239,8 @@ public final class Dialect<S, E> {
 
     /**
      * Collects the parts of a dialect. A method that takes one of a kind adds it; {@link #words(Words)},
-     * {@link #options(Options)} and {@link #inputResolver(InputResolver)} replace what was set before.
+     * {@link #options(Options)}, {@link #inputResolver(InputResolver)} and {@link #labels(UnitLabels)} replace what was
+     * set before.
      *
      * @param <S> the subject of the dialect
      * @param <E> the effect of the dialect
@@ -265,6 +287,8 @@ public final class Dialect<S, E> {
         private final List<Check> checks = new ArrayList<>();
         private final List<Finding> failedReplacements = new ArrayList<>();
         private @Nullable InputResolver<S> inputResolver;
+        private UnitLabels labels = UnitLabels.NONE;
+        private final List<BlockSource> blockSources = new ArrayList<>();
 
         private Builder() {
         }
@@ -356,6 +380,28 @@ public final class Dialect<S, E> {
         @SuppressWarnings("unchecked") // a resolver only takes S in
         public Builder<S, E> inputResolver(InputResolver<? super S> resolver) {
             inputResolver = (InputResolver<S>) resolver;
+            return this;
+        }
+
+        /**
+         * Sets what a person reads in place of the ids of a unit.
+         *
+         * @param labels the labels
+         * @return this builder
+         */
+        public Builder<S, E> labels(UnitLabels labels) {
+            this.labels = labels;
+            return this;
+        }
+
+        /**
+         * Adds building blocks to those the core derives from the dialect. The sources named before stay.
+         *
+         * @param source the source of the blocks
+         * @return this builder
+         */
+        public Builder<S, E> blocks(BlockSource source) {
+            blockSources.add(source);
             return this;
         }
 

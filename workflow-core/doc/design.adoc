@@ -595,6 +595,52 @@ of its own on an act. One opaque mechanism serves both, keeps the round trip, an
 *A dialect is composable.* git-forms exposes its dialect with a way to add rule sets, and Audit Notary adds the
 document profile to it. Audit Notary writes no dialect of its own.
 
+[[descriptions]]
+== Descriptions
+
+Three descriptions serve a user interface (WFC-L2 to -L4; the package `describe`). They are records, and the core
+writes no JSON of them.
+
+*The structure of a unit.* It says what the text says and what a person would otherwise look up in another unit or in
+the dialect: the class of an outcome, and the entry of a call that names none.
+
+* *It is made of any unit that parses,* also of one that the verification refuses. What is wrong stays visible: a target
+that is neither a state nor an exit is shown as a state that the structure does not hold, and what cannot be told is
+`null`.
+* *A unit with a line `start` has one entry, named `start`.* No other entry can have the name, because it is a keyword of
+the format. A call that names no entry has the only entry of the called unit.
+* *The exits* are the declared ones, and after them each outcome of a terminal state that is none of them: a caller
+routes both. A terminal state has one route, to the exit of its outcome, on its own line.
+* *The class of an outcome is one string.* A class of the core is the name of its constant (`SUCCESS`, `SKIP`,
+`FAILURE`, `INDETERMINATE`, `UNSETTLED`), and a class of the dialect is its word, as a unit text writes it. The two do
+not meet: a name of the core is upper case, and a word of a dialect is lower case. The class is
+`null` where nothing says it: for an outcome that the action or the step kind does not have, for an exit that no
+terminal state of the called unit ends with, for one that its terminal states end with in different classes, and for
+a called unit that is not there.
+* *The names for a person are the dialect's.* `UnitLabels` answers the display name and the icon of a unit and the
+description of an entry and of an exit; without an answer there is none, and the user interface shows the id.
+
+*The catalogue of a dialect.* It holds a block for every keyword of the format, for every clause, relation, atom,
+action and step kind of the dialect, and for every verified unit whose scope can be called.
+
+* *Three keywords have no block of their own:* `version` and `format` stand in the block of `workflow`, and `predicate`
+in the block of an atom.
+* *A block says what a text writes at it apart from what an actor sends* (`arguments` and `parameters`), as the core
+keeps the two apart (<<definition,The definition>>).
+* *A block says where it stands:* `unit`, `state`, `link`, `route`, `guard`, `step`, `workflow` (the header line) and
+`+input_type+`. A client's block names the places the client means.
+* *A dialect adds blocks* (`BlockSource`). A block of the same kind and id takes the place of the one the core derives,
+and of two sources the later one wins. A source also says why a block cannot be used where the catalogue is shown, by
+a key that the client turns into a text.
+* *The digest covers the content and not the version,* so a user interface that compares it loads a catalogue again only
+when something in it has changed.
+
+*The validation of a text.* It parses and verifies in one call and reports the two stages `parse` and `verify`. The
+second does not run when the first has failed. The unit is held against every rule, and the units it calls are read
+through the client's lookup: what is wrong with one of them is no finding of this text. A finding of the second stage
+names the scope of the unit; one of the first names none, because no unit was read. A client adds stages of its own to
+the result. The digest is that of the text, so that a client can prove what it then uses.
+
 [[clients]]
 == What each client supplies
 
@@ -695,9 +741,9 @@ document profile to it. Audit Notary writes no dialect of its own.
 
 * *The arrows are the only allowed ones*, and they are acyclic. pm has four package cycles today (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]).
 * *`runtime` depends on `verify` in one direction*, for the verified-units type alone.
-* *`describe` is for a user interface* (WFC-L2 to -L4): the structure of a verified unit, the catalogue of a
-dialect's building blocks, and the validation of a text in one call. It derives all three from what the other
-packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc#contract[Design of `workflow-ui`: The contract, as the UI reads it]).
+* *`describe` is for a user interface* (WFC-L2 to -L4): the structure of a unit, the catalogue of a
+dialect's building blocks, and the validation of a text in one call (<<descriptions,Descriptions>>). It derives all
+three from what the other packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc#contract[Design of `workflow-ui`: The contract, as the UI reads it]).
 * *Exported:* every package above. *Internal* sub-packages hold the lexer, the checks and the renderers.
 * *One artifact.* With WFC-B2 and WFC-B3 no provider and no foundation module sees the core, so a separate SPI artifact has
 no reader. The conformance kit (<<boundary,How the boundary is kept>>) is its test jar, not a second module.

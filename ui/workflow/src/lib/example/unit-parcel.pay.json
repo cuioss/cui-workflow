@@ -1,9 +1,9 @@
 {
-  "unit": {
-    "id": "parcel.pay",
-    "version": 1
+  "unit" : {
+    "id" : "parcel.pay",
+    "version" : 1
   },
-  "text": "---\nunit: parcel.pay\nversion: 1\ntype: parcel\nscope: payment\nname: Take a payment\n---\n\nentry start -> asked\nexit paid\nexit declined\n\nstate asked\n    link next pay (amount: number)\n        do payment.take\n        recorded -> checking\n    link next cancel\n        do payment.cancel\n        recorded -> declined\n\nstate checking\n    do payment.check\n    cleared -> paid\n    bounced -> asked\n    unknown -> checking\n\nstate paid\n    terminal paid success\n\nstate declined\n    terminal declined failure\n",
-  "readonly": true,
-  "digest": "sha256:05f8a7f4bd2d8cad18cf3e818fbaf9f920af6b32b8d1f46e32bd79c922c7ccf1"
+  "text" : "---\ntype: parcel\nname: Take a payment\ninput: amount\ninput_type: money\ninput: attempts\ninput_type: int[1..5]?\n---\nworkflow parcel.pay version 1 format 1\nscope payment\nstart asked\n\nstate asked\n    link next pay [submit] (amount: int)\n        do payment.take\n            recorded -> checking\n    link next cancel [submit] ()\n        do payment.cancel\n            recorded -> declined\n\nstate checking\n    auto payment.check\n        cleared -> paid\n        bounced -> asked\n        unknown -> checking\n\nstate paid terminal paid success\n\nstate declined terminal declined failure\n",
+  "readonly" : false,
+  "digest" : "sha256:4f38048c54626add51008b37041385e031ade068bf8d15a994117600fea95525"
 }
