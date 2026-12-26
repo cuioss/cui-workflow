@@ -118,6 +118,7 @@ public final class GuardText {
             case ArgValue.TextValue(var text) -> text;
             case ArgValue.EnumList(var words) -> "[" + String.join(SEPARATOR, words) + "]";
             case ArgValue.TextList(var texts) -> "[" + String.join(SEPARATOR, texts) + "]";
+            case ArgValue.Reference(var name) -> name;
         };
     }
 }

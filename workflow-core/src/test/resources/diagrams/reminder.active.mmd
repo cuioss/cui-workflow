@@ -1,0 +1,12 @@
+stateDiagram-v2
+    state "waiting" as waiting
+    state "held" as held
+    state "parked" as parked
+    waiting : timer pause
+    held : link
+    parked : terminal held
+    [*] --> waiting
+    waiting --> held : timer / expired
+    held --> parked : stop cancel [submit] / marked
+    classDef active fill:#90ee90
+    class parked active
