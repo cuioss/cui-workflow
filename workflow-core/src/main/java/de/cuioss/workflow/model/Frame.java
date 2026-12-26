@@ -21,7 +21,7 @@ import java.util.Map;
  * One open call of an {@link Instance}: the called unit and where its caller goes on.
  *
  * @param unit        the called unit
- * @param entry       the name of the entry through which it was called
+ * @param entry       the name of the entry through which it was called, which stays when the text of the call changes
  * @param callerState the id of the state of the caller that made the call
  * @param args        the arguments that the call bound, by name and in the order of the text
  * @since 0.1.0

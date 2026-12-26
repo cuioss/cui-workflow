@@ -85,6 +85,7 @@ public final class NeutralDialect {
                 .stepKind(new GateStep())
                 .atom(new OrderPaid())
                 .atom(new OrderFilled())
+                .atom(new OrderResult())
                 .action(new OrderPack())
                 .action(new OrderShip())
                 .action(new OrderMark())

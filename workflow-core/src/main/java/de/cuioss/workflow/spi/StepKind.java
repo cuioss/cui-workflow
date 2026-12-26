@@ -74,17 +74,19 @@ public interface StepKind<S, E> {
     Set<String> awaitedEvents(StateBody.Step step);
 
     /**
-     * Does what entering the state asks for.
+     * Does what entering the state asks for, and says whether the step rests.
      *
-     * <p>For a step that awaits events the contract is not settled yet: no result says that the step was entered and now
-     * rests.
+     * <p>A step that awaits events answers {@link Entered.Waiting}, and the instance rests in its state until one of
+     * them arrives. It can answer an outcome instead, when entering decided already: a request that was refused, for
+     * example. A step that awaits no event answers an outcome or that none could be produced; one that waits all the
+     * same is a defect of the client, because nothing could move it on.
      *
      * @param step     the body
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands
-     * @return the outcome with its effects, or that no outcome could be produced
+     * @return that the step waits, or the outcome, each with its effects; or that no outcome could be produced
      */
-    ActionResult<E> enter(StateBody.Step step, S subject, Instance instance);
+    Entered<E> enter(StateBody.Step step, S subject, Instance instance);
 
     /**
      * Turns an awaited event into an outcome.

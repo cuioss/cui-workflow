@@ -31,6 +31,8 @@ import java.util.function.Function;
 
 
 import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
@@ -265,13 +267,14 @@ public final class Dialect<S, E> {
 
         /**
          * The rule of a finding: a keyword, an alias, a type or a class of an outcome is none that a unit text can
-         * write, because it is no word of the text format.
+         * write, because it is no word of the text format; or what an atom takes after a dot, which is a word, does not
+         * fit the type of the argument.
          */
         public static final String INVALID_WORD = "dialect.invalid-word";
 
         /**
          * The rule of a finding: something is named that the builder does not hold: a part to replace, the relation of
-         * a form, or the class of an outcome of an action.
+         * a form, the class of an outcome of an action, or what an atom takes after a dot.
          */
         public static final String UNKNOWN_ID = "dialect.unknown-id";
 
@@ -437,8 +440,9 @@ public final class Dialect<S, E> {
          * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
          * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a class of an
          * outcome is no word or one of the classes of the core, when a form is given for a relation that the words do
-         * not name, when an action names a class of an outcome that the words do not name, when a part to replace was
-         * not there, and when an option is out of range. A builder whose replacement failed stays refused.
+         * not name, when an action names a class of an outcome that the words do not name, when an atom takes an
+         * argument after a dot that it does not declare, or has no alias to stand before the dot, when a part to
+         * replace was not there, and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -455,6 +459,7 @@ public final class Dialect<S, E> {
             reportSharedKeywords(findings);
             reportKeywordsOfTheFormat(findings);
             reportWhatNoTextWrites(findings);
+            reportDottedArguments(findings);
             reportOutcomeClasses(findings);
             reportForms(findings);
             reportOptions(findings);
@@ -557,6 +562,28 @@ public final class Dialect<S, E> {
                         .map(word -> Finding.ofDialect(UNKNOWN_ID, "The action '" + action.id()
                                 + "' names the " + OUTCOME_CLASS + " '" + word + "', which the words do not name"))
                         .forEach(findings::add);
+            }
+        }
+
+        /** Reports an atom whose argument after a dot has no keyword before it, no declaration or no type for a word. */
+        private void reportDottedArguments(List<Finding> findings) {
+            for (var atom : atoms) {
+                atom.dottedArgument().ifPresent(dotted -> {
+                    var taken = "The atom '" + atom.id() + "' takes the argument '" + dotted + "' after a dot";
+                    if (atom.alias().isEmpty()) {
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, taken + " and has no alias before it"));
+                    }
+                    var types = atom.arguments().stream().filter(argument -> argument.name().equals(dotted))
+                            .map(ParameterDeclaration::type).toList();
+                    if (types.isEmpty()) {
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, taken + ", which it does not declare"));
+                    }
+                    if (types.stream().anyMatch(type -> type instanceof ParameterType.IntType
+                            || type instanceof ParameterType.ListType)) {
+                        findings.add(Finding.ofDialect(INVALID_WORD, taken
+                                + ", where a word stands, which its type does not take"));
+                    }
+                });
             }
         }
 

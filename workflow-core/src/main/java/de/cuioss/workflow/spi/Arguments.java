@@ -40,7 +40,8 @@ import de.cuioss.workflow.model.ArgValue;
  *
  * @param written the values that the unit text writes at the atom or the action, by name and in the order of the text
  * @param inputs  the arguments of the called unit in which the atom or the action stands, by the name of the input and
- *                in the order in which they were bound; empty where no call is open
+ *                in the order in which they were bound. In the outermost unit they are those with which it is started,
+ *                in the step that starts it, and none in every later one
  * @since 0.1.0
  */
 public record Arguments(Map<String, ArgValue> written, Map<String, ArgValue> inputs) {

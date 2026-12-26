@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.diagram.internal;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,7 +29,8 @@ import de.cuioss.workflow.spi.Keywords;
 /**
  * Writes the condition of a guard as a unit text writes it after the keyword {@code guard}: the operators {@code or},
  * {@code and} and {@code not}, the parentheses that the expression needs and no others, an atom by the alias that the
- * dialect gives it or as {@code predicate:<id>}, and the arguments of an atom as {@code (name = value, ...)}.
+ * dialect gives it or as {@code predicate:<id>}, the word that an atom takes after its alias and a dot, and the other
+ * arguments of an atom as {@code (name = value, ...)}.
  *
  * <p>The clauses of the dialect on a guard are not written: a diagram shows the condition.
  *
@@ -96,8 +98,16 @@ public final class GuardText {
     }
 
     private void atom(Guard.Atom atom) {
-        out.append(dialect.atom(atom.id()).flatMap(GuardAtom::alias).orElse(Keywords.PREDICATE + ":" + atom.id()));
-        arguments(atom.args());
+        var ofDialect = dialect.atom(atom.id());
+        out.append(ofDialect.flatMap(GuardAtom::alias).orElse(Keywords.PREDICATE + ":" + atom.id()));
+        var others = new LinkedHashMap<>(atom.args());
+        ofDialect.flatMap(GuardAtom::dottedArgument).ifPresent(dotted -> {
+            if (others.get(dotted) instanceof ArgValue.EnumValue(var word)) {
+                out.append('.').append(word);
+                others.remove(dotted);
+            }
+        });
+        arguments(others);
     }
 
     private void arguments(Map<String, ArgValue> arguments) {

@@ -1,0 +1,12 @@
+---
+type: order
+---
+workflow start-caller version 1 format 1
+scope shop
+start open
+
+state open
+    call start-entry entry start
+        delivered -> closed
+
+state closed terminal done success

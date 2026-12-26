@@ -144,7 +144,8 @@ class DialectTest {
         assertAll(
                 () -> assertEquals(List.of("about", "with", "logs", "reads", "copy", "stamp", "every"),
                         neutral.clauses().stream().map(ClauseSpec::keyword).toList()),
-                () -> assertEquals(List.of("order.paid", "order.filled"), atoms.stream().map(GuardAtom::id).toList()),
+                () -> assertEquals(List.of("order.paid", "order.filled", "order.result"),
+                        atoms.stream().map(GuardAtom::id).toList()),
                 () -> assertEquals(List.of("order.pack", "order.ship", "order.mark", "order.retry"),
                         neutral.actions().stream().map(Action::id).toList()),
                 () -> assertEquals(List.of("timer", "gate"), neutral.stepKinds().stream().map(StepKind::keyword).toList()),
@@ -226,18 +227,18 @@ class DialectTest {
     @DisplayName("One atom and one action are replaced by id, in their place, and the original stays")
     void shouldReplaceById() {
         var atom = new Always("order.paid");
+        var atoms = neutral.atoms().stream().map(GuardAtom::id).toList();
+        var actions = neutral.actions().stream().map(Action::id).toList();
 
         var replaced = neutral.toBuilder().replaceAtom(atom)
                 .replaceAction(new OrderShip()).build().orElseThrow();
 
         assertAll(
                 () -> assertSame(atom, replaced.atom("order.paid").orElseThrow()),
-                () -> assertEquals(List.of("order.paid", "order.filled"),
-                        replaced.atoms().stream().map(GuardAtom::id).toList()),
+                () -> assertEquals(atoms, replaced.atoms().stream().map(GuardAtom::id).toList()),
                 () -> assertNotSame(neutral.action("order.ship").orElseThrow(),
                         replaced.action("order.ship").orElseThrow()),
-                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark", "order.retry"),
-                        replaced.actions().stream().map(Action::id).toList()),
+                () -> assertEquals(actions, replaced.actions().stream().map(Action::id).toList()),
                 () -> assertInstanceOf(OrderPaid.class, neutral.atom("order.paid").orElseThrow()));
     }
 }

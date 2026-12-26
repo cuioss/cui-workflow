@@ -98,6 +98,10 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 [[runtime]]
 == Runtime
 
+The runtime is built: the package `runtime` (xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]). That equal
+arguments give equal results and that `offer` and `normalise` change nothing is shown by property tests, on generated
+walks through the units of the test dialect.
+
 [cols="1,1,1,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
@@ -133,7 +137,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 |D, P
 
 |WFC-X7
-|An action that cannot produce an outcome leaves the instance unchanged and says so in one generic form.
+|An action that cannot produce an outcome leaves the instance unchanged and says so in one generic form. So does a part of a dialect that breaks its contract, and the core logs that.
 |pm (pending conditions), generalised
 |D, P
 
@@ -143,8 +147,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 == Verification
 
 The verifier is built: the package `verify` (xref:types.adoc#verify[Types of `workflow-core`: `verify`]), with a class
-for each generic rule and a refused and a verified unit of the test dialect for each. Of WFC-X6 the verified units are
-built, which the verifier alone makes; the runtime that takes them is not.
+for each generic rule and a refused and a verified unit of the test dialect for each. The verified units that it alone
+makes are what the runtime is built from (WFC-X6).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -165,8 +169,8 @@ built, which the verifier alone makes; the runtime that takes them is not.
 [[extension]]
 == Extension
 
-The dialect and its contracts are built: the package `spi` (xref:types.adoc#spi[Types of `workflow-core`: `spi`]). The parser, the printer
-and the verifier work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`], xref:types.adoc#verify[`verify`]); what runs with one comes with the package of its own.
+The dialect and its contracts are built: the package `spi` (xref:types.adoc#spi[Types of `workflow-core`: `spi`]). The parser, the printer,
+the verifier and the runtime work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`], xref:types.adoc#verify[`verify`], xref:types.adoc#runtime[`runtime`]).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -232,8 +236,8 @@ of WFC-L2 to WFC-L4 are built as well: the package `describe` (xref:types.adoc#d
 These are requirements, and each is checked by a build rule or a test. The checks of WFC-B1, WFC-B3, WFC-B4, WFC-B5,
 WFC-B7 and WFC-B8 run in every build of the module, and so does the part of WFC-B6 that a declaration shows: no public
 method declares a checked exception. The rest of WFC-B4 and WFC-B6, that equal calls give equal results and that a
-refusal ends in a value, is tested with the packages that run and that refuse; that a refused dialect ends in findings is
-tested with `spi`, and that a malformed unit text does with `dsl`. WFC-B2 is checked in each client's repository. Which check
+refusal ends in a value, is tested with the packages that run and that refuse: `runtime` for a step, `spi` for a refused
+dialect, `dsl` for a malformed unit text and `verify` for a refused unit. WFC-B2 is checked in each client's repository. Which check
 stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]. The other pages cite the rules by number.
 
 [cols="1,1,1",options="header"]
@@ -344,7 +348,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc#instance[Design of `workflow-core`: The instance]
 
 |WFC-X1 to -X7
-|xref:design.adoc#runtime[Design of `workflow-core`: The runtime]
+|xref:design.adoc#runtime[Design of `workflow-core`: The runtime]; xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]
 
 |WFC-V1, -V2
 |xref:design.adoc#verification[Design of `workflow-core`: Verification]; xref:types.adoc#verify[Types of `workflow-core`: `verify`]
@@ -371,7 +375,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:../../doc/development/rollout.adoc#dependencies[Rollout: Dependencies]
 
 |WFC-Q4
-|xref:../../doc/development/rollout.adoc#home[Rollout: Home] (the module); xref:design.adoc#fit[Design of `workflow-core`: Fit, client by client]
+|xref:../../doc/development/rollout.adoc#home[Rollout: Home] (the module); xref:LogMessages.adoc[Log Messages of `workflow-core`]; xref:design.adoc#fit[Design of `workflow-core`: Fit, client by client]
 
 |WFC-Q5
 |xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]

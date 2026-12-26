@@ -1,0 +1,12 @@
+---
+type: parcel
+---
+workflow passing version 1 format 1
+scope parcel
+start telling
+
+state telling
+    auto order.tell
+        told -> passed
+
+state passed terminal passed success

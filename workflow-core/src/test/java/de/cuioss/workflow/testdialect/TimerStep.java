@@ -30,13 +30,14 @@ import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
 import de.cuioss.workflow.spi.ActionResult;
 import de.cuioss.workflow.spi.DiagramShape;
+import de.cuioss.workflow.spi.Entered;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.StepKind;
 
 /**
- * The step kind {@code timer}, written {@code timer} or {@code timer <name>}: it notifies on entering, awaits the event
- * {@code elapsed} and answers {@code expired}. Entering answers {@code expired} too, its only outcome, because no result
- * says that a step rests. Its body takes one clause {@code every}, which says how often it notifies.
+ * The step kind {@code timer}, written {@code timer} or {@code timer <name>}: it notifies on entering, waits for the
+ * event {@code elapsed} and answers {@code expired} then. Its body takes one clause {@code every}, which says how often
+ * it notifies.
  */
 public final class TimerStep implements StepKind<Order, Notice> {
 
@@ -74,8 +75,8 @@ public final class TimerStep implements StepKind<Order, Notice> {
     }
 
     @Override
-    public ActionResult<Notice> enter(StateBody.Step step, Order order, Instance instance) {
-        return new ActionResult.Outcome<>("expired", List.of(new Notice("started " + textOf(step))));
+    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+        return new Entered.Waiting<>(List.of(new Notice("started " + textOf(step))));
     }
 
     @Override
