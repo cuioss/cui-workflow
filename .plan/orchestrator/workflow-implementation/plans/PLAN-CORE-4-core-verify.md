@@ -34,6 +34,21 @@ Read before starting, all in this repository unless said otherwise:
 5. The arguments of an atom and of an action are told apart by where they come from: the values the text writes at the atom or action, the arguments of the called unit, and what an actor sends. `Action` and `Arguments` of `spi` say it, the check "binding" holds a unit to it, and the pages say the same.
    - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
    - Persona: implementer
+6. A clause of the dialect can stand in the body of a step, between the step line and its routes, and the step keeps it as tokens (pm writes `consult role reviewer` under `job llm`; `BodyParser.step` reads the line and then routes only).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+7. A dialect can name an outcome class of its own beside the core's (pm writes `stepped_out`; the design page calls it a dialect option and `BodyParser.outcomeClass` reads a closed list).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+8. A written value of a call or of an action can be a dotted name (pm writes `message = slot.message`; `NameReader.argValue` reads one word).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+9. A dialect can take a line of the unit that the core does not read: a line after the frontmatter that starts with a word the dialect names is kept whole and printed back, and a clause can stand on the header line (pm writes `instance {json}` and an inline `derived_from`; `{` and `"` are no marks of the lexer).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+10. The form of an act whose line names none is the dialect's to say for each relation, and without a statement of the dialect it follows the parameters as today (pm reads `link abort leave ()` as `submit`; `BodyParser.formOf` reads it as `noop`).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
 
 ### Pages this task rewrites
 
@@ -59,6 +74,11 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
 - a test shows that on a verified unit no typed accessor of `Arguments` throws for a declared name, also when the called unit has an input of the same name and another type; and an action that takes a written argument can be used by an act without the act asking the actor for it
+- a fixture of the test dialect with a clause in the body of a step parses, prints back to its text, and the step kind's check sees the clause; a clause the dialect does not place there is refused with rule, line and column
+- a terminal with an outcome class the test dialect names parses and prints back, the same word without the dialect is refused, and the pages say how a dialect names one
+- a fixture with a dotted value parses and prints back, and the model holds the value as written
+- a fixture with such a line, holding braces and quotes, parses and prints back character for character; the same line without the dialect is refused; the invalid characters of a unit text stay refused inside it
+- a test shows an act without a form and without parameters read as `submit` for a relation the test dialect says so for, and as `noop` for another; the printer writes the form that was read
 
 ## Standing Constraints
 
@@ -81,15 +101,21 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 ## Claim Labels
 
 - OBSERVED: the donor is one class, `WorkflowValidator`, beside `UnitGraph` and `TransitionFuzzer`, in `pm-workflow/src/main/java/de/planmarshall/workflow/verify/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: WorkflowValidator, UnitGraph, TransitionFuzzer are in pm-workflow verify at e763c0d37 and 19bd9a945 (validator +78 lines of secret checks since)
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: WorkflowValidator, UnitGraph, TransitionFuzzer are in pm-workflow verify
 - HYPOTHESIS: the validator splits into checks without changing a verdict (P2) — confirm/refute at `WorkflowValidator.java` of `pm-mcp-core` § `WorkflowValidator` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a run over fixtures (P2); by reading: one class with per-state check methods and shared state targetedAbortTerminals (WorkflowValidator.java:262-283)
+  - verdict: unverifiable | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Needs a fixture run (P2, open-points.adoc:109-112); by reading at 19bd9a945 WorkflowValidator.java:85 is one class with per-state check methods and shared targetedAbortTerminals :269-279
 - OBSERVED: `Arguments` merges the values written at an atom or action with those of the called unit under one name, and its Javadoc says that name and type were checked; the types page checks the written ones only, so `intValue` can throw on a verified unit — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Arguments.java` § `Arguments` at `0034e1a`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Arguments.java:24-31 and intValue :63-68; workflow-core/doc/types.adoc:267-269 checks the written arguments only
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Arguments.java:29 and intValue :60-63; workflow-core/doc/types.adoc:352 checks the written arguments only
 - OBSERVED: `Action.parameters()` is the one list for the written arguments and for what the actor sends, and every act declares equal ones; an action that takes a written argument therefore asks the actor for it as well — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/Action.java` § `parameters` at `0034e1a`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Action.java:44-47 and run :58-66; workflow-core/doc/types.adoc:267-269
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/Action.java:45-47 one parameters() list; workflow-core/doc/types.adoc:352
 - OBSERVED: `StepKind.outcomes` names outcomes without a class, while check 9 wants a class for every outcome — read at `workflow-core/src/main/java/de/cuioss/workflow/spi/StepKind.java` § `outcomes` at `0034e1a`
-  - verdict: corroborated | checked_at: 96ee358 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/StepKind.java:53-58 Set<String> outcomes; workflow-core/doc/design.adoc:260-262 check 9
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: spi/StepKind.java:61 Set<String> outcomes; workflow-core/doc/design.adoc:260-261 check 9
+- OBSERVED: the parser leaves four duplicates to the verifier (two migrations of one state, two acts of one id in a state, an exit named like a state or an input, bounds with the low value above the high one), and an entry binding and the start state carry no place, so a finding about them can name the header only — read at `workflow-core/src/main/java/de/cuioss/workflow/dsl/internal/BodyParser.java` § `BodyParser` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/internal/BodyParser.java:203-215, :337-343 no duplicate check; Declarations.java:152 exits only; TypeReader.java:121-129 bounds unchecked; model/Unit.java:49-50 no Location
+- OBSERVED: the printer writes the frontmatter from `Unit.frontmatter` and does not read `Unit.type`, `inputs` and `exits`, so nothing holds the two to each other for a unit that was built and not parsed — read at `workflow-core/src/main/java/de/cuioss/workflow/model/Unit.java` § `Unit` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/UnitPrinter.java:101-116 prints Unit.frontmatter and never reads type, inputs, exits; model/Unit.java:31-32
+- OBSERVED: the grammar built by `CORE-3` does not read five things pm's units write, while the pages say every unit of pm parses unchanged (WFP-1): a clause in the body of a step, an outcome class of the dialect, a dotted value of a call, the `instance` line with the inline `derived_from`, and the form of an act by its relation; deliverables 6 to 10 close them, with pm's fixtures at `19bd9a945` of `pm-mcp-core` as the texts to hold them against — read at `workflow-core/src/main/java/de/cuioss/workflow/dsl/internal/BodyParser.java` § `BodyParser` at `1fd1642`
+  - verdict: corroborated | checked_at: 9d9d600 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: dsl/internal/BodyParser.java:124, :245-249, :328-335, :366-367; NameReader.java:202-210; Lexer.java:34; WFP-1 at doc/clients/pm-requirements.adoc:27; all five seen in pm at 19bd9a945; re-read by the orchestrator
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -105,6 +131,8 @@ The entry P2 of `open-points.adoc` says what the core's fixtures showed.
 - OBSERVED: `workflow-core/README.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/dsl/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/model/`
 
 ## Dependencies and Sequencing
 
