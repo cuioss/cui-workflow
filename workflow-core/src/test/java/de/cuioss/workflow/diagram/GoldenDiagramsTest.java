@@ -35,6 +35,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+
 import de.cuioss.workflow.dsl.Fixtures;
 import de.cuioss.workflow.model.Unit;
 
@@ -68,7 +69,7 @@ class GoldenDiagramsTest {
 
     @Test
     @DisplayName("Every golden file is a form of a fixture unit")
-    void shouldHoldNoOtherGoldenFile() throws IOException {
+    void shouldHoldNoOtherGoldenFile() throws Exception {
         var expected = Fixtures.names(Fixtures.WELL_FORMED).stream()
                 .flatMap(name -> ALL_FORMS.stream().map(form -> name + form.suffix())).sorted().toList();
 

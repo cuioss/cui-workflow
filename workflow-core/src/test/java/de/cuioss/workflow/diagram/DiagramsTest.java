@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+
 import de.cuioss.workflow.dsl.Fixtures;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
@@ -346,9 +347,9 @@ class DiagramsTest {
         @Test
         @DisplayName("A start and a target that name no state are named in a Mermaid diagram as they are written")
         void shouldNameWhatIsNoStateAsWritten() {
-            var unit = unitOf(List.of(new State("a.b", new StateBody.Step(PAUSE, List.of(),
-                    List.of(new Route("done", "a-b", null, List.of(), NOWHERE)), NOWHERE), List.of(), NOWHERE, 1)),
-                    "gone.away");
+            var route = new Route("done", "a-b", null, List.of(), NOWHERE);
+            var step = new StateBody.Step(PAUSE, List.of(), List.of(route), NOWHERE);
+            var unit = unitOf(List.of(new State("a.b", step, List.of(), NOWHERE, 1)), "gone.away");
 
             var diagram = Diagrams.mermaid(unit, dialect, null);
 

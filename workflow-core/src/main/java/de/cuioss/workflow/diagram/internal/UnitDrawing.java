@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ExitDeclaration;
 import de.cuioss.workflow.model.Route;
@@ -147,7 +148,7 @@ public record UnitDrawing(List<DrawnState> states) {
      * @param target      where the route leads
      */
     public record Edge(String source, @Nullable Act act, String trigger, @Nullable String offeredWhen, String outcome,
-            @Nullable String routedWhen, Target target) {
+    @Nullable String routedWhen, Target target) {
 
         /**
          * {@return the text of the edge: the trigger, the condition of the act and the condition of the route, each in
