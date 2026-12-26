@@ -1,0 +1,7 @@
+stateDiagram-v2
+    state "open" as open
+    open : timer
+    [*] --> open
+    open --> open : timer / expired
+    classDef active fill:#90ee90
+    class open active

@@ -1,0 +1,2 @@
+node open | timer | timer
+edge open -> open | expired | timer / expired

@@ -47,7 +47,7 @@ record UnitEntry(String id, String label, @Nullable String secondary, @Nullable 
 ----
 
 * *`Structure`, `Catalogue`, `Validation`* and their parts are the records of the core's package `describe`
-(xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `diagram`, `describe`]). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
+(xref:../../workflow-core/doc/types.adoc#describe[Types of `workflow-core`: `verify`, `describe`]). The module adds only the four above. A record's component names are the JSON names, in camelCase; no
 record carries an annotation of a JSON library.
 * *`scope`* is the host's word for where a unit lives and what it is checked against (pm: a level and a project;
 Audit Notary: a repository and a document category). The interface passes it through and gives it no meaning.

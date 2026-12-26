@@ -1,0 +1,7 @@
+stateDiagram-v2
+    state "open" as open
+    open : link
+    [*] --> open
+    open --> open : next go [noop] [paid] / packed
+    classDef active fill:#90ee90
+    class open active

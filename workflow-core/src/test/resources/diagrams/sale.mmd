@@ -1,0 +1,7 @@
+stateDiagram-v2
+    state "open" as open
+    state "closed" as closed
+    open : link
+    closed : terminal done
+    [*] --> open
+    open --> closed : next go [noop] [paid] / packed
