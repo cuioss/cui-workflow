@@ -35,8 +35,8 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Action;
 import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
-import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.VerifyRules;
 

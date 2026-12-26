@@ -142,11 +142,11 @@ class BindingRuleTest {
                     var states = unit.states().stream().map(state -> withGuardOnResult(state, value)).toList();
 
                     var verification = Verifier.verify(VerifyFixtures.replacing(
-                            VerifyFixtures.withStates(unit, states)), VerifyFixtures.dialect(),
+                                    VerifyFixtures.withStates(unit, states)), VerifyFixtures.dialect(),
                             VerifyFixtures.baseline());
 
                     assertEquals(List.of(VerifyFixtures.place(RULE, VerifyFixtures.resource(VerifyFixtures.VERIFIED,
-                            "dotted-atom"), VerifyFixtures.text(VerifyFixtures.VERIFIED, "dotted-atom"), "link next", 0)),
+                                    "dotted-atom"), VerifyFixtures.text(VerifyFixtures.VERIFIED, "dotted-atom"), "link next", 0)),
                             VerifyFixtures.places(verification));
                 }));
     }
