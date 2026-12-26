@@ -27,7 +27,7 @@ Read before starting, all in this repository unless said otherwise:
 2. `workflow-api`: the interface with its five operations and the records `ValidationRequest`, `UnitText`, `UnitGroup` and `UnitEntry`.
    - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc
    - Persona: implementer
-3. The neutral example and the Java test of `workflow-api` that writes its recorded JSON, with the tests of `describe`.
+3. The neutral example and the Java test of `workflow-api` that writes its recorded JSON with Jackson's default mapping of the records, with the tests of `describe`.
    - Skills: pm-dev-java:junit-core, pm-dev-java-cui:cui-testing
    - Persona: module-tester
 4. Every field in which the browser types follow the records, corrected in `ui/workflow/doc/types.adoc` (ADR-0011).
@@ -67,7 +67,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Standing Constraints
 
-- The core gains no JSON library, and no record carries an annotation of one. The JDK writes no JSON: a JSON library for the test of `workflow-api` is not among the dependencies of ADR-0012, so it needs the owner's approval first, or the test writes the JSON itself.
+- The core gains no JSON library, and no record carries an annotation of one. The JDK writes no JSON: the test of `workflow-api` that writes the recorded example uses Jackson (`jackson-databind`), in test scope of `workflow-api` only, which the owner approved on 2026-12-25. Its version is checked before it is declared, as `AGENTS.md` asks (it runs on the Java of the build and brings no known advisory), and follows the one `quarkus-bom` manages, as the Jakarta REST API does. This task adds its row to ADR-0012; no other module declares it, and no source of `src/main` names it.
 - `workflow-api` holds nothing that runs (WFA-3).
 - The one rule holds for whatever is added to the core (`workflow-core/doc/design.adoc#rule`, ADR-0001): two clients need
   it, it is stated in states, routes and calls alone, and it needs no clock, id, storage or network.
@@ -103,6 +103,7 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 
 ## Expected Surface
 
+- OBSERVED: `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - OBSERVED: `workflow-core/src/main/java/module-info.java`
 - OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/describe/`
 - OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/spi/`
