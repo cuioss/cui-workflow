@@ -144,11 +144,15 @@ back unread (WFC-D1, -D4, -D6, -E2). A dialect whose clause, step kind or alias 
 
 |CORE-4
 |`verify`: the verifier, the generic checks as one class per rule id, rule sets of a client, verified units
-(WFC-V1, -V2, -X6; xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification])
+(WFC-V1, -V2, -X6; xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). With
+it what the units of pm write and the grammar has to read: a clause in the body of a step, at the end of the header line
+and as a whole line, a class of an outcome and the form of an act by the dialect, a name of several words as a value
+(xref:../../workflow-core/doc/design.adoc#format[The text format]); and the arguments of an atom and of an action apart
+from the inputs of the unit and from what an actor sends
 |CORE-3
 |settles P2 as far as the core's own fixtures go; pm's fixtures decide it in `PM-1`
 |every refused fixture names its rule, resource, line and column; a client's rule runs in the same pass
-|started, spec `PLAN-CORE-4-core-verify`
+|landed, pull request 43
 
 |CORE-5
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time

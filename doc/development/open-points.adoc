@@ -12,7 +12,7 @@ stated. State: 2026-12-26.
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi` and `dsl` of `workflow-core`
+* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl` and `verify` of `workflow-core`
 with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.
@@ -107,8 +107,8 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (ADR-0001)
 
 |P2
-|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures
-|`CORE-4` for the core's own fixtures, `PM-1` for pm's
+|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures. The core's own fixtures hold it: each of the ten generic rules is a class of its own that reads a unit and the units beside it, each refused unit of the test dialect ends in one finding, of the rule that it breaks, and the unit of the same id that holds the rule is verified with the others (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm's validator hands its checks one list that none of them reads, so no verdict of it rests on another check
+|`PM-1`, for pm's fixtures
 |the mixed rules stay in pm and the core starts with fewer generic checks
 
 |P3
