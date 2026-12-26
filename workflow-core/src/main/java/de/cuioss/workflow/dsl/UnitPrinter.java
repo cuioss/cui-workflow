@@ -34,6 +34,7 @@ import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.model.Route;
@@ -99,6 +100,75 @@ public final class UnitPrinter {
         var printer = new UnitPrinter(dialect);
         printer.unit(unit);
         return printer.out.toString();
+    }
+
+    /**
+     * Writes the condition of a guard as it stands after {@code guard} in the text of its unit, without its clauses.
+     *
+     * @param guard   the guard
+     * @param dialect the dialect of the unit, which says by which alias an atom is written
+     * @return the expression, on one line
+     */
+    public static String guard(Guard guard, Dialect<?, ?> dialect) {
+        Objects.requireNonNull(guard, "guard");
+        Objects.requireNonNull(dialect, "dialect");
+        return new UnitPrinter(dialect).expression(guard.expression(), 0);
+    }
+
+    /**
+     * Writes a value as it stands after the {@code =} of an argument.
+     *
+     * @param value the value; one that the dialect bound to an input has no text of its own and is written as it is
+     * @return the value, on one line
+     */
+    public static String value(ArgValue value) {
+        return switch (value) {
+            case ArgValue.IntValue(var number) -> String.valueOf(number);
+            case ArgValue.EnumValue(var word) -> word;
+            case ArgValue.TextValue(var text) -> text;
+            case ArgValue.Reference(var name) -> name;
+            case ArgValue.EnumList(var words) -> list(words);
+            case ArgValue.TextList(var texts) -> list(texts);
+        };
+    }
+
+    /**
+     * Writes the type of a parameter as it stands after the {@code :} of its declaration.
+     *
+     * @param type the type
+     * @return the type with its bounds, on one line
+     */
+    public static String type(ParameterType type) {
+        return switch (type) {
+            case ParameterType.TextType(var bounds) -> Keywords.TEXT + bounds(bounds);
+            case ParameterType.IntType(var bounds) -> Keywords.INT + bounds(bounds);
+            case ParameterType.EnumType(var values) -> enumeration(values);
+            case ParameterType.OfDialect(var word, var argument) -> ofDialect(word, argument);
+            case ParameterType.ListType(var element) -> Keywords.LIST + "<" + type(element) + ">";
+        };
+    }
+
+    /**
+     * Writes the type of an input as it stands after {@code input_type} in the frontmatter.
+     *
+     * @param type the type
+     * @return the type with its bounds, on one line
+     */
+    public static String type(InputType type) {
+        return switch (type) {
+            case InputType.IntInput(var bounds) -> Keywords.INT + bounds(bounds);
+            case InputType.EnumInput(var values) -> enumeration(values);
+            case InputType.EnumListInput(var values) -> Keywords.LIST + "<" + enumeration(values) + ">";
+            case InputType.OfDialect(var word, var argument) -> ofDialect(word, argument);
+        };
+    }
+
+    private static String enumeration(List<String> values) {
+        return Keywords.ENUM + "[" + String.join("|", values) + "]";
+    }
+
+    private static String ofDialect(String word, @Nullable String argument) {
+        return argument != null ? word + "[" + argument + "]" : word;
     }
 
     private void unit(Unit unit) {
@@ -180,7 +250,7 @@ public final class UnitPrinter {
 
     private void guard(int depth, @Nullable Guard guard) {
         if (guard != null) {
-            line(depth, Keywords.GUARD + BLANK + expression(guard.expression(), 0));
+            line(depth, Keywords.GUARD + BLANK + guard(guard, dialect));
             clauses(depth, guard.clauses());
         }
     }
@@ -229,33 +299,12 @@ public final class UnitPrinter {
                 .collect(Collectors.joining(SEPARATOR, "(", ")"));
     }
 
-    private static String value(ArgValue value) {
-        return switch (value) {
-            case ArgValue.IntValue(var number) -> String.valueOf(number);
-            case ArgValue.EnumValue(var word) -> word;
-            case ArgValue.TextValue(var text) -> text;
-            case ArgValue.Reference(var name) -> name;
-            case ArgValue.EnumList(var words) -> list(words);
-            case ArgValue.TextList(var texts) -> list(texts);
-        };
-    }
-
     private static String list(List<String> values) {
         return "[" + String.join(SEPARATOR, values) + "]";
     }
 
     private static String parameter(ParameterDeclaration parameter) {
         return parameter.name() + ": " + type(parameter.type()) + (parameter.optional() ? "?" : "");
-    }
-
-    private static String type(ParameterType type) {
-        return switch (type) {
-            case ParameterType.TextType(var bounds) -> Keywords.TEXT + bounds(bounds);
-            case ParameterType.IntType(var bounds) -> Keywords.INT + bounds(bounds);
-            case ParameterType.EnumType(var values) -> Keywords.ENUM + "[" + String.join("|", values) + "]";
-            case ParameterType.OfDialect(var word, var argument) -> argument != null ? word + "[" + argument + "]" : word;
-            case ParameterType.ListType(var element) -> Keywords.LIST + "<" + type(element) + ">";
-        };
     }
 
     private static String bounds(@Nullable Bounds bounds) {

@@ -190,6 +190,33 @@ class VerifierTest {
     }
 
     @Test
+    @DisplayName("One unit is held against every rule through a lookup, and what is wrong with a called one is no finding")
+    void shouldFindWhatIsWrongWithOneUnit() {
+        var broken = VerifyFixtures.parse("parcel.cwf",
+                VerifyFixtures.text(VerifyFixtures.VERIFIED, "parcel").replace("packed -> sending", "packed -> nowhere"));
+
+        var alone = Verifier.findings(relay(), _ -> Optional.empty(), noting(), Baseline.none());
+        var calling = Verifier.findings(relay(), _ -> Optional.of(broken), noting(), Baseline.none());
+
+        assertAll(
+                () -> assertEquals(List.of(VerifyRules.CALLS, NOTE), alone.stream().map(Finding::rule).toList()),
+                () -> assertEquals(List.of(NOTE), calling.stream().map(Finding::rule).toList()));
+    }
+
+    @Test
+    @DisplayName("A unit that calls itself is found as it is given and not as the lookup has it")
+    void shouldFindUnitItself() {
+        var text = VerifyFixtures.text(VerifyFixtures.VERIFIED, "parcel");
+        var calling = VerifyFixtures.parse("parcel.cwf", text.replace("timer travel", "call parcel entry later(weight = 1)")
+                .replace("expired -> arrived", "delivered -> arrived\n        lost -> lost")
+                .replace("entry express -> sending", "entry later -> sending"));
+
+        var findings = Verifier.findings(calling, _ -> Optional.of(parcel()), VerifyFixtures.dialect(), Baseline.none());
+
+        assertTrue(findings.stream().map(Finding::rule).noneMatch(VerifyRules.CALLS::equals), findings::toString);
+    }
+
+    @Test
     @DisplayName("The units, the dialect and the baseline are owed")
     void shouldRefuseNull() {
         var units = List.of(parcel());

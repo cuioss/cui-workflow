@@ -16,6 +16,7 @@
 package de.cuioss.workflow.spi;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.model.Form;
@@ -37,7 +39,7 @@ import de.cuioss.workflow.model.Form;
  *                        named here submits when it declares parameters and does nothing otherwise
  * @param outcomeClasses  the classes of an outcome beyond those of the core, each a word of the text format and none of
  *                        the words of {@link de.cuioss.workflow.model.OutcomeClass.Core}
- * @param frontmatterKeys the keys of the frontmatter
+ * @param frontmatter     the keys of the frontmatter beside those of the core, each with what a user interface asks for
  * @param inputTypes      the types of an input beyond those of the core, such as {@code path}: each a word of the text
  *                        format or {@code list<word>}, the word no keyword of the format
  * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}: each a word of the
@@ -48,7 +50,7 @@ import de.cuioss.workflow.model.Form;
  * @since 0.1.0
  */
 public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Map<String, Form> forms,
-Set<String> outcomeClasses, Set<String> frontmatterKeys, Set<String> inputTypes,
+Set<String> outcomeClasses, List<FrontmatterField> frontmatter, Set<String> inputTypes,
 Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
 
     /**
@@ -60,7 +62,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         relations = copyOf(relations);
         forms = NamedValues.copyOf(forms);
         outcomeClasses = copyOf(outcomeClasses);
-        frontmatterKeys = copyOf(frontmatterKeys);
+        frontmatter = List.copyOf(frontmatter);
         inputTypes = copyOf(inputTypes);
         parameterTypes = copyOf(parameterTypes);
         placeholders = copyOf(placeholders);
@@ -84,6 +86,15 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         return scopes.stream().filter(scope -> scope.word().equals(word)).findFirst();
     }
 
+    /**
+     * {@return the keys of the frontmatter beside those of the core, in the order in which they were first named}
+     */
+    public Set<String> frontmatterKeys() {
+        return frontmatter.stream().map(FrontmatterField::key)
+                .collect(Collectors.collectingAndThen(Collectors.toCollection(LinkedHashSet::new),
+                        Collections::unmodifiableSet));
+    }
+
     private static Set<String> copyOf(Set<String> words) {
         return Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(words)));
     }
@@ -98,7 +109,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         private final Set<String> relations = new LinkedHashSet<>();
         private final Map<String, Form> forms = new LinkedHashMap<>();
         private final Set<String> outcomeClasses = new LinkedHashSet<>();
-        private final Set<String> frontmatterKeys = new LinkedHashSet<>();
+        private final Map<String, FrontmatterField> frontmatter = new LinkedHashMap<>();
         private final Set<String> inputTypes = new LinkedHashSet<>();
         private final Set<String> parameterTypes = new LinkedHashSet<>();
         private final Set<String> placeholders = new LinkedHashSet<>();
@@ -167,13 +178,25 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         }
 
         /**
-         * Adds keys of the frontmatter.
+         * Adds keys of the frontmatter, each of one line of text that a unit may leave out.
          *
          * @param words the words
          * @return this builder
          */
         public Builder frontmatterKeys(String... words) {
-            Collections.addAll(frontmatterKeys, words);
+            Arrays.stream(words).map(FrontmatterField::text).forEach(this::frontmatter);
+            return this;
+        }
+
+        /**
+         * Adds a key of the frontmatter with what a user interface asks for. A later statement about the same key
+         * replaces the earlier one.
+         *
+         * @param field the key and what its value is
+         * @return this builder
+         */
+        public Builder frontmatter(FrontmatterField field) {
+            frontmatter.put(field.key(), field);
             return this;
         }
 
@@ -225,7 +248,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
          * {@return the words named so far}
          */
         public Words build() {
-            return new Words(scopes, unitTypes, relations, forms, outcomeClasses, frontmatterKeys, inputTypes,
+            return new Words(scopes, unitTypes, relations, forms, outcomeClasses, List.copyOf(frontmatter.values()), inputTypes,
                     parameterTypes, placeholders, reserved);
         }
     }

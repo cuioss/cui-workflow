@@ -24,6 +24,7 @@ import java.util.Set;
 
 
 import de.cuioss.workflow.dsl.ParseRules;
+import de.cuioss.workflow.dsl.TextFormat;
 import de.cuioss.workflow.model.ExitDeclaration;
 import de.cuioss.workflow.model.Field;
 import de.cuioss.workflow.model.InputDeclaration;
@@ -42,16 +43,9 @@ import de.cuioss.workflow.model.InputDeclaration;
  */
 public record Declarations(String type, List<InputDeclaration> inputs, List<ExitDeclaration> exits) {
 
-    /** The key of the field that names the type of the unit. */
-    public static final String TYPE_KEY = "type";
-    /** The key of a field that names an exit. */
-    public static final String EXIT_KEY = "exit";
-    /** The key of a field that names an input. */
-    public static final String INPUT_KEY = "input";
-    /** The key of the field that gives the type of the input named directly above it. */
-    public static final String INPUT_TYPE_KEY = "input_type";
     /** The keys that the core reads. A dialect names the others. */
-    public static final Set<String> KEYS = Set.of(TYPE_KEY, EXIT_KEY, INPUT_KEY, INPUT_TYPE_KEY);
+    public static final Set<String> KEYS =
+            Set.of(TextFormat.TYPE_KEY, TextFormat.EXIT_KEY, TextFormat.INPUT_KEY, TextFormat.INPUT_TYPE_KEY);
 
     private static final String OPTIONAL = "?";
     private static final String BLANK = " ";
@@ -112,7 +106,7 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
         private void read(Frontmatter.Entry entry) {
             var field = entry.field();
             var open = openInput;
-            if (INPUT_TYPE_KEY.equals(field.key())) {
+            if (TextFormat.INPUT_TYPE_KEY.equals(field.key())) {
                 inputs.add(input(open, entry));
                 openInput = null;
                 return;
@@ -121,9 +115,9 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
                 throw untyped(open, field.location().line());
             }
             switch (field.key()) {
-                case TYPE_KEY -> type = type(entry);
-                case EXIT_KEY -> exits.add(exit(entry));
-                case INPUT_KEY -> openInput = named(entry);
+                case TextFormat.TYPE_KEY -> type = type(entry);
+                case TextFormat.EXIT_KEY -> exits.add(exit(entry));
+                case TextFormat.INPUT_KEY -> openInput = named(entry);
                 default -> {
                     // a field of the dialect, which the core does not read
                 }
