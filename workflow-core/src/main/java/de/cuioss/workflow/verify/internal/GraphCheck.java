@@ -1,0 +1,215 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.verify.internal;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+
+import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.StateBody;
+import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Check;
+import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.Scope;
+import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyRules;
+
+/**
+ * The rule {@link VerifyRules#GRAPH}: the states and routes of a unit form one graph. No id is given twice: a unit
+ * among those verified together, a state, an act in its state, and no exit has the name of a state, because the target
+ * of a route names either. The start state, the state of every entry and the target of every route exist. Every state
+ * is reached from the start state or from the state of an entry, and every exit is left through. A unit whose scope
+ * demands a terminal state has one, and each of its states leads to a terminal state or to an exit; a unit whose scope
+ * forbids one has none.
+ *
+ * <p>A finding about the start state or an entry stands at the header of the unit: the model keeps no place for
+ * either. A unit that begins at a state that does not exist is held to nothing that follows from where it begins: what
+ * is reached and how it ends is said once it begins somewhere.
+ */
+final class GraphCheck implements Check {
+
+    private final Dialect<?, ?> dialect;
+
+    GraphCheck(Dialect<?, ?> dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public String rule() {
+        return VerifyRules.GRAPH;
+    }
+
+    @Override
+    public List<Finding> check(Unit unit, UnitLookup units) {
+        var findings = new ArrayList<Finding>();
+        ids(unit, findings);
+        var states = Units.stateIds(unit);
+        var roots = roots(unit, states, findings);
+        targets(unit, states, findings);
+        if (!states.containsAll(roots)) {
+            return findings;
+        }
+        var reached = reachedFrom(unit, roots);
+        unit.states().stream().filter(state -> !reached.contains(state.id()))
+                .map(state -> Finding.error(rule(), state.location(), "The state '" + state.id()
+                        + "' is reached neither from the start state nor from an entry"))
+                .forEach(findings::add);
+        exits(unit, reached, findings);
+        ends(unit, reached, findings);
+        return findings;
+    }
+
+    /** Reports a state, an act in its state and an exit whose id is taken, at the second use. */
+    private void ids(Unit unit, List<Finding> findings) {
+        var states = new HashSet<String>();
+        for (var state : unit.states()) {
+            if (!states.add(state.id())) {
+                findings.add(Finding.error(rule(), state.location(), "The state '" + state.id() + "' stands twice"));
+            }
+            var acts = new HashSet<String>();
+            Units.acts(state).stream().filter(act -> !acts.add(act.id()))
+                    .map(act -> Finding.error(rule(), act.location(), "The state '" + state.id()
+                            + "' has two acts with the id '" + act.id() + "'"))
+                    .forEach(findings::add);
+        }
+        unit.exits().stream().filter(exit -> states.contains(exit.name()))
+                .map(exit -> Finding.error(rule(), exit.location(), "The exit '" + exit.name()
+                        + "' has the name of a state, so the target of a route could be either"))
+                .forEach(findings::add);
+    }
+
+    /** Finds the states at which a run of the unit begins, and reports each of them that does not exist. */
+    private Set<String> roots(Unit unit, Set<String> states, List<Finding> findings) {
+        var roots = new LinkedHashSet<String>();
+        if (unit.entries().isEmpty()) {
+            roots.add(unit.start());
+        } else {
+            roots.addAll(unit.entries().values());
+        }
+        if (!states.contains(unit.start())) {
+            findings.add(error(unit, "The start state '" + unit.start() + "' does not exist"));
+        }
+        unit.entries().forEach((entry, state) -> {
+            if (!states.contains(state)) {
+                findings.add(error(unit, "The entry '" + entry + "' leads to the state '" + state
+                        + "', which does not exist"));
+            }
+        });
+        return roots;
+    }
+
+    private void targets(Unit unit, Set<String> states, List<Finding> findings) {
+        var exits = Units.exitNames(unit);
+        unit.states().stream().flatMap(state -> Units.routes(state).stream())
+                .filter(route -> !states.contains(route.target()) && !exits.contains(route.target()))
+                .map(route -> Finding.error(rule(), route.location(),
+                        "'" + route.target() + "' is neither a state nor an exit of the unit"))
+                .forEach(findings::add);
+    }
+
+    /** {@return the ids of the states that the routes reach from the given ones, these included} */
+    private static Set<String> reachedFrom(Unit unit, Set<String> roots) {
+        var reached = new LinkedHashSet<String>();
+        var open = new ArrayDeque<>(roots);
+        while (!open.isEmpty()) {
+            var id = open.poll();
+            var state = Units.state(unit, id);
+            if (state.isPresent() && reached.add(id)) {
+                Units.routes(state.get()).forEach(route -> open.add(route.target()));
+            }
+        }
+        return reached;
+    }
+
+    /** Reports an exit that no reached state leaves through, by a route to it or as a terminal state of its name. */
+    private void exits(Unit unit, Set<String> reached, List<Finding> findings) {
+        var left = new HashSet<String>();
+        unit.states().stream().filter(state -> reached.contains(state.id())).forEach(state -> {
+            Units.routes(state).forEach(route -> left.add(route.target()));
+            if (state.body() instanceof StateBody.Terminal(var outcome, _)) {
+                left.add(outcome);
+            }
+        });
+        unit.exits().stream().filter(exit -> !left.contains(exit.name()))
+                .map(exit -> Finding.error(rule(), exit.location(),
+                        "No state leaves the unit through the exit '" + exit.name() + "'"))
+                .forEach(findings::add);
+    }
+
+    /** Holds the unit against what its scope says about a terminal state. */
+    private void ends(Unit unit, Set<String> reached, List<Finding> findings) {
+        var demand = dialect.words().scope(unit.scope()).map(Scope::terminal).orElse(Scope.Terminal.OPTIONAL);
+        var terminals = unit.states().stream().filter(state -> state.body() instanceof StateBody.Terminal).toList();
+        if (demand == Scope.Terminal.FORBIDDEN) {
+            terminals.stream().map(state -> Finding.error(rule(), state.location(),
+                    "A unit of the scope '" + unit.scope() + "' has no terminal state")).forEach(findings::add);
+        }
+        if (demand != Scope.Terminal.REQUIRED) {
+            return;
+        }
+        if (terminals.isEmpty()) {
+            findings.add(error(unit, "A unit of the scope '" + unit.scope() + "' has a terminal state"));
+        }
+        var ending = ending(unit);
+        unit.states().stream().filter(state -> reached.contains(state.id()) && !ending.contains(state.id()))
+                .map(state -> Finding.error(rule(), state.location(), "The state '" + state.id()
+                        + "' leads neither to a terminal state nor to an exit"))
+                .forEach(findings::add);
+    }
+
+    /** {@return the ids of the states from which a terminal state or an exit is reached, the terminal ones included} */
+    private static Set<String> ending(Unit unit) {
+        var exits = Units.exitNames(unit);
+        var ending = new HashSet<String>();
+        var grown = true;
+        while (grown) {
+            grown = false;
+            for (var state : unit.states()) {
+                if (!ending.contains(state.id()) && ends(state, exits, ending)) {
+                    ending.add(state.id());
+                    grown = true;
+                }
+            }
+        }
+        return ending;
+    }
+
+    private static boolean ends(State state, Set<String> exits, Set<String> ending) {
+        return state.body() instanceof StateBody.Terminal || Units.routes(state).stream()
+                .anyMatch(route -> exits.contains(route.target()) || ending.contains(route.target()));
+    }
+
+    /**
+     * Reports a unit whose id an earlier one of the units that are verified together has, at its header.
+     *
+     * @param unit the later unit
+     * @return the finding
+     */
+    static Finding secondUnit(Unit unit) {
+        return Finding.error(VerifyRules.GRAPH, unit.location(),
+                "Another unit has the id '" + unit.ref().id() + "'");
+    }
+
+    private Finding error(Unit unit, String message) {
+        return Finding.error(rule(), unit.location(), message);
+    }
+}
