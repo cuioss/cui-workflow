@@ -54,6 +54,7 @@ class MalformedUnitsTest {
             new Expected("anchor-in-frontmatter", ParseRules.FRONTMATTER, 3, 7),
             new Expected("atom-by-id", ParseRules.ATOM_ALIAS, 10, 15),
             new Expected("auto-without-route", ParseRules.STRUCTURE, 11, 1),
+            new Expected("clause-above-scope", ParseRules.CLAUSE_PLACE, 5, 1),
             new Expected("clause-out-of-place", ParseRules.CLAUSE_PLACE, 9, 5),
             new Expected("clause-without-word", WordsClause.RULE, 9, 5),
             new Expected("duplicate-exit", ParseRules.DUPLICATE_ID, 4, 7),
@@ -61,6 +62,7 @@ class MalformedUnitsTest {
             new Expected("duplicate-state", ParseRules.DUPLICATE_ID, 14, 7),
             new Expected("format-version", ParseRules.FORMAT_VERSION, 4, 32),
             new Expected("guard-unbalanced", ParseRules.STRUCTURE, 10, 20),
+            new Expected("header-line-clause-out-of-place", ParseRules.CLAUSE_PLACE, 4, 34),
             new Expected("input-without-type", ParseRules.FRONTMATTER, 4, 1),
             new Expected("invalid-character", ParseRules.STRUCTURE, 12, 23),
             new Expected("missing-arrow", ParseRules.STRUCTURE, 12, 13),
@@ -72,6 +74,8 @@ class MalformedUnitsTest {
             new Expected("reserved-state-id", ParseRules.RESERVED_WORD, 8, 7),
             new Expected("start-and-entry", ParseRules.STRUCTURE, 7, 1),
             new Expected("state-without-body", ParseRules.STRUCTURE, 10, 1),
+            new Expected("step-clause-out-of-place", ParseRules.CLAUSE_PLACE, 10, 5),
+            new Expected("timer-two-every", TimerStep.RULE, 11, 5),
             new Expected("timer-two-names", TimerStep.RULE, 9, 17),
             new Expected("unclosed-frontmatter", ParseRules.FRONTMATTER, 3, 1),
             new Expected("unknown-alias", ParseRules.UNKNOWN_WORD, 10, 15),
@@ -79,7 +83,8 @@ class MalformedUnitsTest {
             new Expected("unknown-parameter-type", ParseRules.UNKNOWN_WORD, 9, 34),
             new Expected("unknown-relation", ParseRules.UNKNOWN_WORD, 9, 10),
             new Expected("unknown-scope", ParseRules.UNKNOWN_WORD, 5, 7),
-            new Expected("unknown-unit-type", ParseRules.UNKNOWN_WORD, 2, 7));
+            new Expected("unknown-unit-type", ParseRules.UNKNOWN_WORD, 2, 7),
+            new Expected("whole-line-out-of-place", ParseRules.CLAUSE_PLACE, 6, 1));
 
     @Test
     @DisplayName("Every malformed fixture has its expected finding, and no other is expected")

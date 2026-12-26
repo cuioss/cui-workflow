@@ -95,6 +95,16 @@ final class Statements {
     }
 
     /**
+     * Takes the next line as the text writes it, for a reader that does not go by its tokens. Only where
+     * {@link #hasNext()} holds.
+     *
+     * @return the line
+     */
+    Lexer.Line nextWhole() {
+        return lines.get(index++);
+    }
+
+    /**
      * Takes the next line, which has to open with a keyword.
      *
      * @param keyword the keyword

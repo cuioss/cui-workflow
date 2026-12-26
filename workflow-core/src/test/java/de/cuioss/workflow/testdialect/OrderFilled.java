@@ -37,7 +37,7 @@ public final class OrderFilled implements GuardAtom<Order> {
     }
 
     @Override
-    public List<ParameterDeclaration> parameters() {
+    public List<ParameterDeclaration> arguments() {
         return List.of(new ParameterDeclaration("items", new ParameterType.IntType(null), false));
     }
 

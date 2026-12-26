@@ -15,25 +15,52 @@
  */
 package de.cuioss.workflow.model;
 
+import java.util.Locale;
+
 /**
- * What an outcome means for whoever reads the result, whatever its name is.
+ * What an outcome means for whoever reads the result, whatever its name is. The choice is closed: one of the classes of
+ * the core, {@link Core}, or a word of the dialect, {@link OfDialect}.
  *
  * @since 0.1.0
  */
-public enum OutcomeClass {
+public sealed interface OutcomeClass {
 
-    /** What was asked for was done. */
-    SUCCESS,
+    /**
+     * {@return the word by which a unit text names the class}
+     */
+    String word();
 
-    /** There was nothing to do. */
-    SKIP,
+    /**
+     * The classes that the core names. A unit text writes each by its name in lower case.
+     */
+    enum Core implements OutcomeClass {
 
-    /** What was asked for was not done. */
-    FAILURE,
+        /** What was asked for was done. */
+        SUCCESS,
 
-    /** Whether it was done cannot be told. */
-    INDETERMINATE,
+        /** There was nothing to do. */
+        SKIP,
 
-    /** It is not decided yet. */
-    UNSETTLED
+        /** What was asked for was not done. */
+        FAILURE,
+
+        /** Whether it was done cannot be told. */
+        INDETERMINATE,
+
+        /** It is not decided yet. */
+        UNSETTLED;
+
+        @Override
+        public String word() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /**
+     * A class that the dialect names beside those of the core. The core keeps the word and gives it no meaning.
+     *
+     * @param word the word of the dialect, as the unit text writes it
+     */
+    record OfDialect(String word) implements OutcomeClass {
+    }
 }

@@ -50,9 +50,11 @@ public interface GuardAtom<S> {
     }
 
     /**
-     * {@return what a unit text may pass to the atom; empty for most}
+     * {@return what a unit text writes at the atom, in parentheses after it; empty for most} The verification holds
+     * every use of the atom to it: a required argument is written, and each written one is declared and has its type.
+     * The atom reads them from {@link Arguments#written()}.
      */
-    default List<ParameterDeclaration> parameters() {
+    default List<ParameterDeclaration> arguments() {
         return List.of();
     }
 
@@ -65,7 +67,8 @@ public interface GuardAtom<S> {
      * Decides whether the condition holds. It changes nothing.
      *
      * @param subject  the client's read view of the instance
-     * @param args     the arguments of the atom and of the called unit in which it stands
+     * @param args     what the unit text writes at the atom, and apart from it the arguments of the called unit in
+     *                 which it stands
      * @param instance where the run of the unit stands
      * @return whether the condition holds, or that it cannot be told
      */

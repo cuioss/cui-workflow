@@ -30,6 +30,7 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
@@ -87,7 +88,7 @@ class ArgumentsTest {
     @Test
     @DisplayName("A value that was left out is asked for with has, and reading it is a defect")
     void shouldTellMissingValue() {
-        var none = new Arguments(Map.of());
+        var none = Arguments.none();
 
         assertAll(
                 () -> assertFalse(none.has(name)),
@@ -98,22 +99,60 @@ class ArgumentsTest {
     }
 
     @Test
+    @DisplayName("An input of the called unit does not stand for an argument that the text left out")
+    void shouldKeepInputApartFromLeftOutArgument() {
+        // the atom declares an optional integer 'count', the text leaves it out, the unit has an input 'count'
+        var held = new Arguments(Map.of(), Map.of("count", new ArgValue.EnumValue("one")));
+
+        assertAll(
+                () -> assertFalse(held.has("count")),
+                () -> assertThrows(IllegalArgumentException.class, () -> held.intValue("count")),
+                () -> assertEquals(Optional.of(new ArgValue.EnumValue("one")), held.input("count")),
+                () -> assertEquals(Optional.empty(), held.input("size")));
+    }
+
+    @Test
+    @DisplayName("A written value and an input of the same name and another type are each read as what they are")
+    void shouldReadWrittenValueBesideInputOfTheSameName() {
+        var held = new Arguments(Map.of(name, new ArgValue.IntValue(number)),
+                Map.of(name, new ArgValue.TextValue(text)));
+
+        assertAll(
+                () -> assertEquals(number, held.intValue(name)),
+                () -> assertEquals(Optional.of(new ArgValue.TextValue(text)), held.input(name)));
+    }
+
+    @Test
+    @DisplayName("A name of several words is no text and no list")
+    void shouldRefuseReferenceAsText() {
+        var held = holding(new ArgValue.Reference("store.note"));
+
+        assertAll(
+                () -> assertTrue(held.has(name)),
+                () -> assertThrows(IllegalArgumentException.class, () -> held.text(name)),
+                () -> assertThrows(IllegalArgumentException.class, () -> held.texts(name)),
+                () -> assertThrows(IllegalArgumentException.class, () -> held.intValue(name)));
+    }
+
+    @Test
     @DisplayName("The values are a copy that keeps the order and cannot be changed")
     void shouldCopyValues() {
         var names = List.of("size", "amount", "weight", "colour", "address", "zone");
         var given = new LinkedHashMap<String, ArgValue>();
         names.forEach(each -> given.put(each, new ArgValue.IntValue(number)));
 
-        var held = new Arguments(given).values();
+        var held = new Arguments(given, given);
         given.clear();
 
         assertAll(
-                () -> assertEquals(names, List.copyOf(held.keySet())),
-                () -> assertThrows(UnsupportedOperationException.class, held::clear));
+                () -> assertEquals(names, List.copyOf(held.written().keySet())),
+                () -> assertEquals(names, List.copyOf(held.inputs().keySet())),
+                () -> assertThrows(UnsupportedOperationException.class, held.written()::clear),
+                () -> assertThrows(UnsupportedOperationException.class, held.inputs()::clear));
     }
 
     private Arguments holding(ArgValue value) {
-        return new Arguments(Map.of(name, value));
+        return new Arguments(Map.of(name, value), Map.of());
     }
 
     private DynamicTest refusal(String accessor, ArgValue value, BiFunction<Arguments, String, Object> read) {

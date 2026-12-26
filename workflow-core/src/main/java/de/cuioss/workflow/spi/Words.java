@@ -17,10 +17,15 @@ package de.cuioss.workflow.spi;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+
+import de.cuioss.workflow.model.Form;
 
 /**
  * The closed vocabularies of a dialect. A unit text uses no other word in these places.
@@ -28,6 +33,10 @@ import java.util.Set;
  * @param scopes          the scopes of a unit
  * @param unitTypes       the types of a unit
  * @param relations       the relations of an act to its state
+ * @param forms           the form of an act whose line names none, by its relation. An act of a relation that is not
+ *                        named here submits when it declares parameters and does nothing otherwise
+ * @param outcomeClasses  the classes of an outcome beyond those of the core, each a word of the text format and none of
+ *                        the words of {@link de.cuioss.workflow.model.OutcomeClass.Core}
  * @param frontmatterKeys the keys of the frontmatter
  * @param inputTypes      the types of an input beyond those of the core, such as {@code path}: each a word of the text
  *                        format or {@code list<word>}, the word no keyword of the format
@@ -38,9 +47,9 @@ import java.util.Set;
  * @param reserved        the words that a unit must not use as a name
  * @since 0.1.0
  */
-public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Set<String> frontmatterKeys,
-Set<String> inputTypes, Set<String> parameterTypes, Set<String> placeholders,
-Set<String> reserved) {
+public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Map<String, Form> forms,
+Set<String> outcomeClasses, Set<String> frontmatterKeys, Set<String> inputTypes,
+Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
 
     /**
      * Copies the collections and keeps their order.
@@ -49,6 +58,8 @@ Set<String> reserved) {
         scopes = List.copyOf(scopes);
         unitTypes = copyOf(unitTypes);
         relations = copyOf(relations);
+        forms = NamedValues.copyOf(forms);
+        outcomeClasses = copyOf(outcomeClasses);
         frontmatterKeys = copyOf(frontmatterKeys);
         inputTypes = copyOf(inputTypes);
         parameterTypes = copyOf(parameterTypes);
@@ -85,6 +96,8 @@ Set<String> reserved) {
         private final List<Scope> scopes = new ArrayList<>();
         private final Set<String> unitTypes = new LinkedHashSet<>();
         private final Set<String> relations = new LinkedHashSet<>();
+        private final Map<String, Form> forms = new LinkedHashMap<>();
+        private final Set<String> outcomeClasses = new LinkedHashSet<>();
         private final Set<String> frontmatterKeys = new LinkedHashSet<>();
         private final Set<String> inputTypes = new LinkedHashSet<>();
         private final Set<String> parameterTypes = new LinkedHashSet<>();
@@ -126,6 +139,30 @@ Set<String> reserved) {
          */
         public Builder relations(String... words) {
             Collections.addAll(relations, words);
+            return this;
+        }
+
+        /**
+         * Says which form an act of a relation has when its line names none. A later statement about the same
+         * relation replaces the earlier one.
+         *
+         * @param relation the relation, one of those named with {@link #relations(String...)}
+         * @param form     the form
+         * @return this builder
+         */
+        public Builder form(String relation, Form form) {
+            forms.put(relation, form);
+            return this;
+        }
+
+        /**
+         * Adds classes of an outcome beside those of the core.
+         *
+         * @param words the words
+         * @return this builder
+         */
+        public Builder outcomeClasses(String... words) {
+            Collections.addAll(outcomeClasses, words);
             return this;
         }
 
@@ -188,8 +225,8 @@ Set<String> reserved) {
          * {@return the words named so far}
          */
         public Words build() {
-            return new Words(scopes, unitTypes, relations, frontmatterKeys, inputTypes, parameterTypes, placeholders,
-                    reserved);
+            return new Words(scopes, unitTypes, relations, forms, outcomeClasses, frontmatterKeys, inputTypes,
+                    parameterTypes, placeholders, reserved);
         }
     }
 }

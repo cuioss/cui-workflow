@@ -50,7 +50,7 @@ public final class OrderShip implements Action<Order, Notice> {
 
     @Override
     public Map<String, OutcomeClass> outcomes() {
-        return Map.of("shipped", OutcomeClass.SUCCESS);
+        return Map.of("shipped", OutcomeClass.Core.SUCCESS);
     }
 
     @Override

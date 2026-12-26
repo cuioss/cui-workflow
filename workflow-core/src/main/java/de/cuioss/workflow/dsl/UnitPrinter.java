@@ -49,12 +49,14 @@ import de.cuioss.workflow.spi.Keywords;
  * {@code print(parse(text))} is the text.
  *
  * <p>The form: the frontmatter between its two lines {@code ---}, each field as it stands in the unit, its value plain
- * where a plain value can carry it and between double quotes otherwise; the header; the scope; the clauses of the
- * header; the line {@code start}, or the entries of a unit that binds some; the migrations; and the states in their
- * order, each after a blank line, with what belongs to it indented by four blanks a level. Every act names its form. A
- * guard carries the parentheses that its expression needs and no others. A clause of the dialect and the body of one
- * of its step kinds are written back token by token: one blank after the keyword, and two tokens without a blank
- * between them where the text they were read from had none. Every line ends with a line feed.
+ * where a plain value can carry it and between double quotes otherwise; the header, with the clause of the dialect
+ * that stands on its line; the lines that the dialect takes whole; the scope; the clauses of the header; the line
+ * {@code start}, or the entries of a unit that binds some; the migrations; and the states in their order, each after a
+ * blank line, with what belongs to it indented by four blanks a level. The clauses in the body of a step stand at the
+ * level of its line, and its routes one level below. Every act names its form. A guard carries the parentheses that
+ * its expression needs and no others. A clause of the dialect and the body of one of its step kinds are written back
+ * token by token: one blank after the keyword, and two tokens without a blank between them where the text they were
+ * read from had none. Every line ends with a line feed.
  *
  * <p>The printer checks nothing: it writes the unit it is given. A unit that holds what no text can write, such as an
  * argument that the dialect bound, gives a text that the parser refuses or reads into another unit. Nor does it hold
@@ -102,8 +104,11 @@ public final class UnitPrinter {
         line(0, FrontmatterReader.DELIMITER);
         unit.frontmatter().forEach(this::field);
         line(0, FrontmatterReader.DELIMITER);
+        var onHeaderLine = unit.headerLine();
         line(0, Keywords.WORKFLOW + BLANK + unit.ref().id() + BLANK + Keywords.VERSION + BLANK + unit.ref().version()
-                + BLANK + Keywords.FORMAT + BLANK + unit.format());
+                + BLANK + Keywords.FORMAT + BLANK + unit.format()
+                + (onHeaderLine != null ? BLANK + onHeaderLine.keyword() + tokens(onHeaderLine.tokens()) : ""));
+        clauses(0, unit.verbatim());
         line(0, Keywords.SCOPE + BLANK + unit.scope());
         clauses(0, unit.header());
         if (unit.entries().isEmpty()) {
@@ -123,7 +128,7 @@ public final class UnitPrinter {
         out.append('\n');
         if (state.body() instanceof StateBody.Terminal(var outcome, var outcomeClass)) {
             line(0, Keywords.STATE + BLANK + state.id() + BLANK + Keywords.TERMINAL + BLANK + outcome + BLANK
-                    + outcomeClass.name().toLowerCase(Locale.ROOT));
+                    + outcomeClass.word());
         } else {
             line(0, Keywords.STATE + BLANK + state.id());
         }
@@ -146,8 +151,9 @@ public final class UnitPrinter {
                 routes(2, routes);
             }
             case StateBody.Wait(var acts) -> acts.forEach(this::act);
-            case StateBody.Step(var kind, var tokens, var routes, _) -> {
+            case StateBody.Step(var kind, var tokens, var clauses, var routes, _) -> {
                 line(1, kind + tokens(tokens));
+                clauses(1, clauses);
                 routes(2, routes);
             }
         }
@@ -227,6 +233,7 @@ public final class UnitPrinter {
             case ArgValue.IntValue(var number) -> String.valueOf(number);
             case ArgValue.EnumValue(var word) -> word;
             case ArgValue.TextValue(var text) -> text;
+            case ArgValue.Reference(var name) -> name;
             case ArgValue.EnumList(var words) -> list(words);
             case ArgValue.TextList(var texts) -> list(texts);
         };

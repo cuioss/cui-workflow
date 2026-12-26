@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 
+import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.Place;
@@ -39,8 +40,31 @@ public final class NeutralDialect {
      * @return a dialect that uses every extension point
      */
     public static Dialect<Order, Notice> create() {
+        return parts(words()
+                .relations("stop")
+                .form("stop", Form.SUBMIT)
+                .outcomeClasses("parked")
+                .build())
+                .clause(new WordsClause("copy", Set.of(Place.HEADER_LINE)))
+                .clause(new WordsClause("stamp", Set.of(Place.VERBATIM)))
+                .clause(new WordsClause(TimerStep.EVERY, Set.of(Place.STEP)))
+                .build()
+                .orElseThrow();
+    }
+
+    /**
+     * Builds the dialect without what it adds to the grammar of a unit: no class of an outcome and no form of its own,
+     * and no clause on the header line, on a line that is taken whole or in the body of a step.
+     *
+     * @return the dialect, which reads a text as the core alone reads it at those places
+     */
+    public static Dialect<Order, Notice> plain() {
+        return parts(words().build()).build().orElseThrow();
+    }
+
+    private static Dialect.Builder<Order, Notice> parts(Words words) {
         return Dialect.<Order, Notice>builder()
-                .words(words())
+                .words(words)
                 .options(new Options(3, 50, new Options.SizeBounds(20_000, 40, 60), true))
                 .clause(new WordsClause("about", Set.of(Place.HEADER, Place.STATE)))
                 .clause(new WordsClause("with", Set.of(Place.ACT)))
@@ -51,13 +75,12 @@ public final class NeutralDialect {
                 .atom(new OrderFilled())
                 .action(new OrderPack())
                 .action(new OrderShip())
+                .action(new OrderMark())
                 .ruleSet(List.of(new CallsParcelsOnly()))
-                .inputResolver(new LabelResolver())
-                .build()
-                .orElseThrow();
+                .inputResolver(new LabelResolver());
     }
 
-    private static Words words() {
+    private static Words.Builder words() {
         return Words.builder()
                 .scope("shop", Scope.Terminal.OPTIONAL, false)
                 .scope("counter", Scope.Terminal.FORBIDDEN, false)
@@ -68,7 +91,6 @@ public final class NeutralDialect {
                 .inputTypes("path", "label", "list<path>")
                 .parameterTypes("schema")
                 .placeholders("item")
-                .reserved("timer", "paid")
-                .build();
+                .reserved("timer", "paid");
     }
 }

@@ -42,7 +42,18 @@ public interface Action<S, E> {
     String id();
 
     /**
-     * {@return the parameters of the action} Every act that runs the action declares equal ones.
+     * {@return what a unit text writes at the action, in parentheses after its id; empty for most} The verification
+     * holds every use of the action to it: a required argument is written, and each written one is declared and has
+     * its type. The action reads them from {@link Arguments#written()}. No actor is asked for them.
+     */
+    default List<ParameterDeclaration> arguments() {
+        return List.of();
+    }
+
+    /**
+     * {@return what an actor sends with an act that runs the action} Every act that runs the action declares equal
+     * ones, whatever their order, and the action reads them from the {@link Parameters}. A state that runs the action
+     * without an actor sends none, so the verification refuses it there when one of them is required.
      */
     List<ParameterDeclaration> parameters();
 
@@ -52,12 +63,21 @@ public interface Action<S, E> {
     Map<String, OutcomeClass> outcomes();
 
     /**
+     * {@return whether the action bounds a cycle of states that do not rest} An action that does returns, after a
+     * number of passes that it bounds itself, an outcome whose route leaves the cycle. The verification refuses a
+     * cycle of such states on which no action says so: one step would never end it.
+     */
+    default boolean boundsCycle() {
+        return false;
+    }
+
+    /**
      * Performs the action. Whether it acts on the world itself or returns effects is the choice of the client; an action
      * that only returns effects can be run again with the same result.
      *
      * @param subject  the client's read view of the instance
-     * @param args     the arguments that the unit text writes at the action, and those of the called unit in which it
-     *                 stands
+     * @param args     what the unit text writes at the action, and apart from it the arguments of the called unit in
+     *                 which it stands
      * @param params   what the actor sent with the act; empty when no act runs the action
      * @param instance where the run of the unit stands
      * @param now      the time of the call; an action reads no clock

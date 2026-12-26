@@ -47,6 +47,7 @@ import de.cuioss.workflow.model.InputDeclaration;
 import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.Location;
+import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
@@ -78,7 +79,7 @@ class NeutralDialectTest {
 
     private static final Location LOCATION = new Location("order.cwf", 4, 5);
     private static final Instance INSTANCE = new Instance(new UnitRef("order", 1), "open", List.of());
-    private static final Arguments NO_ARGUMENTS = new Arguments(Map.of());
+    private static final Arguments NO_ARGUMENTS = Arguments.none();
     private static final Parameters NO_PARAMETERS = new Parameters(Map.of());
 
     private final Dialect<Order, Notice> dialect = NeutralDialect.create();
@@ -145,7 +146,7 @@ class NeutralDialectTest {
     @DisplayName("The atom of the items reads its argument")
     void shouldReadArgumentOfAtom() {
         var filled = dialect.atom("order.filled").orElseThrow();
-        var two = new Arguments(Map.of("items", new ArgValue.IntValue(2)));
+        var two = new Arguments(Map.of("items", new ArgValue.IntValue(2)), Map.of());
 
         assertAll(
                 () -> assertEquals(new Grant.Held(), filled.evaluate(order(Payment.OPEN, 2), two, INSTANCE)),
@@ -193,12 +194,12 @@ class NeutralDialectTest {
     @DisplayName("The timer moves on with its event and no other, and shows its name in a diagram")
     void shouldRunTimer() {
         var timer = dialect.stepKind("timer").orElseThrow();
-        var step = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), LOCATION);
+        var step = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), List.of(), LOCATION);
         var order = order(Payment.OPEN, 1);
 
         assertAll(
                 () -> assertEquals(Set.of("elapsed"), timer.awaitedEvents(step)),
-                () -> assertEquals(Set.of("expired"), timer.outcomes(step)),
+                () -> assertEquals(Map.of("expired", OutcomeClass.Core.SUCCESS), timer.outcomes(step)),
                 () -> assertEquals(new ActionResult.Outcome<>("expired", List.of(new Notice("started timer pause"))),
                         timer.enter(step, order, INSTANCE)),
                 () -> assertEquals(new ActionResult.Outcome<Notice>("expired", List.of()),
@@ -217,9 +218,9 @@ class NeutralDialectTest {
     void shouldCheckTimer() {
         var timer = dialect.stepKind("timer").orElseThrow();
         var second = new Location("order.cwf", 7, 20);
-        var one = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), LOCATION);
+        var one = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), List.of(), LOCATION);
         var two = new StateBody.Step("timer", List.of(new Token("pause", LOCATION), new Token("long", second)),
-                List.of(), LOCATION);
+                List.of(), List.of(), LOCATION);
 
         assertAll(
                 () -> assertEquals(List.of(), timer.check(one)),
@@ -289,7 +290,7 @@ class NeutralDialectTest {
     }
 
     private static Unit unit(String id, String type, List<State> states) {
-        return new Unit(new UnitRef(id, 1), 1, "shop", type, List.of(), List.of(), List.of(), Map.of(), List.of(), "called",
+        return new Unit(new UnitRef(id, 1), 1, null, List.of(), "shop", type, List.of(), List.of(), List.of(), Map.of(), List.of(), "called",
                 states, List.of(), LOCATION);
     }
 }

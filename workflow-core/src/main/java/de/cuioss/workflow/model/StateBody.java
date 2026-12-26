@@ -93,16 +93,19 @@ public sealed interface StateBody {
      *
      * @param kind     the keyword of the step kind
      * @param tokens   the tokens of the body after the keyword, in the order of the text
+     * @param clauses  the clauses of the dialect that stand between the line of the step and its routes
      * @param routes   where each outcome of the step leads
      * @param location where the keyword stands, so that a finding about a body without a token has a place
      */
-    record Step(String kind, List<Token> tokens, List<Route> routes, Location location) implements StateBody {
+    record Step(String kind, List<Token> tokens, List<Clause> clauses, List<Route> routes, Location location)
+            implements StateBody {
 
         /**
          * Copies the lists.
          */
         public Step {
             tokens = List.copyOf(tokens);
+            clauses = List.copyOf(clauses);
             routes = List.copyOf(routes);
         }
     }

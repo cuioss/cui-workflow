@@ -16,11 +16,13 @@
 package de.cuioss.workflow.spi;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
 import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.StateBody;
 
 /**
@@ -45,7 +47,8 @@ public interface StepKind<S, E> {
     String keyword();
 
     /**
-     * Checks the syntax of a body of this kind, which the core does not read.
+     * Checks the syntax of a body of this kind, which the core does not read: its tokens, and the clauses of the
+     * dialect that stand between its line and its routes ({@link StateBody.Step#clauses()}).
      *
      * @param step the body
      * @return what is wrong with it; empty when nothing is
@@ -56,9 +59,9 @@ public interface StepKind<S, E> {
      * Names what the step can lead to. A unit routes each outcome.
      *
      * @param step the body
-     * @return every outcome of the step
+     * @return every outcome of the step, with its class
      */
-    Set<String> outcomes(StateBody.Step step);
+    Map<String, OutcomeClass> outcomes(StateBody.Step step);
 
     /**
      * Names the events that move the step on.

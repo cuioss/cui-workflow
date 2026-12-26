@@ -22,11 +22,30 @@ package de.cuioss.workflow.spi;
  */
 public enum Place {
 
-    /** In the header of a unit: {@link de.cuioss.workflow.model.Unit#header()}. */
+    /**
+     * On the header line of a unit, after the version of the format: {@link de.cuioss.workflow.model.Unit#headerLine()}.
+     * The line holds one such clause, which takes what is left of it.
+     */
+    HEADER_LINE,
+
+    /**
+     * On a line of its own between the header line and the scope, which the core does not cut into tokens:
+     * {@link de.cuioss.workflow.model.Unit#verbatim()}. The clause holds what the text writes after its keyword as one
+     * token, a {@code #} and every mark included.
+     */
+    VERBATIM,
+
+    /** In the header of a unit, below its scope: {@link de.cuioss.workflow.model.Unit#header()}. */
     HEADER,
 
     /** On a state: {@link de.cuioss.workflow.model.State#clauses()}. */
     STATE,
+
+    /**
+     * In the body of a step of the dialect, between the line of the step and its routes:
+     * {@link de.cuioss.workflow.model.StateBody.Step#clauses()}.
+     */
+    STEP,
 
     /** On an act: {@link de.cuioss.workflow.model.Act#clauses()}. */
     ACT,

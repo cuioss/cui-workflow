@@ -175,7 +175,7 @@ class UnitPrinterTest {
     void shouldSetTokensOfOtherLinesApart() {
         var tokens = List.of(new Token("a", new Location(RESOURCE, 9, 11)),
                 new Token("b", new Location(RESOURCE, 10, 12)));
-        var body = new StateBody.Step("timer", tokens, List.of(new Route("expired", "closed", null, List.of(), NOWHERE)),
+        var body = new StateBody.Step("timer", tokens, List.of(), List.of(new Route("expired", "closed", null, List.of(), NOWHERE)),
                 new Location(RESOURCE, 9, 5));
 
         var printed = UnitPrinter.print(withFirstBody(body), Fixtures.dialect());
@@ -219,7 +219,7 @@ class UnitPrinterTest {
     private Unit withName(String value) {
         var fields = new ArrayList<>(sale.frontmatter());
         fields.add(new Field("name", value, new Location(RESOURCE, 3, 1)));
-        return new Unit(sale.ref(), sale.format(), sale.scope(), sale.type(), fields, sale.header(), sale.inputs(),
+        return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(), fields, sale.header(), sale.inputs(),
                 sale.entries(), sale.exits(), sale.start(), sale.states(), sale.migrations(), sale.location());
     }
 
@@ -235,7 +235,7 @@ class UnitPrinterTest {
         var first = sale.states().getFirst();
         var states = List.of(new State(first.id(), body, first.clauses(), first.location(), first.lastLine()),
                 sale.states().getLast());
-        return new Unit(sale.ref(), sale.format(), sale.scope(), sale.type(), sale.frontmatter(), sale.header(),
+        return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(), sale.frontmatter(), sale.header(),
                 sale.inputs(), sale.entries(), sale.exits(), sale.start(), states, sale.migrations(), sale.location());
     }
 }

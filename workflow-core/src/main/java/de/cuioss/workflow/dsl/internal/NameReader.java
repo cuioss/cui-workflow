@@ -171,7 +171,9 @@ public final class NameReader {
     }
 
     /**
-     * Reads the arguments that a call, an action or an atom writes out: {@code (name = value, ...)}, or nothing.
+     * Reads the arguments that a call, an action or an atom writes out: {@code (name = value, ...)}, or nothing. A
+     * value is a value of an enumeration, an integer, a list of values of an enumeration, or a name of several words
+     * with a dot between them, which the dialect resolves and in which a reserved word may stand.
      *
      * @param line the line, before the opening parenthesis if there is one
      * @return the arguments by name, in the order of the text; empty when the text writes none
@@ -205,6 +207,9 @@ public final class NameReader {
         }
         if (line.hasNext() && line.peek().kind() == Lexeme.Kind.NUMBER) {
             return new ArgValue.IntValue(number(line, true));
+        }
+        if (line.hasNext() && line.peek().kind() == Lexeme.Kind.WORD && line.peekIs(1, DOT)) {
+            return new ArgValue.Reference(citedId(line, "a name of several words"));
         }
         return new ArgValue.EnumValue(value(line).text());
     }

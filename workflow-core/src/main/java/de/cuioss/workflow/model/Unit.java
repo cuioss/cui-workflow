@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.model;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.Map;
 
@@ -26,13 +28,17 @@ import java.util.Map;
  *
  * @param ref         the id and the version of the unit
  * @param format      the version of the text format
+ * @param headerLine  the clause of the dialect that stands on the header line, after the version of the format, or
+ *                    {@code null} when the line holds none
+ * @param verbatim    the clauses of the dialect between the header line and the scope, each a line that the core
+ *                    does not cut into tokens: its one token is what the text writes after the keyword
  * @param scope       the scope of the unit, a word of the dialect
  * @param type        the type of the unit, a word of the dialect
  * @param frontmatter the fields with which the text opens, in the order of the text. The printer writes them as they
  *                    stand here: {@code type}, {@code inputs} and {@code exits} say what the parser read from the
  *                    fields {@code type}, {@code input} with {@code input_type}, and {@code exit}, and a unit that
  *                    is built and not parsed names them in both places. Every other field is the dialect's
- * @param header      the clauses of the dialect in the header
+ * @param header      the clauses of the dialect in the header, below the scope
  * @param inputs      the inputs that a call of the unit binds, or the dialect where the call does not
  * @param entries     the ids of the states at which a caller can enter, by the name of the entry and in the order of
  *                    the text
@@ -45,14 +51,16 @@ import java.util.Map;
  * @param location    where the header of the unit starts, the line {@code workflow} below its frontmatter
  * @since 0.1.0
  */
-public record Unit(UnitRef ref, int format, String scope, String type, List<Field> frontmatter, List<Clause> header,
-List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
-String start, List<State> states, List<Migration> migrations, Location location) {
+public record Unit(UnitRef ref, int format, @Nullable Clause headerLine, List<Clause> verbatim, String scope,
+String type, List<Field> frontmatter, List<Clause> header, List<InputDeclaration> inputs,
+Map<String, String> entries, List<ExitDeclaration> exits, String start, List<State> states,
+List<Migration> migrations, Location location) {
 
     /**
      * Copies the lists, and the map, which keeps its order.
      */
     public Unit {
+        verbatim = List.copyOf(verbatim);
         frontmatter = List.copyOf(frontmatter);
         header = List.copyOf(header);
         inputs = List.copyOf(inputs);

@@ -30,14 +30,19 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParameterDeclaration;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
 import de.cuioss.workflow.testdialect.NamedStep;
 import de.cuioss.workflow.testdialect.NeutralDialect;
@@ -73,7 +78,59 @@ class DialectRefusalTest {
         }
     }
 
+    /** An action with one outcome of a given class. */
+    private record ClassedAction(String id, OutcomeClass outcomeClass) implements Action<Order, Notice> {
+
+        @Override
+        public List<ParameterDeclaration> parameters() {
+            return List.of();
+        }
+
+        @Override
+        public Map<String, OutcomeClass> outcomes() {
+            return Map.of("stored", outcomeClass);
+        }
+
+        @Override
+        public ActionResult<Notice> run(Order order, Arguments args, Parameters params, Instance instance,
+                Instant now) {
+            return new ActionResult.Outcome<>("stored", List.of());
+        }
+    }
+
     private final Dialect.Builder<Order, Notice> builder = neutral();
+
+    @TestFactory
+    @DisplayName("A class of an outcome is a word the core does not name, a form has its relation, an action a class of the words")
+    Stream<DynamicTest> shouldRefuseOutcomeClassAndForm() {
+        var words = Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false).unitTypes("order").relations("next");
+
+        return Stream.of(
+                refusal("a class that is no word", neutral().words(words.outcomeClasses("Parked now").build()),
+                        Dialect.Builder.INVALID_WORD, "Parked now"),
+                refusal("a class of the core",
+                        neutral().words(Words.builder().relations("next").outcomeClasses("skip").build()),
+                        Dialect.Builder.KEYWORD_CLASH, "skip"),
+                refusal("a form for a relation that is none",
+                        neutral().words(Words.builder().relations("next").form("later", Form.NOOP).build()),
+                        Dialect.Builder.UNKNOWN_ID, "later"),
+                refusal("an action with a class that the words do not name",
+                        neutral().action(new ClassedAction("order.store", new OutcomeClass.OfDialect("stored"))),
+                        Dialect.Builder.UNKNOWN_ID, "stored"));
+    }
+
+    @Test
+    @DisplayName("An action may name a class of the words and one of the core, and a relation may have a form")
+    void shouldAcceptOutcomeClassOfTheWords() {
+        var built = neutral().action(new ClassedAction("order.store", new OutcomeClass.OfDialect("parked")))
+                .action(new ClassedAction("order.keep", OutcomeClass.Core.SKIP)).build();
+
+        assertAll(
+                () -> assertInstanceOf(Built.Ready.class, built),
+                () -> assertEquals(Map.of("stop", Form.SUBMIT), NeutralDialect.create().words().forms()),
+                () -> assertEquals(Set.of("parked"), NeutralDialect.create().words().outcomeClasses()),
+                () -> assertEquals(Map.of(), NeutralDialect.plain().words().forms()));
+    }
 
     @TestFactory
     @DisplayName("A clause, the first word of a step kind and an alias that take a keyword of the text format are refused")

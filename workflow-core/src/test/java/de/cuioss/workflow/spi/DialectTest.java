@@ -73,7 +73,7 @@ class DialectTest {
 
         @Override
         public Map<String, OutcomeClass> outcomes() {
-            return Map.of("printed", OutcomeClass.SUCCESS);
+            return Map.of("printed", OutcomeClass.Core.SUCCESS);
         }
 
         @Override
@@ -121,10 +121,10 @@ class DialectTest {
         var lists = List.of(neutral.clauses(), neutral.stepKinds(), atoms, neutral.actions(), neutral.checks());
 
         assertAll(
-                () -> assertEquals(List.of("about", "with", "logs", "reads"),
+                () -> assertEquals(List.of("about", "with", "logs", "reads", "copy", "stamp", "every"),
                         neutral.clauses().stream().map(ClauseSpec::keyword).toList()),
                 () -> assertEquals(List.of("order.paid", "order.filled"), atoms.stream().map(GuardAtom::id).toList()),
-                () -> assertEquals(List.of("order.pack", "order.ship"),
+                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark"),
                         neutral.actions().stream().map(Action::id).toList()),
                 () -> assertEquals(List.of("timer"), neutral.stepKinds().stream().map(StepKind::keyword).toList()),
                 () -> assertAll(lists.stream().map(list ->
@@ -192,9 +192,9 @@ class DialectTest {
         var order = new Order(Order.Payment.OPEN, 0, "");
         var instance = new Instance(new UnitRef("order", 1), "open", List.of());
 
-        var grant = dialect.atom("any").orElseThrow().evaluate(order, new Arguments(Map.of()), instance);
+        var grant = dialect.atom("any").orElseThrow().evaluate(order, Arguments.none(), instance);
         var result = dialect.action("print").orElseThrow()
-                .run(order, new Arguments(Map.of()), new Parameters(Map.of()), instance, Instant.EPOCH);
+                .run(order, Arguments.none(), new Parameters(Map.of()), instance, Instant.EPOCH);
 
         assertAll(
                 () -> assertEquals(new Grant.Held(), grant),
@@ -215,7 +215,7 @@ class DialectTest {
                         replaced.atoms().stream().map(GuardAtom::id).toList()),
                 () -> assertNotSame(neutral.action("order.ship").orElseThrow(),
                         replaced.action("order.ship").orElseThrow()),
-                () -> assertEquals(List.of("order.pack", "order.ship"),
+                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark"),
                         replaced.actions().stream().map(Action::id).toList()),
                 () -> assertInstanceOf(OrderPaid.class, neutral.atom("order.paid").orElseThrow()));
     }

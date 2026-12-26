@@ -29,6 +29,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
+
+import de.cuioss.workflow.model.OutcomeClass;
+
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
  * input resolver and options. Parser, printer, verifier, runtime and diagram all take it.
@@ -225,6 +228,7 @@ public final class Dialect<S, E> {
         private static final String BLANK = " ";
         private static final String CLAUSE = "clause";
         private static final String ALIAS = "alias of an atom";
+        private static final String OUTCOME_CLASS = "outcome class";
         private static final String LIST_OPEN = Keywords.LIST + "<";
         private static final String LIST_CLOSE = ">";
 
@@ -243,7 +247,10 @@ public final class Dialect<S, E> {
          */
         public static final String INVALID_WORD = "dialect.invalid-word";
 
-        /** The rule of a finding: a part is to be replaced that the builder does not hold. */
+        /**
+         * The rule of a finding: something is named that the builder does not hold: a part to replace, the relation of
+         * a form, or the class of an outcome of an action.
+         */
         public static final String UNKNOWN_ID = "dialect.unknown-id";
 
         /** The rule of a finding: an option is out of range. */
@@ -382,9 +389,10 @@ public final class Dialect<S, E> {
          * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
          * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
          * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
-         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a part to
-         * replace was not there,
-         * and when an option is out of range. A builder whose replacement failed stays refused.
+         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a class of an
+         * outcome is no word or one of the classes of the core, when a form is given for a relation that the words do
+         * not name, when an action names a class of an outcome that the words do not name, when a part to replace was
+         * not there, and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -401,6 +409,8 @@ public final class Dialect<S, E> {
             reportSharedKeywords(findings);
             reportKeywordsOfTheFormat(findings);
             reportWhatNoTextWrites(findings);
+            reportOutcomeClasses(findings);
+            reportForms(findings);
             reportOptions(findings);
             return findings.isEmpty() ? new Built.Ready<>(new Dialect<>(this)) : new Built.Refused<>(findings);
         }
@@ -480,6 +490,35 @@ public final class Dialect<S, E> {
             return type.startsWith(LIST_OPEN) && type.endsWith(LIST_CLOSE)
                     ? type.substring(LIST_OPEN.length(), type.length() - LIST_CLOSE.length())
                     : type;
+        }
+
+        /**
+         * Reports a class of an outcome that no text can write or that the core names already, and an action whose
+         * outcome has a class that the words do not name.
+         */
+        private void reportOutcomeClasses(List<Finding> findings) {
+            var named = words.outcomeClasses();
+            reportNoWords(List.copyOf(named), OUTCOME_CLASS, findings);
+            Arrays.stream(OutcomeClass.Core.values()).map(OutcomeClass::word).filter(named::contains)
+                    .map(word -> Finding.ofDialect(KEYWORD_CLASH,
+                            "The " + OUTCOME_CLASS + " '" + word + "' is one of the core"))
+                    .forEach(findings::add);
+            for (var action : actions) {
+                action.outcomes().values().stream()
+                        .filter(outcomeClass -> outcomeClass instanceof OutcomeClass.OfDialect)
+                        .map(OutcomeClass::word)
+                        .filter(word -> !named.contains(word)).distinct()
+                        .map(word -> Finding.ofDialect(UNKNOWN_ID, "The action '" + action.id()
+                                + "' names the " + OUTCOME_CLASS + " '" + word + "', which the words do not name"))
+                        .forEach(findings::add);
+            }
+        }
+
+        private void reportForms(List<Finding> findings) {
+            words.forms().keySet().stream().filter(relation -> !words.relations().contains(relation))
+                    .map(relation -> Finding.ofDialect(UNKNOWN_ID,
+                            "A form is given for '" + relation + "', which is no relation of the dialect"))
+                    .forEach(findings::add);
         }
 
         private static String firstWordOf(String keyword) {
