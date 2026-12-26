@@ -19,10 +19,10 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.ELAPSED;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.PACK;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.changed;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ship;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.unsettledDetailOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -258,7 +258,7 @@ class UnsettledTest {
     @Test
     @DisplayName("when an atom gives a reason that it does not declare, or none, which is logged")
     void shouldLogUndeclaredReason() {
-        for (var reason : new String[] {SECRET, null}) {
+        for (var reason : new String[]{SECRET, null}) {
             var runtime = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(new Unpaid(reason))));
 
             var text = "The atom 'order.paid' gave a reason that it does not declare";

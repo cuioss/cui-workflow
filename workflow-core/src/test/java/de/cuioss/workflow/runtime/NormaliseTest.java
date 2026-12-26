@@ -15,8 +15,8 @@
  */
 package de.cuioss.workflow.runtime;
 
-import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inBox;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inCrate;
 import static org.junit.jupiter.api.Assertions.assertAll;

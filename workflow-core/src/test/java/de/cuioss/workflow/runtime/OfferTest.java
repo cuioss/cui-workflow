@@ -16,8 +16,8 @@
 package de.cuioss.workflow.runtime;
 
 import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -60,7 +60,7 @@ class OfferTest {
                 () -> assertEquals(grants(new Grant.NotHeld("TOO_FEW_ITEMS"), new Grant.NotHeld(null)),
                         grantsFor(new Order(Payment.PAID, 1, ""))),
                 () -> assertEquals(grants(new Grant.Undecided("the payment cannot be told"),
-                                new Grant.Undecided("the payment cannot be told")),
+                        new Grant.Undecided("the payment cannot be told")),
                         grantsFor(new Order(Payment.UNKNOWN, 2, ""))));
     }
 
