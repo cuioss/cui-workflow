@@ -22,6 +22,38 @@ updates:
       - dependency-name: "org.apache.maven:apache-maven"
         versions: [">= 3.10.0"]
 
+  # The user interface: the npm workspace of ui/, with one lock file for both packages.
+  - package-ecosystem: npm
+    directory: "/ui"
+    schedule:
+      interval: "weekly"
+    # A range that allows the new version stays as it is and only the lock file changes. Otherwise an update
+    # of svelte could also raise the range in peerDependencies, which is what a host has to fulfil.
+    versioning-strategy: increase-if-necessary
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+      semver-minor-days: 3
+      semver-patch-days: 1
+    groups:
+      # Each asks for the other in a matching version (their peerDependencies), so they change together.
+      eslint:
+        patterns: ["eslint", "@eslint/js"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+    ignore:
+      # typescript-eslint accepts TypeScript below 6.1 only
+      # (npm view typescript-eslint@8.77.0 peerDependencies, read 2026-12-26).
+      - dependency-name: "typescript"
+        versions: [">= 6.1.0"]
+      # The next two wait for a newer Node in cui-parent-pom, which sets Node 22. Version 4 asks for
+      # Node ^24.22.0 || >=26.9.0 (npm view @sveltejs/package@4 engines, read 2026-12-24).
+      - dependency-name: "@sveltejs/package"
+        versions: [">= 4.0.0"]
+      # The types follow the Node of the build.
+      - dependency-name: "@types/node"
+        versions: [">= 23.0.0"]
+
   # Bumps third-party actions pinned by SHA. The cuioss-organization workflow pins are NOT updated
   # here but by the cuioss-release-bot (org release, consumers list), so this lane is idle until a
   # workflow uses another action. Add a docker lane per digest-pinned Dockerfile directory likewise.
