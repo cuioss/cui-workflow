@@ -174,7 +174,7 @@ work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`]); what
 |D, P
 
 |WFC-E2
-|A clause is opaque to the core: parsed, checked by the dialect, kept in the model, printed back and never read.
+|A clause is opaque to the core: parsed, checked by the dialect, kept in the model, printed back and never read. It stands where the dialect places it: in the header, at a state, in the body of a step, at an act, a route or a guard, at the end of the header line, or as a whole line before the scope.
 |ADR-0005
 |D (`right`, `step-up`, `finalize`), P (its plan clauses)
 

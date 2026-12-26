@@ -16,11 +16,13 @@
 package de.cuioss.workflow.testdialect;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
 import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.spi.ActionResult;
 import de.cuioss.workflow.spi.DiagramShape;
@@ -41,8 +43,8 @@ public record NamedStep(String keyword) implements StepKind<Order, Notice> {
     }
 
     @Override
-    public Set<String> outcomes(StateBody.Step step) {
-        return Set.of();
+    public Map<String, OutcomeClass> outcomes(StateBody.Step step) {
+        return Map.of();
     }
 
     @Override

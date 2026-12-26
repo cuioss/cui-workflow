@@ -36,13 +36,16 @@ import de.cuioss.workflow.spi.Severity;
  * the column; no text ends in an exception.
  *
  * <p>A unit text opens with its frontmatter, the fields between two lines {@code ---}, and goes on with its body: the
- * header {@code workflow <id> version <n> format <n>}, the scope, the clauses of the header, the start state or the
- * entries, the migrations and the states. A comment runs from {@code #} to the end of a line of the body, and
- * indentation and blank lines mean nothing; none of them is kept, so {@link UnitPrinter} writes a text in one form.
+ * header line {@code workflow <id> version <n> format <n>}, which one clause of the dialect can end, the lines that the
+ * dialect takes whole, the scope, the clauses of the header, the start state or the entries, the migrations and the
+ * states. A comment runs from {@code #} to the end of a line of the body, but not in a line that the dialect takes
+ * whole, where {@code #} stands for itself. Indentation and blank lines mean nothing; none of them is kept, and no
+ * comment is, so {@link UnitPrinter} writes a text in one form.
  *
  * <p>The parser checks the grammar and the closed vocabularies of the dialect: its scopes, types of a unit, relations,
  * keys of the frontmatter, types of an input and of a parameter, placeholders, aliases and reserved words. A clause of
- * the dialect and the body of one of its step kinds are kept as tokens and handed to the dialect to check. Whether the
+ * the dialect and the body of one of its step kinds, with the clauses in it, are kept as tokens and handed to the
+ * dialect to check. Whether the
  * unit holds together (its targets exist, its ids resolve, its outcomes are routed) is said by the verification.
  *
  * <p>The first place at which the text leaves the grammar ends the reading with one finding. What the dialect finds in

@@ -19,8 +19,9 @@ import java.util.List;
 
 /**
  * The value of an argument: of a call, of an action or of a guard atom. The choice is closed. A unit text writes out an
- * {@link EnumValue}, an {@link IntValue} and an {@link EnumList}. A {@link TextValue} and a {@link TextList} stand in no
- * unit text: the dialect binds them to an input whose type is a word of its own ({@link InputType.OfDialect}).
+ * {@link EnumValue}, an {@link IntValue}, an {@link EnumList} and a {@link Reference}. A {@link TextValue} and a
+ * {@link TextList} stand in no unit text: the dialect binds them to an input whose type is a word of its own
+ * ({@link InputType.OfDialect}).
  *
  * @since 0.1.0
  */
@@ -78,5 +79,15 @@ public sealed interface ArgValue {
         public TextList {
             values = List.copyOf(values);
         }
+    }
+
+    /**
+     * A name of several words with a dot between them, such as {@code store.note}, that the unit text writes in the
+     * place of a value. What it names is said by the dialect: the core keeps it as written and never reads it, and it
+     * fits only where the type is a word of the dialect.
+     *
+     * @param name the name, as the unit text writes it
+     */
+    record Reference(String name) implements ArgValue {
     }
 }

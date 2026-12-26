@@ -101,10 +101,13 @@ depends on nothing else of the core.
 `ParameterDeclaration`, `ParameterType` and its `Bounds`, `Guard` with its `Expression`, `ActionCall`, `Route`, `OutcomeClass`, `Migration`
 
 |What the core keeps unread
-|`Clause` and `Token`, which the body of a dialect's step kind holds as well
+|`Clause` and `Token`, which the body of a dialect's step kind holds as well. A unit holds the clause on its header
+line (`Unit.headerLine`) and its whole lines (`Unit.verbatim`) as clauses too, a whole line with its text as one token,
+and with none when the line holds its keyword alone
 
 |The values
-|`ArgValue`, which a unit text writes out or the input resolver binds; `ParamValue`, which comes in with an event
+|`ArgValue`, which a unit text writes out or the input resolver binds, among them `ArgValue.Reference`, a name of
+several words that is kept as written; `ParamValue`, which comes in with an event
 
 |The instance
 |`Instance`, `Frame`
@@ -146,7 +149,7 @@ or the description of a unit points at:
 |the first token of the atom and of the id of the action
 
 |`Clause`, `Token`
-|the keyword of the clause, and each token
+|the keyword of the clause, and each token; the one token of a whole line stands at its first character
 
 |===
 
@@ -183,7 +186,8 @@ everything it works on comes in with the call.
 `dsl`, because the builder of a dialect compares its parts with them
 
 |A guard atom
-|`GuardAtom`, `Grant`, and `Arguments`, which it reads by name
+|`GuardAtom`, `Grant`, and `Arguments`: what the unit text wrote at the atom, which it reads by name, and beside it the
+inputs of the unit
 
 |An action
 |`Action`, `ActionResult`, and beside `Arguments` the `Parameters`, which the actor sent
@@ -205,14 +209,20 @@ everything it works on comes in with the call.
 
 `Arguments` and `Parameters` are read with a typed accessor (`intValue("approvals")`, `text("note")`): the verifier has
 already checked name and type, so a wrong access is a programming error in the client, not a refusal. The exception is a
-parameter whose type is a word of the dialect: the core does not know which values it admits, so the action looks at
+value whose type is a word of the dialect: the core does not know which values it admits, so the action looks at
 the value first. A value that may be left out is asked for with `has`.
+
+The three sources of a value stay apart (xref:design.adoc#definition[Design of `workflow-core`: The definition]). An
+atom and an action declare what the unit text writes at them with `arguments()`, and the typed accessors of `Arguments`
+read these values alone. The inputs of the unit, which the call of the unit wrote or the input resolver bound, are read
+with `Arguments.input`, so an input and an argument of one name do not meet. What an actor sends is declared by
+`Action.parameters()` and read from `Parameters`.
 
 [[step-kind]]
 === A step kind
 
-`StepKind` is the one seam for a state body of the client's: its keyword, the check of its tokens, its outcomes, the
-events it awaits, what entering it does, how an event becomes an outcome, and its shape in a diagram (ADR-0005). It is
+`StepKind` is the one seam for a state body of the client's: its keyword, the check of its tokens and of the clauses in
+its body, its outcomes with their classes, the events it awaits, what entering it does, how an event becomes an outcome, and its shape in a diagram (ADR-0005). It is
 the least certain interface of the package. Whether pm's three plan state bodies fit it is what its move onto the core
 shows (P1 of xref:../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
 How entering a state says that the step now rests is open: O3 of
@@ -229,10 +239,12 @@ business: by hand, through its dependency injection, through a service loader, o
 replaces one atom or one action by its id.
 * *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, the keys of the
 frontmatter, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
-the reserved words. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
+the reserved words. Beside them it names the classes of an outcome that the dialect adds to those of the core
+(`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
-(`InputType.OfDialect`, `ParameterType.OfDialect`). No unit text writes out a value of such an input: the input resolver
-binds it, as a text or a list of texts.
+(`InputType.OfDialect`, `ParameterType.OfDialect`). For such an input a unit text writes a name of several words
+(`ArgValue.Reference`), which the core keeps and does not read, or nothing: the input resolver then binds it, as a
+text or a list of texts.
 
 [[dsl]]
 == `dsl`: the text format
@@ -288,7 +300,7 @@ state asked
 ----
 final class ReviewIndependent implements GuardAtom<DocumentView> {
     public String id() { return "review.independent"; }
-    public List<ParameterDeclaration> parameters() { return List.of(); }
+    public List<ParameterDeclaration> arguments() { return List.of(); }
     public Set<String> reasonKeys() { return Set.of("SAME_PERSON"); }
 
     public Grant evaluate(DocumentView document, Arguments args, Instance instance) {
@@ -302,7 +314,7 @@ final class ReviewIndependent implements GuardAtom<DocumentView> {
 final class ReviewApprove implements Action<DocumentView, DocumentEffect> {
     public String id() { return "review.approve"; }
     public List<ParameterDeclaration> parameters() { return List.of(ParameterDeclaration.optionalText("note")); }
-    public Map<String, OutcomeClass> outcomes() { return Map.of("recorded", OutcomeClass.SUCCESS); }
+    public Map<String, OutcomeClass> outcomes() { return Map.of("recorded", OutcomeClass.Core.SUCCESS); }
 
     public ActionResult<DocumentEffect> run(DocumentView document, Arguments args, Parameters params, Instance instance,
                                             Instant now) {
@@ -342,7 +354,9 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 kind, and no two atoms share an alias; no clause, no first word of a step kind and no alias is a keyword of the text
 format (`Keywords`); a clause and an alias are words of the format, a step kind such words with one blank between them,
 a type of a parameter a word and a type of an input a word or `+list<word>+`, the word no keyword; an atom or an action
-to replace is there; every option is in its range
+to replace is there; every option is in its range; a class of an outcome that the words name is a word and none of the
+core, every outcome of an action has a class of the core or one that the words name, and a form is named for a relation
+of the words
 |findings; no dialect
 
 |verify (the generic rule "binding")
@@ -350,7 +364,8 @@ to replace is there; every option is in its range
 |a finding with rule, resource, line, column
 
 |verify
-|the arguments an atom or action call writes out fit its `parameters()`; an act's parameters equal its action's
+|the arguments that the text writes at an atom or an action fit its `arguments()`; an act's parameters equal the
+`parameters()` of its action
 |a finding
 
 |verify (the generic rule "outcomes")

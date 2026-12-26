@@ -57,9 +57,9 @@ class CollectionComponentsTest {
     private static final ArgValue ARG = new ArgValue.IntValue(2);
     private static final ParamValue.Scalar ELEMENT = new ParamValue.TextValue("soon");
     private static final ParamValue PARAM = new ParamValue.ListValue(List.of(ELEMENT));
-    private static final StateBody BODY = new StateBody.Terminal("shipped", OutcomeClass.SUCCESS);
-    private static final Unit UNIT = new Unit(REF, 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
-            List.of(), "open", List.of(), List.of(), LOCATION);
+    private static final StateBody BODY = new StateBody.Terminal("shipped", OutcomeClass.Core.SUCCESS);
+    private static final Unit UNIT = new Unit(REF, 1, null, List.of(), "shop", "order", List.of(), List.of(), List.of(),
+            Map.of(), List.of(), "open", List.of(), List.of(), LOCATION);
 
     @TestFactory
     @DisplayName("The record is independent of the collection and hands out an unmodifiable one")
@@ -110,29 +110,42 @@ class CollectionComponentsTest {
                         given -> new StateBody.Call("parcel", "main", given, List.of()).args()),
                 list("StateBody.Call.routes", ROUTE,
                         given -> new StateBody.Call("parcel", "main", Map.of(), given).routes()),
-                list("StateBody.Step.tokens", TOKEN, given -> new StateBody.Step("timer", given, List.of(), LOCATION).tokens()),
-                list("StateBody.Step.routes", ROUTE, given -> new StateBody.Step("timer", List.of(), given, LOCATION).routes()),
+                list("StateBody.Step.tokens", TOKEN,
+                        given -> new StateBody.Step("timer", given, List.of(), List.of(), LOCATION).tokens()),
+                list("StateBody.Step.clauses", CLAUSE,
+                        given -> new StateBody.Step("timer", List.of(), given, List.of(), LOCATION).clauses()),
+                list("StateBody.Step.routes", ROUTE,
+                        given -> new StateBody.Step("timer", List.of(), List.of(), given, LOCATION).routes()),
                 list("StateBody.Wait.acts", act(List.of(), List.of(), List.of()),
                         given -> new StateBody.Wait(given).acts()),
+                list("Unit.verbatim", CLAUSE, given -> unit(given, UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
+                        UNIT.entries(), UNIT.exits(), UNIT.states(), UNIT.migrations()).verbatim()),
                 list("Unit.frontmatter", new Field("name", "Order", LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", given, UNIT.header(), UNIT.inputs(), UNIT.entries(),
-                                UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).frontmatter()),
-                list("Unit.header", CLAUSE, given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), given, UNIT.inputs(),
-                        UNIT.entries(), UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).header()),
+                        given -> unit(UNIT.verbatim(), given, UNIT.header(), UNIT.inputs(), UNIT.entries(),
+                                UNIT.exits(), UNIT.states(), UNIT.migrations()).frontmatter()),
+                list("Unit.header", CLAUSE, given -> unit(UNIT.verbatim(), UNIT.frontmatter(), given, UNIT.inputs(),
+                        UNIT.entries(), UNIT.exits(), UNIT.states(), UNIT.migrations()).header()),
                 list("Unit.inputs", new InputDeclaration("amount", new InputType.IntInput(null), false, LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), given, UNIT.entries(), UNIT.exits(),
-                                "open", UNIT.states(), UNIT.migrations(), LOCATION).inputs()),
-                map("Unit.entries", "open", given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
-                        given, UNIT.exits(), "open", UNIT.states(), UNIT.migrations(), LOCATION).entries()),
+                        given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), given, UNIT.entries(),
+                                UNIT.exits(), UNIT.states(), UNIT.migrations()).inputs()),
+                map("Unit.entries", "open", given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(),
+                        UNIT.inputs(), given, UNIT.exits(), UNIT.states(), UNIT.migrations()).entries()),
                 list("Unit.exits", new ExitDeclaration("shipped", LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(), given,
-                                "open", UNIT.states(), UNIT.migrations(), LOCATION).exits()),
+                        given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
+                                UNIT.entries(), given, UNIT.states(), UNIT.migrations()).exits()),
                 list("Unit.states", new State("open", BODY, List.of(), LOCATION, 4),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(),
-                                UNIT.exits(), "open", given, UNIT.migrations(), LOCATION).states()),
+                        given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
+                                UNIT.entries(), UNIT.exits(), given, UNIT.migrations()).states()),
                 list("Unit.migrations", new Migration("packed", "open", LOCATION),
-                        given -> new Unit(REF, 1, "shop", "order", UNIT.frontmatter(), UNIT.header(), UNIT.inputs(), UNIT.entries(),
-                                UNIT.exits(), "open", UNIT.states(), given, LOCATION).migrations()));
+                        given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
+                                UNIT.entries(), UNIT.exits(), UNIT.states(), given).migrations()));
+    }
+
+    private static Unit unit(List<Clause> verbatim, List<Field> frontmatter, List<Clause> header,
+            List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
+            List<State> states, List<Migration> migrations) {
+        return new Unit(REF, 1, null, verbatim, "shop", "order", frontmatter, header, inputs, entries, exits, "open",
+                states, migrations, LOCATION);
     }
 
     private static Act act(List<ParameterDeclaration> parameters, List<Route> routes, List<Clause> clauses) {

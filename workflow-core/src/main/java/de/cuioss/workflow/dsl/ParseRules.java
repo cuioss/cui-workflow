@@ -38,14 +38,18 @@ public final class ParseRules {
     public static final String MISSING_SCOPE = "dsl.missing-scope";
     /**
      * A word stands where the dialect has a closed vocabulary and is none of it: a scope, a type of a unit, a relation, a
-     * key of the frontmatter, a type of an input or of a parameter, a placeholder, or the alias of an atom.
+     * key of the frontmatter, a type of an input or of a parameter, a placeholder, the alias of an atom, or the class
+     * of an outcome, whose vocabulary is the classes of the core and those the dialect names.
      */
     public static final String UNKNOWN_WORD = "dsl.unknown-word";
     /** A keyword of the text format or a reserved word of the dialect stands where the text names something. */
     public static final String RESERVED_WORD = "dsl.reserved-word";
     /** A name is given twice: a state, an entry, an exit, an input, a parameter, an argument, or a value of a list. */
     public static final String DUPLICATE_ID = "dsl.duplicate-id";
-    /** A clause of the dialect stands at a place that it does not admit. */
+    /**
+     * A clause of the dialect stands at a place that it does not admit, or where no clause stands: between an action or
+     * a call and its routes.
+     */
     public static final String CLAUSE_PLACE = "dsl.clause-place";
     /** An atom that has an alias is written as {@code predicate:<id>}. */
     public static final String ATOM_ALIAS = "dsl.atom-alias";

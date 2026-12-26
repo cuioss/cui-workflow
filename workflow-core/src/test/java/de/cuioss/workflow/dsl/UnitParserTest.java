@@ -217,19 +217,20 @@ class UnitParserTest {
         var closed = state(order, "closed");
 
         assertAll(
-                () -> assertEquals(new StateBody.Terminal("done", OutcomeClass.SUCCESS), closed.body()),
+                () -> assertEquals(new StateBody.Terminal("done", OutcomeClass.Core.SUCCESS), closed.body()),
                 () -> assertEquals(List.of("about the end"), closed.clauses().stream().map(UnitParserTest::written).toList()));
     }
 
     @TestFactory
     @DisplayName("Each class of an outcome is read from its word and written back as it")
     Stream<DynamicTest> shouldReadOutcomeClass() {
-        var words = Map.of(OutcomeClass.SUCCESS, "success", OutcomeClass.SKIP, "skip", OutcomeClass.FAILURE, "failure",
-                OutcomeClass.INDETERMINATE, "indeterminate", OutcomeClass.UNSETTLED, "unsettled");
+        var words = Map.of(OutcomeClass.Core.SUCCESS, "success", OutcomeClass.Core.SKIP, "skip",
+                OutcomeClass.Core.FAILURE, "failure", OutcomeClass.Core.INDETERMINATE, "indeterminate",
+                OutcomeClass.Core.UNSETTLED, "unsettled");
         var dialect = Fixtures.dialect();
 
         return Stream.concat(Stream.of(DynamicTest.dynamicTest("every class has its word",
-                        () -> assertEquals(EnumSet.allOf(OutcomeClass.class), words.keySet()))),
+                        () -> assertEquals(EnumSet.allOf(OutcomeClass.Core.class), words.keySet()))),
                 words.entrySet().stream().map(word -> DynamicTest.dynamicTest(word.getValue(), () -> {
                     var text = Fixtures.wellFormed("sale").replace("terminal done success",
                             "terminal done " + word.getValue());

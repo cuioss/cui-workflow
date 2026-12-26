@@ -1,0 +1,20 @@
+---
+type: order
+---
+workflow reminder version 2 format 1 copy 1
+stamp {"made": "2026 # no comment", "by": [1, 2]}
+stamp plain words -> and marks
+scope shop
+start waiting
+
+state waiting
+    timer pause
+    every 2 hours
+        expired -> held
+
+state held
+    link stop cancel [submit] ()
+        do order.mark(colour = red, times = 2, note = store.note)
+            marked -> parked
+
+state parked terminal held parked

@@ -17,43 +17,61 @@ package de.cuioss.workflow.spi;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 
 import de.cuioss.workflow.model.ArgValue;
 
 /**
- * The arguments that a guard atom or an action is called with, read by name: those written at the atom or the action,
- * and those of the called unit in which it stands. Where both have one name, the one written at the atom or the action
- * is held.
+ * What a guard atom or an action is called with besides the subject, told apart by where it comes from: the values
+ * that the unit text writes at the atom or the action, and the arguments of the called unit in which it stands. What an
+ * actor sends is a third thing, the {@link Parameters}.
  *
- * <p>Name and type were checked against the declaration before the call, so a wrong access is a programming error of the
- * client and no refusal. An argument whose type is a word of the dialect was bound by the {@link InputResolver} of the
- * dialect, and is what that returned.
+ * <p>The written values are read by name with a typed accessor. The verification holds them against what the atom or
+ * the action declares ({@link GuardAtom#arguments()}, {@link Action#arguments()}): a required one is there, and each
+ * has the declared type. So a wrong access is a programming error of the client and no refusal. The exception is an
+ * argument whose declared type is a word of the dialect
+ * ({@link de.cuioss.workflow.model.ParameterType.OfDialect}): the core does not know which values it admits, so the
+ * atom or the action looks at the value in {@link #written()} before it relies on its form.
  *
- * @param values the values, by name and in the order in which they were bound
+ * <p>The arguments of the called unit have the types that the unit declares for its inputs, which the atom or the
+ * action does not name. They never stand for a written value, also where one has the name of the other, and they are
+ * read with {@link #input(String)}, which answers with the value as it was bound.
+ *
+ * @param written the values that the unit text writes at the atom or the action, by name and in the order of the text
+ * @param inputs  the arguments of the called unit in which the atom or the action stands, by the name of the input and
+ *                in the order in which they were bound; empty where no call is open
  * @since 0.1.0
  */
-public record Arguments(Map<String, ArgValue> values) {
+public record Arguments(Map<String, ArgValue> written, Map<String, ArgValue> inputs) {
 
     /**
-     * Copies the map and keeps its order.
+     * Copies the maps and keeps their order.
      */
     public Arguments {
-        values = NamedValues.copyOf(values);
+        written = NamedValues.copyOf(written);
+        inputs = NamedValues.copyOf(inputs);
     }
 
     /**
-     * Asks for a value that may have been left out.
+     * {@return arguments without a written value and without an input}
+     */
+    public static Arguments none() {
+        return new Arguments(Map.of(), Map.of());
+    }
+
+    /**
+     * Asks for a written value that may have been left out.
      *
      * @param name the name of the argument
-     * @return whether there is a value
+     * @return whether the unit text writes a value
      */
     public boolean has(String name) {
-        return values.containsKey(name);
+        return written.containsKey(name);
     }
 
     /**
-     * Reads an integer.
+     * Reads a written integer.
      *
      * @param name the name of the argument
      * @return the value
@@ -61,14 +79,14 @@ public record Arguments(Map<String, ArgValue> values) {
      *                                  the declaration names both
      */
     public int intValue(String name) {
-        if (NamedValues.require(values, name) instanceof ArgValue.IntValue(var value)) {
+        if (NamedValues.require(written, name) instanceof ArgValue.IntValue(var value)) {
             return value;
         }
         throw NamedValues.wrongType(name, "an integer");
     }
 
     /**
-     * Reads a text or a value of an enumeration.
+     * Reads a written text or value of an enumeration.
      *
      * @param name the name of the argument
      * @return the value
@@ -76,16 +94,16 @@ public record Arguments(Map<String, ArgValue> values) {
      *                                  the declaration names both
      */
     public String text(String name) {
-        return switch (NamedValues.require(values, name)) {
+        return switch (NamedValues.require(written, name)) {
             case ArgValue.EnumValue(var value) -> value;
             case ArgValue.TextValue(var value) -> value;
-            case ArgValue.IntValue _, ArgValue.EnumList _, ArgValue.TextList _ ->
+            case ArgValue.IntValue _, ArgValue.EnumList _, ArgValue.TextList _, ArgValue.Reference _ ->
                 throw NamedValues.wrongType(name, "a text");
         };
     }
 
     /**
-     * Reads a list of texts or of values of an enumeration.
+     * Reads a written list of texts or of values of an enumeration.
      *
      * @param name the name of the argument
      * @return the values, unmodifiable
@@ -93,11 +111,22 @@ public record Arguments(Map<String, ArgValue> values) {
      *                                  the declaration names both
      */
     public List<String> texts(String name) {
-        return switch (NamedValues.require(values, name)) {
+        return switch (NamedValues.require(written, name)) {
             case ArgValue.EnumList(var elements) -> elements;
             case ArgValue.TextList(var elements) -> elements;
-            case ArgValue.IntValue _, ArgValue.EnumValue _, ArgValue.TextValue _ ->
+            case ArgValue.IntValue _, ArgValue.EnumValue _, ArgValue.TextValue _, ArgValue.Reference _ ->
                 throw NamedValues.wrongType(name, "a list of texts");
         };
+    }
+
+    /**
+     * Reads an argument of the called unit in which the atom or the action stands.
+     *
+     * @param name the name of the input
+     * @return the value as it was bound, of the type that the unit declares for the input; empty when the unit has no
+     *         such input or the call left it out
+     */
+    public Optional<ArgValue> input(String name) {
+        return Optional.ofNullable(inputs.get(name));
     }
 }

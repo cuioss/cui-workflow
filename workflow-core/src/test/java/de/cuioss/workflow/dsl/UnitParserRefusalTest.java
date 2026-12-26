@@ -96,7 +96,7 @@ class UnitParserRefusalTest {
     @DisplayName("The states and their bodies")
     Stream<DynamicTest> shouldRefuseState() {
         return Stream.of(
-                refused("an outcome class that is none", "done success", "done fine", ParseRules.STRUCTURE, 14, 28),
+                refused("an outcome class that is none", "done success", "done fine", ParseRules.UNKNOWN_WORD, 14, 28),
                 refused("a terminal state without its class", "done success", "done", ParseRules.STRUCTURE, 14, 27),
                 refused("a word after the state", "state open", "state open now", ParseRules.STRUCTURE, 8, 12),
                 refused("a line that opens no statement", "state closed", "closed", ParseRules.STRUCTURE, 14, 1),

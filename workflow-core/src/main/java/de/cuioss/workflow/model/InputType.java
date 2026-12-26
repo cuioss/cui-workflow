@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * The type of an input of a unit. The choice is closed. A unit text can write out a value of an enumeration, an integer
  * and a list of values of an enumeration; each has its counterpart in {@link ArgValue}. Every further type is a word of
- * the dialect, {@link OfDialect}.
+ * the dialect, {@link OfDialect}, for which a unit text writes a name of several words, {@link ArgValue.Reference}.
  *
  * @since 0.1.0
  */

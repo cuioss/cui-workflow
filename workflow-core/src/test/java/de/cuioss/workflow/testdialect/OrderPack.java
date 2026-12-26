@@ -46,7 +46,7 @@ public final class OrderPack implements Action<Order, Notice> {
 
     @Override
     public Map<String, OutcomeClass> outcomes() {
-        return Map.of("packed", OutcomeClass.SUCCESS, "empty", OutcomeClass.SKIP);
+        return Map.of("packed", OutcomeClass.Core.SUCCESS, "empty", OutcomeClass.Core.SKIP);
     }
 
     @Override

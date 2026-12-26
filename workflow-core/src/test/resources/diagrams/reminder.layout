@@ -1,0 +1,5 @@
+node waiting | timer | timer pause
+node held | link | link
+node parked | terminal | terminal held
+edge waiting -> held | expired | timer / expired
+edge held -> parked | marked | stop cancel [submit] / marked

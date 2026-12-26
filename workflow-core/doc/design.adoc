@@ -88,7 +88,7 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |Concept |The core models |The core does not model
 
 |*Unit*
-|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) or of a type the dialect names, and whether required; start state; states; migrations; the fields of its frontmatter, in the order of the text
+|id, version, format version; entries and exits; declared inputs of the three literal types (enum, int, enum list) or of a type the dialect names, and whether required; start state; states; migrations; the fields of its frontmatter, in the order of the text; the clause on its header line and the lines that the dialect takes whole, kept and not read
 |what a unit is _for_: pm's six unit types, the origin (default, machine, project), the author, the icon; pm's four slot-bound input types (`text`, `+commit_message+`, `path`, `+list<path>+`) and its `slot` declarations, which are dialect words read by the input resolver. The core keeps the word of such a type and its argument and reads neither
 
 |*Scope*
@@ -96,11 +96,11 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |the words `plan`, `epic`, `workspace`, `machine`, `entity`, `subworkflow`, `document`: each is a dialect word mapped to the two traits
 
 |*State*
-|an id and exactly one body: terminal (outcome, outcome class), auto (action, routes), call (unit, entry, arguments, routes), wait (acts), or a step of a dialect's step kind (<<dialect,The dialect>>)
+|an id and exactly one body: terminal (outcome, outcome class), auto (action, routes), call (unit, entry, arguments, routes), wait (acts), or a step of a dialect's step kind, with its tokens and the clauses in its body (<<dialect,The dialect>>)
 |jobs, model calls, questions
 
 |*Act*
-|relation, form (`submit` or `noop`), id, typed parameters (text, int, enum, list, or a type the dialect names; optional or required), guard, action, routes
+|relation, form (`submit` or `noop`), id, the typed parameters that an actor sends (text, int, enum, list, or a type the dialect names; optional or required), guard, the action with the arguments that the text writes at it, routes
 |step-up, right, finalize: clauses a dialect adds (<<dialect,The dialect>>); pm's parameter type `+schema[…]+` and its entity placeholder `+id:<entity>+`: dialect words
 
 |*Guard*
@@ -112,11 +112,11 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |step completion (`completes … as …`); the atom of a route's guard. pm's call sites route `done` twice, under `+guard result.<f>+` and `+guard not result.<f>+` (`01-grammar.adoc:220-225`). That guard changes routing, so it is no clause the core never reads: the core models it, and the atom and its rules are pm's (only on a call, only on `done`, always as a pair, the callee declares a result: pm's fixtures `verify/refused/result-guard-*.pmwf`)
 
 |*Outcome class*
-|success, skip, failure, indeterminate, unsettled
-|`+stepped_out+` and the implicit operator act `+step_out+`: a dialect option
+|success, skip, failure, indeterminate, unsettled; beside them a class that the dialect names, kept as its word
+|`+stepped_out+`: a class that pm's dialect names; the implicit operator act `+step_out+`: a dialect option
 
 |*Call*
-|callee, entry, written-out arguments; a stack of frames; a terminal pops one frame and routes by the callee's exit
+|callee, entry, written-out arguments: a value of an enumeration, a number, a list, or a name of several words, which is kept as written and which only a type of the dialect takes; a stack of frames; a terminal pops one frame and routes by the callee's exit
 |how an unbound input is found (pm: slot, configuration key, default): an input resolver of the dialect
 
 |*Migration*
@@ -124,6 +124,14 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |where the baseline comes from: an argument
 
 |===
+
+*A value reaches an atom or an action from one of three sources, and each has its name.* The _arguments_ are what the
+unit text writes at the atom or the action, which declares them (`GuardAtom.arguments`, `Action.arguments`). The
+_inputs_ are the arguments of the called unit: what the call of the unit wrote, or what the input resolver found. The
+_parameters_ are what an actor sends with an act; only an action takes them (`Action.parameters`), and the act declares
+the same ones. So an action that takes a written argument is used by an act that asks the actor for nothing. `Arguments`
+keeps the first two apart: its typed accessors read what the text wrote, and `input` reads an input of the unit, also
+where both have one name.
 
 [[instance]]
 === The instance
@@ -287,7 +295,7 @@ same shape (rule, resource, line, column, message).
 
 |`dsl`
 |lexer, parser, printer (a round trip), refusals with rule, resource, line, column (<<format,The text format>>). A unit file has the suffix `.cwf` (WFC-D7)
-|the keys of the frontmatter beyond the four the core reads, and their checks; pm's instance header line; pm's `unit-limits.properties`
+|the keys of the frontmatter beyond the four the core reads, and their checks; what pm's instance header line says, which the core keeps as a whole line; pm's `unit-limits.properties`
 
 |`diagram`
 |Mermaid and terminal renderings of a unit, with an optional active state; a neutral layout graph
@@ -349,11 +357,12 @@ and its body. In the body each statement is one line, indentation and blank line
 `#` to the end of its line.
 
 ....
- unit        = frontmatter header scope clause* ( start | entry+ ) migrate* state+
+ unit        = frontmatter header whole* scope clause* ( start | entry+ ) migrate* state+
 
  frontmatter = "---" field* "---"
  field       = key ":" [ " " value ]                  one line, from its first column
- header      = "workflow" id "version" n "format" n
+ header      = "workflow" id "version" n "format" n [ clause ]
+ whole       = keyword [ text ]                       a line that the dialect takes whole
  scope       = "scope" word
  start       = "start" id
  entry       = "entry" name "->" id
@@ -364,7 +373,7 @@ and its body. In the body each statement is one line, indentation and blank line
  body        = "auto" call route+
              | "call" id [ "entry" word ] [ arguments ] route+
              | act+
-             | kind token* route+                     a step kind of the dialect
+             | kind token* clause* route+             a step kind of the dialect
  act         = "link" relation act-id [ "[" form "]" ] "(" [ parameter { "," parameter } ] ")"
                [ guard ] clause* "do" call route+
  act-id      = name [ ":" ( name | "<" placeholder ">" ) ]
@@ -380,6 +389,7 @@ and its body. In the body each statement is one line, indentation and blank line
  call        = id [ arguments ]
  arguments   = "(" [ name "=" value { "," name "=" value } ] ")"
  value       = enum-value | n | "[" [ enum-value { "," enum-value } ] "]"
+             | word "." id                            a name of several words
  parameter   = name ":" type [ "?" ]
  type        = scalar | "list" "<" scalar ">"
  scalar      = "text" [ bounds ] | "int" [ bounds ] | "enum" "[" enum-value { "|" enum-value } "]"
@@ -390,7 +400,7 @@ and its body. In the body each statement is one line, indentation and blank line
 * *Words.* A word is a run of lower-case letters, digits, `_` and `-` that starts with a letter. An id is one or more
 words with a dot between them. A value of an enumeration is a word that may hold upper-case letters. A number has no
 sign and no zero before it. The form is `submit` or `noop`, and the class of an outcome is `success`, `skip`, `failure`,
-`indeterminate` or `unsettled`. A blank or a tab stands between two tokens, and a carriage return only before the line
+`indeterminate` or `unsettled`, or a word that the dialect names as one (`Words.outcomeClasses`). A blank or a tab stands between two tokens, and a carriage return only before the line
 feed that ends a line.
 * *Names.* A name is a word that the unit gives or that another unit gave: its id, the id of a state and of an act, an
 entry, an outcome, an exit, an input, a parameter, an argument, the target of a route, the unit and the entry of a
@@ -415,20 +425,32 @@ keeps every field (xref:types.adoc#frontmatter[Types of `workflow-core`: The fro
 state of its first entry.
 * *An atom* is written by its alias when the dialect gives it one, and as `+predicate:<id>+` otherwise. The id of an
 atom that has an alias is refused.
-* *The form of an act* may be left out. The act then submits when it declares parameters, and does nothing otherwise.
+* *The form of an act* may be left out. The act then has the form that the dialect names for its relation
+(`Words.forms`). For a relation without one it submits when it declares parameters, and does nothing otherwise.
+* *A written value* of a call, of an action or of an atom is a value of an enumeration, a number, a list of values of
+an enumeration, or a name of several words with a dot between them. Such a name is kept as it is written
+(`ArgValue.Reference`): what it names is the dialect's, and only a type of the dialect takes it. It is only cited, so
+it may hold a keyword of the format or a reserved word.
 * *A clause* is one line, its keyword and its tokens. Where it stands follows from the statement above it: after `scope`
-in the header, after the line of a state, after a `guard` line, after the guard of an act and before its `do`, and after
-a route and its guard. After a `guard` line a clause that admits the guard belongs to the guard. A clause at a place it
-does not admit is refused. A line whose second token is `+->+` is a route, and neither a clause nor the body of a
+in the header, after the line of a state, between the line of a step and its routes, after a `guard` line, after the
+guard of an act and before its `do`, and after a route and its guard. One clause can stand at the end of the header
+line, after the version of the format. After a `guard` line a clause that admits the guard belongs to the guard. A clause at a place it
+does not admit is refused (`dsl.clause-place`), and so is one between an action or a call and its routes, where no
+clause stands. A line whose second token is `+->+` is a route, and neither a clause nor the body of a
 state.
+* *A whole line* stands between the header line and `scope`. It is the keyword of a clause that the dialect places
+there and, after a blank or a tab, the rest of the line, which the core keeps as one token, character for character
+but for the blanks and tabs around it. A line that holds the keyword alone has no token. Nothing in it is read: a brace, a quote and a `#` stand for themselves, and no comment
+starts in it. The characters that no unit text holds are refused in it as anywhere else, and the same line without the
+clause of the dialect is refused, because it is no statement of the format.
 * *A step kind* opens the body of a state with its keyword, one word or several. Of two keywords that fit, the one with
 more words is taken. A keyword of several words is not taken where a dot follows it, because the word before a dot
 starts an id: with the step kinds `pause` and `pause now`, the line `pause now.x` is the step `pause`.
-* *What the core keeps unread.* The tokens of a clause, the tokens after the keyword of a step kind, and what stands in
-the brackets of a type of the dialect are kept as the text has them, each token with its place. The dialect checks them
+* *What the core keeps unread.* The tokens of a clause, the text of a whole line, the tokens after the keyword of a step
+kind, and what stands in the brackets of a type of the dialect are kept as the text has them, each token with its place. The dialect checks them
 (`ClauseSpec.check`, `StepKind.check`), and the parser reports what it finds.
 * *Refusals.* The parser checks the grammar and the closed vocabularies of the dialect: its scopes, unit types,
-relations, keys of the frontmatter, types, placeholders, aliases and reserved words, and that no state, entry, exit,
+relations, keys of the frontmatter, types, placeholders, aliases, reserved words and classes of an outcome, and that no state, entry, exit,
 input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
 outcomes are routed is the verifier's (<<verification,Verification>>). The first place at which a text
 leaves the grammar ends the reading with one finding, and what the dialect found in its clauses and step kinds up to
@@ -438,8 +460,9 @@ ends in an exception (WFC-B6). The rules are `dsl.size`, `dsl.frontmatter`, `dsl
 `dsl.atom-alias`. The dialect bounds the length of a text and the lines of a frontmatter (`Options`), and a guard nests
 at most 32 parentheses deep.
 * *The form of the printer.* The printer writes one form: the frontmatter with each value plain where a plain value can
-carry it; the header, the scope, the clauses of the header, the start or the entries, and the migrations from the first
-column; a blank line before each state; four blanks for each level below a state; the form of every act; the
+carry it; the header with the clause on its line, the whole lines, the scope, the clauses of the header, the start or
+the entries, and the migrations from the first column; a blank line before each state; four blanks for each level below
+a state; the clauses of a step below its line and as deep as it; the form of every act, as it was read; the
 parentheses that a guard needs and no others; an atom by its alias; a line feed at the end of every line. Of the tokens
 that the core keeps unread, the first stands one blank after its keyword, and two of them stand without a blank between
 them where the text had none. For a text in this form
@@ -463,27 +486,27 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |Part of a dialect |Is |pm's |git-forms'
 
 |*Words*
-|the closed vocabularies of the grammar
+|the closed vocabularies of the grammar; the classes of an outcome that the dialect names beside those of the core; the form of an act of a relation whose line names none
 |scopes, six unit types, nine link relations, the frontmatter keys, reserved words, the slot-bound input types, `+schema[…]+`, `+id:<entity>+`
 |scope `document` (terminal optional, not callable) and a callable scope for `document.review`; type `document`; the relation `next`
 
 |*Clauses*
-|extra keywords at five places (header, state, act, route, guard). The core parses a clause into `Clause(keyword, tokens, location)`, lets the dialect check it, keeps it in the model, prints it back, and never reads it
+|extra keywords at eight places (the header line, a whole line, header, state, step, act, route, guard). The core parses a clause into `Clause(keyword, tokens, location)`, lets the dialect check it, keeps it in the model, prints it back, and never reads it
 |`declare`, `decide`, `instance`, `result`, `+derived_from+`; `skill`, `facts`, `fills`; `completes … as`; `+depends_on_config+`
 |on an act: `with right=…`, `with step-up`, `with finalize`
 
 |*Step kinds*
-|a state body of the client's: its keyword, the check of its tokens, which the core keeps and prints back, the events it awaits, what entering it does, how an event becomes an outcome, its outcome set for the verifier, its shape in a diagram
+|a state body of the client's: its keyword, the check of its tokens and of the clauses in its body, which the core keeps and prints back, the events it awaits, what entering it does, how an event becomes an outcome, its outcomes with their classes for the verifier, its shape in a diagram
 |`job`, `job llm`, `+composite_job+`, `question` with the events job settled, tasks settled, question resolved, time elapsed
 |none
 
 |*Guard atoms*
-|id, an optional keyword alias, the reason keys it may give, `evaluate(subject, args, instance)`
+|id, an optional keyword alias, the arguments that the text writes at it, the reason keys it may give, `evaluate(subject, args, instance)`
 |`+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+`, its predicates
 |`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |*Actions*
-|id, the declared parameters, the outcomes with their classes, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
+|id, the arguments that the text writes at it, the parameters that an actor sends, the outcomes with their classes, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
 |an adapter over each registered pm `Primitive`
 |`doc.save`, `doc.submit`, `doc.finalize`, `doc.withdraw`, `review.approve`, `review.changes`
 
@@ -509,9 +532,16 @@ whose step kind with its first word or whose alias of an atom is a keyword of th
 the first word of a step kind: the parser could not tell the two apart. It refuses a clause or an alias that is no word
 of the format, a step kind that is not such words with one blank between them, a type of a parameter that is no word,
 a type of an input that is neither a word nor `+list<word>+`, and a type whose word is a keyword: no unit text could
-write them, or the type would take the place of one of the core. A list is no type of a parameter of the dialect,
+write them, or the type would take the place of one of the core. It refuses a class of an outcome that is no word or
+is a class of the core, an action whose outcome has a class that the words do not name, and a form for a relation that
+the words do not name. A list is no type of a parameter of the dialect,
 because the list of the core takes a type of the dialect as its element
 (xref:types.adoc#binding[Types of `workflow-core`: Binding]).
+
+*A dialect names a class of an outcome of its own* with its words (`Words.Builder.outcomeClasses`). A terminal state
+then writes the word where a class of the core stands, and a step kind and an action give it to an outcome
+(`OutcomeClass.OfDialect`). The same word without the dialect is refused: by the parser at a terminal state, as a word
+that is none of a closed vocabulary (`dsl.unknown-word`), and by the builder of the dialect at an action.
 
 *Why clauses and not typed attributes.* pm's grammar carries plan words at every level, and git-forms needs three
 of its own on an act. One opaque mechanism serves both, keeps the round trip, and gives the core no noun to learn.

@@ -19,7 +19,8 @@ package de.cuioss.workflow.model;
  * One token of a part of the text that the core keeps and does not interpret: a {@link Clause} or the body of a
  * {@link StateBody.Step}. The dialect gives it its meaning.
  *
- * @param text     the token as the unit text writes it
+ * @param text     the token as the unit text writes it; in a clause of a line that the core does not cut
+ *                 ({@link Unit#verbatim()}), all that stands after the keyword
  * @param location where the token stands, so that a finding of the dialect can point at it
  * @since 0.1.0
  */

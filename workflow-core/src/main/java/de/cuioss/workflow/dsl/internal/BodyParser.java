@@ -27,6 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 import de.cuioss.workflow.dsl.ParseRules;
@@ -36,6 +37,7 @@ import de.cuioss.workflow.model.ActionCall;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.Migration;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
@@ -61,8 +63,10 @@ import de.cuioss.workflow.spi.StepKind;
  * one reading reports all of them.
  *
  * <p>A clause of the dialect is one line that starts with its keyword. Where it may stand follows from the statement
- * above it: after the scope in the header, after the line of a state, after a guard, after the guard of an act and
- * before its action, and after a route and its guard. After a guard, a clause that admits the guard belongs to it.
+ * above it: after the scope in the header, after the line of a state, after the line of a step, after a guard, after
+ * the guard of an act and before its action, and after a route and its guard. After a guard, a clause that admits the
+ * guard belongs to it. Two clauses stand elsewhere: one on the header line itself, after the version of the format,
+ * and one on a line of its own between the header line and the scope, which is kept whole and not cut into tokens.
  */
 public final class BodyParser {
 
@@ -121,15 +125,17 @@ public final class BodyParser {
         var version = names.number(header, false);
         header.expect(Keywords.FORMAT);
         var format = format(header);
-        header.expectEnd();
+        var headerLine = header.hasNext() ? clauseOnHeaderLine(header) : null;
+        var verbatim = verbatim();
         var scope = scope();
         var clauses = clauses(Place.HEADER);
         var entries = new LinkedHashMap<String, String>();
         var start = start(entries);
         var migrations = migrations();
         var states = states();
-        return new Unit(new UnitRef(id, version), format, scope, declarations.type(), frontmatter.fields(), clauses,
-                declarations.inputs(), entries, declarations.exits(), start, states, migrations, location);
+        return new Unit(new UnitRef(id, version), format, headerLine, verbatim, scope, declarations.type(),
+                frontmatter.fields(), clauses, declarations.inputs(), entries, declarations.exits(), start, states,
+                migrations, location);
     }
 
     private int format(LineCursor header) {
@@ -141,6 +147,81 @@ public final class BodyParser {
                             + TextFormat.VERSION);
         }
         return format;
+    }
+
+    /** Reads what is left of the header line, which has to be one clause of the dialect that stands there. */
+    private Clause clauseOnHeaderLine(LineCursor header) {
+        var keyword = header.peek();
+        var spec = clauseNamedBy(keyword).orElseThrow(() -> context.refuse(ParseRules.STRUCTURE, keyword,
+                "Unexpected '" + context.echo(keyword.text()) + "' at the end of the line"));
+        return clauseOn(spec, header, Place.HEADER_LINE);
+    }
+
+    /**
+     * Reads the lines between the header line and the scope, each of which opens with a clause of the dialect that
+     * stands there and is taken whole.
+     */
+    private List<Clause> verbatim() {
+        var clauses = new ArrayList<Clause>();
+        var spec = clauseAboveScope();
+        while (spec.isPresent()) {
+            if (!spec.get().places().contains(Place.VERBATIM)) {
+                throw outOfPlace(spec.get(), statements.first(), where(Place.VERBATIM));
+            }
+            clauses.add(whole(spec.get()));
+            spec = clauseAboveScope();
+        }
+        return clauses;
+    }
+
+    /** Finds the clause that the next line opens; no route stands above the scope, so an arrow in it is no mark. */
+    private Optional<ClauseSpec> clauseAboveScope() {
+        return statements.hasNext() ? clauseNamedBy(statements.first()) : Optional.empty();
+    }
+
+    /**
+     * Reads a line that is not cut into tokens: its keyword and, after a blank or a tab, what the text writes after it
+     * as one token, without the blanks around it. A line that holds the keyword alone has no token. A {@code #} opens
+     * no comment in it. The characters that no unit text holds stay
+     * refused.
+     */
+    private Clause whole(ClauseSpec spec) {
+        var line = statements.nextWhole();
+        var keyword = line.tokens().getFirst();
+        var text = line.text();
+        var start = keyword.endColumn() - 1;
+        if (start < text.length() && !Statements.isBlank(text.charAt(start))) {
+            throw new Refusal(ParseRules.STRUCTURE, line.number(), start + 1,
+                    "A blank is expected after '" + spec.keyword() + "'");
+        }
+        while (start < text.length() && Statements.isBlank(text.charAt(start))) {
+            start++;
+        }
+        var end = text.length();
+        while (end > start && Statements.isBlank(text.charAt(end - 1))) {
+            end--;
+        }
+        refuseHidden(text, start, end, line.number());
+        var kept = start == end ? List.<Token>of()
+                : List.of(new Token(text.substring(start, end),
+                new Location(context.resource(), line.number(), start + 1)));
+        var clause = new Clause(spec.keyword(), kept, context.location(keyword));
+        findings.addAll(spec.check(clause));
+        return clause;
+    }
+
+    /** Refuses the first character between two places of a line that no unit text holds; a tab is none of them. */
+    private static void refuseHidden(String text, int start, int end, int number) {
+        var position = start;
+        while (position < end) {
+            var codePoint = text.codePointAt(position);
+            var kind = codePoint == '\t' ? Optional.<String>empty() : Characters.hidden(codePoint);
+            if (kind.isPresent()) {
+                throw new Refusal(ParseRules.STRUCTURE, number, position + 1,
+                        "A line of the dialect holds the %s U+%04X".formatted(kind.get(), codePoint));
+            }
+            position += Character.charCount(codePoint);
+        }
     }
 
     private String scope() {
@@ -242,10 +323,25 @@ public final class BodyParser {
         return new StateBody.Terminal(outcome, outcomeClass(line));
     }
 
+    /**
+     * Reads the class of an outcome: one of the core, or a word that the dialect names beside them. Together they are a
+     * closed vocabulary, so a word that is none of them is an unknown word.
+     */
     private OutcomeClass outcomeClass(LineCursor line) {
-        var what = "an outcome class (" + wordsOf(OutcomeClass.values()) + ")";
-        var word = names.word(line, what);
-        return constantOf(OutcomeClass.values(), word.text()).orElseThrow(() -> context.expected(what, word));
+        var ofDialect = context.dialect().words().outcomeClasses();
+        var coreWords = Arrays.stream(OutcomeClass.Core.values()).map(OutcomeClass::word);
+        var classes = Stream.concat(coreWords, ofDialect.stream()).collect(Collectors.joining(", "));
+        var word = names.word(line, "an outcome class (" + classes + ")");
+        for (var ofCore : OutcomeClass.Core.values()) {
+            if (ofCore.word().equals(word.text())) {
+                return ofCore;
+            }
+        }
+        if (ofDialect.contains(word.text())) {
+            return new OutcomeClass.OfDialect(word.text());
+        }
+        throw context.refuse(ParseRules.UNKNOWN_WORD, word,
+                "'" + context.echo(word.text()) + "' is no outcome class (" + classes + ")");
     }
 
     /** Finds the constant that the format writes as a word: the one whose name in lower case the word is. */
@@ -329,7 +425,9 @@ public final class BodyParser {
         var line = statements.next();
         var first = line.first();
         Arrays.stream(wordsOf(keyword)).forEach(line::expect);
-        var step = new StateBody.Step(keyword, tokens(line), routes(), context.location(first));
+        var tokens = tokens(line);
+        var clauses = clauses(Place.STEP);
+        var step = new StateBody.Step(keyword, tokens, clauses, routes(), context.location(first));
         context.dialect().stepKind(keyword).ifPresent(kind -> findings.addAll(kind.check(step)));
         return step;
     }
@@ -358,12 +456,19 @@ public final class BodyParser {
         var action = statements.statement(Keywords.DO, "the action of the act, 'do <action>'");
         var call = actionCall(action);
         action.expectEnd();
-        return new Act(relation.text(), form != null ? form : formOf(parameters), id, parameters, guard, call,
-                routes(), clauses, context.location(keyword));
+        return new Act(relation.text(), form != null ? form : formOf(relation.text(), parameters), id, parameters,
+                guard, call, routes(), clauses, context.location(keyword));
     }
 
-    /** The form of an act whose line names none: it submits when it declares parameters. */
-    private static Form formOf(List<ParameterDeclaration> parameters) {
+    /**
+     * The form of an act whose line names none: the one that the dialect gives for the relation, and without such a
+     * statement the act submits when it declares parameters.
+     */
+    private Form formOf(String relation, List<ParameterDeclaration> parameters) {
+        var said = context.dialect().words().forms().get(relation);
+        if (said != null) {
+            return said;
+        }
         return parameters.isEmpty() ? Form.NOOP : Form.SUBMIT;
     }
 
@@ -434,9 +539,13 @@ public final class BodyParser {
         return new ActionCall(id, names.arguments(line), context.location(at));
     }
 
+    /**
+     * Reads the routes of a state or of an act. No clause stands between an action or a call and its routes, so the
+     * keyword of one there is a clause out of its place, whatever places it admits.
+     */
     private List<Route> routes() {
         if (!statements.nextIsRoute()) {
-            throw statements.expected(A_ROUTE);
+            throw nextClause().map(this::beforeRoutes).orElseGet(() -> statements.expected(A_ROUTE));
         }
         var routes = new ArrayList<Route>();
         while (statements.nextIsRoute()) {
@@ -463,12 +572,24 @@ public final class BodyParser {
 
     /** Reads the next line, which the caller has seen to be a clause of the dialect. */
     private Clause clause(Place place) {
-        var spec = nextClause().orElseThrow();
-        var line = statements.next();
+        return clauseOn(nextClause().orElseThrow(), statements.next(), place);
+    }
+
+    private Refusal beforeRoutes(ClauseSpec spec) {
+        return outOfPlace(spec, statements.first(), "before the routes");
+    }
+
+    /** Refuses a clause at its keyword, because it does not stand where the text writes it. */
+    private Refusal outOfPlace(ClauseSpec spec, Lexeme keyword, String where) {
+        return context.refuse(ParseRules.CLAUSE_PLACE, keyword,
+                "The clause '" + spec.keyword() + "' does not stand " + where);
+    }
+
+    /** Reads a clause from where its keyword stands to the end of the line. */
+    private Clause clauseOn(ClauseSpec spec, LineCursor line, Place place) {
         var keyword = line.expect(spec.keyword());
         if (!spec.places().contains(place)) {
-            throw context.refuse(ParseRules.CLAUSE_PLACE, keyword,
-                    "The clause '" + spec.keyword() + "' does not stand " + where(place));
+            throw outOfPlace(spec, keyword, where(place));
         }
         var clause = new Clause(spec.keyword(), tokens(line), context.location(keyword));
         findings.addAll(spec.check(clause));
@@ -477,8 +598,11 @@ public final class BodyParser {
 
     private static String where(Place place) {
         return switch (place) {
+            case HEADER_LINE -> "on the header line of a unit";
+            case VERBATIM -> "on a line of its own above the scope";
             case HEADER -> "in the header of a unit";
             case STATE -> "on a state";
+            case STEP -> "in the body of a step";
             case ACT -> "on an act";
             case ROUTE -> "on a route";
             case GUARD -> "on a guard";
@@ -487,10 +611,14 @@ public final class BodyParser {
 
     /** Finds the clause that the next line opens. A line whose second token is an arrow is a route and no clause. */
     private Optional<ClauseSpec> nextClause() {
-        if (!statements.hasNext() || statements.nextIsRoute() || statements.first().kind() != Lexeme.Kind.WORD) {
+        if (!statements.hasNext() || statements.nextIsRoute()) {
             return Optional.empty();
         }
-        return context.dialect().clause(statements.first().text());
+        return clauseNamedBy(statements.first());
+    }
+
+    private Optional<ClauseSpec> clauseNamedBy(Lexeme token) {
+        return token.kind() == Lexeme.Kind.WORD ? context.dialect().clause(token.text()) : Optional.empty();
     }
 
     /** Takes what is left of a line as tokens that the core keeps and does not read. */

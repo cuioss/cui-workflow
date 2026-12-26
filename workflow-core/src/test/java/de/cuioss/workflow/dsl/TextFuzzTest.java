@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 
@@ -35,6 +36,7 @@ import de.cuioss.test.generator.Generators;
 import de.cuioss.test.generator.junit.EnableGeneratorController;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Keywords;
+import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.spi.Severity;
 
 /**
@@ -48,6 +50,10 @@ class TextFuzzTest {
 
     private static final String RESOURCE = "fuzzed.cwf";
     private static final int REPETITIONS = 400;
+
+    /** How a line opens that the test dialect takes whole: the keyword of such a clause and the blank after it. */
+    private static final List<String> WHOLE_LINES = Fixtures.dialect().clauses().stream()
+            .filter(clause -> clause.places().contains(Place.VERBATIM)).map(clause -> clause.keyword() + " ").toList();
 
     /** Characters that stand in no token of the format. */
     private static final String UNKNOWN_CHARACTERS = "$~^;\\@!&*{}%`'\"+";
@@ -72,14 +78,37 @@ class TextFuzzTest {
             .toList();
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("A character the format does not know, anywhere in the body, refuses the text")
+    @DisplayName("A character the format does not know refuses the text, anywhere in the body but in a whole line")
     void shouldRefuseUnknownCharacter() {
         var text = fixture();
         var body = text.indexOf("\n---\n") + 5;
-        var at = Generators.integers(body, text.length() - 1).next();
+        var places = IntStream.range(body, text.length()).filter(at -> !inWholeLine(text, at)).boxed().toList();
+        var at = places.get(Generators.integers(0, places.size() - 1).next());
         var unknown = UNKNOWN_CHARACTERS.charAt(Generators.integers(0, UNKNOWN_CHARACTERS.length() - 1).next());
 
         assertRefused(text.substring(0, at) + unknown + text.substring(at));
+    }
+
+    @RepeatedTest(REPETITIONS)
+    @DisplayName("A character the format does not know, in a line the dialect takes whole, is kept and printed back")
+    void shouldKeepUnknownCharacterInWholeLine() {
+        var text = Fixtures.wellFormed("reminder");
+        var places = IntStream.range(0, text.length()).filter(at -> inWholeLine(text, at)).boxed().toList();
+        var at = places.get(Generators.integers(0, places.size() - 1).next());
+        var unknown = UNKNOWN_CHARACTERS.charAt(Generators.integers(0, UNKNOWN_CHARACTERS.length() - 1).next());
+        var changed = text.substring(0, at) + unknown + text.substring(at);
+
+        var parsed = assertInstanceOf(Parsed.Ready.class, assertAnswered(changed),
+                () -> "The text was refused:\n" + changed);
+
+        assertEquals(changed, UnitPrinter.print(parsed.unit(), Fixtures.dialect()));
+    }
+
+    /** Tells whether a character put at a place of a text stands in what a whole line holds after its keyword. */
+    private static boolean inWholeLine(String text, int at) {
+        var start = text.lastIndexOf('\n', at - 1) + 1;
+        return WHOLE_LINES.stream()
+                .anyMatch(opening -> text.startsWith(opening, start) && at >= start + opening.length());
     }
 
     @RepeatedTest(REPETITIONS)

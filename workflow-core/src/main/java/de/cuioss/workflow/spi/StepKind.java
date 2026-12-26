@@ -16,16 +16,18 @@
 package de.cuioss.workflow.spi;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
 import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.StateBody;
 
 /**
  * A kind of state that a dialect adds: a body of its own, the events it awaits and what an event leads to. The core keeps
- * the body as tokens and routes the outcome.
+ * the body as tokens, with the clauses that the dialect places in it, and routes the outcome.
  *
  * <p>An implementation holds no state of its own: a dialect has one instance, which is called from several threads, and
  * everything it works on comes in with the call.
@@ -45,7 +47,8 @@ public interface StepKind<S, E> {
     String keyword();
 
     /**
-     * Checks the syntax of a body of this kind, which the core does not read.
+     * Checks the syntax of a body of this kind, which the core does not read: its tokens, and the clauses of the
+     * dialect that stand between its line and its routes ({@link StateBody.Step#clauses()}).
      *
      * @param step the body
      * @return what is wrong with it; empty when nothing is
@@ -56,9 +59,9 @@ public interface StepKind<S, E> {
      * Names what the step can lead to. A unit routes each outcome.
      *
      * @param step the body
-     * @return every outcome of the step
+     * @return every outcome of the step, with its class
      */
-    Set<String> outcomes(StateBody.Step step);
+    Map<String, OutcomeClass> outcomes(StateBody.Step step);
 
     /**
      * Names the events that move the step on.

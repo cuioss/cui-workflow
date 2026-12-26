@@ -56,6 +56,7 @@ class DiagramsTest {
 
     private static final String RESOURCE = "drawn.cwf";
     private static final Location NOWHERE = new Location(RESOURCE, 1, 1);
+    private static final OutcomeClass SUCCESS = OutcomeClass.Core.SUCCESS;
 
     /** The keyword of a step kind that the test dialect does not have. */
     private static final String PAUSE = "pause";
@@ -307,8 +308,9 @@ class DiagramsTest {
         /** A unit whose first state is of a step kind that the test dialect lacks, and whose ids no text admits. */
         private final Unit built = unitOf(List.of(
                 new State("", new StateBody.Step(PAUSE, List.of(new Token("a", NOWHERE), new Token("b", NOWHERE)),
-                        List.of(new Route("done", "é x", null, List.of(), NOWHERE)), NOWHERE), List.of(), NOWHERE, 1),
-                new State("é x", new StateBody.Terminal("done", OutcomeClass.SUCCESS), List.of(), NOWHERE, 2)), "");
+                                List.of(), List.of(new Route("done", "é x", null, List.of(), NOWHERE)), NOWHERE), List.of(),
+                        NOWHERE, 1),
+                new State("é x", new StateBody.Terminal("done", SUCCESS), List.of(), NOWHERE, 2)), "");
 
         @Test
         @DisplayName("A step of a kind that the dialect does not have is described by its keyword and its tokens")
@@ -329,7 +331,7 @@ class DiagramsTest {
         @Test
         @DisplayName("An alias is compared without its case, with the words of Mermaid and with the aliases given")
         void shouldCompareAliasWithoutCase() {
-            var done = new StateBody.Terminal("done", OutcomeClass.SUCCESS);
+            var done = new StateBody.Terminal("done", SUCCESS);
             var unit = unitOf(List.of(new State("Class", done, List.of(), NOWHERE, 1),
                     new State("class_2", done, List.of(), NOWHERE, 2)), "Class");
 
@@ -352,7 +354,7 @@ class DiagramsTest {
         @DisplayName("A start and a target that name no state are named in a Mermaid diagram as they are written")
         void shouldNameWhatIsNoStateAsWritten() {
             var route = new Route("done", "a-b", null, List.of(), NOWHERE);
-            var step = new StateBody.Step(PAUSE, List.of(), List.of(route), NOWHERE);
+            var step = new StateBody.Step(PAUSE, List.of(), List.of(), List.of(route), NOWHERE);
             var unit = unitOf(List.of(new State("a.b", step, List.of(), NOWHERE, 1)), "gone.away");
 
             var diagram = Diagrams.mermaid(unit, dialect, null);
@@ -372,7 +374,7 @@ class DiagramsTest {
         @DisplayName("A table shows a control character by a picture and counts every character once")
         void shouldKeepTableInItsColumns() {
             var unit = unitOf(List.of(new State("a\nb\u001B\u007F\u0085\u2028", new StateBody.Terminal("\uD83D\uDE00",
-                    OutcomeClass.SUCCESS), List.of(), NOWHERE, 1)), "");
+                    SUCCESS), List.of(), NOWHERE, 1)), "");
 
             var table = Diagrams.terminal(unit, dialect, null);
 
@@ -403,7 +405,7 @@ class DiagramsTest {
         @DisplayName("The graph starts with the start state, and the other states follow in the order of the unit")
         void shouldPutStartStateFirst() {
             var states = new ArrayList<>(built.states());
-            states.add(new State("last", new StateBody.Terminal("done", OutcomeClass.SUCCESS), List.of(), NOWHERE, 3));
+            states.add(new State("last", new StateBody.Terminal("done", SUCCESS), List.of(), NOWHERE, 3));
 
             var graph = Diagrams.layout(unitOf(states, "é x"), dialect);
 
@@ -442,12 +444,12 @@ class DiagramsTest {
         @Test
         @DisplayName("Two exits of one name are one state of a Mermaid diagram and one node of the graph")
         void shouldDrawExitOfOneNameOnce() {
-            var leaving = new StateBody.Step(PAUSE, List.of(),
+            var leaving = new StateBody.Step(PAUSE, List.of(), List.of(),
                     List.of(new Route("done", "out", null, List.of(), NOWHERE)), NOWHERE);
             var out = new ExitDeclaration("out", NOWHERE);
-            var unit = new Unit(new UnitRef("built", 1), 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
-                    List.of(out, out), "open", List.of(new State("open", leaving, List.of(), NOWHERE, 1)), List.of(),
-                    NOWHERE);
+            var unit = new Unit(new UnitRef("built", 1), 1, null, List.of(), "shop", "order", List.of(), List.of(),
+                    List.of(), Map.of(), List.of(out, out), "open",
+                    List.of(new State("open", leaving, List.of(), NOWHERE, 1)), List.of(), NOWHERE);
 
             var diagram = Diagrams.mermaid(unit, dialect, null);
             var graph = Diagrams.layout(unit, dialect);
@@ -467,8 +469,8 @@ class DiagramsTest {
         }
 
         private static Unit unitOf(List<State> states, String start) {
-            return new Unit(new UnitRef("built", 1), 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
-                    List.of(), start, states, List.of(), NOWHERE);
+            return new Unit(new UnitRef("built", 1), 1, null, List.of(), "shop", "order", List.of(), List.of(),
+                    List.of(), Map.of(), List.of(), start, states, List.of(), NOWHERE);
         }
     }
 

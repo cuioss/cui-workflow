@@ -105,7 +105,10 @@ class GuardTextTest {
                         "predicate:order.filled(source = a/b c)"),
                 expression("an atom with a list of texts", atom(FILLED,
                         Map.of("sources", new ArgValue.TextList(List.of("a/b", "c d")))),
-                        "predicate:order.filled(sources = [a/b, c d])"));
+                        "predicate:order.filled(sources = [a/b, c d])"),
+                expression("an atom with a name of several words",
+                        atom(FILLED, Map.of("source", new ArgValue.Reference("store.note"))),
+                        "predicate:order.filled(source = store.note)"));
     }
 
     private DynamicTest expression(String name, Guard.Expression expression, String expected) {
@@ -140,8 +143,9 @@ class GuardTextTest {
                 act.routes(), act.clauses(), act.location());
         var states = List.of(new State(open.id(), new StateBody.Wait(List.of(guarded)), open.clauses(),
                 open.location(), open.lastLine()), sale.states().getLast());
-        return new Unit(sale.ref(), sale.format(), sale.scope(), sale.type(), sale.frontmatter(), sale.header(),
-                sale.inputs(), sale.entries(), sale.exits(), sale.start(), states, sale.migrations(), sale.location());
+        return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(),
+                sale.frontmatter(), sale.header(), sale.inputs(), sale.entries(), sale.exits(), sale.start(), states,
+                sale.migrations(), sale.location());
     }
 
     /** The guards of a unit in the order in which the printer writes them: of an act, then of its routes. */
@@ -154,7 +158,7 @@ class GuardTextTest {
                 }
                 case StateBody.Auto(_, var routes) -> addGuards(guards, routes);
                 case StateBody.Call(_, _, _, var routes) -> addGuards(guards, routes);
-                case StateBody.Step(_, _, var routes, _) -> addGuards(guards, routes);
+                case StateBody.Step(_, _, _, var routes, _) -> addGuards(guards, routes);
                 case StateBody.Wait(var acts) -> acts.forEach(act -> {
                     if (act.guard() != null) {
                         guards.add(act.guard());

@@ -1,0 +1,13 @@
+---
+type: order
+---
+workflow sale version 1 format 1
+about the sale
+scope shop
+start open
+
+state open
+    timer pause
+        expired -> closed
+
+state closed terminal done success
