@@ -16,7 +16,7 @@
 package de.cuioss.workflow.runtime;
 
 import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inBox;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.inCrate;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -53,7 +53,7 @@ class NormaliseTest {
     @TestFactory
     @DisplayName("leaves one of the current units as it is")
     Stream<DynamicTest> shouldKeepCurrent() {
-        return Stream.of(desk("open"), desk("pausing"), desk("closed"), deep())
+        return Stream.of(atDesk("open"), atDesk("pausing"), atDesk("closed"), deep())
                 .map(instance -> dynamicTest(instance.toString(), () -> assertEquals(instance, current(instance))));
     }
 
@@ -61,8 +61,8 @@ class NormaliseTest {
     @DisplayName("follows a chain of migrations to its end and names the current version")
     void shouldFollowChainOfMigrations() {
         assertAll(
-                () -> assertEquals(desk("open"), current(new Instance(EARLIER_DESK, "draft", List.of()))),
-                () -> assertEquals(desk("open"), current(new Instance(EARLIER_DESK, "proof", List.of()))));
+                () -> assertEquals(atDesk("open"), current(new Instance(EARLIER_DESK, "draft", List.of()))),
+                () -> assertEquals(atDesk("open"), current(new Instance(EARLIER_DESK, "proof", List.of()))));
     }
 
     @Test
@@ -84,7 +84,7 @@ class NormaliseTest {
                 "gone", new ArgValue.IntValue(1),
                 "tag", new ArgValue.TextValue("as it was")));
 
-        var args = current(desk("open", before, inCrate())).frames().getFirst().args();
+        var args = current(atDesk("open", before, inCrate())).frames().getFirst().args();
 
         assertEquals(Map.of("weight", new ArgValue.IntValue(3), "tag", new ArgValue.TextValue("as it was")), args);
     }
@@ -94,7 +94,7 @@ class NormaliseTest {
     void shouldLeaveNewInputUnbound() {
         var before = new Frame(EARLIER_BOX, "main", "sending", Map.of("weight", new ArgValue.IntValue(3)));
 
-        var args = current(desk("open", before, inCrate())).frames().getFirst().args();
+        var args = current(atDesk("open", before, inCrate())).frames().getFirst().args();
 
         assertEquals(Map.of("weight", new ArgValue.IntValue(3)), args);
     }
@@ -104,16 +104,16 @@ class NormaliseTest {
     Stream<DynamicTest> shouldRefuse() {
         return Stream.of(
                 refused("a unit that is gone", new Instance(new UnitRef("shelf", 1), "open", List.of())),
-                refused("a state without a target", desk("gone")),
-                refused("a state of a called unit without a target", desk("gone", inBox(), inCrate())),
-                refused("a calling state without a target", desk("open", from("gone", RuntimeFixtures.BOX))),
+                refused("a state without a target", atDesk("gone")),
+                refused("a state of a called unit without a target", atDesk("gone", inBox(), inCrate())),
+                refused("a calling state without a target", atDesk("open", from("gone", RuntimeFixtures.BOX))),
                 refused("a calling state that calls no unit any more",
-                        desk("wrapping", from("noting", RuntimeFixtures.BOX))),
-                refused("a calling state that calls another unit", desk("open", from("sending", RuntimeFixtures.CRATE))),
-                refused("a state that runs an action", desk("noting")),
-                refused("a state that calls a unit", desk("sending")),
+                        atDesk("wrapping", from("noting", RuntimeFixtures.BOX))),
+                refused("a calling state that calls another unit", atDesk("open", from("sending", RuntimeFixtures.CRATE))),
+                refused("a state that runs an action", atDesk("noting")),
+                refused("a state that calls a unit", atDesk("sending")),
                 refused("a step that awaits no event", new Instance(new UnitRef("probing", 1), "probing", List.of())),
-                refused("a terminal state of a called unit", desk("arrived", inBox())));
+                refused("a terminal state of a called unit", atDesk("arrived", inBox())));
     }
 
     private static Frame from(String callerState, UnitRef called) {

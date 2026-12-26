@@ -112,7 +112,7 @@ final class RuntimeFixtures {
         return new Event.Act("open", "ship", params);
     }
 
-    static Instance desk(String state, Frame... frames) {
+    static Instance atDesk(String state, Frame... frames) {
         return new Instance(DESK, state, List.of(frames));
     }
 
@@ -128,7 +128,7 @@ final class RuntimeFixtures {
 
     /** {@return the instance that rests in the innermost unit} */
     static Instance deep() {
-        return desk("open", inBox(), inCrate());
+        return atDesk("open", inBox(), inCrate());
     }
 
     static Refusal refusalOf(Step<?> step) {

@@ -147,8 +147,9 @@ final class Passage<S, E> {
             return refused(Refusal.Code.PARAMETERS, null, "The act '" + act.id() + "' " + misfit.get());
         }
         var decision = decide(act.guard());
-        if (decision.fault() != null) {
-            return unsettled(decision.fault());
+        var fault = decision.fault();
+        if (fault != null) {
+            return unsettled(fault);
         }
         return switch (decision.grant()) {
             case Grant.Held _ -> run(act.action(), new Parameters(sent.params()), act.routes());
@@ -272,16 +273,17 @@ final class Passage<S, E> {
         return Optional.empty();
     }
 
-    /** Ends the unit in which the run stands: the state that called it routes the outcome, or the run is at its end. */
+    /**
+     * Ends the unit in which the run stands: the state that called it routes the outcome, or the run is at its end. The
+     * state of an open frame is a call: this step made the call, or the migration found it to be one.
+     */
     private Optional<Step<E>> leave(String outcome) {
         if (instance.frames().isEmpty()) {
             return Optional.of(new Step.Ended<>(instance, outcome, effects));
         }
         var open = instance.frames();
         instance = new Instance(instance.unit(), open.getLast().callerState(), open.subList(0, open.size() - 1));
-        return state().body() instanceof StateBody.Call call
-                ? route(outcome, call.routes())
-                : faulty(RuntimeLogMessages.ERROR.UNDECLARED_OUTCOME, instance.state(), unit().ref().id());
+        return route(outcome, ((StateBody.Call) state().body()).routes());
     }
 
     private Optional<Step<E>> call(StateBody.Call call) {

@@ -17,7 +17,7 @@ package de.cuioss.workflow.runtime;
 
 import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -67,7 +67,7 @@ class OfferTest {
     @Test
     @DisplayName("holds the act itself with the clauses of the dialect")
     void shouldKeepClauses() {
-        var act = offered(desk("open"), SENT).acts().getFirst().act();
+        var act = offered(atDesk("open"), SENT).acts().getFirst().act();
 
         assertAll(
                 () -> assertEquals("next", act.relation()),
@@ -80,10 +80,10 @@ class OfferTest {
     @DisplayName("is empty for a state that waits for no actor, and after the end")
     void shouldOfferNothing() {
         assertAll(
-                () -> assertEquals(new Offered.Offer(desk("pausing"), List.of()),
-                        runtime.offer(desk("pausing"), by(SENT))),
-                () -> assertEquals(new Offered.Offer(desk("closed"), List.of()),
-                        runtime.offer(desk("closed"), by(SENT))));
+                () -> assertEquals(new Offered.Offer(atDesk("pausing"), List.of()),
+                        runtime.offer(atDesk("pausing"), by(SENT))),
+                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of()),
+                        runtime.offer(atDesk("closed"), by(SENT))));
     }
 
     @Test
@@ -91,13 +91,13 @@ class OfferTest {
     void shouldMigrateFirst() {
         var earlier = new Instance(new UnitRef("desk", 1), "draft", List.of());
 
-        assertEquals(desk("open"), offered(earlier, SENT).instance());
+        assertEquals(atDesk("open"), offered(earlier, SENT).instance());
     }
 
     @Test
     @DisplayName("is refused when the current units have no place for the instance")
     void shouldRefuseWithoutMigration() {
-        var refused = assertInstanceOf(Offered.NoMigration.class, runtime.offer(desk("gone"), by(SENT)));
+        var refused = assertInstanceOf(Offered.NoMigration.class, runtime.offer(atDesk("gone"), by(SENT)));
 
         assertEquals(Refusal.Code.NO_MIGRATION, refused.refusal().code());
     }
@@ -107,7 +107,7 @@ class OfferTest {
     void shouldShowFaultyGuardAsUndecided() {
         var faulty = RuntimeFixtures.runtime(RuntimeFixtures.changed(builder -> builder.replaceAtom(new Unlisted())));
         try (var logged = new LoggedFaults()) {
-            var offer = assertInstanceOf(Offered.Offer.class, faulty.offer(desk("open"), by(SENT)));
+            var offer = assertInstanceOf(Offered.Offer.class, faulty.offer(atDesk("open"), by(SENT)));
 
             var detail = "The atom 'order.paid' gave a reason that it does not declare";
             var line = "SEVERE CUI_WORKFLOW-201: " + detail;
@@ -121,9 +121,9 @@ class OfferTest {
     @Test
     @DisplayName("holds a copy of its acts that cannot be changed")
     void shouldCopyActs() {
-        var given = new ArrayList<>(offered(desk("open"), SENT).acts());
+        var given = new ArrayList<>(offered(atDesk("open"), SENT).acts());
         var size = given.size();
-        var offer = new Offered.Offer(desk("open"), given);
+        var offer = new Offered.Offer(atDesk("open"), given);
         given.clear();
         var acts = offer.acts();
 
@@ -163,7 +163,7 @@ class OfferTest {
 
     private Map<String, Grant> grantsFor(Order order) {
         var grants = new LinkedHashMap<String, Grant>();
-        offered(desk("open"), order).acts().forEach(offered -> grants.put(offered.act().id(), offered.grant()));
+        offered(atDesk("open"), order).acts().forEach(offered -> grants.put(offered.act().id(), offered.grant()));
         assertEquals(List.of("pack", "ship", "drop"), List.copyOf(grants.keySet()));
         return grants;
     }

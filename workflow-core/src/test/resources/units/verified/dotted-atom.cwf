@@ -15,7 +15,7 @@ state open
 
 state marking
     link next mark [noop] ()
-        guard result.any-other(times = 2) and paid
+        guard result.Any-other(times = 2) and paid
         do order.mark(colour = red)
             marked -> closed
 

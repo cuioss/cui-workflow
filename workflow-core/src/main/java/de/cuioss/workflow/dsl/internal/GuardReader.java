@@ -134,8 +134,7 @@ public final class GuardReader {
         if (line.consumeIf(DOT)) {
             var name = dotted.orElseThrow(() -> context.refuse(ParseRules.UNKNOWN_WORD, alias,
                     "The atom '" + alias.text() + "' takes no name after a dot"));
-            arguments.put(name, new ArgValue.EnumValue(names.word(line, "the name after '" + alias.text() + ".'")
-                    .text()));
+            arguments.put(name, new ArgValue.EnumValue(names.value(line).text()));
         }
         var written = names.arguments(line);
         if (dotted.filter(written::containsKey).isPresent()) {

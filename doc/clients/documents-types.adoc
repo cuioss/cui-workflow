@@ -398,7 +398,7 @@ unchanged; for a verdict it is empty.
 keeps the forms outcome and its findings for the caller and starts every attempt with a fresh capture, exactly as
 `TransitionStep` does today.
 * *The core's `Refused` maps one to one:* `+GUARD_NOT_HELD+` with reason `r` becomes `+FormsOutcome.valueOf(r)+`;
-`+UNKNOWN_ACT+` and `PARAMETERS` become `+TRANSITION_REFUSED+` with a detail naming the code; `+NO_MIGRATION+` becomes a
+`+GUARD_NOT_HELD+` without a reason, which a negated atom that holds leaves, `+UNKNOWN_ACT+` and `PARAMETERS` become `+TRANSITION_REFUSED+` with a detail naming the code; `+NO_MIGRATION+` becomes a
 new outcome `+NO_MIGRATION+`. `Unsettled` ends the act as git-core's `GitOutcome.FAILED`, which the store passes on, with the fault logged.
 * *Creating a document* is the same path with `runtime.start` in step 8, when the tree holds no status file.
 * *The frozen rule* sits in step 6: a view whose instance has ended and whose attempt changes a content path is

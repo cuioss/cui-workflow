@@ -26,7 +26,7 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.act;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ship;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -66,7 +66,7 @@ class StepTest {
     void shouldStartUnit() {
         var step = runtime.start(DESK, START, Map.of(), by(SENT));
 
-        assertEquals(new Step.Resting<>(desk("open"), List.of()), step);
+        assertEquals(new Step.Resting<>(atDesk("open"), List.of()), step);
     }
 
     @Test
@@ -86,9 +86,20 @@ class StepTest {
     }
 
     @Test
+    @DisplayName("reads the arguments of the start again after a called unit, which has its own, has returned in the step")
+    void shouldKeepArgumentsOfStartBesideCall() {
+        var relaying = new UnitRef("relaying", 1);
+
+        var step = runtime.start(relaying, START, Map.of("weight", new ArgValue.IntValue(3)), by(SENT));
+
+        assertEquals(new Step.Ended<>(new Instance(relaying, "relayed", List.of()), "relayed",
+                List.of(Tell.notice("telling", "[]"), Tell.notice("telling", "[weight]"))), step);
+    }
+
+    @Test
     @DisplayName("goes through calls and states that do not rest, binds the arguments and stacks a frame for each call")
     void shouldChainThroughCalls() {
-        var step = runtime.advance(desk("open"), PACK, by(SENT));
+        var step = runtime.advance(atDesk("open"), PACK, by(SENT));
 
         assertEquals(new Step.Resting<>(deep(), List.of(Tell.notice("telling", "[tag, weight]"))), step);
     }
@@ -98,7 +109,7 @@ class StepTest {
     void shouldReturnAndTakeGuardedRoute() {
         var step = runtime.advance(deep(), KEEP, by(SENT));
 
-        assertEquals(new Step.Resting<>(desk("pausing"), List.of(Tell.notice("noting", "[]"), STARTED)), step);
+        assertEquals(new Step.Resting<>(atDesk("pausing"), List.of(Tell.notice("noting", "[]"), STARTED)), step);
     }
 
     @Test
@@ -106,7 +117,7 @@ class StepTest {
     void shouldTakeNegatedRoute() {
         var step = runtime.advance(deep(), KEEP, by(new Order(Payment.PAID, 2, "other")));
 
-        assertEquals(new Step.Ended<>(desk("closed"), "done", List.of()), step);
+        assertEquals(new Step.Ended<>(atDesk("closed"), "done", List.of()), step);
     }
 
     @Test
@@ -114,7 +125,7 @@ class StepTest {
     void shouldLeaveThroughExit() {
         var step = runtime.advance(deep(), KEEP, by(new Order(Payment.PAID, 0, "sent")));
 
-        assertEquals(new Step.Ended<>(desk("closed"), "done", List.of()), step);
+        assertEquals(new Step.Ended<>(atDesk("closed"), "done", List.of()), step);
     }
 
     @Test
@@ -130,26 +141,26 @@ class StepTest {
     @Test
     @DisplayName("gives the action what the actor sent, and gathers the effects in the order in which it came to them")
     void shouldPassParameters() {
-        var step = runtime.advance(desk("open"), ship(Map.of("to", new ParamValue.TextValue("Rome"))), by(SENT));
+        var step = runtime.advance(atDesk("open"), ship(Map.of("to", new ParamValue.TextValue("Rome"))), by(SENT));
 
-        assertEquals(new Step.Resting<>(desk("pausing"), List.of(
+        assertEquals(new Step.Resting<>(atDesk("pausing"), List.of(
                 new Notice("shipped to Rome at " + RuntimeFixtures.NOW), Tell.notice("noting", "[]"), STARTED)), step);
     }
 
     @Test
     @DisplayName("moves a step on with an event that it awaits")
     void shouldTakeEventOfStep() {
-        var step = runtime.advance(desk("pausing"), ELAPSED, by(SENT));
+        var step = runtime.advance(atDesk("pausing"), ELAPSED, by(SENT));
 
-        assertEquals(new Step.Ended<>(desk("closed"), "done", List.of()), step);
+        assertEquals(new Step.Ended<>(atDesk("closed"), "done", List.of()), step);
     }
 
     @Test
     @DisplayName("performs an act under a negated guard")
     void shouldPerformUnderNegatedGuard() {
-        var step = runtime.advance(desk("open"), act("open", "drop"), by(new Order(Payment.OPEN, 0, "")));
+        var step = runtime.advance(atDesk("open"), act("open", "drop"), by(new Order(Payment.OPEN, 0, "")));
 
-        assertEquals(new Step.Ended<>(desk("closed"), "done", List.of(new Notice("marked green"))), step);
+        assertEquals(new Step.Ended<>(atDesk("closed"), "done", List.of(new Notice("marked green"))), step);
     }
 
     @Test
@@ -159,7 +170,7 @@ class StepTest {
 
         var step = runtime.advance(earlier, act("open", "drop"), by(new Order(Payment.OPEN, 0, "")));
 
-        assertEquals(desk("closed"), assertInstanceOf(Step.Ended.class, step).instance());
+        assertEquals(atDesk("closed"), assertInstanceOf(Step.Ended.class, step).instance());
     }
 
     @Test
@@ -183,7 +194,7 @@ class StepTest {
     @Test
     @DisplayName("names the only entry of a unit in the frame of a call that names none")
     void shouldNameEntryInFrame() {
-        var step = assertInstanceOf(Step.Resting.class, runtime.advance(desk("open"), PACK, by(SENT)));
+        var step = assertInstanceOf(Step.Resting.class, runtime.advance(atDesk("open"), PACK, by(SENT)));
 
         assertEquals(List.of("main", START), step.instance().frames().stream().map(Frame::entry).toList());
     }
@@ -192,8 +203,8 @@ class StepTest {
     @DisplayName("holds a copy of its effects that cannot be changed")
     void shouldCopyEffects() {
         var given = new ArrayList<>(List.of("print"));
-        var resting = new Step.Resting<>(desk("open"), given);
-        var ended = new Step.Ended<>(desk("closed"), "done", given);
+        var resting = new Step.Resting<>(atDesk("open"), given);
+        var ended = new Step.Ended<>(atDesk("closed"), "done", given);
         given.clear();
         var ofResting = resting.effects();
         var ofEnded = ended.effects();

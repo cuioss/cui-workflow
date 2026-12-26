@@ -24,7 +24,7 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.act;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.refusalOf;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ship;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -67,11 +67,11 @@ class RefusalTest {
     @DisplayName("as stale, when the event belongs to another state")
     Stream<DynamicTest> shouldRefuseStaleState() {
         return Stream.of(
-                advance("an act offered in another state", desk("open"), act(SECRET, "pack"), SENT, Code.STALE_STATE),
-                advance("an act for a state that waits for an event", desk("pausing"), PACK, SENT, Code.STALE_STATE),
-                advance("an event of a step in a state that waits for an actor", desk("open"), ELAPSED, SENT,
+                advance("an act offered in another state", atDesk("open"), act(SECRET, "pack"), SENT, Code.STALE_STATE),
+                advance("an act for a state that waits for an event", atDesk("pausing"), PACK, SENT, Code.STALE_STATE),
+                advance("an event of a step in a state that waits for an actor", atDesk("open"), ELAPSED, SENT,
                         Code.STALE_STATE),
-                advance("an event of another kind of step", desk("pausing"),
+                advance("an event of another kind of step", atDesk("pausing"),
                         new Event.OfStepKind(SECRET, "elapsed", Map.of()), SENT, Code.STALE_STATE));
     }
 
@@ -79,38 +79,38 @@ class RefusalTest {
     @DisplayName("as unknown, when the state has no such act or awaits no such event")
     Stream<DynamicTest> shouldRefuseUnknownAct() {
         return Stream.of(
-                advance("an act that the state has not", desk("open"), act("open", SECRET), SENT, Code.UNKNOWN_ACT),
+                advance("an act that the state has not", atDesk("open"), act("open", SECRET), SENT, Code.UNKNOWN_ACT),
                 advance("an act of the state of a calling unit that has the same name", RuntimeFixtures.deep(), PACK,
                         SENT, Code.UNKNOWN_ACT),
-                advance("an act in a state that waits for an event", desk("pausing"), act("pausing", "pack"), SENT,
+                advance("an act in a state that waits for an event", atDesk("pausing"), act("pausing", "pack"), SENT,
                         Code.UNKNOWN_ACT),
-                advance("an act after the end", desk("closed"), act("closed", "pack"), SENT, Code.UNKNOWN_ACT),
+                advance("an act after the end", atDesk("closed"), act("closed", "pack"), SENT, Code.UNKNOWN_ACT),
                 advance("the implicit act of leaving a called unit, which no state declares", RuntimeFixtures.deep(),
                         act("open", "step_out"), SENT, Code.UNKNOWN_ACT),
-                advance("an event that the step does not await", desk("pausing"),
+                advance("an event that the step does not await", atDesk("pausing"),
                         new Event.OfStepKind("timer", SECRET, Map.of()), SENT, Code.UNKNOWN_ACT));
     }
 
     @TestFactory
     @DisplayName("for its parameters, when they do not fit the act")
     Stream<DynamicTest> shouldRefuseParameters() {
-        var rome = new ParamValue.TextValue("Rome");
+        var address = new ParamValue.TextValue(SECRET);
 
         return Stream.of(
-                advance("a required parameter that is missing", desk("open"), ship(Map.of()), SENT, Code.PARAMETERS),
-                advance("a parameter that the act does not declare", desk("open"),
-                        ship(Map.of("to", rome, SECRET, rome)), SENT, Code.PARAMETERS),
-                advance("an optional parameter of another type", desk("open"),
-                        ship(Map.of("to", rome, "note", new ParamValue.IntValue(1))), SENT, Code.PARAMETERS),
-                advance("a parameter of an act without parameters", desk("open"),
-                        new Event.Act("open", "pack", Map.of("to", rome)), SENT, Code.PARAMETERS));
+                advance("a required parameter that is missing", atDesk("open"), ship(Map.of()), SENT, Code.PARAMETERS),
+                advance("a parameter that the act does not declare", atDesk("open"),
+                        ship(Map.of("to", address, SECRET, address)), SENT, Code.PARAMETERS),
+                advance("an optional parameter of another type", atDesk("open"),
+                        ship(Map.of("to", address, "note", new ParamValue.IntValue(1))), SENT, Code.PARAMETERS),
+                advance("a parameter of an act without parameters", atDesk("open"),
+                        new Event.Act("open", "pack", Map.of("to", address)), SENT, Code.PARAMETERS));
     }
 
     @TestFactory
     @DisplayName("for its parameters, when a unit cannot be started so")
     Stream<DynamicTest> shouldRefuseStart() {
         var weight = new ArgValue.IntValue(3);
-        var tag = new ArgValue.TextValue("sent");
+        var tag = new ArgValue.TextValue(SECRET);
         Map<String, ArgValue> fitting = Map.of("weight", weight, "tag", tag);
 
         return Stream.of(
@@ -132,17 +132,17 @@ class RefusalTest {
     @DisplayName("by the guard of its act, with the reason of the first atom that does not hold")
     Stream<DynamicTest> shouldRefuseByGuard() {
         return Stream.of(
-                advance("the first of two atoms does not hold", desk("open"), PACK, new Order(Payment.OPEN, 0, ""),
+                advance("the first of two atoms does not hold", atDesk("open"), PACK, new Order(Payment.OPEN, 0, ""),
                         Code.GUARD_NOT_HELD, "UNPAID"),
-                advance("the second of two atoms does not hold", desk("open"), PACK, new Order(Payment.PAID, 1, ""),
+                advance("the second of two atoms does not hold", atDesk("open"), PACK, new Order(Payment.PAID, 1, ""),
                         Code.GUARD_NOT_HELD, "TOO_FEW_ITEMS"),
-                advance("an atom does not hold beside one that cannot be told", desk("open"), PACK,
+                advance("an atom does not hold beside one that cannot be told", atDesk("open"), PACK,
                         new Order(Payment.UNKNOWN, 1, ""), Code.GUARD_NOT_HELD, "TOO_FEW_ITEMS"),
-                advance("a negated atom holds, which has no reason", desk("open"), act("open", "drop"), SENT,
+                advance("a negated atom holds, which has no reason", atDesk("open"), act("open", "drop"), SENT,
                         Code.GUARD_NOT_HELD),
-                advance("an atom cannot be told", desk("open"), PACK, new Order(Payment.UNKNOWN, 2, ""),
+                advance("an atom cannot be told", atDesk("open"), PACK, new Order(Payment.UNKNOWN, 2, ""),
                         Code.GUARD_UNDECIDED),
-                advance("a negated atom cannot be told", desk("open"), act("open", "drop"),
+                advance("a negated atom cannot be told", atDesk("open"), act("open", "drop"),
                         new Order(Payment.UNKNOWN, 2, ""), Code.GUARD_UNDECIDED));
     }
 
@@ -150,7 +150,7 @@ class RefusalTest {
     @DisplayName("without a migration, when the current units have no place for the instance")
     Stream<DynamicTest> shouldRefuseWithoutMigration() {
         return Stream.of(
-                advance("a state that is gone", desk(SECRET), PACK, SENT, Code.NO_MIGRATION),
+                advance("a state that is gone", atDesk(SECRET), PACK, SENT, Code.NO_MIGRATION),
                 advance("a unit that is gone", new Instance(new UnitRef(SECRET, 1), "open", List.of()),
                         KEEP, SENT, Code.NO_MIGRATION));
     }

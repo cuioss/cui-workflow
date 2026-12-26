@@ -30,13 +30,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 
 import de.cuioss.test.generator.Generators;
 import de.cuioss.test.generator.junit.EnableGeneratorController;
+import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.ParamValue;
+import de.cuioss.workflow.model.UnitRef;
 import de.cuioss.workflow.spi.Grant;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -72,6 +75,40 @@ class RuntimePropertiesTest {
                     () -> assertEquals(runtime.offer(station.instance(), by(station.order())),
                             other.offer(instance, by(copy(station.order())))),
                     () -> assertEquals(runtime.normalise(station.instance()), other.normalise(instance)));
+        }
+    }
+
+    @RepeatedTest(REPETITIONS)
+    @DisplayName("Equal arguments start a unit equally")
+    void shouldStartEqually() {
+        var order = order();
+        var weight = Generators.integers(-1, 60).next();
+        var entry = Generators.fixedValues("main", "late", "none").next();
+
+        var steps = Stream.of(runtime, RuntimeFixtures.runtime()).map(each -> each.start(RuntimeFixtures.BOX, entry,
+                Map.of("weight", new ArgValue.IntValue(weight), "tag", new ArgValue.TextValue("sent")),
+                by(copy(order)))).toList();
+
+        assertEquals(steps.getFirst(), steps.getLast());
+    }
+
+    @RepeatedTest(REPETITIONS)
+    @DisplayName("An instance of an earlier version is answered as the one it is moved to, and stays as it is")
+    void shouldAnswerEarlierVersionAsCurrent() {
+        for (var station : walk()) {
+            var current = station.instance();
+            var earlier = new Instance(new UnitRef("desk", 1),
+                    current.frames().isEmpty() && "open".equals(current.state()) ? "draft" : current.state(),
+                    current.frames());
+            var before = copy(earlier);
+
+            assertAll(
+                    () -> assertEquals(new Migrated.Current(current), runtime.normalise(earlier)),
+                    () -> assertEquals(runtime.offer(current, by(station.order())),
+                            runtime.offer(earlier, by(station.order()))),
+                    () -> assertEquals(runtime.advance(current, station.event(), by(station.order())),
+                            runtime.advance(earlier, station.event(), by(station.order()))),
+                    () -> assertEquals(before, earlier));
         }
     }
 
@@ -116,7 +153,7 @@ class RuntimePropertiesTest {
     }
 
     @Test
-    @DisplayName("The walks reach every unit and every kind of result")
+    @DisplayName("The walks rest in the outermost and in the innermost unit, and reach every kind of result")
     void shouldWalkEverywhere() {
         var units = new ArrayList<String>();
         var results = new ArrayList<String>();
@@ -138,7 +175,7 @@ class RuntimePropertiesTest {
     @Test
     @DisplayName("The time of the call is an argument as every other one")
     void shouldTakeTimeFromInvocation() {
-        var instance = RuntimeFixtures.desk("open");
+        var instance = RuntimeFixtures.atDesk("open");
         var event = RuntimeFixtures.ship(paramsOf("ship"));
 
         assertNotEquals(runtime.advance(instance, event, by(RuntimeFixtures.SENT)), runtime.advance(instance, event,

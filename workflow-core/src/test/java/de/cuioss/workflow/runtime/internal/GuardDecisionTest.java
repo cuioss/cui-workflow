@@ -99,6 +99,28 @@ class GuardDecisionTest {
                 decided("not undecided", IS_UNTOLD, new Guard.Not(UNTOLD)));
     }
 
+    @TestFactory
+    @DisplayName("An atom that the dialect does not have leaves every guard undecided, also beside a term that decides")
+    Stream<DynamicTest> shouldNotDecideBesideFault() {
+        var missing = atom("order.none", Map.of());
+
+        return Stream.of(
+                faulty("missing or held", new Guard.Or(List.of(missing, HELD))),
+                faulty("held or missing", new Guard.Or(List.of(HELD, missing))),
+                faulty("missing and not held", new Guard.And(List.of(missing, OTHER))),
+                faulty("not missing", new Guard.Not(missing)));
+    }
+
+    private static DynamicTest faulty(String name, Guard.Expression expression) {
+        return dynamicTest(name, () -> {
+            var decision = decide(expression);
+
+            var text = "The dialect has no 'order.none', which a verified unit cites: the units were verified with"
+                    + " another dialect";
+            assertEquals(new GuardDecision.Decision(new Grant.Undecided(text), text), decision);
+        });
+    }
+
     private static DynamicTest and(String name, Grant expected, Guard.Expression... terms) {
         return decided(name, expected, new Guard.And(List.of(terms)));
     }
@@ -109,11 +131,15 @@ class GuardDecisionTest {
 
     private static DynamicTest decided(String name, Grant expected, Guard.Expression expression) {
         return dynamicTest(name, () -> {
-            var decision = new GuardDecision<>(NeutralDialect.create(), ORDER, Map.of(), INSTANCE)
-                    .of(new Guard(expression, List.of()));
+            var decision = decide(expression);
 
             assertEquals(new GuardDecision.Decision(expected, null), decision);
         });
+    }
+
+    private static GuardDecision.Decision decide(Guard.Expression expression) {
+        return new GuardDecision<>(NeutralDialect.create(), ORDER, Map.of(), INSTANCE)
+                .of(new Guard(expression, List.of()));
     }
 
     private static Guard.Expression result(String name) {

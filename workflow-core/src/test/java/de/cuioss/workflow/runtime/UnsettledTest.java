@@ -22,7 +22,7 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.changed;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
-import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.atDesk;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ship;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.unsettledDetailOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -130,6 +130,42 @@ class UnsettledTest {
         }
     }
 
+    /** The atom {@code result}, which decides as a test tells it. */
+    private record Judging(Grant grant) implements GuardAtom<Order> {
+
+        private static final GuardAtom<Order> REPLACED = NeutralDialect.create().atom("order.result").orElseThrow();
+
+        @Override
+        public String id() {
+            return REPLACED.id();
+        }
+
+        @Override
+        public Optional<String> alias() {
+            return REPLACED.alias();
+        }
+
+        @Override
+        public Optional<String> dottedArgument() {
+            return REPLACED.dottedArgument();
+        }
+
+        @Override
+        public List<ParameterDeclaration> arguments() {
+            return REPLACED.arguments();
+        }
+
+        @Override
+        public Set<String> reasonKeys() {
+            return REPLACED.reasonKeys();
+        }
+
+        @Override
+        public Grant evaluate(Order order, Arguments args, Instance instance) {
+            return grant;
+        }
+    }
+
     @AfterEach
     void closeLog() {
         logged.close();
@@ -151,8 +187,8 @@ class UnsettledTest {
         var arrives = ship(Map.of("to", ROME));
         var stopping = RuntimeFixtures.runtime(answering(new Tell(), new ActionResult.Unsettled<>("no pen")));
 
-        var settled = RuntimeFixtures.runtime().advance(desk("open"), arrives, by(SENT));
-        var unsettled = stopping.advance(desk("open"), arrives, by(SENT));
+        var settled = RuntimeFixtures.runtime().advance(atDesk("open"), arrives, by(SENT));
+        var unsettled = stopping.advance(atDesk("open"), arrives, by(SENT));
 
         assertAll(
                 () -> assertEquals(new Notice("shipped to Rome at " + RuntimeFixtures.NOW),
@@ -163,40 +199,7 @@ class UnsettledTest {
     @Test
     @DisplayName("when the guard of a pair of routes cannot be told, and nothing is routed")
     void shouldNotRouteUndecidedPair() {
-        var undecided = new GuardAtom<Order>() {
-
-            private final GuardAtom<Order> replaced = NeutralDialect.create().atom("order.result").orElseThrow();
-
-            @Override
-            public String id() {
-                return replaced.id();
-            }
-
-            @Override
-            public Optional<String> alias() {
-                return replaced.alias();
-            }
-
-            @Override
-            public Optional<String> dottedArgument() {
-                return replaced.dottedArgument();
-            }
-
-            @Override
-            public List<ParameterDeclaration> arguments() {
-                return replaced.arguments();
-            }
-
-            @Override
-            public Set<String> reasonKeys() {
-                return replaced.reasonKeys();
-            }
-
-            @Override
-            public Grant evaluate(Order order, Arguments args, Instance instance) {
-                return new Grant.Undecided("the result cannot be read");
-            }
-        };
+        var undecided = new Judging(new Grant.Undecided("the result cannot be read"));
 
         var step = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(undecided)))
                 .advance(deep(), RuntimeFixtures.KEEP, by(SENT));
@@ -207,9 +210,20 @@ class UnsettledTest {
     }
 
     @Test
+    @DisplayName("when the atom of a pair of routes gives a reason that it does not declare, and nothing is routed")
+    void shouldNotRouteFaultyPair() {
+        var faulty = new Judging(new Grant.NotHeld(SECRET));
+
+        var step = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(faulty)))
+                .advance(deep(), RuntimeFixtures.KEEP, by(SENT));
+
+        assertFault("CUI_WORKFLOW-201", "The atom 'order.result' gave a reason that it does not declare", step);
+    }
+
+    @Test
     @DisplayName("when nothing binds a required input of a called unit")
     void shouldNotCallWithoutRequiredInput() {
-        var step = RuntimeFixtures.runtime().advance(desk("open"), PACK, by(new Order(Payment.PAID, 2, "")));
+        var step = RuntimeFixtures.runtime().advance(atDesk("open"), PACK, by(new Order(Payment.PAID, 2, "")));
 
         assertAll(
                 () -> assertEquals("Nothing binds the input 'tag' of the unit 'box'", unsettledDetailOf(step)),
@@ -221,10 +235,24 @@ class UnsettledTest {
     void shouldLogUndeclaredOutcome() {
         var dialect = answering(new Tell(), new ActionResult.Outcome<>(SECRET, List.of()));
 
-        var step = RuntimeFixtures.runtime(dialect).advance(desk("open"), ship(Map.of("to", ROME)), by(SENT));
+        var step = RuntimeFixtures.runtime(dialect).advance(atDesk("open"), ship(Map.of("to", ROME)), by(SENT));
 
         assertFault("CUI_WORKFLOW-200",
                 "The state 'noting' of the unit 'desk' got an outcome that is not declared", step);
+    }
+
+    @Test
+    @DisplayName("when a step has no outcome, or one that it does not declare, which is logged")
+    void shouldNotRouteStepWithoutDeclaredOutcome() {
+        var undecided = RuntimeFixtures.runtime(
+                RuntimeFixtures.probing(List.of(), new ActionResult.Unsettled<>("no probe")));
+        var undeclared = RuntimeFixtures.runtime(
+                RuntimeFixtures.probing(List.of(), new ActionResult.Outcome<>(SECRET, List.of())));
+
+        assertEquals(new Step.Unsettled<>("no probe"), undecided.start(PROBING, START, Map.of(), by(SENT)));
+        assertEquals(List.of(), logged.lines());
+        assertFault("CUI_WORKFLOW-200", "The state 'probing' of the unit 'probing' got an outcome that is not declared",
+                undeclared.start(PROBING, START, Map.of(), by(SENT)));
     }
 
     @Test
@@ -233,9 +261,10 @@ class UnsettledTest {
         for (var reason : new String[] {SECRET, null}) {
             var runtime = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(new Unpaid(reason))));
 
-            var step = runtime.advance(desk("open"), PACK, by(SENT));
-
-            assertFault("CUI_WORKFLOW-201", "The atom 'order.paid' gave a reason that it does not declare", step);
+            var text = "The atom 'order.paid' gave a reason that it does not declare";
+            assertFault("CUI_WORKFLOW-201", text, runtime.advance(atDesk("open"), PACK, by(SENT)));
+            assertFault("CUI_WORKFLOW-201", text,
+                    runtime.advance(atDesk("open"), PACK, by(new Order(Payment.PAID, 1, ""))));
         }
     }
 
@@ -255,8 +284,8 @@ class UnsettledTest {
     @DisplayName("only when the limit of the chain is passed: as many states as the limit are admitted")
     void shouldAdmitChainOfTheLimit() {
         assertAll(
-                () -> assertInstanceOf(Step.Resting.class, limited(3).advance(desk("open"), PACK, by(SENT))),
-                () -> assertInstanceOf(Step.Unsettled.class, limited(2).advance(desk("open"), PACK, by(SENT))));
+                () -> assertInstanceOf(Step.Resting.class, limited(3).advance(atDesk("open"), PACK, by(SENT))),
+                () -> assertInstanceOf(Step.Unsettled.class, limited(2).advance(atDesk("open"), PACK, by(SENT))));
     }
 
     @Test
@@ -280,13 +309,13 @@ class UnsettledTest {
 
         assertAll(
                 () -> assertFault("CUI_WORKFLOW-204", unknown("order.paid"),
-                        kindless.advance(desk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
+                        kindless.advance(atDesk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
                 () -> assertFault("CUI_WORKFLOW-204", unknown("order.mark"),
-                        elsewhere.advance(desk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
+                        elsewhere.advance(atDesk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
                 () -> assertFault("CUI_WORKFLOW-204", unknown("probe"),
                         kindless.start(PROBING, START, Map.of(), by(SENT))),
-                () -> assertEquals(Refusal.Code.NO_MIGRATION, RuntimeFixtures.refusalOf(
-                        kindless.advance(desk("pausing"), ELAPSED, by(SENT))).code()));
+                () -> assertFault("CUI_WORKFLOW-204", unknown("timer"),
+                        kindless.advance(atDesk("pausing"), ELAPSED, by(SENT))));
     }
 
     private static Runtime<Order, Notice> limited(int chainLimit) {

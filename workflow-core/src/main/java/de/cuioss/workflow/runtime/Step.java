@@ -50,7 +50,8 @@ public sealed interface Step<E> {
      * The outermost unit has ended.
      *
      * @param instance where the run ended, with no call open: in the terminal state, or in the state from which a route
-     *                 led to an exit of the unit
+     *                 led to an exit of the unit. In the second case the instance does not say that it has ended: the
+     *                 state may still offer its acts, so the client records the end
      * @param outcome  the outcome of the terminal state, or the name of the exit
      * @param effects  what the client is asked to do, in the order in which the step came to it
      * @param <E>      the effect

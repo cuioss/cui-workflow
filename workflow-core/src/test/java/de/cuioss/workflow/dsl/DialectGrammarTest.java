@@ -114,7 +114,7 @@ class DialectGrammarTest {
 
         assertAll(
                 () -> assertEquals(new Guard(pushed, List.of()), routes.getFirst().guard()),
-                () -> assertEquals(Map.of("name", new ArgValue.EnumValue("any-other"), "times",
+                () -> assertEquals(Map.of("name", new ArgValue.EnumValue("Any-other"), "times",
                         new ArgValue.IntValue(2)), assertInstanceOf(Guard.Atom.class,
                         assertInstanceOf(Guard.And.class, act.guard().expression()).terms().getFirst()).args()));
     }

@@ -99,8 +99,9 @@ record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
     }
 
     /**
-     * Reads the arguments again from the call. What the call does not write was bound by the input resolver, which binds
-     * an input of a type of the dialect only, and stays as it was bound.
+     * Reads the arguments again from the call. An input that the call does not write and that has a type of the dialect
+     * keeps the value of the frame: the input resolver bound it, or an earlier text of the call wrote it, which a frame
+     * does not tell apart.
      */
     private static Map<String, ArgValue> arguments(State calling, Unit called, Map<String, ArgValue> before) {
         var arguments = new LinkedHashMap<String, ArgValue>();

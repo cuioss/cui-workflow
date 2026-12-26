@@ -31,6 +31,8 @@ import java.util.function.Function;
 
 
 import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
@@ -243,7 +245,8 @@ public final class Dialect<S, E> {
 
         /**
          * The rule of a finding: a keyword, an alias, a type or a class of an outcome is none that a unit text can
-         * write, because it is no word of the text format.
+         * write, because it is no word of the text format; or what an atom takes after a dot, which is a word, does not
+         * fit the type of the argument.
          */
         public static final String INVALID_WORD = "dialect.invalid-word";
 
@@ -516,7 +519,7 @@ public final class Dialect<S, E> {
             }
         }
 
-        /** Reports an atom that takes an argument after a dot without a keyword before the dot, or without declaring it. */
+        /** Reports an atom whose argument after a dot has no keyword before it, no declaration or no type for a word. */
         private void reportDottedArguments(List<Finding> findings) {
             for (var atom : atoms) {
                 atom.dottedArgument().ifPresent(dotted -> {
@@ -524,9 +527,16 @@ public final class Dialect<S, E> {
                         findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
                                 + "' takes the argument '" + dotted + "' after a dot and has no alias before it"));
                     }
-                    if (atom.arguments().stream().noneMatch(argument -> argument.name().equals(dotted))) {
+                    var types = atom.arguments().stream().filter(argument -> argument.name().equals(dotted))
+                            .map(ParameterDeclaration::type).toList();
+                    if (types.isEmpty()) {
                         findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
                                 + "' takes the argument '" + dotted + "' after a dot, which it does not declare"));
+                    }
+                    if (types.stream().anyMatch(type -> type instanceof ParameterType.IntType
+                            || type instanceof ParameterType.ListType)) {
+                        findings.add(Finding.ofDialect(INVALID_WORD, "The atom '" + atom.id() + "' takes the argument '"
+                                + dotted + "' after a dot, where a word stands, which its type does not take"));
                     }
                 });
             }

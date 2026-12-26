@@ -42,6 +42,7 @@ import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.testdialect.CallsParcelsOnly;
 import de.cuioss.workflow.testdialect.NamedStep;
 import de.cuioss.workflow.testdialect.NeutralDialect;
@@ -181,7 +182,15 @@ class DialectRefusalTest {
                         Dialect.Builder.UNKNOWN_ID, "order.sent"),
                 refusal("an argument that is not declared",
                         neutral().atom(new DottedAtom("order.sent", "sent", List.of())),
-                        Dialect.Builder.UNKNOWN_ID, "order.sent"));
+                        Dialect.Builder.UNKNOWN_ID, "order.sent"),
+                refusal("an argument whose type takes no word",
+                        neutral().atom(new DottedAtom("order.sent", "sent", List.of(new ParameterDeclaration("name",
+                                new ParameterType.IntType(null), true)))),
+                        Dialect.Builder.INVALID_WORD, "order.sent"),
+                refusal("an argument whose type is a list", neutral().atom(new DottedAtom("order.sent", "sent",
+                                List.of(new ParameterDeclaration("name",
+                                        new ParameterType.ListType(new ParameterType.TextType(null)), true)))),
+                        Dialect.Builder.INVALID_WORD, "order.sent"));
     }
 
     @Test

@@ -115,7 +115,8 @@ public interface Runtime<S, E> {
      * @param instance where the run stands
      * @return the instance as the current units see it, or {@link Refusal.Code#NO_MIGRATION}: for a unit that is no
      *         longer there, a state that is gone and has no migration, a calling state that does not call the unit any
-     *         more, and a state that does not rest, because no event could move the instance out of it. An instance that has ended stays in its terminal state
+     *         more, and a state that does not rest, because no event could move the instance out of it. An
+     *         instance that has ended in a terminal state stays there
      */
     Migrated normalise(Instance instance);
 }

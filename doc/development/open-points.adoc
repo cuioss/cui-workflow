@@ -109,7 +109,7 @@ positions (ADR-0005, ADR-0006) and name P1 and P3.
 |the step-kind contract grows, or the guarded route does; if the core has to know jobs, the extraction is reconsidered (ADR-0001)
 
 |P2
-|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures. The core's own fixtures hold it: each of the ten generic rules is a class of its own that reads a unit and the units beside it, each refused unit of the test dialect ends in one finding, of the rule that it breaks, and the unit of the same id that holds the rule is verified with the others (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm's validator hands its checks one list that none of them reads, so no verdict of it rests on another check. The differences of a verdict that are known are <<verdicts,below>>
+|the validator splits into checks without changing one verdict over the 113 refused and 9 passing fixtures. The core's own fixtures hold it: each of the ten generic rules is a class of its own that reads a unit and the units beside it, each refused unit of the test dialect ends in one finding, of the rule that it breaks, and the unit of the same id that holds the rule is verified with the others (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm's validator hands its checks one list that none of them reads, so no verdict of it rests on another check. The differences of a verdict that are known are in <<verdicts,Where the verifier and pm's validator differ>>
 |`PM-1`, for pm's fixtures
 |the mixed rules stay in pm and the core starts with fewer generic checks
 
@@ -163,6 +163,11 @@ admits five open calls (`WorkflowStatus.MAX_CALL_DEPTH`)
 |takes every call for a state that does not rest, so a cycle of calls and `auto` states needs a cycle measure
 (`3118-3130`)
 |a call rests when the called unit cannot be passed through without resting, and the cycle needs nothing else
+|restores it
+
+|A unit with very many cycles
+|refuses a unit with more simple cycles than `UnitGraph.CYCLE_CAP` (`3070-3081`)
+|has no such limit: it does not list the cycles
 |restores it
 
 |A call of a unit without entries
