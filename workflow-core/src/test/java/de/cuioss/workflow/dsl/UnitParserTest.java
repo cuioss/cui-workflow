@@ -229,7 +229,7 @@ class UnitParserTest {
         var dialect = Fixtures.dialect();
 
         return Stream.concat(Stream.of(DynamicTest.dynamicTest("every class has its word",
-                () -> assertEquals(EnumSet.allOf(OutcomeClass.class), words.keySet()))),
+                        () -> assertEquals(EnumSet.allOf(OutcomeClass.class), words.keySet()))),
                 words.entrySet().stream().map(word -> DynamicTest.dynamicTest(word.getValue(), () -> {
                     var text = Fixtures.wellFormed("sale").replace("terminal done success",
                             "terminal done " + word.getValue());
@@ -351,7 +351,7 @@ class UnitParserTest {
                 () -> assertEquals(List.of(new InputType.OfDialect("list<path>", " a  b ")),
                         unit.inputs().stream().map(InputDeclaration::type).toList()),
                 () -> assertEquals(List.of(new ParameterType.ListType(new ParameterType.OfDialect("schema", null)),
-                        new ParameterType.ListType(new ParameterType.OfDialect("schema", "x"))),
+                                new ParameterType.ListType(new ParameterType.OfDialect("schema", "x"))),
                         actsOf(unit, "open").getFirst().parameters().stream().map(ParameterDeclaration::type).toList()),
                 () -> assertTrue(printed.contains("\ninput_type: list < path > [ a  b ]?\n"), printed),
                 () -> assertTrue(printed.contains("(p: list<schema>, q: list<schema[x]>?)\n"), printed),
