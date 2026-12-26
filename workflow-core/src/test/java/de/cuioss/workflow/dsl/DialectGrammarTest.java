@@ -17,6 +17,7 @@ package de.cuioss.workflow.dsl;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 
@@ -124,7 +126,7 @@ class DialectGrammarTest {
     @TestFactory
     @DisplayName("A clause that the dialect does not place in the body of a step is refused there")
     Stream<DynamicTest> shouldRefuseOtherClauseInStep() {
-        return Stream.of("about", "with", "logs", "reads", "copy", "stamp").map(keyword -> dynamicTest(keyword, () -> {
+        return keywords(clause -> !clause.places().contains(Place.STEP)).map(keyword -> dynamicTest(keyword, () -> {
             var text = reminder.replace("    every 2 hours\n", "    " + keyword + " 2 hours\n");
 
             assertEquals(List.of(ParseRules.CLAUSE_PLACE + " " + RESOURCE + ":12:5"),
@@ -153,7 +155,7 @@ class DialectGrammarTest {
     @TestFactory
     @DisplayName("A clause between an action or a call and its routes stands at no place, whatever it admits")
     Stream<DynamicTest> shouldRefuseClauseBeforeRoutes() {
-        return Stream.of("about", "with", "logs", "reads", "copy", "stamp", "every").flatMap(keyword -> Stream.of(
+        return keywords(_ -> true).flatMap(keyword -> Stream.of(
                 dynamicTest(keyword + " below the action of an act", () -> assertEquals(
                         List.of(ParseRules.CLAUSE_PLACE + " " + SALE + ":12:13"),
                         placesOf(Fixtures.refusal(SALE, sale.replace(THE_ACTION + "\n",
@@ -162,6 +164,13 @@ class DialectGrammarTest {
                         List.of(ParseRules.CLAUSE_PLACE + " " + SALE + ":16:5"),
                         placesOf(Fixtures.refusal(SALE, sale.replace(CLOSED, "state closed\n    call parcel\n    "
                                 + keyword + " one\n        delivered -> open\n")))))));
+    }
+
+    /** {@return the keywords of the clauses of the test dialect that a condition holds for, of which there is one} */
+    private static Stream<String> keywords(Predicate<ClauseSpec> which) {
+        var keywords = Fixtures.dialect().clauses().stream().filter(which).map(ClauseSpec::keyword).toList();
+        assertFalse(keywords.isEmpty(), "The test dialect names such a clause");
+        return keywords.stream();
     }
 
     @Test
@@ -284,6 +293,24 @@ class DialectGrammarTest {
                 () -> assertEquals(text, UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect())),
                 () -> assertEquals(List.of(ParseRules.MISSING_SCOPE + " " + SALE + ":5:1"),
                         placesOf(refusedBy(plain, SALE, text))));
+    }
+
+    @TestFactory
+    @DisplayName("A unit that ends with a whole line ends after what the line holds, a number sign included")
+    Stream<DynamicTest> shouldRefuseEndAfterWholeLine() {
+        return Stream.of(
+                endsWith("a line with braces and quotes", "stamp " + WHOLE, ""),
+                endsWith("a line with a number sign", "stamp plain words # and a tail", ""),
+                endsWith("a line with blanks after it", "stamp plain # tail", "  \t"));
+    }
+
+    private DynamicTest endsWith(String name, String line, String blanks) {
+        return dynamicTest(name, () -> {
+            var text = sale.substring(0, sale.indexOf(SCOPE)) + line + blanks;
+
+            assertEquals(List.of(ParseRules.MISSING_SCOPE + " " + SALE + ":5:" + (line.length() + 1)),
+                    placesOf(Fixtures.refusal(SALE, text)));
+        });
     }
 
     @TestFactory

@@ -36,6 +36,7 @@ import de.cuioss.test.generator.Generators;
 import de.cuioss.test.generator.junit.EnableGeneratorController;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Keywords;
+import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.spi.Severity;
 
 /**
@@ -50,8 +51,9 @@ class TextFuzzTest {
     private static final String RESOURCE = "fuzzed.cwf";
     private static final int REPETITIONS = 400;
 
-    /** How a line opens that the test dialect takes whole. */
-    private static final String WHOLE_LINE = "stamp ";
+    /** How a line opens that the test dialect takes whole: the keyword of such a clause and the blank after it. */
+    private static final List<String> WHOLE_LINES = Fixtures.dialect().clauses().stream()
+            .filter(clause -> clause.places().contains(Place.VERBATIM)).map(clause -> clause.keyword() + " ").toList();
 
     /** Characters that stand in no token of the format. */
     private static final String UNKNOWN_CHARACTERS = "$~^;\\@!&*{}%`'\"+";
@@ -105,7 +107,8 @@ class TextFuzzTest {
     /** Tells whether a character put at a place of a text stands in what a whole line holds after its keyword. */
     private static boolean inWholeLine(String text, int at) {
         var start = text.lastIndexOf('\n', at - 1) + 1;
-        return text.startsWith(WHOLE_LINE, start) && at >= start + WHOLE_LINE.length();
+        return WHOLE_LINES.stream()
+                .anyMatch(opening -> text.startsWith(opening, start) && at >= start + opening.length());
     }
 
     @RepeatedTest(REPETITIONS)

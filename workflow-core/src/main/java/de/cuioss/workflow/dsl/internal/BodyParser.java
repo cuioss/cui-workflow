@@ -190,15 +190,15 @@ public final class BodyParser {
         var keyword = line.tokens().getFirst();
         var text = line.text();
         var start = keyword.endColumn() - 1;
-        if (start < text.length() && !isBlank(text.charAt(start))) {
+        if (start < text.length() && !Statements.isBlank(text.charAt(start))) {
             throw new Refusal(ParseRules.STRUCTURE, line.number(), start + 1,
                     "A blank is expected after '" + spec.keyword() + "'");
         }
-        while (start < text.length() && isBlank(text.charAt(start))) {
+        while (start < text.length() && Statements.isBlank(text.charAt(start))) {
             start++;
         }
         var end = text.length();
-        while (end > start && isBlank(text.charAt(end - 1))) {
+        while (end > start && Statements.isBlank(text.charAt(end - 1))) {
             end--;
         }
         refuseHidden(text, start, end, line.number());
@@ -208,10 +208,6 @@ public final class BodyParser {
         var clause = new Clause(spec.keyword(), kept, context.location(keyword));
         findings.addAll(spec.check(clause));
         return clause;
-    }
-
-    private static boolean isBlank(char character) {
-        return character == ' ' || character == '\t';
     }
 
     /** Refuses the first character between two places of a line that no unit text holds; a tab is none of them. */

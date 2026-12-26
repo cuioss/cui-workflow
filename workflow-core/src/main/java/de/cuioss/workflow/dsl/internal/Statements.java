@@ -33,6 +33,9 @@ final class Statements {
     private final int bodyLine;
     private int index;
 
+    /** The column just after the line taken last, where it was read whole; 0 where it was cut into tokens. */
+    private int wholeEnd;
+
     /**
      * Starts before the first line of a body.
      *
@@ -91,17 +94,29 @@ final class Statements {
      * @return the line, before its first token
      */
     LineCursor next() {
+        wholeEnd = 0;
         return new LineCursor(lines.get(index++), context);
     }
 
     /**
      * Takes the next line as the text writes it, for a reader that does not go by its tokens. Only where
-     * {@link #hasNext()} holds.
+     * {@link #hasNext()} holds. The line ends after its last character that is no blank, whatever its tokens are.
      *
      * @return the line
      */
     Lexer.Line nextWhole() {
-        return lines.get(index++);
+        var line = lines.get(index++);
+        var end = line.text().length();
+        while (end > 0 && isBlank(line.text().charAt(end - 1))) {
+            end--;
+        }
+        wholeEnd = end + 1;
+        return line;
+    }
+
+    /** Tells whether a character is a blank or a tab, which end a line that is read whole. */
+    static boolean isBlank(char character) {
+        return character == ' ' || character == '\t';
     }
 
     /**
@@ -141,7 +156,7 @@ final class Statements {
 
     /**
      * Refuses the end of the unit: just after its last token, which in a body without a token is the line that closes
-     * the frontmatter.
+     * the frontmatter, and after a last line that was read whole just after what that line holds.
      *
      * @param rule    the id of the broken rule
      * @param message what is wrong, for a person
@@ -152,6 +167,7 @@ final class Statements {
             return new Refusal(rule, bodyLine - 1, FrontmatterReader.DELIMITER.length() + 1, message);
         }
         var last = lines.getLast();
-        return new Refusal(rule, last.number(), last.tokens().getLast().endColumn(), message);
+        var column = wholeEnd > 0 && index == lines.size() ? wholeEnd : last.tokens().getLast().endColumn();
+        return new Refusal(rule, last.number(), column, message);
     }
 }
