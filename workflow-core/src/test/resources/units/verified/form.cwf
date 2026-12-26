@@ -1,0 +1,17 @@
+---
+type: order
+---
+workflow form version 1 format 1
+scope shop
+start open
+
+state open
+    link next ship [submit] (to: schema[address], note: text?)
+        do order.ship
+            shipped -> closed
+    link stop cancel [submit] ()
+        do order.pack
+            packed -> closed
+            empty -> closed
+
+state closed terminal done success

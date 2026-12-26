@@ -152,7 +152,7 @@ from the inputs of the unit and from what an actor sends
 |CORE-3
 |settles P2 as far as the core's own fixtures go; pm's fixtures decide it in `PM-1`
 |every refused fixture names its rule, resource, line and column; a client's rule runs in the same pass
-|started, spec `PLAN-CORE-4-core-verify`
+|landed, pull requests 47 and 48
 
 |CORE-5
 |`runtime`: `start`, `advance`, `offer`, `normalise`, the refusals, migration at run time

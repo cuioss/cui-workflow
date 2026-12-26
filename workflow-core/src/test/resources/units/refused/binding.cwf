@@ -1,0 +1,25 @@
+---
+type: order
+---
+workflow binding version 1 format 1
+scope shop
+start open
+
+state open
+    link next mark [noop] ()
+        guard paid and predicate:order.filled(items = 2)
+        do order.mark(colour = blue, times = 2, note = store.note)
+            marked -> packing
+    link alt ship [submit] (note: text?, to: schema[address])
+        do order.ship
+            shipped -> closed
+                guard predicate:order.filled(items = 1)
+            shipped -> packing
+                guard not predicate:order.filled(items = 1)
+
+state packing
+    auto order.pack
+        packed -> closed
+        empty -> closed
+
+state closed terminal done success

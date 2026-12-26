@@ -1,0 +1,161 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.verify.internal;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+
+import de.cuioss.workflow.model.Act;
+import de.cuioss.workflow.model.ActionCall;
+import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.Location;
+import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.StateBody;
+import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Action;
+import de.cuioss.workflow.spi.Check;
+import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyRules;
+
+/**
+ * The rule {@link VerifyRules#BINDING}: every name of the text reaches the dialect. An action, an atom and a step kind
+ * are those of the dialect. What the text writes at an action or an atom is what it declares as its arguments: no name
+ * beside them, every required one, each of its type. What an actor sends is declared by the act as the action declares
+ * its parameters, and a state that runs an action without an actor runs none that needs a parameter.
+ *
+ * <p>So the typed accessors of the written arguments do not fail on a verified unit for an argument of a type of the
+ * core, and an action finds every parameter it asks for. An argument of a type of the dialect takes any value: which
+ * ones it admits is known to the dialect alone, as {@link de.cuioss.workflow.spi.Arguments} says.
+ */
+final class BindingCheck implements Check {
+
+    private final Dialect<?, ?> dialect;
+
+    BindingCheck(Dialect<?, ?> dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public String rule() {
+        return VerifyRules.BINDING;
+    }
+
+    @Override
+    public List<Finding> check(Unit unit, UnitLookup units) {
+        var findings = new ArrayList<Finding>();
+        for (var state : unit.states()) {
+            body(state, findings);
+            for (var route : Units.routes(state)) {
+                var guard = route.guard();
+                if (guard != null) {
+                    guard(guard, findings);
+                }
+            }
+        }
+        return findings;
+    }
+
+    private void body(State state, List<Finding> findings) {
+        switch (state.body()) {
+            case StateBody.Auto(var action, _) -> withoutActor(action, findings);
+            case StateBody.Wait(var acts) -> acts.forEach(act -> act(act, findings));
+            case StateBody.Step(var kind, _, _, _, var location) when dialect.stepKind(kind).isEmpty() -> findings
+                    .add(Finding.error(rule(), location, "'" + kind + "' is no step kind of the dialect"));
+            case StateBody.Step _, StateBody.Call _, StateBody.Terminal _ -> {
+                // nothing of these names an action or an atom
+            }
+        }
+    }
+
+    /** Checks the action of a state that no actor acts in. */
+    private void withoutActor(ActionCall call, List<Finding> findings) {
+        action(call, findings).filter(action -> action.parameters().stream().anyMatch(each -> !each.optional()))
+                .map(action -> Finding.error(rule(), call.location(), "The action '" + call.id()
+                        + "' needs a parameter, which a state without an actor does not send"))
+                .ifPresent(findings::add);
+    }
+
+    private void act(Act act, List<Finding> findings) {
+        var guard = act.guard();
+        if (guard != null) {
+            guard(guard, findings);
+        }
+        action(act.action(), findings)
+                .filter(action -> !new HashSet<>(act.parameters()).equals(new HashSet<>(action.parameters())))
+                .map(action -> Finding.error(rule(), act.location(), "The act '" + act.id() + "' declares the"
+                        + " parameters (" + namesOf(act.parameters()) + "), the action '" + action.id() + "' ("
+                        + namesOf(action.parameters()) + "), or one of them with another type"))
+                .ifPresent(findings::add);
+    }
+
+    /** Resolves an action and checks what the text writes at it; answers with the action when the dialect has it. */
+    private Optional<? extends Action<?, ?>> action(ActionCall call, List<Finding> findings) {
+        var action = dialect.action(call.id());
+        if (action.isEmpty()) {
+            findings.add(Finding.error(rule(), call.location(), "'" + call.id() + "' is no action of the dialect"));
+        } else {
+            written("the action '" + call.id() + "'", call.args(), action.get().arguments(), call.location(),
+                    findings);
+        }
+        return action;
+    }
+
+    private void guard(Guard guard, List<Finding> findings) {
+        for (var atom : Guards.atoms(guard.expression())) {
+            var found = dialect.atom(atom.id());
+            if (found.isEmpty()) {
+                findings.add(Finding.error(rule(), atom.location(),
+                        "'" + atom.id() + "' is no atom of the dialect"));
+            } else {
+                written("the atom '" + atom.id() + "'", atom.args(), found.get().arguments(), atom.location(),
+                        findings);
+            }
+        }
+    }
+
+    /** Holds what the text writes at an action or an atom against the arguments that it declares. */
+    private void written(String target, Map<String, ArgValue> args, List<ParameterDeclaration> declared,
+            Location at, List<Finding> findings) {
+        var byName = declared.stream().collect(Collectors.toMap(ParameterDeclaration::name, each -> each,
+                (first, _) -> first));
+        args.forEach((name, value) -> {
+            var declaration = byName.get(name);
+            if (declaration == null) {
+                findings.add(Finding.error(rule(), at, "'" + name + "' is no argument of " + target));
+            } else if (!Fit.fits(value, declaration.type())) {
+                findings.add(Finding.error(rule(), at,
+                        "The argument '" + name + "' of " + target + " has not the declared type"));
+            }
+        });
+        declared.stream().filter(each -> !each.optional() && !args.containsKey(each.name()))
+                .map(each -> Finding.error(rule(), at,
+                        "The argument '" + each.name() + "' of " + target + " is missing"))
+                .forEach(findings::add);
+    }
+
+    private static String namesOf(List<ParameterDeclaration> parameters) {
+        return parameters.stream().map(ParameterDeclaration::name).collect(Collectors.joining(", "));
+    }
+}
