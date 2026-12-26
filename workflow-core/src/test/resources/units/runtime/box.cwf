@@ -1,0 +1,27 @@
+---
+type: parcel
+input: weight
+input_type: int[1..50]
+input: speed
+input_type: enum[slow|fast]?
+input: tag
+input_type: label
+exit: delivered
+exit: lost
+---
+workflow box version 3 format 1
+scope parcel
+entry main -> telling
+entry late -> wrapping
+migrate wrapped -> wrapping
+
+state telling
+    auto order.tell
+        told -> wrapping
+
+state wrapping
+    call crate
+        kept -> arrived
+        broken -> lost
+
+state arrived terminal delivered success

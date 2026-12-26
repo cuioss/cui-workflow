@@ -168,6 +168,9 @@ class CataloguesTest {
                     () -> assertEquals("paid", block(catalogue, BlockDeclaration.ATOM, "order.paid").template()),
                     () -> assertEquals("predicate:order.filled(items = <items>)",
                             block(catalogue, BlockDeclaration.ATOM, "order.filled").template()),
+                    () -> assertEquals("result.<name>",
+                            block(catalogue, BlockDeclaration.ATOM, "order.result").template(),
+                            "it takes its name after a dot, and what can be left out is not shown"),
                     () -> assertEquals(List.of(new ParameterView("items", "int", false, null)),
                             block(catalogue, BlockDeclaration.ATOM, "order.filled").arguments()));
         }

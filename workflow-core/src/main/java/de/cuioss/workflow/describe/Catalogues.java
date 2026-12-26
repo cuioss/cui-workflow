@@ -139,10 +139,15 @@ public final class Catalogues {
                 KeywordBlocks.act(relation, ""));
     }
 
+    /** The argument that an atom takes after a dot stands there in the template, and not between the parentheses. */
     private static BlockDeclaration atom(GuardAtom<?> atom) {
         var name = atom.alias().orElse(Keywords.PREDICATE + ":" + atom.id());
+        var byPlace = atom.arguments().stream().collect(Collectors.partitioningBy(
+                argument -> atom.dottedArgument().filter(argument.name()::equals).isPresent()));
+        var dotted = byPlace.get(true).stream().filter(argument -> !argument.optional())
+                .map(argument -> ".<" + argument.name() + ">").collect(Collectors.joining());
         return new BlockDeclaration(BlockDeclaration.ATOM, atom.id(), atom.arguments(), List.of(), Map.of(),
-                List.of(KeywordBlocks.IN_GUARD), name + written(views(atom.arguments())), List.of());
+                List.of(KeywordBlocks.IN_GUARD), name + dotted + written(views(byPlace.get(false))), List.of());
     }
 
     /** An act takes every action, and a state that runs one by itself only an action that no actor has to send a value. */

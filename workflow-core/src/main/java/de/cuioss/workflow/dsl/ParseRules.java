@@ -51,7 +51,10 @@ public final class ParseRules {
      * a call and its routes.
      */
     public static final String CLAUSE_PLACE = "dsl.clause-place";
-    /** An atom that has an alias is written as {@code predicate:<id>}. */
+    /**
+     * An atom is not written in its one form: one that has an alias stands as {@code predicate:<id>}, or the argument
+     * that it takes after the alias and a dot stands in the parentheses.
+     */
     public static final String ATOM_ALIAS = "dsl.atom-alias";
 
     private ParseRules() {

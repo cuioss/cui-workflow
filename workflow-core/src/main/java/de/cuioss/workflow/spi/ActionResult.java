@@ -23,12 +23,7 @@ import java.util.List;
  * @param <E> the effect: what the client is asked to do
  * @since 0.1.0
  */
-public sealed interface ActionResult<E> {
-
-    /**
-     * {@return what the client is asked to do, in this order; empty when no outcome could be produced}
-     */
-    List<E> effects();
+public sealed interface ActionResult<E> extends Entered<E> {
 
     /**
      * An outcome was produced.

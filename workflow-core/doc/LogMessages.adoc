@@ -1,0 +1,52 @@
+= Log Messages of workflow-core
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:sectnums:
+
+xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
+
+The messages that the module logs through `CuiLogger`, each as `<prefix>-<identifier>: <message>`. The module logs
+faults only (WFC-Q4 of xref:requirements.adoc#build[Requirements of `workflow-core`: Build, quality and release]): a part of a
+client's dialect did something against its contract. A message names what the unit text and the dialect name, and holds
+no subject, no argument and no value of a parameter. The records are in
+`de.cuioss.workflow.runtime.internal.RuntimeLogMessages`.
+
+A step in which one of them is logged ends `Unsettled` with the same text, and nothing has changed
+(xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
+
+[[error]]
+== ERROR (200 to 299)
+
+[cols="1,1,3,3",options="header"]
+|===
+|ID |Component |Message |Logged when
+
+|CUI_WORKFLOW-200
+|`runtime`
+|The state '%s' of the unit '%s' got an outcome that is not declared
+|an action or a step answers an outcome that is none of its `outcomes()`, so the state has no route for it
+
+|CUI_WORKFLOW-201
+|`runtime`
+|The atom '%s' gave a reason that it does not declare
+|a guard atom answers `NotHeld` with a reason that is none of its `reasonKeys()`, or with none
+
+|CUI_WORKFLOW-202
+|`runtime`
+|A step passed through more than %s states without resting, the last one '%s' of the unit '%s'
+|one call of `start` or `advance` passes through more states than the chain limit of the dialect: an action that bounds a cycle
+does not end it, or the limit is too low for the units
+
+|CUI_WORKFLOW-203
+|`runtime`
+|The step '%s' in the state '%s' of the unit '%s' waits, but awaits no event
+|a step kind answers `Entered.Waiting` for a step for which its `awaitedEvents` are empty, so nothing could move the
+instance on
+
+|CUI_WORKFLOW-204
+|`runtime`
+|The dialect has no '%s', which a verified unit cites: the units were verified with another dialect
+|the dialect given to `Runtime.of` lacks an atom, an action or a step kind that the units name
+
+|===

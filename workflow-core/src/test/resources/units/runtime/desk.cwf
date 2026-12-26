@@ -1,0 +1,44 @@
+---
+type: order
+---
+workflow desk version 2 format 1
+scope shop
+start open
+migrate draft -> proof
+migrate proof -> open
+migrate posting -> sending
+migrate scrapped -> closed
+migrate ringing -> pausing
+
+state open
+    link next pack [noop] ()
+        guard paid and predicate:order.filled(items = 2)
+        with care
+        do order.pack
+            packed -> sending
+            empty -> closed
+    link alt ship [submit] (note: text?, to: schema[address])
+        do order.ship
+            shipped -> noting
+    link stop drop [noop] ()
+        guard not paid
+        do order.mark(colour = green)
+            marked -> closed
+
+state sending
+    call box entry main(weight = 3)
+        delivered -> noting
+            guard result.sent
+        delivered -> closed
+            guard not result.sent
+        lost -> closed
+
+state noting
+    auto order.tell
+        told -> pausing
+
+state pausing
+    timer pause
+        expired -> closed
+
+state closed terminal done success

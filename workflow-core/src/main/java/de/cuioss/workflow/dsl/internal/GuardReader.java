@@ -16,11 +16,14 @@
 package de.cuioss.workflow.dsl.internal;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 
 import de.cuioss.workflow.dsl.ParseRules;
+import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.Keywords;
@@ -28,7 +31,8 @@ import de.cuioss.workflow.spi.Keywords;
 /**
  * Reads the expression of a guard: atoms joined by {@code or}, {@code and} and {@code not}, of which {@code not} binds
  * tightest and {@code or} loosest, with parentheses around what is to bind first. An atom is written
- * {@code predicate:<id>}, or by its alias when the dialect gives it one.
+ * {@code predicate:<id>}, or by its alias when the dialect gives it one. After the alias stands a dot and a word when the
+ * atom takes an argument there ({@link GuardAtom#dottedArgument()}).
  */
 public final class GuardReader {
 
@@ -37,6 +41,7 @@ public final class GuardReader {
 
     private static final String OPEN = "(";
     private static final String CLOSE = ")";
+    private static final String DOT = ".";
     private static final String AN_ATOM = "an atom of a guard (an alias of the dialect or predicate:<id>)";
 
     private final ParseContext context;
@@ -112,11 +117,32 @@ public final class GuardReader {
             line.expect(":");
             return written(line, token);
         }
-        var id = context.dialect().atomByAlias(token.text()).map(GuardAtom::id)
+        var atom = context.dialect().atomByAlias(token.text())
                 .orElseThrow(() -> context.refuse(ParseRules.UNKNOWN_WORD, token,
                         "'" + context.echo(token.text()) + "' is no alias of an atom; an atom without one is written"
                                 + " predicate:<id>"));
-        return new Guard.Atom(id, names.arguments(line), context.location(token));
+        return new Guard.Atom(atom.id(), arguments(line, token, atom), context.location(token));
+    }
+
+    /**
+     * Reads what stands after an alias: the word after a dot when the atom takes one, and the arguments in parentheses.
+     * The argument that the atom takes after the dot is refused in the parentheses, so that a guard has one text.
+     */
+    private Map<String, ArgValue> arguments(LineCursor line, Lexeme alias, GuardAtom<?> atom) {
+        var dotted = atom.dottedArgument();
+        var arguments = new LinkedHashMap<String, ArgValue>();
+        if (line.consumeIf(DOT)) {
+            var name = dotted.orElseThrow(() -> context.refuse(ParseRules.UNKNOWN_WORD, alias,
+                    "The atom '" + alias.text() + "' takes no name after a dot"));
+            arguments.put(name, new ArgValue.EnumValue(names.value(line).text()));
+        }
+        var written = names.arguments(line);
+        if (dotted.filter(written::containsKey).isPresent()) {
+            throw context.refuse(ParseRules.ATOM_ALIAS, alias, "The argument '" + dotted.get() + "' of the atom '"
+                    + alias.text() + "' is written after a dot: " + alias.text() + ".<name>");
+        }
+        arguments.putAll(written);
+        return arguments;
     }
 
     /** Reads the id after {@code predicate:}, which names an atom that has no alias. */

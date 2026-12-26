@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.spi;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * What a {@link GuardAtom} answers. The choice is closed.
  *
@@ -31,9 +33,11 @@ public sealed interface Grant {
     /**
      * The condition does not hold.
      *
-     * @param reason why it does not, one of {@link GuardAtom#reasonKeys()}
+     * @param reason why it does not, one of {@link GuardAtom#reasonKeys()}. An atom always gives one; {@code null}
+     *               stands only in what the runtime answers for a guard that is not held because a negated term
+     *               holds, for which no atom has a reason
      */
-    record NotHeld(String reason) implements Grant {
+    record NotHeld(@Nullable String reason) implements Grant {
     }
 
     /**

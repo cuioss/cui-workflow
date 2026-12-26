@@ -50,6 +50,19 @@ public interface GuardAtom<S> {
     }
 
     /**
+     * {@return the argument that a guard writes after the keyword of the atom, with a dot between the two, or empty when
+     * the atom takes none so} With the keyword {@code result} a unit text writes {@code guard result.pushed}, and the
+     * atom reads {@code pushed} as the written value of this argument. It is one of {@link #arguments()}, and which words
+     * it admits is said by its type: a text admits every one, so that the dialect does not have to list them. A number
+     * and a list are no such type. A guard
+     * writes the argument at this place alone, so that it has one text. Only an atom with a keyword ({@link #alias()})
+     * can take an argument this way, because a dot belongs to an id.
+     */
+    default Optional<String> dottedArgument() {
+        return Optional.empty();
+    }
+
+    /**
      * {@return what a unit text writes at the atom, in parentheses after it; empty for most} The verification holds
      * every use of the atom to it: a required argument is written, and each written one is declared and has its type.
      * The atom reads them from {@link Arguments#written()}.

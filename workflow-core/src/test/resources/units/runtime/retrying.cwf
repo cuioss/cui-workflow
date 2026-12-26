@@ -1,0 +1,17 @@
+---
+type: order
+---
+workflow retrying version 1 format 1
+scope shop
+start trying
+
+state trying
+    auto order.retry
+        again -> trying
+        spent -> pausing
+
+state pausing
+    timer
+        expired -> closed
+
+state closed terminal done failure

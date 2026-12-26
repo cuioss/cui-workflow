@@ -18,6 +18,7 @@ package de.cuioss.workflow.verify;
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
@@ -25,9 +26,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.Act;
+import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 
@@ -125,6 +130,36 @@ class BindingRuleTest {
                 VerifyFixtures.dialect(), VerifyFixtures.baseline());
 
         assertEquals(List.of(VerifyFixtures.place(RULE, step.location())), VerifyFixtures.places(verification));
+    }
+
+    @TestFactory
+    @DisplayName("An argument after a dot that code builds with another value than a word is refused, since no text can write it")
+    Stream<DynamicTest> shouldRefuseOtherValueAfterDot() {
+        return Stream.of(new ArgValue.TextValue("pushed"), new ArgValue.IntValue(1),
+                new ArgValue.Reference("store.note"))
+                .map(value -> dynamicTest(value.toString(), () -> {
+                    var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, "dotted-atom");
+                    var states = unit.states().stream().map(state -> withGuardOnResult(state, value)).toList();
+
+                    var verification = Verifier.verify(VerifyFixtures.replacing(
+                                    VerifyFixtures.withStates(unit, states)), VerifyFixtures.dialect(),
+                            VerifyFixtures.baseline());
+
+                    assertEquals(List.of(VerifyFixtures.place(RULE, VerifyFixtures.resource(VerifyFixtures.VERIFIED,
+                                    "dotted-atom"), VerifyFixtures.text(VerifyFixtures.VERIFIED, "dotted-atom"), "link next", 0)),
+                            VerifyFixtures.places(verification));
+                }));
+    }
+
+    /** Guards the acts of a state with the atom that takes its name after a dot, at the place of the act. */
+    private static State withGuardOnResult(State state, ArgValue name) {
+        if (!(state.body() instanceof StateBody.Wait(var acts))) {
+            return state;
+        }
+        var guarded = acts.stream().map(act -> new Act(act.relation(), act.form(), act.id(), act.parameters(),
+                new Guard(new Guard.Atom("order.result", Map.of("name", name), act.location()), List.of()),
+                act.action(), act.routes(), act.clauses(), act.location())).toList();
+        return new State(state.id(), new StateBody.Wait(guarded), state.clauses(), state.location(), state.lastLine());
     }
 
     private static State withOtherKind(State state) {

@@ -61,6 +61,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.DiagramShape;
 import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Entered;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Grant;
 import de.cuioss.workflow.spi.Options;
@@ -159,6 +160,21 @@ class NeutralDialectTest {
     }
 
     @Test
+    @DisplayName("The atom of the result reads the name that a guard writes after the dot")
+    void shouldReadDottedArgument() {
+        var result = dialect.atomByAlias("result").orElseThrow();
+        var sent = new Arguments(Map.of(OrderResult.NAME, new ArgValue.EnumValue("sent")), Map.of());
+
+        assertAll(
+                () -> assertEquals(Optional.of(OrderResult.NAME), result.dottedArgument()),
+                () -> assertEquals(Optional.empty(), dialect.atomByAlias("paid").orElseThrow().dottedArgument()),
+                () -> assertEquals(new Grant.Held(),
+                        result.evaluate(new Order(Payment.PAID, 1, "sent"), sent, INSTANCE)),
+                () -> assertEquals(new Grant.NotHeld("OTHER_RESULT"),
+                        result.evaluate(order(Payment.PAID, 1), sent, INSTANCE)));
+    }
+
+    @Test
     @DisplayName("The action of packing answers each declared outcome, or that there is none")
     void shouldPack() {
         var pack = dialect.action("order.pack").orElseThrow();
@@ -225,7 +241,7 @@ class NeutralDialectTest {
     }
 
     @Test
-    @DisplayName("The timer moves on with its event and no other, and shows its name in a diagram")
+    @DisplayName("The timer waits when it is entered, moves on with its event and no other, and shows its name in a diagram")
     void shouldRunTimer() {
         var timer = dialect.stepKind("timer").orElseThrow();
         var step = new StateBody.Step("timer", List.of(new Token("pause", LOCATION)), List.of(), List.of(), LOCATION);
@@ -234,7 +250,7 @@ class NeutralDialectTest {
         assertAll(
                 () -> assertEquals(Set.of("elapsed"), timer.awaitedEvents(step)),
                 () -> assertEquals(Map.of("expired", OutcomeClass.Core.SUCCESS), timer.outcomes(step)),
-                () -> assertEquals(new ActionResult.Outcome<>("expired", List.of(new Notice("started timer pause"))),
+                () -> assertEquals(new Entered.Waiting<>(List.of(new Notice("started timer pause"))),
                         timer.enter(step, order, INSTANCE)),
                 () -> assertEquals(new ActionResult.Outcome<Notice>("expired", List.of()),
                         timer.on(step, new Event.OfStepKind("timer", "elapsed", Map.of()), order, INSTANCE)),

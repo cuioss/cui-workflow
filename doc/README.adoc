@@ -154,7 +154,7 @@ The pictures:
 |`workflow-core`
 |xref:../workflow-core/doc/requirements.adoc[`WFC-*`]
 |xref:../workflow-core/doc/design.adoc[Design]
-|xref:../workflow-core/doc/types.adoc[Types]
+|xref:../workflow-core/doc/types.adoc[Types]; xref:../workflow-core/doc/LogMessages.adoc[Log messages]
 
 |`workflow-api`
 |xref:../workflow-api/doc/requirements.adoc[`WFA-*`]
