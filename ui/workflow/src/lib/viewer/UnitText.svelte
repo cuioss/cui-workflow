@@ -181,9 +181,9 @@
       <span class="unit-text__mark">
         {#if rules}
           <span aria-hidden="true">✗</span>
-          <span class="unit-text__hidden"
-            >{rules.map((rule) => message('workflow.flow.finding', { rule })).join(', ')}</span
-          >
+          <span class="unit-text__hidden">
+            {rules.map((rule) => message('workflow.flow.finding', { rule })).join(', ')}
+          </span>
         {/if}
       </span>
       <span class="unit-text__code">{line}</span>

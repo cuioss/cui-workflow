@@ -310,16 +310,18 @@
             <span aria-hidden="true">↳</span>
             <WorkflowIcon id={callIcon} size={16} />
             <span class="unit-flow__name">{callName}</span>
-            <span class="unit-flow__quiet"
-              >{text('workflow.flow.call.entry', { entry: state.call.entry })}</span
-            >
+            <span class="unit-flow__quiet">
+              {text('workflow.flow.call.entry', { entry: state.call.entry })}
+            </span>
             {#if onOpenCall}
               <Button
                 variant="ghost"
                 size="sm"
                 aria-label={text('workflow.flow.open.name', { name: callName })}
-                onclick={() => open(state)}>{text('workflow.flow.open')}</Button
+                onclick={() => open(state)}
               >
+                {text('workflow.flow.open')}
+              </Button>
             {/if}
           </div>
         {/if}
@@ -361,8 +363,10 @@
               variant="ghost"
               size="sm"
               aria-label={text('workflow.flow.open.name', { name: state.id })}
-              onclick={() => open(state)}>{text('workflow.flow.open')}</Button
+              onclick={() => open(state)}
             >
+              {text('workflow.flow.open')}
+            </Button>
           </div>
         {/if}
       </li>

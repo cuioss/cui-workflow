@@ -63,8 +63,7 @@
       aria-describedby={[describedBy, rest['aria-describedby']].filter(Boolean).join(' ') ||
         undefined}
       bind:value
-      bind:this={element}
-    ></textarea>
+      bind:this={element}></textarea>
   {/snippet}
 </Field>
 
