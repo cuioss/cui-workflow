@@ -16,7 +16,7 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -70,18 +70,18 @@ class DeclarationsRuleTest {
     @DisplayName("A range whose low bound lies above its high one is refused where it is declared")
     Stream<DynamicTest> shouldRefuseEmptyRange() {
         return Stream.of(
-                refused("the range of an input", FIXTURE, "input_type: int[1..9]", "input_type: int[9..1]",
+                expectRefused("the range of an input", FIXTURE, "input_type: int[1..9]", "input_type: int[9..1]",
                         at(RULE, "input: amount")),
-                refused("the range of a parameter, whose type is not the action's then", "form", "note: text?",
+                expectRefused("the range of a parameter, whose type is not the action's then", "form", "note: text?",
                         "note: text[9..1]?", at(RULE, ACT), at(VerifyRules.BINDING, ACT)),
-                refused("the range of the elements of a list, which the action has not", "form", "note: text?)",
+                expectRefused("the range of the elements of a list, which the action has not", "form", "note: text?)",
                         "note: text?, sizes: list<int[5..1]>)", at(RULE, ACT), at(VerifyRules.BINDING, ACT)));
     }
 
     @TestFactory
     @DisplayName("A range of one value is none that is empty")
     Stream<DynamicTest> shouldAcceptRangeOfOneValue() {
-        return Stream.of(VerifyFixtures.verified("the range of an input", FIXTURE, "input_type: int[1..9]",
+        return Stream.of(VerifyFixtures.expectVerified("the range of an input", FIXTURE, "input_type: int[1..9]",
                 "input_type: int[4..4]"));
     }
 

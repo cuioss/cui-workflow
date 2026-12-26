@@ -16,8 +16,8 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static de.cuioss.workflow.verify.VerifyFixtures.in;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
@@ -47,22 +47,23 @@ class GraphRuleTest {
     @DisplayName("An id is given once, and the target of a route names one thing")
     Stream<DynamicTest> shouldRefuseSharedId() {
         return Stream.of(
-                refused("two acts of one id in a state", FIXTURE, "link alt mark", "link alt pack",
+                expectRefused("two acts of one id in a state", FIXTURE, "link alt mark", "link alt pack",
                         at(RULE, "link alt pack")),
-                refused("an exit with the name of a state", FIXTURE, "handed", "closed", at(RULE, "exit: closed")));
+                expectRefused("an exit with the name of a state", FIXTURE, "handed", "closed",
+                        at(RULE, "exit: closed")));
     }
 
     @TestFactory
     @DisplayName("The start state, the state of an entry and the target of a route exist, and every state is reached")
     Stream<DynamicTest> shouldRefuseBrokenGraph() {
         return Stream.of(
-                refused("a route to nothing, which leaves its state unreached", FIXTURE, "packed -> closed",
+                expectRefused("a route to nothing, which leaves its state unreached", FIXTURE, "packed -> closed",
                         "packed -> nowhere", at(RULE, "packed -> nowhere"), at(RULE, "state closed")),
-                refused("a start state that does not exist, which is all that is said then", FIXTURE, "start open",
-                        "start nowhere", at(RULE, HEADER)),
-                refused("an entry that leads to no state", "parcel", "entry express -> sending",
+                expectRefused("a start state that does not exist, which is all that is said then", FIXTURE,
+                        "start open", "start nowhere", at(RULE, HEADER)),
+                expectRefused("an entry that leads to no state", "parcel", "entry express -> sending",
                         "entry express -> nowhere", at(RULE, HEADER)),
-                refused("a state that no route leads to", FIXTURE, "state closed terminal done success\n",
+                expectRefused("a state that no route leads to", FIXTURE, "state closed terminal done success\n",
                         "state closed terminal done success\n\nstate spare terminal left skip\n",
                         at(RULE, "state spare")));
     }
@@ -71,17 +72,18 @@ class GraphRuleTest {
     @DisplayName("An exit is left through, and a unit ends as its scope demands")
     Stream<DynamicTest> shouldRefuseMissingEnd() {
         return Stream.of(
-                refused("an exit that no state leaves through", FIXTURE, "empty -> handed", "empty -> closed",
+                expectRefused("an exit that no state leaves through", FIXTURE, "empty -> handed", "empty -> closed",
                         at(RULE, "exit: handed")),
-                refused("a terminal state in a scope that has none", FIXTURE, "scope shop", "scope counter",
+                expectRefused("a terminal state in a scope that has none", FIXTURE, "scope shop", "scope counter",
                         at(RULE, "state closed")),
-                refused("no terminal state in a scope that demands one", "relay",
+                expectRefused("no terminal state in a scope that demands one", "relay",
                         "delivered -> arrived\n        lost -> arrived\n\nstate arrived terminal delivered success\n",
                         "delivered -> delivered\n        lost -> delivered\n", at(RULE, HEADER)),
-                refused("a state that leads to no end in a scope that demands one", "parcel", "expired -> arrived",
+                expectRefused("a state that leads to no end in a scope that demands one", "parcel",
+                        "expired -> arrived",
                         "expired -> sending", at(RULE, "state arrived"), at(RULE, "exit: delivered"),
                         at(RULE, "state sending")),
-                refused("an end of a called unit that is no exit, which its caller has to route", "relay",
+                expectRefused("an end of a called unit that is no exit, which its caller has to route", "relay",
                         "terminal delivered success", "terminal dropped failure",
                         in("call-graph", VerifyRules.CALLS, "state open"), at(RULE, "exit: delivered")));
     }

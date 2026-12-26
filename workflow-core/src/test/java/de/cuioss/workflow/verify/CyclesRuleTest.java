@@ -16,9 +16,9 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
-import static de.cuioss.workflow.verify.VerifyFixtures.refusedText;
-import static de.cuioss.workflow.verify.VerifyFixtures.verified;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefusedText;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
@@ -117,17 +117,17 @@ class CyclesRuleTest {
     @DisplayName("A cycle of states that pass at once is refused at its first state")
     Stream<DynamicTest> shouldRefuseUnboundedCycle() {
         return Stream.of(
-                refused("two states that run an action", FIXTURE, BOUNDED, UNBOUNDED, at(RULE, "state trying")),
-                refused("a state whose route leads back to it", FIXTURE, "empty -> trying", "empty -> packing",
+                expectRefused("two states that run an action", FIXTURE, BOUNDED, UNBOUNDED, at(RULE, "state trying")),
+                expectRefused("a state whose route leads back to it", FIXTURE, "empty -> trying", "empty -> packing",
                         at(RULE, "state packing")),
-                refused("a step that awaits nothing", FIXTURE, TIMER, "gate parked\n        passed -> packing",
+                expectRefused("a step that awaits nothing", FIXTURE, TIMER, "gate parked\n        passed -> packing",
                         at(RULE, "state packing")),
-                refusedText("two cycles, each with its finding", FIXTURE,
+                expectRefusedText("two cycles, each with its finding", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, "empty -> trying", "empty -> packing")
                                 .replace("spent -> closed", "spent -> spin")
                                 .replace("state closed", SPIN),
                         at(RULE, "state packing"), at(RULE, "state spin")),
-                refusedText("a cycle that another one leads to, each with its finding", FIXTURE,
+                expectRefusedText("a cycle that another one leads to, each with its finding", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, BOUNDED, UNBOUNDED)
                                 .replace("empty -> closed", "empty -> spin")
                                 .replace("state closed", SPIN),
@@ -138,9 +138,10 @@ class CyclesRuleTest {
     @DisplayName("A cycle through a state that rests is none")
     Stream<DynamicTest> shouldAcceptRestingCycle() {
         return Stream.of(
-                verified("a step that awaits an event", FIXTURE, "empty -> trying", "empty -> resting"),
-                verified("a state that waits for an actor", FIXTURE, TIMER, WAITING),
-                verified("a call of a unit that rests", FIXTURE, TIMER, "call relay\n        delivered -> packing"));
+                expectVerified("a step that awaits an event", FIXTURE, "empty -> trying", "empty -> resting"),
+                expectVerified("a state that waits for an actor", FIXTURE, TIMER, WAITING),
+                expectVerified("a call of a unit that rests", FIXTURE, TIMER,
+                        "call relay\n        delivered -> packing"));
     }
 
     @Test
@@ -167,13 +168,13 @@ class CyclesRuleTest {
     Stream<DynamicTest> shouldRefuseBoundingActionWithoutWayOut() {
         var resting = VerifyFixtures.changed(FIXTURE, "expired -> packing", "expired -> closed");
         return Stream.of(
-                refusedText("both routes lead to the next state of the cycle", FIXTURE,
+                expectRefusedText("both routes lead to the next state of the cycle", FIXTURE,
                         resting.replace("spent -> closed", "spent -> packing"), at(RULE, "state trying")),
-                refusedText("a route leads back to the state itself", FIXTURE,
+                expectRefusedText("a route leads back to the state itself", FIXTURE,
                         resting.replace("spent -> closed", "spent -> trying"), at(RULE, "state trying")),
-                refusedText("a route leads to a state that rests, which is none", FIXTURE,
+                expectRefusedText("a route leads to a state that rests, which is none", FIXTURE,
                         resting.replace("spent -> closed", "spent -> resting")),
-                refusedText("two bounding actions that lead only to each other", FIXTURE,
+                expectRefusedText("two bounding actions that lead only to each other", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, PACKING, RETRYING).replace(RESTING, "")
                                 .replace("spent -> closed", "spent -> packing"),
                         at(VerifyRules.GRAPH, "state closed"), at(RULE, "state trying"), at(RULE, "state packing")));
@@ -186,8 +187,8 @@ class CyclesRuleTest {
         var nested = VerifyFixtures.changed(FIXTURE, PACKING, UNBOUNDED.replace("-> closed", "-> trying")
                 .replace("-> packing", "-> trying")).replace(RESTING, "");
         return Stream.of(
-                refusedText("a second bounding action whose routes all lead back", FIXTURE, twice),
-                refusedText("a cycle left through a second one, which its own action leaves", FIXTURE,
+                expectRefusedText("a second bounding action whose routes all lead back", FIXTURE, twice),
+                expectRefusedText("a cycle left through a second one, which its own action leaves", FIXTURE,
                         nested.replace("spent -> closed", "spent -> second").replace("state closed", SECOND)));
     }
 

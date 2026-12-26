@@ -16,7 +16,7 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,12 +49,12 @@ class MigrationRuleTest {
     @DisplayName("A migration moves a state that is gone, once, to a state of the unit")
     Stream<DynamicTest> shouldRefuseBrokenMigration() {
         return Stream.of(
-                refused("a migration to a state that does not exist", FIXTURE, "migrate old.draft -> closed",
+                expectRefused("a migration to a state that does not exist", FIXTURE, "migrate old.draft -> closed",
                         "migrate old.draft -> shut", at(RULE, "migrate old.draft")),
-                refused("a migration of a state that the unit still has, which leaves the old one unmoved", FIXTURE,
-                        "migrate packed -> open", "migrate closed -> open", at(RULE, "migrate closed"),
+                expectRefused("a migration of a state that the unit still has, which leaves the old one unmoved",
+                        FIXTURE, "migrate packed -> open", "migrate closed -> open", at(RULE, "migrate closed"),
                         at(RULE, "workflow ")),
-                refused("two migrations of one state", FIXTURE, "migrate packed -> open\n",
+                expectRefused("two migrations of one state", FIXTURE, "migrate packed -> open\n",
                         "migrate packed -> open\nmigrate packed -> closed\n", at(RULE, "migrate packed -> closed")));
     }
 

@@ -16,8 +16,8 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
-import static de.cuioss.workflow.verify.VerifyFixtures.verified;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
@@ -49,16 +49,16 @@ class CallsRuleTest {
     @DisplayName("A call names a unit that is verified with it and can be called, and one of its entries")
     Stream<DynamicTest> shouldRefuseOtherUnitOrEntry() {
         return Stream.of(
-                refused("a unit that is not among the verified ones", FIXTURE, CALL,
+                expectRefused("a unit that is not among the verified ones", FIXTURE, CALL,
                         "call missing entry express(weight = 1)", at(RULE, CALLER)),
-                refused("a unit whose scope cannot be called, which the rule of the client refuses as well", FIXTURE,
-                        CALL_AND_ROUTES, "call graph\n        done -> closed\n        handed -> closed",
+                expectRefused("a unit whose scope cannot be called, which the rule of the client refuses as well",
+                        FIXTURE, CALL_AND_ROUTES, "call graph\n        done -> closed\n        handed -> closed",
                         at(RULE, CALLER), at(CLIENT_RULE, CALLER)),
-                refused("no entry of a unit that has two", FIXTURE, CALL, "call parcel(weight = 1)",
+                expectRefused("no entry of a unit that has two", FIXTURE, CALL, "call parcel(weight = 1)",
                         at(RULE, CALLER)),
-                refused("an entry that the unit has not", FIXTURE, CALL, "call parcel entry side(weight = 1)",
+                expectRefused("an entry that the unit has not", FIXTURE, CALL, "call parcel entry side(weight = 1)",
                         at(RULE, CALLER)),
-                refused("an entry of a unit that has none", FIXTURE, CALL_AND_ROUTES,
+                expectRefused("an entry of a unit that has none", FIXTURE, CALL_AND_ROUTES,
                         "call relay entry main\n        delivered -> closed", at(RULE, CALLER)));
     }
 
@@ -85,14 +85,14 @@ class CallsRuleTest {
     @DisplayName("The bounds of a range belong to it, and an input whose type is the dialect's takes any value")
     Stream<DynamicTest> shouldAcceptArguments() {
         return Stream.of(
-                verified("the low bound", FIXTURE, CALL, "call parcel entry express(weight = 1)"),
-                verified("the high bound", FIXTURE, CALL, "call parcel entry express(weight = 50)"),
-                verified("an empty list", FIXTURE, CALL, "call parcel entry express(weight = 1, stops = [])"),
-                verified("an integer for a type of the dialect", FIXTURE, CALL,
+                expectVerified("the low bound", FIXTURE, CALL, "call parcel entry express(weight = 1)"),
+                expectVerified("the high bound", FIXTURE, CALL, "call parcel entry express(weight = 50)"),
+                expectVerified("an empty list", FIXTURE, CALL, "call parcel entry express(weight = 1, stops = [])"),
+                expectVerified("an integer for a type of the dialect", FIXTURE, CALL,
                         "call parcel entry express(weight = 1, tag = 3)"),
-                verified("a word for a type of the dialect", FIXTURE, CALL,
+                expectVerified("a word for a type of the dialect", FIXTURE, CALL,
                         "call parcel entry express(weight = 1, tag = plain)"),
-                verified("a list for a type of the dialect", FIXTURE, CALL,
+                expectVerified("a list for a type of the dialect", FIXTURE, CALL,
                         "call parcel entry express(weight = 1, tag = [a, b])"));
     }
 
@@ -100,11 +100,11 @@ class CallsRuleTest {
     @DisplayName("Every way in which the called unit can end has its route, as the outcomes of an action have")
     Stream<DynamicTest> shouldRefuseOtherRoutes() {
         return Stream.of(
-                refused("an end of the called unit without a route", FIXTURE, CALL_AND_ROUTES,
+                expectRefused("an end of the called unit without a route", FIXTURE, CALL_AND_ROUTES,
                         CALL + "\n        delivered -> closed", at(RULE, CALLER)),
-                refused("a route for an end that the called unit has not", FIXTURE, CALL_AND_ROUTES,
+                expectRefused("a route for an end that the called unit has not", FIXTURE, CALL_AND_ROUTES,
                         CALL_AND_ROUTES + "\n        done -> closed", at(RULE, "done -> closed")),
-                refused("a route under a guard beside one without", FIXTURE, "\n            guard not paid", "",
+                expectRefused("a route under a guard beside one without", FIXTURE, "\n            guard not paid", "",
                         at(RULE, "lost -> closed")));
     }
 
@@ -124,6 +124,6 @@ class CallsRuleTest {
     }
 
     private static DynamicTest arguments(String name, String written) {
-        return refused(name, FIXTURE, CALL, "call parcel entry express(" + written + ")", at(RULE, CALLER));
+        return expectRefused(name, FIXTURE, CALL, "call parcel entry express(" + written + ")", at(RULE, CALLER));
     }
 }

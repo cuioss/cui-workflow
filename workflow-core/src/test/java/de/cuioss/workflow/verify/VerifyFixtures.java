@@ -191,7 +191,7 @@ final class VerifyFixtures {
      * @param replacement what to put in its place
      * @param expected    where each finding stands
      */
-    static DynamicTest refused(String name, String fixture, String target, String replacement, At... expected) {
+    static DynamicTest expectRefused(String name, String fixture, String target, String replacement, At... expected) {
         return dynamicTest(name, () -> {
             var changed = changed(fixture, target, replacement);
             var verification = Verifier.verify(replacing(parse(resource(VERIFIED, fixture), changed)), dialect(),
@@ -209,7 +209,7 @@ final class VerifyFixtures {
      * @param changed  the text that takes its place
      * @param expected where each finding stands
      */
-    static DynamicTest refusedText(String name, String fixture, String changed, At... expected) {
+    static DynamicTest expectRefusedText(String name, String fixture, String changed, At... expected) {
         return dynamicTest(name, () -> {
             var verification = Verifier.verify(replacing(parse(resource(VERIFIED, fixture), changed)), dialect(),
                     baseline());
@@ -226,8 +226,8 @@ final class VerifyFixtures {
      * @param target      the piece of its text to replace, everywhere
      * @param replacement what to put in its place
      */
-    static DynamicTest verified(String name, String fixture, String target, String replacement) {
-        return refused(name, fixture, target, replacement);
+    static DynamicTest expectVerified(String name, String fixture, String target, String replacement) {
+        return expectRefused(name, fixture, target, replacement);
     }
 
     /** {@return a unit with other states} */

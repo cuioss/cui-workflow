@@ -16,8 +16,8 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
-import static de.cuioss.workflow.verify.VerifyFixtures.refusedText;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefusedText;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -51,39 +51,40 @@ class OutcomesRuleTest {
     @DisplayName("Every outcome of an action and of a step has a route, and no route names another")
     Stream<DynamicTest> shouldRefuseMissingAndUnknownOutcome() {
         return Stream.of(
-                refused("an outcome of an act's action without a route", FIXTURE, PAIR, "",
+                expectRefused("an outcome of an act's action without a route", FIXTURE, PAIR, "",
                         at(RULE, "do order.pack", 3)),
-                refused("an outcome of the action of a state without an actor without a route", "binding",
+                expectRefused("an outcome of the action of a state without an actor without a route", "binding",
                         "        packed -> closed\n        empty -> closed\n", "        packed -> closed\n",
                         at(RULE, "auto order.pack", 5)),
-                refused("a route for an outcome that the action has not", FIXTURE, "            packed -> waiting\n",
+                expectRefused("a route for an outcome that the action has not", FIXTURE,
+                        "            packed -> waiting\n",
                         "            packed -> waiting\n            lost -> closed\n", at(RULE, "lost -> closed")),
-                refused("a step whose route names another outcome", FIXTURE, "expired -> closed", "elapsed -> closed",
-                        at(RULE, "timer pause"), at(RULE, "elapsed -> closed")));
+                expectRefused("a step whose route names another outcome", FIXTURE, "expired -> closed",
+                        "elapsed -> closed", at(RULE, "timer pause"), at(RULE, "elapsed -> closed")));
     }
 
     @TestFactory
     @DisplayName("An outcome is routed once without a guard, or twice under a guard and its negation")
     Stream<DynamicTest> shouldRefuseOtherRouting() {
         return Stream.of(
-                refused("one route under a guard alone", FIXTURE, GUARDED, "", at(RULE, "empty -> closed")),
-                refused("two routes without a guard", FIXTURE, PAIR,
+                expectRefused("one route under a guard alone", FIXTURE, GUARDED, "", at(RULE, "empty -> closed")),
+                expectRefused("two routes without a guard", FIXTURE, PAIR,
                         "            empty -> closed\n            empty -> open\n", at(RULE, "empty -> open")),
-                refused("two routes under the same guard", FIXTURE, "guard not paid", "guard paid",
+                expectRefused("two routes under the same guard", FIXTURE, "guard not paid", "guard paid",
                         at(RULE, "empty -> open")),
-                refused("two routes under guards that are not each other's negation", FIXTURE, "guard not paid",
+                expectRefused("two routes under guards that are not each other's negation", FIXTURE, "guard not paid",
                         "guard not predicate:order.filled(items = 1)", at(RULE, "empty -> open")),
-                refused("a route under a guard and one without", FIXTURE, "                guard not paid\n", "",
+                expectRefused("a route under a guard and one without", FIXTURE, "                guard not paid\n", "",
                         at(RULE, "empty -> open")),
-                refusedText("a negation over one atom more", FIXTURE,
+                expectRefusedText("a negation over one atom more", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, "guard paid", "guard paid and " + FILLED)
                                 .replace("guard not paid", "guard not (paid and " + FILLED + " and paid)"),
                         at(RULE, "empty -> open")),
-                refusedText("a negation over another atom", FIXTURE,
+                expectRefusedText("a negation over another atom", FIXTURE,
                         VerifyFixtures.changed(FIXTURE, "guard paid", "guard paid and " + FILLED)
                                 .replace("guard not paid", "guard not (paid and not " + FILLED + ")"),
                         at(RULE, "empty -> open")),
-                refused("a third route beside a pair", FIXTURE, PAIR, PAIR + "            empty -> waiting\n",
+                expectRefused("a third route beside a pair", FIXTURE, PAIR, PAIR + "            empty -> waiting\n",
                         at(RULE, "empty -> waiting")));
     }
 

@@ -16,7 +16,7 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
@@ -47,21 +47,21 @@ class BindingRuleTest {
     @DisplayName("An action, an atom and what the text writes at them are those of the dialect")
     Stream<DynamicTest> shouldRefuseUnknownName() {
         return Stream.of(
-                refused("an action that the dialect lacks", FIXTURE, "do order.ship", "do order.send",
+                expectRefused("an action that the dialect lacks", FIXTURE, "do order.ship", "do order.send",
                         at(RULE, "do order.send", 3)),
-                refused("an atom that the dialect lacks", FIXTURE, FILLED, "predicate:order.full(items = 2)",
+                expectRefused("an atom that the dialect lacks", FIXTURE, FILLED, "predicate:order.full(items = 2)",
                         at(RULE, "predicate:order.full")),
-                refused("an atom that the dialect lacks, in the guards of two routes", FIXTURE,
+                expectRefused("an atom that the dialect lacks, in the guards of two routes", FIXTURE,
                         "predicate:order.filled(items = 1)", "predicate:order.full",
                         at(RULE, "guard predicate:order.full", 6), at(RULE, "guard not predicate:order.full", 10)),
-                refused("an argument that the action does not declare", FIXTURE, MARK,
+                expectRefused("an argument that the action does not declare", FIXTURE, MARK,
                         "do order.mark(colour = red, size = 2)", at(RULE, "do order.mark", 3)),
-                refused("an argument that the atom does not declare", FIXTURE, FILLED,
+                expectRefused("an argument that the atom does not declare", FIXTURE, FILLED,
                         "predicate:order.filled(items = 2, more = 1)", at(RULE, "predicate:order.filled")),
-                refused("a required argument of an action that is left out", FIXTURE, MARK, "do order.mark(times = 2)",
-                        at(RULE, "do order.mark", 3)),
-                refused("a required argument of an atom that is left out", FIXTURE, FILLED, "predicate:order.filled",
-                        at(RULE, "predicate:order.filled")));
+                expectRefused("a required argument of an action that is left out", FIXTURE, MARK,
+                        "do order.mark(times = 2)", at(RULE, "do order.mark", 3)),
+                expectRefused("a required argument of an atom that is left out", FIXTURE, FILLED,
+                        "predicate:order.filled", at(RULE, "predicate:order.filled")));
     }
 
     @TestFactory
@@ -77,7 +77,7 @@ class BindingRuleTest {
                 wrongValue("a value of an enumeration for an integer", "colour = red, times = two"),
                 wrongValue("a list for an integer", "colour = red, times = [a]"),
                 wrongValue("a name of several words for an integer", "colour = red, times = store.times"),
-                refused("a value of an enumeration for the integer of an atom", FIXTURE, FILLED,
+                expectRefused("a value of an enumeration for the integer of an atom", FIXTURE, FILLED,
                         "predicate:order.filled(items = two)", at(RULE, "predicate:order.filled")));
     }
 
@@ -85,30 +85,30 @@ class BindingRuleTest {
     @DisplayName("An act declares the parameters of its action, and a state without an actor runs no action that needs one")
     Stream<DynamicTest> shouldRefuseOtherParameters() {
         return Stream.of(
-                refused("a parameter that the act leaves out", FIXTURE, PARAMETERS, "(note: text?)",
+                expectRefused("a parameter that the act leaves out", FIXTURE, PARAMETERS, "(note: text?)",
                         at(RULE, "link alt ship")),
-                refused("a parameter that the action has not", FIXTURE, PARAMETERS,
+                expectRefused("a parameter that the action has not", FIXTURE, PARAMETERS,
                         "(note: text?, to: schema[address], count: int)", at(RULE, "link alt ship")),
-                refused("a parameter that is required where the action has it optional", FIXTURE, PARAMETERS,
+                expectRefused("a parameter that is required where the action has it optional", FIXTURE, PARAMETERS,
                         "(note: text, to: schema[address])", at(RULE, "link alt ship")),
-                refused("a parameter of another type", FIXTURE, PARAMETERS, "(note: text?, to: schema[place])",
+                expectRefused("a parameter of another type", FIXTURE, PARAMETERS, "(note: text?, to: schema[place])",
                         at(RULE, "link alt ship")),
-                refused("an action with a required parameter in a state without an actor", FIXTURE,
+                expectRefused("an action with a required parameter in a state without an actor", FIXTURE,
                         "auto order.pack\n        packed -> closed\n        empty -> closed",
                         "auto order.ship\n        shipped -> closed", at(RULE, "auto order.ship", 5)));
     }
 
     private static DynamicTest wrongValue(String name, String written) {
-        return refused(name, FIXTURE, "colour = red, times = 2", written, at(RULE, "do order.mark", 3));
+        return expectRefused(name, FIXTURE, "colour = red, times = 2", written, at(RULE, "do order.mark", 3));
     }
 
     @TestFactory
     @DisplayName("A name below a call and in a called unit is held to the dialect as well")
     Stream<DynamicTest> shouldCheckCalledUnitAndRoutesOfCall() {
         return Stream.of(
-                refused("an action that the dialect lacks, in a called unit", "parcel", "auto order.pack",
+                expectRefused("an action that the dialect lacks, in a called unit", "parcel", "auto order.pack",
                         "auto order.wrap", at(RULE, "auto order.wrap", 5)),
-                refused("an atom that the dialect lacks, in the guards of the routes of a call", "calls", "paid",
+                expectRefused("an atom that the dialect lacks, in the guards of the routes of a call", "calls", "paid",
                         "predicate:order.none", at(RULE, "guard predicate:order.none", 6),
                         at(RULE, "guard not predicate:order.none", 10)));
     }

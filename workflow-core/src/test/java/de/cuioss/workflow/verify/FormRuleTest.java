@@ -16,8 +16,8 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
-import static de.cuioss.workflow.verify.VerifyFixtures.verified;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
@@ -37,7 +37,7 @@ class FormRuleTest {
     @TestFactory
     @DisplayName("An act with parameters and another form is refused at the act")
     Stream<DynamicTest> shouldRefuseParametersWithoutSubmit() {
-        return Stream.of(refused("the form noop", FIXTURE, "link next ship [submit] (", "link next ship [noop] (",
+        return Stream.of(expectRefused("the form noop", FIXTURE, "link next ship [submit] (", "link next ship [noop] (",
                 at(RULE, "link next ship")));
     }
 
@@ -45,10 +45,10 @@ class FormRuleTest {
     @DisplayName("An act without parameters has either form, and a form that the line leaves out is the one it needs")
     Stream<DynamicTest> shouldAcceptOtherForms() {
         return Stream.of(
-                verified("the form noop without parameters", FIXTURE, "link stop cancel [submit] ()",
+                expectVerified("the form noop without parameters", FIXTURE, "link stop cancel [submit] ()",
                         "link stop cancel [noop] ()"),
-                verified("no form with parameters", FIXTURE, "link next ship [submit] (", "link next ship ("),
-                verified("no form without parameters", FIXTURE, "link stop cancel [submit] ()",
+                expectVerified("no form with parameters", FIXTURE, "link next ship [submit] (", "link next ship ("),
+                expectVerified("no form without parameters", FIXTURE, "link stop cancel [submit] ()",
                         "link stop cancel ()"));
     }
 }

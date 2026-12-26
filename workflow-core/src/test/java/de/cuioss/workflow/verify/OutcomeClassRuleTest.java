@@ -16,7 +16,7 @@
 package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
-import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -63,7 +63,7 @@ class OutcomeClassRuleTest {
     @TestFactory
     @DisplayName("A step whose outcome has a class that the dialect does not name is refused at the step")
     Stream<DynamicTest> shouldRefuseClassOfStep() {
-        return Stream.of(refused("a word that the dialect does not name", FIXTURE, "gate parked", "gate stored",
+        return Stream.of(expectRefused("a word that the dialect does not name", FIXTURE, "gate parked", "gate stored",
                 at(RULE, "gate stored")));
     }
 
