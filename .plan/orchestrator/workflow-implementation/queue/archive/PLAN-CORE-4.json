@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-CORE-4",
+  "slug": "core-verify",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "rb-core-4-core-verify",
+  "pr": "47, 48",
+  "landing": "landings/PLAN-CORE-4.md",
+  "seq": 7
+}

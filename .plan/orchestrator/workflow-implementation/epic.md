@@ -62,9 +62,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
 - PLAN-CORE-3 landed 2026-12-26 (pull request 40, `landings/PLAN-CORE-3.md`).
 - PLAN-CORE-6 landed 2026-12-26 (pull request 45, `landings/PLAN-CORE-6.md`).
-- PLAN-CORE-4 — carries, as deliverables 6 to 10, the five majors of the PLAN-CORE-3 landing (what pm's units write and the
-  grammar does not read) and holds ten. PLAN-CORE-6 landed first, so PLAN-CORE-4 rebases onto its pages. PLAN-CORE-5,
-  PLAN-CORE-7 and PLAN-API-1 each wait for a row of this epic (`corpus dependencies`).
+- PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
+- PLAN-CORE-5 — carries, as deliverables 6 and 7, what the landing of PLAN-CORE-4 left for the grammar and the pages on the
+  verifier, and holds seven.
+- PLAN-API-1 — carries, as deliverable 6, the outcome class of the dialect in the browser contract, and holds six. It shares
+  the module descriptor, the pages of `workflow-core`, the package `spi` and the tests with PLAN-CORE-5.
 - PLAN-CORE-7 — carries, as deliverable 6, what the landing of PLAN-CORE-6 left (L1-1, L2-1, L3-1, L3-2: the tests of
   the Mermaid rules, the probes that only a run of Mermaid settles, and the statement on pm's golden diagrams) and holds six.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
@@ -134,6 +136,12 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   of Mermaid settles. PLAN-CORE-7 is the open plan that waits for PLAN-CORE-6 and lands before `PM-1`, which the
   statement on pm's golden diagrams is for. The alternatives were PLAN-CORE-5 and PLAN-API-1, which build other packages,
   and a plan of its own. The minors stay in `landings/PLAN-CORE-6.md`.
+- 2026-12-26 — The six majors of the PLAN-CORE-4 landing go to open plans (orchestrator, profile `consolidating`, as the
+  operator chose at PLAN-UI-3 and PLAN-CORE-3): the two constructs of pm's units that no dialect can read are deliverable 6
+  of PLAN-CORE-5, what the pages leave out or say wrongly on the verifier its deliverable 7, and the outcome class in the
+  browser contract deliverable 6 of PLAN-API-1. PLAN-CORE-5 passes the cap of six by one: entries and arguments are what
+  `start` takes, and all of it has to be in place before `PM-1`. The alternative was a plan of its own. Deliverable 6 asks
+  for one run of the parser over pm's units, because two readings each missed constructs.
 
 ## Open Defects
 
@@ -161,10 +169,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   release is named as affected; the issue says a second account is involved and points to a private advisory
   Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
   comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
-  Read again 2026-12-26 at the landing of PLAN-CORE-6: unchanged, no release named, nothing on published binaries
+  Read again 2026-12-26 at the landings of PLAN-CORE-6 and PLAN-CORE-4: unchanged, no release named, nothing on published binaries
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
-- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6):
+- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6, 0 against 6 at PLAN-CORE-4):
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
   [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]

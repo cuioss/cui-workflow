@@ -13,7 +13,7 @@ Build the package `runtime`: `start`, `advance`, `offer` and `normalise`, the re
 
 Read before starting, all in this repository unless said otherwise:
 
-- `workflow-core/doc/design.adoc`, _The runtime_ (`#runtime`), _The instance_ (`#instance`), _Fit, client by client_ (`#fit`)
+- `workflow-core/doc/design.adoc`, _The runtime_ (`#runtime`), _The instance_ (`#instance`), _Fit, client by client_ (`#fit`); for deliverables 6 and 7 _The text format_ (`#format`) and _Verification_ (`#verification`)
 - `workflow-core/doc/types.adoc`, _`runtime`: the results_ (`#runtime`), _The two type parameters_ (`#type-parameters`)
 - Requirements WFC-X1 to WFC-X7, WFC-D5, WFC-I1, WFC-B4 to WFC-B6, WFC-Q4; ADR-0007
 
@@ -33,6 +33,12 @@ Read before starting, all in this repository unless said otherwise:
    - Persona: module-tester
 5. The pages of what this task builds, as _Pages this task rewrites_ below says.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
+   - Persona: documenter
+6. The grammar reads the two constructs of pm's units that no dialect can add today (landing of PLAN-CORE-4, L1-1 and L1-2): an entry may be named `start`, where a unit binds it and where a call names it (pm writes `entry start -> init.begin` and `call land entry start`; `Keywords.RESERVED` refuses the word); and the guard of a route may cite an atom of the dialect with a name after a dot, which the dialect does not have to list (pm writes `guard result.pushed` and `guard not result.pushed`, where `pushed` is any result the called unit declares).
+   - Skills: pm-dev-java:java-core, pm-dev-java:java-null-safety, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+7. The pages say where the verifier and pm's validator differ, and what an argument of a type of the dialect holds (landing of PLAN-CORE-4, L2-1 to L2-3): P2 names every difference of a verdict that is known, with the way it goes, among them the depth of calls (the core counts open calls, pm's validator refuses the fifth and its runtime admits five), a bounding action without a route out of its cycle, a cycle through a call of a unit that rests, a call of a unit without entries and a `submit` act without parameters; and the types page says that the verifier accepts any value for an input or a parameter of such a type, or the verifier holds it to what the page says.
+   - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation, pm-dev-java:java-core
    - Persona: documenter
 
 ### Pages this task rewrites
@@ -62,6 +68,8 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 - O3 is decided and has left the open points: how entering a state of a step kind says that the step rests
 - at the head of the pull request the open-finding read of Sonar (open new-code issues and hotspots still to review) reports `0`, or names the rules left open; a failed read is `unknown`, never `0`
 - the pages above say what is built, and `verify-links` finds no broken link in them
+- a fixture with an entry named `start`, bound and called, and one with a guard pair of a dotted atom each parse, verify and print back to their text; a dotted atom the dialect does not name is refused with rule, line and column; and the landing names, for each of pm's 18 default units and its valid text fixtures at the current `main` of `pm-mcp-core`, whether the parser reads it, run once by a JUnit test that is not committed, with a dialect written for the run, and lists every construct that stays unread
+- P2 of `open-points.adoc` names each of the five differences with the lines of pm's validator it was read at, and says for each whether a rule of pm can restore pm's verdict; the sentence of `types.adoc` on inputs of a type of the dialect and `Fit` say the same, and the runtime makes no assumption on such a value that the verifier does not hold
 
 ## Standing Constraints
 
@@ -83,17 +91,21 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 ## Claim Labels
 
 - OBSERVED: the donor is `WorkflowEngine` with `GuardEvaluator`, in `pm-workflow/src/main/java/de/planmarshall/workflow/engine/` of `pm-mcp-core` at `e763c0d37` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: WorkflowEngine.java and GuardEvaluator.java are in pm-workflow engine (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-core 19bd9a945: WorkflowEngine.java and GuardEvaluator.java are in pm-workflow engine (re-read at 8352297: holds)
 - HYPOTHESIS: no earlier task logs, so this one declares `cui-java-tools` — confirm/refute at `workflow-core/pom.xml` § `dependencies` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: CORE-4 is not built; workflow-core/pom.xml:18-43 declares no cui-java-tools and no main source logs today (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/pom.xml:18-43 declares no cui-java-tools and no source of src/main names a logger, with CORE-3, CORE-4 and CORE-6 landed (re-read at 8352297: holds)
 - HYPOTHESIS: the interpreter runs with ids, clock, metrics and history outside it (P4) — confirm/refute at `WorkflowEngine.java` of `pm-mcp-core` § `WorkflowEngine` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows (P4); pm 19bd9a945 engine/WorkflowEngine.java:248-254 takes clock and random as ports, history inside its Run :1303 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: unverifiable | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows (P4); pm 19bd9a945 engine/WorkflowEngine.java:248-254 takes clock and random as ports, history inside its Run :1303 (re-read at 8352297: holds)
 - OBSERVED: O3 is this task's to settle (`doc/development/plan.adoc`): no result of `StepKind.enter` says "entered, and waiting" — read at `doc/development/open-points.adoc` § `Open decisions` at `0034e1a`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: doc/development/plan.adoc:153-160 gives O3 to CORE-5; open-points.adoc:75-80; spi/ActionResult.java:40, :56 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: doc/development/plan.adoc:153-160 gives O3 to CORE-5; open-points.adoc:75-80; spi/ActionResult.java:40, :56 (re-read at 8352297: holds)
 - OBSERVED: `start` takes arguments, but an `Instance` holds arguments in its frames only, so those of the outermost unit are gone after the start — read at `workflow-core/src/main/java/de/cuioss/workflow/model/Instance.java` § `Instance` at `0034e1a`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/Instance.java:30 (unit, state, frames); model/Frame.java:29; workflow-core/doc/design.adoc:155 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/Instance.java:30 (unit, state, frames); model/Frame.java:29; workflow-core/doc/design.adoc:155 (re-read at 8352297: holds)
 - OBSERVED: the entry of a call may be absent in the model (`StateBody.Call.entry` is `@Nullable`), and a unit with `start` has no entry name, while the design starts a unit with an entry — read at `workflow-core/src/main/java/de/cuioss/workflow/model/StateBody.java` § `Call` at `1fd1642`
-  - verdict: corroborated | checked_at: 796395a | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/StateBody.java:64 @Nullable entry; dsl/internal/BodyParser.java:165-172; design.adoc:155 (re-read at 796395a: the source is unchanged in substance)
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: model/StateBody.java:64 @Nullable entry; dsl/internal/BodyParser.java:165-172; design.adoc:155 (re-read at 8352297: holds)
+- OBSERVED: `VerifiedUnits` does not hold the dialect, the runtime takes one beside it, and nothing says that it has to be the one that verified; that no typed accessor of `Arguments` throws rests on it — read at `workflow-core/doc/types.adoc` § `verify` at `8352297`
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/analyze | rescoped: n/a | evidence: workflow-core/doc/types.adoc:295-297: it does not hold the dialect, the runtime takes the dialect beside it
+- OBSERVED: no unit can name an entry `start`, and no dialect can add a guard atom with a name after a dot; pm's units write both, against WFP-1; deliverable 6 closes them — read at `workflow-core/src/main/java/de/cuioss/workflow/dsl/internal/BodyParser.java` § `BodyParser` at `8352297`
+  - verdict: corroborated | checked_at: 8352297 | by: workflow-implementation/analyze | rescoped: n/a | evidence: dsl/internal/BodyParser.java:275, 389 with spi/Keywords.java:88; dsl/internal/GuardReader.java:107-120; pm at 41207fc24: 9 of 18 default units, dsl/valid/plan-unit.pmwf:47, 49; re-read by the orchestrator
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -108,6 +120,13 @@ The entry P4 of `open-points.adoc` says what the test dialect showed. In ADR-001
 - OBSERVED: `doc/adr/0012-The_dependencies_of_the_modules.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/dsl/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/model/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/spi/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/verify/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/diagram/`
+- OBSERVED: `workflow-core/doc/design.adoc`
+- OBSERVED: `workflow-core/doc/types.adoc`
 
 ## Dependencies and Sequencing
 
