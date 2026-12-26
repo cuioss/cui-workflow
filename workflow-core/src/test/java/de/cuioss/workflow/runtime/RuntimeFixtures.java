@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.runtime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.time.Instant;
@@ -131,7 +132,9 @@ final class RuntimeFixtures {
         return atDesk("open", inBox(), inCrate());
     }
 
+    /** {@return why a step was refused, which asks for nothing} */
     static Refusal refusalOf(Step<?> step) {
+        assertEquals(List.of(), step.effects());
         return assertInstanceOf(Step.Refused.class, step).refusal();
     }
 

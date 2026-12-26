@@ -30,6 +30,11 @@ import de.cuioss.workflow.model.Instance;
 public sealed interface Step<E> {
 
     /**
+     * {@return what the client is asked to do, in the order in which the step came to it; empty when nothing changed}
+     */
+    List<E> effects();
+
+    /**
      * The instance rests in a state that awaits an event.
      *
      * @param instance where the run stands now
@@ -73,6 +78,14 @@ public sealed interface Step<E> {
      * @param <E>     the effect
      */
     record Refused<E>(Refusal refusal) implements Step<E> {
+
+        /**
+         * {@return an empty list, because a refused step asks for nothing}
+         */
+        @Override
+        public List<E> effects() {
+            return List.of();
+        }
     }
 
     /**
@@ -84,5 +97,13 @@ public sealed interface Step<E> {
      * @param <E>    the effect
      */
     record Unsettled<E>(String detail) implements Step<E> {
+
+        /**
+         * {@return an empty list, also when actions of the step asked for something before it came to no result}
+         */
+        @Override
+        public List<E> effects() {
+            return List.of();
+        }
     }
 }

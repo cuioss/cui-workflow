@@ -523,20 +523,19 @@ public final class Dialect<S, E> {
         private void reportDottedArguments(List<Finding> findings) {
             for (var atom : atoms) {
                 atom.dottedArgument().ifPresent(dotted -> {
+                    var taken = "The atom '" + atom.id() + "' takes the argument '" + dotted + "' after a dot";
                     if (atom.alias().isEmpty()) {
-                        findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
-                                + "' takes the argument '" + dotted + "' after a dot and has no alias before it"));
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, taken + " and has no alias before it"));
                     }
                     var types = atom.arguments().stream().filter(argument -> argument.name().equals(dotted))
                             .map(ParameterDeclaration::type).toList();
                     if (types.isEmpty()) {
-                        findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
-                                + "' takes the argument '" + dotted + "' after a dot, which it does not declare"));
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, taken + ", which it does not declare"));
                     }
                     if (types.stream().anyMatch(type -> type instanceof ParameterType.IntType
                             || type instanceof ParameterType.ListType)) {
-                        findings.add(Finding.ofDialect(INVALID_WORD, "The atom '" + atom.id() + "' takes the argument '"
-                                + dotted + "' after a dot, where a word stands, which its type does not take"));
+                        findings.add(Finding.ofDialect(INVALID_WORD, taken
+                                + ", where a word stands, which its type does not take"));
                     }
                 });
             }

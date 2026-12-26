@@ -193,7 +193,8 @@ class UnsettledTest {
         assertAll(
                 () -> assertEquals(new Notice("shipped to Rome at " + RuntimeFixtures.NOW),
                         assertInstanceOf(Step.Resting.class, settled).effects().getFirst()),
-                () -> assertEquals(new Step.Unsettled<>("no pen"), unsettled));
+                () -> assertEquals(new Step.Unsettled<>("no pen"), unsettled),
+                () -> assertEquals(List.of(), unsettled.effects()));
     }
 
     @Test
