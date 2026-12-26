@@ -38,6 +38,10 @@ import jakarta.ws.rs.core.MediaType;
  * whether a text is valid. A server implements it under a path prefix of its own, or serves the same paths and shapes
  * by its own means.
  *
+ * <p>An implementing class inherits the annotations of the methods and their parameters, as long as its own methods have
+ * none, and not the {@code @Path} of this type: Jakarta RESTful Web Services 4.0, section 3.6, does not support the
+ * inheritance of the annotations of an interface. The class therefore names its path itself.
+ *
  * <p>The JSON of an answer has the names of the record components, the names of the constants of an enumeration, and
  * {@code null} or nothing for a component that is marked {@code @Nullable}. How a server refuses a request, for a unit it
  * does not have or a person who may not read it, is its own usual error answer.
@@ -49,7 +53,6 @@ import jakarta.ws.rs.core.MediaType;
  * @since 0.1.0
  */
 @Path("workflows")
-@Produces(MediaType.APPLICATION_JSON)
 public interface WorkflowResource {
 
     /**
@@ -60,6 +63,7 @@ public interface WorkflowResource {
      */
     @GET
     @Path("units")
+    @Produces(MediaType.APPLICATION_JSON)
     List<UnitGroup> units(@QueryParam("scope") @Nullable String scope);
 
     /**
@@ -71,6 +75,7 @@ public interface WorkflowResource {
      */
     @GET
     @Path("units/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
     UnitText unit(@PathParam("id") String id, @QueryParam("scope") @Nullable String scope);
 
     /**
@@ -82,6 +87,7 @@ public interface WorkflowResource {
      */
     @GET
     @Path("units/{id}/structure")
+    @Produces(MediaType.APPLICATION_JSON)
     Structure structure(@PathParam("id") String id, @QueryParam("scope") @Nullable String scope);
 
     /**
@@ -92,6 +98,7 @@ public interface WorkflowResource {
      */
     @GET
     @Path("catalogue")
+    @Produces(MediaType.APPLICATION_JSON)
     Catalogue catalogue(@QueryParam("scope") @Nullable String scope);
 
     /**
@@ -104,6 +111,7 @@ public interface WorkflowResource {
      */
     @POST
     @Path("validate")
+    @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
     Validation validate(ValidationRequest request);
 }

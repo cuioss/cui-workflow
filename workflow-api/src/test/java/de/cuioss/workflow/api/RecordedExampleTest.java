@@ -59,6 +59,8 @@ class RecordedExampleTest {
     private static final Path RECORDED = Path.of("..", "ui", "workflow", "src", "lib", "example");
     private static final Path WRITTEN = Path.of("target", "example");
 
+    private static final String JSON = ".json";
+
     /** The one file that no operation answers: where an instance stands is told by the client's own API. */
     private static final String INSTANCE = "instance.json";
 
@@ -69,8 +71,8 @@ class RecordedExampleTest {
     private Map<String, Object> answers() {
         var answers = new LinkedHashMap<String, Object>();
         for (var id : List.of(ParcelServer.DELIVER, ParcelServer.PAY, ParcelServer.RETURN)) {
-            answers.put("unit-" + id + ".json", server.unit(id, null));
-            answers.put("structure-" + id + ".json", server.structure(id, null));
+            answers.put("unit-" + id + JSON, server.unit(id, null));
+            answers.put("structure-" + id + JSON, server.structure(id, null));
         }
         answers.put("units.json", server.units(null));
         answers.put("catalogue.json", server.catalogue(null));
@@ -120,12 +122,12 @@ class RecordedExampleTest {
 
         try (var files = Files.list(RECORDED)) {
             assertEquals(expected, new TreeSet<>(files.map(file -> file.getFileName().toString())
-                    .filter(name -> name.endsWith(".json")).toList()));
+                    .filter(name -> name.endsWith(JSON)).toList()));
         }
     }
 
     @Test
-    @DisplayName("Every component of every record is seen with a value")
+    @DisplayName("Every component of every record in the answers is seen with a value")
     void shouldShowEveryComponent() {
         var declared = new TreeSet<String>();
         var seen = new TreeSet<String>();

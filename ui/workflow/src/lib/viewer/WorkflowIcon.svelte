@@ -3,8 +3,8 @@
   import { workflowIcons } from '../contract/icons.js';
 
   /**
-   * An icon by its id: the host's drawing, then the package's own of the kinds every dialect has and
-   * of an entry and an exit, then none. An id nobody resolves draws nothing.
+   * An icon by its id: the host's drawing, then the package's own of an entry, an exit, the four
+   * kinds every dialect has and a step, then none. An id nobody resolves draws nothing.
    */
   interface Props {
     /** The id of the icon, as a unit, the catalogue or the viewer names it. */

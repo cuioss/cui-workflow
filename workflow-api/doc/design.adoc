@@ -26,7 +26,8 @@ of the module names a JSON library.
 [[interface]]
 == The interface and its records
 
-The interface is `WorkflowResource`, under the path `workflows`. It sends and takes JSON.
+The interface is `WorkflowResource`, under the path `workflows`, which an implementing class names itself. It sends and
+takes JSON.
 
 [cols="2,2,3",options="header"]
 |===
@@ -94,10 +95,12 @@ texts (`src/test/resources/example`) and an implementation of the interface over
 * *`RecordedExampleTest` records what it answers.* It writes each answer with the default mapping of Jackson to
 `target/example` and compares it with the file of the same name in `ui/workflow/src/lib/example`, character for
 character. A difference fails the build. When it is meant, the written file takes the place of the recorded one.
-* *Every component of every record is seen with a value* in the recorded files; the same test checks it. So a field that
-the browser types lack, or name otherwise, can be read there. The class of an outcome is recorded in both forms: as the
+* *Every component of every record of an answer is seen with a value* in the recorded files; the same test checks it.
+`ValidationRequest` is sent and never answered, so no file holds it. The class of an outcome is recorded in both forms: as the
 name of a class of the core and as a word of the dialect (`postponed`).
-* *A test of the package reads the files* as the browser types, and every test of the viewer runs on them.
+* *A test of the package holds the browser types against the files:* `keys.test.ts` compares the members of each type with
+those of its objects, so a member that the types lack, or name otherwise, fails there or in the type check. Every test of
+the viewer runs on the files.
 * *An instance is not recorded,* because no operation answers one: `instance.json` is written by hand beside the others.
 
 The example is described in xref:../../ui/workflow/doc/design.adoc#checked[Design of `workflow-ui`: How it is checked], and

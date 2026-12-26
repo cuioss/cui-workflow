@@ -33,7 +33,7 @@ export interface ExampleUnit {
 }
 
 // A JSON file is read with the wide types of its values (`string` for a kind or a severity); the
-// tests of the example check each file against the contract.
+// tests of the example check the values and the members of each file against the contract.
 
 /** The unit that delivers a parcel: every kind of state, a guarded pair of routes and two calls. */
 export const deliver: ExampleUnit = {

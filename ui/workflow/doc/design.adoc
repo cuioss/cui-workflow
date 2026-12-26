@@ -56,7 +56,7 @@ catalogue, validation. Offered acts, tasks, reviews, placing and activating stay
 |the flow, the outline, state and line selection
 
 |*Catalogue*
-|the dialect's building blocks in groups: kind, id, summary, parameters with types and bounds, outcomes with classes, where it may be used, the text it inserts, and whether it can be inserted here; a version and a digest; the frontmatter fields the dialect defines
+|the dialect's building blocks in groups: kind, id, arguments and parameters with types and bounds, outcomes with classes, where it may be used, the text it inserts, and whether it can be inserted here; a version and a digest; the frontmatter fields the dialect defines
 |the palette; the about panel
 
 |*Validation*

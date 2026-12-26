@@ -74,7 +74,7 @@ final class ParcelServer implements WorkflowResource {
     public Catalogue catalogue(@Nullable String scope) {
         return switch (Verifier.verify(units, dialect)) {
             case Verification.Verified verified -> Catalogues.of(dialect, verified.units(), "parcel-3");
-            case Verification.Refused refused -> throw new IllegalStateException("" + refused.findings());
+            case Verification.Refused(var findings) -> throw new IllegalStateException(findings.toString());
         };
     }
 
@@ -103,7 +103,7 @@ final class ParcelServer implements WorkflowResource {
     private Unit read(String id) {
         return switch (UnitParser.parse(id, textOf(id), dialect)) {
             case Parsed.Ready(var unit, _) -> unit;
-            case Parsed.Refused refused -> throw new IllegalStateException("" + refused.findings());
+            case Parsed.Refused(var findings) -> throw new IllegalStateException(findings.toString());
         };
     }
 
