@@ -17,12 +17,19 @@ package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.List;
 import java.util.stream.Stream;
+
+
+import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.StateBody;
 
 /**
  * The rule {@code verify.binding}: each way in which a name of the text misses the dialect is one finding at the name.
@@ -104,5 +111,26 @@ class BindingRuleTest {
                 refused("an atom that the dialect lacks, in the guards of the routes of a call", "calls", "paid",
                         "predicate:order.none", at(RULE, "guard predicate:order.none", 6),
                         at(RULE, "guard not predicate:order.none", 10)));
+    }
+
+    @Test
+    @DisplayName("A step that code builds with a kind that the dialect lacks is refused at the step")
+    void shouldRefuseUnknownStepKindOfBuiltUnit() {
+        var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, "cycles");
+        var states = unit.states().stream().map(BindingRuleTest::withOtherKind).toList();
+        var step = unit.states().stream().map(State::body).filter(StateBody.Step.class::isInstance)
+                .map(StateBody.Step.class::cast).findFirst().orElseThrow();
+
+        var verification = Verifier.verify(VerifyFixtures.replacing(VerifyFixtures.withStates(unit, states)),
+                VerifyFixtures.dialect(), VerifyFixtures.baseline());
+
+        assertEquals(List.of(VerifyFixtures.place(RULE, step.location())), VerifyFixtures.places(verification));
+    }
+
+    private static State withOtherKind(State state) {
+        return state.body() instanceof StateBody.Step step
+                ? new State(state.id(), new StateBody.Step("siren", step.tokens(), step.clauses(), step.routes(),
+                        step.location()), state.clauses(), state.location(), state.lastLine())
+                : state;
     }
 }

@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static de.cuioss.workflow.verify.VerifyFixtures.refusedText;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -36,6 +37,7 @@ class OutcomesRuleTest {
 
     private static final String RULE = VerifyRules.OUTCOMES;
     private static final String FIXTURE = "outcomes";
+    private static final String FILLED = "predicate:order.filled(items = 1)";
     private static final String GUARDED = """
                         empty -> open
                             guard not paid
@@ -72,6 +74,14 @@ class OutcomesRuleTest {
                 refused("two routes under guards that are not each other's negation", FIXTURE, "guard not paid",
                         "guard not predicate:order.filled(items = 1)", at(RULE, "empty -> open")),
                 refused("a route under a guard and one without", FIXTURE, "                guard not paid\n", "",
+                        at(RULE, "empty -> open")),
+                refusedText("a negation over one atom more", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "guard paid", "guard paid and " + FILLED)
+                                .replace("guard not paid", "guard not (paid and " + FILLED + " and paid)"),
+                        at(RULE, "empty -> open")),
+                refusedText("a negation over another atom", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "guard paid", "guard paid and " + FILLED)
+                                .replace("guard not paid", "guard not (paid and not " + FILLED + ")"),
                         at(RULE, "empty -> open")),
                 refused("a third route beside a pair", FIXTURE, PAIR, PAIR + "            empty -> waiting\n",
                         at(RULE, "empty -> waiting")));

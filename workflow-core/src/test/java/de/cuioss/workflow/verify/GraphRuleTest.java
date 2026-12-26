@@ -18,12 +18,19 @@ package de.cuioss.workflow.verify;
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.in;
 import static de.cuioss.workflow.verify.VerifyFixtures.refused;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
+
+
+import de.cuioss.workflow.model.State;
 
 /**
  * The rule {@code verify.graph}: each way in which the states and routes of a unit are no graph with a start and an
@@ -77,5 +84,21 @@ class GraphRuleTest {
                 refused("an end of a called unit that is no exit, which its caller has to route", "relay",
                         "terminal delivered success", "terminal dropped failure",
                         in("call-graph", VerifyRules.CALLS, "state open"), at(RULE, "exit: delivered")));
+    }
+
+    @Test
+    @DisplayName("A state that code builds a second time under one id is refused at the second one")
+    void shouldRefuseStateTwiceInBuiltUnit() {
+        var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, FIXTURE);
+        var first = unit.states().getFirst();
+        var second = new State(first.id(), first.body(), first.clauses(), unit.states().getLast().location(),
+                first.lastLine());
+        var states = new ArrayList<>(unit.states());
+        states.add(second);
+
+        var verification = Verifier.verify(VerifyFixtures.replacing(VerifyFixtures.withStates(unit, states)),
+                VerifyFixtures.dialect(), VerifyFixtures.baseline());
+
+        assertEquals(List.of(VerifyFixtures.place(RULE, second.location())), VerifyFixtures.places(verification));
     }
 }
