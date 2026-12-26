@@ -131,7 +131,7 @@ _inputs_ are the arguments of the called unit: what the call of the unit wrote, 
 _parameters_ are what an actor sends with an act; only an action takes them (`Action.parameters`), and the act declares
 the same ones. So an action that takes a written argument is used by an act that asks the actor for nothing. `Arguments`
 keeps the first two apart: its typed accessors read what the text wrote, and `input` reads an input of the unit, also
-where both have one name. The rule `verify.binding` holds a unit to this (<<verification,Verification>>).
+where both have one name.
 
 [[instance]]
 === The instance
@@ -234,93 +234,57 @@ from a dialect. An unverified unit cannot be handed to it.
 [[verification]]
 === Verification
 
-It is built: the package `verify` (xref:types.adoc#verify[Types of `workflow-core`: `verify`]). One verifier holds the
-units that belong together against a list of checks, each a small class with one rule id; pm's is one class behind one
-entry point today (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]). The generic
-checks are the graph-only parts of pm's rules:
+One verifier, a list of checks, each a small class with one rule id; pm's is one class behind one entry point today
+(xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]). The generic checks are the graph-only parts of pm's rules:
 
-[cols="1,1,3,2",options="header"]
+[cols="1,1,1",options="header"]
 |===
-|pm rule |Rule of the core |Generic part: in the core |Plan part: pm's rule set
+|pm rule |Generic part: in the core |Plan part: pm's rule set
 
 |1 binding
-|`verify.binding`
-|the id of every action, atom and step kind resolves in the dialect; what the text writes at an action or an atom is an argument that it declares, has its type, and leaves no required one out; an act's parameters equal those of its action; a state without an actor runs no action that needs a parameter
+|action and atom ids resolve; an act's parameters equal the action's declared ones; inputs are declared
 |entity kinds, role names, question classes, configuration keys, fact kinds, job-starting outcomes
 
 |2 outcomes
-|`verify.outcomes`
-|every outcome of an action and of a step is routed exactly once without a guard, or by a pair of routes under a guard and its negation; never by one guarded route alone; no route names an outcome that is none
+|every outcome routed exactly once without a guard, or by a pair of routes under a guard and its negation; never by one guarded route alone
 |model-job and question outcomes, the default `lost` route
 
 |3 graph
-|`verify.graph`
-|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none
+|unique ids, targets exist, reachability, an exit path where the scope's terminal trait demands one, entries and exits reached
 |abort terminals, reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
 
 |5 migration
-|`verify.migration`
-|all of it: a migration moves a state that the unit no longer has, once, to a state of the unit; every state name of the baseline is a state of the unit or is moved
+|all of it
 |—
 
 |6 calls
-|`verify.calls`
-|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states
+|entry exists, arguments fit the inputs, exit contract routed
 |phase fallbacks, remediation, landing variants, the unit-type table
 
 |7 call graph
-|`verify.call-graph`
-|acyclic, depth within the limit of the dialect
+|acyclic, depth within the limit
 |—
 
 |9
-|`verify.outcome-class`
-|the class of every terminal state and of every outcome of a step is one of the core or one that the dialect names; an action whose outcome has another class is refused when the dialect is built
+|every outcome and terminal declares an outcome class
 |step completion, the admission of cycle measures
 
 |11 cycles
-|`verify.cycles`
-|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`). A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
+|a cycle of chained states is bounded; a cycle through resting states awaits an event
 |the measures and events of jobs and tasks
 
 |12 relation and form
-|`verify.form`
 |a parameterised act has the submit form
 |`escalate`, `consult`, `abort`
 
-|—
-|`verify.declarations`
-|what a unit declares holds together: its scope is one of the dialect; its type, its exits and its inputs are those of its frontmatter; no input, exit or parameter is declared twice; no range has its low bound above its high one. The parser builds a unit that holds most of this; a unit that code builds is held to all of it
-|—
-
 |4, 8, 10, 13, 14, the compiled invariants
-|—
 |—
 |all of it
 
 |===
 
-* *One pass.* The verifier takes the units, the dialect and the baseline. For each unit, in the order given, it runs
-the generic checks in the order of `verify.declarations`, `verify.binding`, `verify.outcomes`, `verify.graph`,
-`verify.migration`, `verify.calls`, `verify.call-graph`, `verify.outcome-class`, `verify.cycles` and `verify.form`, and
-then the checks of the dialect. A client's *rule set* is a list of further checks with their own rule ids, run in the
-same pass and reported in the same list and the same shape (rule, resource, line, column, message). A generic check is
-a check as a client's is, and reads a unit and the units beside it, nothing else.
-* *The answer* is the verified units with the warnings, or the findings. One finding of the severity error refuses
-every unit that was given. Verified units are made by the verifier alone (WFC-X6).
-* *The units are verified together.* A call is followed to the unit that it names among them, so a unit is given with
-every unit it calls, and each id once.
-* *The baseline is an argument* (WFC-D5): for the id of a unit, the state names of its earlier versions. Without one a
-migration is held against its own unit alone.
-* *Where a finding stands.* At the part that it is about, with the place that the parser gave it
-(xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state, an entry, a
-missing terminal state, the baseline or what the frontmatter names stands at the header of the unit, and one about a
-call at the state that calls.
-* *The rule id is the contract.* The wording of a message is not, and neither is the number of findings that one defect
-ends in.
-* *The fixtures.* Each rule has a unit of the test dialect that breaks it and no other (`units/refused`), and the unit
-of the same id that holds it, among units that hold every rule together (`units/verified`). A rule of the test dialect
-is refused in the same pass.
+A client's *rule set* is a list of further checks with their own rule ids, run in the same pass and reported in the
+same shape (rule, resource, line, column, message).
 
 [[text-diagram]]
 === Text and diagram
@@ -440,9 +404,7 @@ kind, and what stands in the brackets of a type of the dialect are kept as the t
 * *Refusals.* The parser checks the grammar and the closed vocabularies of the dialect: its scopes, unit types,
 relations, keys of the frontmatter, types, placeholders, aliases and reserved words, and that no state, entry, exit,
 input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
-outcomes are routed is the verifier's (<<verification,Verification>>), and so are two migrations of one state, two acts
-of one id in a state, an exit with the name of a state and a range whose low bound lies above its high one, which the
-parser reads. The first place at which a text
+outcomes are routed is the verifier's (<<verification,Verification>>). The first place at which a text
 leaves the grammar ends the reading with one finding, and what the dialect found in its clauses and step kinds up to
 there is reported with it. Every finding names its rule, the resource, the line and the column (WFC-D4), and no text
 ends in an exception (WFC-B6). The rules are `dsl.size`, `dsl.frontmatter`, `dsl.structure`, `dsl.format-version`,
@@ -530,8 +492,8 @@ because the list of the core takes a type of the dialect as its element
 
 *A dialect names a class of an outcome of its own* with its words (`Words.Builder.outcomeClasses`). A terminal state
 then writes the word where a class of the core stands, and a step kind and an action give it to an outcome
-(`OutcomeClass.OfDialect`). The same word without the dialect is refused: by the parser at a terminal state, by the
-rule `verify.outcome-class` at a step, and by the builder of the dialect at an action.
+(`OutcomeClass.OfDialect`). The same word without the dialect is refused: by the parser at a terminal state, and by
+the builder of the dialect at an action.
 
 *Why clauses and not typed attributes.* pm's grammar carries plan words at every level, and git-forms needs three
 of its own on an act. One opaque mechanism serves both, keeps the round trip, and gives the core no noun to learn.
@@ -742,11 +704,6 @@ types, the values and the refusal with its place; of the printer its one form; a
 its refusals. The statements of a plan stayed in pm: what a unit text needs of them is a clause or a step kind of pm's
 dialect. The fuzzer of malformed texts in the tests of `dsl` has no donor: pm's fuzzer walks transitions.
 
-*Written with `verify`,* against pm's validator at `57cfe75f0`: the generic parts of its rules 1, 2, 3, 5, 6, 7, 9, 11
-and 12, one class for each. The checks of the validator write into one list and read nothing of each other
-(`WorkflowValidator.verify`), so a rule taken out of it keeps its verdict. Its graph (`UnitGraph`) did not come over:
-each check walks the model of the unit. The plan parts of the rules stayed in pm.
-
 [[boundary]]
 == How the boundary is kept
 
@@ -756,10 +713,7 @@ enforcer rule in `workflow-core/pom.xml`, and the others are the tests `PackageA
 `ClientTermAbsenceTest`. That the parts of a dialect which do not fit together end in findings is shown by the tests of
 `spi`. That every malformed fixture and every fuzzed text that is malformed by the way it is made ends in findings,
 that no fuzzed text at all ends in an exception, and that every well-formed fixture is printed back as it was read, is shown by the tests of `dsl` (`MalformedUnitsTest`, `TextFuzzTest`, `RoundTripTest`) on
-the unit texts of the test dialect (`workflow-core/src/test/resources/units`). That every refused unit ends in a finding
-with its rule, resource, line and column, and that a rule of the client is reported in the same pass, is shown by the
-tests of `verify` (`VerifierFixturesTest`, and one test for each rule) on the units under `verified` and `refused`
-there. The other checks
+the unit texts of the test dialect (`workflow-core/src/test/resources/units`). The other checks
 come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
 
 [cols="1,1,1",options="header"]

@@ -14,13 +14,7 @@
  * limitations under the License.
  */
 /**
- * The verification of workflow units. {@link de.cuioss.workflow.verify.Verifier} holds the units that belong together
- * against the generic rules of the core and against the rule sets of the dialect, in one pass, and answers with
- * {@link de.cuioss.workflow.verify.VerifiedUnits}, which nothing else can make, or with findings
- * ({@link de.cuioss.workflow.verify.Verification}). The generic rules are those of
- * {@link de.cuioss.workflow.verify.VerifyRules}.
- *
- * <p>An expected refusal is a value and never an exception. No parameter or result is {@code null}.
+ * The checks of a unit against the grammar, its dialect and the units it calls, with their findings.
  */
 @NullMarked
 package de.cuioss.workflow.verify;

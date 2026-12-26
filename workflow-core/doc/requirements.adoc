@@ -50,7 +50,7 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 |D, P
 
 |WFC-D3
-|A called unit takes written-out arguments. An undeclared argument, a wrong type and a missing required argument are refused at load. An input of a type of the dialect may be left to the input resolver of the dialect.
+|A called unit takes written-out arguments. An undeclared argument, a wrong type and a missing required argument are refused at load.
 |pm Rule 6
 |D, P
 
@@ -142,17 +142,13 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 [[verification]]
 == Verification
 
-The verifier is built: the package `verify` (xref:types.adoc#verify[Types of `workflow-core`: `verify`]), with a class
-for each generic rule and a refused and a verified unit of the test dialect for each. Of WFC-X6 the verified units are
-built, which the verifier alone makes; the runtime that takes them is not.
-
 [cols="1,1,1,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
 
 |WFC-V1
 |The generic rules are the graph-only parts of pm's static rules. Each is one check with one rule id.
-|pm (one class of 3,314 lines at `57cfe75f0`)
+|pm (one class of 3,248 lines today)
 |D, P
 
 |WFC-V2
@@ -165,8 +161,8 @@ built, which the verifier alone makes; the runtime that takes them is not.
 [[extension]]
 == Extension
 
-The dialect and its contracts are built: the package `spi` (xref:types.adoc#spi[Types of `workflow-core`: `spi`]). The parser, the printer
-and the verifier work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`], xref:types.adoc#verify[`verify`]); what runs with one comes with the package of its own.
+The dialect and its contracts are built: the package `spi` (xref:types.adoc#spi[Types of `workflow-core`: `spi`]). The parser and the printer
+work with a dialect (xref:types.adoc#dsl[Types of `workflow-core`: `dsl`]); what verifies and runs with one comes with the packages of its own.
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -332,7 +328,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc#definition[Design of `workflow-core`: The definition], xref:design.adoc#verification[Verification]
 
 |WFC-D5
-|xref:design.adoc#definition[Design of `workflow-core`: The definition] (Migration), xref:design.adoc#verification[Verification] (the static check against the baseline), xref:design.adoc#runtime[The runtime] (`normalise`)
+|xref:design.adoc#definition[Design of `workflow-core`: The definition] (Migration), xref:design.adoc#runtime[The runtime] (`normalise`)
 
 |WFC-D7
 |xref:types.adoc#dsl[Types of `workflow-core`: `dsl`] (`TextFormat`); xref:../../doc/clients/pm-design.adoc#changes[Design of the Move of pm-workflow: What changes] (pm renames its unit files); xref:../../doc/clients/documents-design.adoc#profile[Design of the Document Clients: The units and the document profile] (the unit of a document category)
@@ -344,7 +340,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:design.adoc#runtime[Design of `workflow-core`: The runtime]
 
 |WFC-V1, -V2
-|xref:design.adoc#verification[Design of `workflow-core`: Verification]; xref:types.adoc#verify[Types of `workflow-core`: `verify`]
+|xref:design.adoc#verification[Design of `workflow-core`: Verification]
 
 |WFC-E1 to -E3
 |xref:design.adoc#dialect[Design of `workflow-core`: The dialect], xref:design.adoc#format[The text format] (what the core keeps unread); xref:types.adoc#spi[Types of `workflow-core`: `spi`], xref:types.adoc#binding[Binding]

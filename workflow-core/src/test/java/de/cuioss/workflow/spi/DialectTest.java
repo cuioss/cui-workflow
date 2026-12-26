@@ -124,9 +124,9 @@ class DialectTest {
                 () -> assertEquals(List.of("about", "with", "logs", "reads", "copy", "stamp", "every"),
                         neutral.clauses().stream().map(ClauseSpec::keyword).toList()),
                 () -> assertEquals(List.of("order.paid", "order.filled"), atoms.stream().map(GuardAtom::id).toList()),
-                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark", "order.retry"),
+                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark"),
                         neutral.actions().stream().map(Action::id).toList()),
-                () -> assertEquals(List.of("timer", "gate"), neutral.stepKinds().stream().map(StepKind::keyword).toList()),
+                () -> assertEquals(List.of("timer"), neutral.stepKinds().stream().map(StepKind::keyword).toList()),
                 () -> assertAll(lists.stream().map(list ->
                         () -> assertThrows(UnsupportedOperationException.class, list::clear))));
     }
@@ -215,7 +215,7 @@ class DialectTest {
                         replaced.atoms().stream().map(GuardAtom::id).toList()),
                 () -> assertNotSame(neutral.action("order.ship").orElseThrow(),
                         replaced.action("order.ship").orElseThrow()),
-                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark", "order.retry"),
+                () -> assertEquals(List.of("order.pack", "order.ship", "order.mark"),
                         replaced.actions().stream().map(Action::id).toList()),
                 () -> assertInstanceOf(OrderPaid.class, neutral.atom("order.paid").orElseThrow()));
     }
