@@ -45,8 +45,9 @@ import de.cuioss.workflow.verify.VerifyRules;
  * beside them, every required one, each of its type. What an actor sends is declared by the act as the action declares
  * its parameters, and a state that runs an action without an actor runs none that needs a parameter.
  *
- * <p>So the typed accessors of the written arguments do not fail on a verified unit, and an action finds every
- * parameter it asks for.
+ * <p>So the typed accessors of the written arguments do not fail on a verified unit for an argument of a type of the
+ * core, and an action finds every parameter it asks for. An argument of a type of the dialect takes any value: which
+ * ones it admits is known to the dialect alone, as {@link de.cuioss.workflow.spi.Arguments} says.
  */
 final class BindingCheck implements Check {
 

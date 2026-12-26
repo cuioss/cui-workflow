@@ -280,7 +280,7 @@ checks are the graph-only parts of pm's rules:
 
 |11 cycles
 |`verify.cycles`
-|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`). A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
+|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`), on a state of which one route leaves the cycle. A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
 |the measures and events of jobs and tasks
 
 |12 relation and form
@@ -305,7 +305,8 @@ the generic checks in the order of `verify.declarations`, `verify.binding`, `ver
 `verify.migration`, `verify.calls`, `verify.call-graph`, `verify.outcome-class`, `verify.cycles` and `verify.form`, and
 then the checks of the dialect. A client's *rule set* is a list of further checks with their own rule ids, run in the
 same pass and reported in the same list and the same shape (rule, resource, line, column, message). A generic check is
-a check as a client's is, and reads a unit and the units beside it, nothing else.
+a check as a client's is: it reads a unit and the units beside it, and holds the dialect or the baseline that the
+verifier was given, and nothing of another check.
 * *The answer* is the verified units with the warnings, or the findings. One finding of the severity error refuses
 every unit that was given. Verified units are made by the verifier alone (WFC-X6).
 * *The units are verified together.* A call is followed to the unit that it names among them, so a unit is given with
@@ -314,8 +315,12 @@ every unit it calls, and each id once.
 migration is held against its own unit alone.
 * *Where a finding stands.* At the part that it is about, with the place that the parser gave it
 (xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state, an entry, a
-missing terminal state, the baseline or what the frontmatter names stands at the header of the unit, and one about a
-call at the state that calls.
+missing terminal state, the scope, the baseline, what the frontmatter names or a second unit of an id stands at the
+header of the unit. One about a call stands at the state that calls, and one about a route of a call, which names no
+end of the called unit or is one too many, at the route.
+* *What the verifier leaves to others.* The syntax of a step and of a clause is checked by the dialect when the parser
+reads the text (`StepKind.check`, `ClauseSpec.check`), so a unit that code builds is not held to it. A unit of the
+baseline that is not among the units is not looked for: the baseline is read for the units that are given.
 * *The rule id is the contract.* The wording of a message is not, and neither is the number of findings that one defect
 ends in.
 * *The fixtures.* Each rule has a unit of the test dialect that breaks it and no other (`units/refused`), and the unit
@@ -783,7 +788,7 @@ packages hold 29,305 lines, but they are not generic as they stand:
 
 |===
 
-*Comes over largely as it is:* the lexer and parser core, the printer, the graph (`UnitGraph`), the call stack, the
+*Comes over largely as it is:* the lexer and parser core, the printer, the call stack, the
 three-valued guard evaluation, the fuzzer of transitions (`TransitionFuzzer`).
 
 *Moved with `dsl`,* from pm at `1fb49bb58`: the lexer; of the parser the cursor over a line, the descent of a guard, the

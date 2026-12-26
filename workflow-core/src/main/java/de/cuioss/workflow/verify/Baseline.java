@@ -22,7 +22,8 @@ import java.util.Set;
 /**
  * The state names that earlier versions of the units had, against which the migrations are checked: an instance that
  * was saved under an earlier version stands in one of them, so each is still a state of its unit or is moved by a
- * migration. Where the names come from is the business of the client.
+ * migration. Where the names come from is the business of the client. The names are read for the units that are
+ * verified: an id that none of them has is not looked for.
  *
  * @param stateNames the names of the states, by the id of the unit; a unit without an earlier version is left out
  * @since 0.1.0
