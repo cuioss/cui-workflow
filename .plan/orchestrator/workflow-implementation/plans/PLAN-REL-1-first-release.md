@@ -9,7 +9,7 @@ workstream: WS-03
 
 ## Objective
 
-Release `workflow-core` and `workflow-api` to Maven Central for the first time, as `0.1.0`. The release is a deliberate dispatch from `main` through the runbook `.claude/skills/release/SKILL.md`, and nothing else. A release to Maven Central cannot be withdrawn.
+Release `workflow-core`, `workflow-api` and `cui-workflow-ui` (the two built packages of the user interface, classifier `packages`) to Maven Central for the first time, as `0.1.0`. The release is a deliberate dispatch from `main` through the runbook `.claude/skills/release/SKILL.md`, and nothing else. A release to Maven Central cannot be withdrawn.
 
 Read before starting, all in this repository unless said otherwise:
 
@@ -21,7 +21,7 @@ Read before starting, all in this repository unless said otherwise:
 
 ## Deliverables
 
-1. Before the release, in an ordinary pull request of documentation: `doc/evidence/current-state.adoc` is deleted, after every statement that cites it stands without it or is gone.
+1. Before the release, in an ordinary pull request of documentation: `doc/evidence/current-state.adoc` is deleted, after every statement that cites it stands without it or is gone; and the row of `REL-1` in `doc/development/plan.adoc` names the three coordinates of the release.
    - Skills: pm-documents:ref-asciidoc, pm-documents:ref-documentation
    - Persona: documenter
 2. The release `0.1.0` through the runbook, started by the user with `/release`.
@@ -55,7 +55,7 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 
 ### Done when
 
-- `0.1.0` of `workflow-core` and `workflow-api` is on Maven Central, verified as the runbook asks
+- `0.1.0` of `workflow-core`, `workflow-api` and `cui-workflow-ui` is on Maven Central, verified as the runbook asks, with the three coordinates in its list
 - `doc/evidence/current-state.adoc` is deleted, and the link check finds no citation of it
 - P5 is answered: whether Maven Central accepts the file the module `ui` attaches
 - the pages above say what is built, and `verify-links` finds no broken link in them

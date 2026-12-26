@@ -61,7 +61,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - Landed, each with its record in `landings/`: PLAN-CORE-1 (pull request 22), PLAN-CORE-2 (25), PLAN-UI-1 (24), PLAN-CI-1 (30),
   PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
 - PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 — each waits for a row of this epic (`corpus dependencies`).
-- PLAN-CORE-3 — staged again since 2026-12-25: pm's Artifact Flow specification is rewritten (WFP-13, pull request 290 of
+- PLAN-CORE-3 — running since 2026-12-25 (operator), unparked the same day: pm's Artifact Flow specification is rewritten (WFP-13, pull request 290 of
   `plan-marshall-documentation`, merge `cbf3e5a`). PLAN-CORE-4 to PLAN-CORE-7 and PLAN-API-1 wait behind it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
@@ -112,6 +112,16 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   block without the rewrite.
 - 2026-12-25 — `PM-2` is not implemented from here (operator): the orchestrator of `pm-mcp-clients` gets an inbox message
   with the artifact, the task and the known defects of the viewer, and schedules it.
+- 2026-12-25 — `0.1.0` includes `cui-workflow-ui` (operator, `handle-open` item 2): the first release publishes three
+  coordinates, and P5 is answered by it. The alternatives were the two Java modules only, and waiting for PLAN-UI-5. The
+  viewer is therefore released with the two majors of the PLAN-UI-3 landing unless PLAN-UI-5 lands first. Follow-up, in
+  PLAN-REL-1: its documentation pull request before the release changes the row of `REL-1` in `plan.adoc`.
+- 2026-12-25 — The test of `workflow-api` writes its JSON with Jackson (operator, `handle-open` item 3): `jackson-databind`
+  is approved in test scope of `workflow-api` only. The alternative was a writer of the test's own. Follow-up, in
+  PLAN-API-1: the version is checked before it is declared, and the task adds the row to ADR-0012.
+- 2026-12-25 — Adoptium: keep watching, change nothing (operator, `handle-open` item 4): CI keeps Java 25 and 27, the issue
+  is read at each landing, and the operator is told at once when a release is named. The alternatives were to take Java 27
+  out of CI and to hold PLAN-REL-1 until the incident is closed. The watch stays open.
 
 ## Open Defects
 
@@ -123,9 +133,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 - `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
   before PLAN-API-1 is emitted, unless the test writes the JSON itself
+  [decided 2026-12-25: Jackson in test scope, see Decisions, "The test of `workflow-api` writes its JSON with Jackson"]
 - `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
   and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
   includes it (P5 expects that it does)
+  [decided 2026-12-25: it does, see Decisions, "`0.1.0` includes `cui-workflow-ui`"]
 - The external waits of the parked rows (see Queue annotations): `PM-2` for PLAN-UI-4 and PLAN-UI-5, `PM-1` and `LIB-1` for
   PLAN-REL-1 — re-check at each landing. `PM-2`: a message with what it needs is queued in the inbox of the epic
   `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there
@@ -135,7 +147,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   names Java 27 releases as affected, tell the operator at once
   (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
   release is named as affected; the issue says a second account is involved and points to a private advisory
+  Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
+  comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
   [keep: open_item — the incident is open and is read again at each landing]
+  [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
 - `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3):
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
