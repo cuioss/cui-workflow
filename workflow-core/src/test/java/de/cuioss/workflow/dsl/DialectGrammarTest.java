@@ -38,6 +38,7 @@ import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Form;
+import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.Route;
@@ -101,6 +102,35 @@ class DialectGrammarTest {
     private final String sale = Fixtures.wellFormed("sale");
     private final Unit unit = Fixtures.unit(RESOURCE, reminder);
     private final Dialect<Order, Notice> plain = NeutralDialect.plain();
+
+    @Test
+    @DisplayName("The word after the dot of an atom is its argument, and the dialect does not list it")
+    void shouldReadDottedArgument() {
+        var states = Fixtures.unit("dotted-atom.cwf", Fixtures.text(Fixtures.VERIFIED, "dotted-atom")).states();
+        var routes = assertInstanceOf(StateBody.Call.class, states.getFirst().body()).routes();
+        var act = assertInstanceOf(StateBody.Wait.class, states.get(1).body()).acts().getFirst();
+        var where = new Location("dotted-atom.cwf", 11, 19);
+        var pushed = new Guard.Atom("order.result", Map.of("name", new ArgValue.EnumValue("pushed")), where);
+
+        assertAll(
+                () -> assertEquals(new Guard(pushed, List.of()), routes.getFirst().guard()),
+                () -> assertEquals(Map.of("name", new ArgValue.EnumValue("any-other"), "times",
+                        new ArgValue.IntValue(2)), assertInstanceOf(Guard.Atom.class,
+                        assertInstanceOf(Guard.And.class, act.guard().expression()).terms().getFirst()).args()));
+    }
+
+    @Test
+    @DisplayName("An entry can be named start where a unit binds it and where a call names it")
+    void shouldNameEntryStart() {
+        var bound = Fixtures.unit("start-entry.cwf", Fixtures.text(Fixtures.VERIFIED, "start-entry"));
+        var calling = Fixtures.unit("start-caller.cwf", Fixtures.text(Fixtures.VERIFIED, "start-caller"));
+
+        assertAll(
+                () -> assertEquals(Map.of("start", "packing", "late", "sending"), bound.entries()),
+                () -> assertEquals("packing", bound.start()),
+                () -> assertEquals("start",
+                        assertInstanceOf(StateBody.Call.class, calling.states().getFirst().body()).entry()));
+    }
 
     @Test
     @DisplayName("A clause in the body of a step stands between its line and its routes, and the step keeps it")

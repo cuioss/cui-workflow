@@ -74,7 +74,6 @@ public final class BodyParser {
     private static final String OPEN_FORM = "[";
     private static final String CLOSE_FORM = "]";
     private static final String OPEN_PARAMETERS = "(";
-    private static final String THE_NAME_OF_AN_ENTRY = "the name of an entry";
     private static final String CLOSE_PARAMETERS = ")";
     private static final String COLON = ":";
     private static final String OPEN_PLACEHOLDER = "<";
@@ -272,7 +271,7 @@ public final class BodyParser {
         var line = statements.next();
         line.expect(Keywords.ENTRY);
         var at = line.hasNext() ? line.peek() : line.first();
-        var name = names.name(line, THE_NAME_OF_AN_ENTRY);
+        var name = names.entryName(line);
         line.expect(ARROW);
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
@@ -386,7 +385,7 @@ public final class BodyParser {
         var line = statements.next();
         line.expect(Keywords.CALL);
         var unit = names.dottedName(line, "the id of a unit");
-        var entry = line.consumeIf(Keywords.ENTRY) ? names.name(line, THE_NAME_OF_AN_ENTRY) : null;
+        var entry = line.consumeIf(Keywords.ENTRY) ? names.entryName(line) : null;
         var arguments = names.arguments(line);
         line.expectEnd();
         return new StateBody.Call(unit, entry, arguments, routes());

@@ -19,10 +19,12 @@
  */
 module de.cuioss.workflow {
     requires static org.jspecify;
+    requires de.cuioss.java.tools;
 
     exports de.cuioss.workflow.diagram;
     exports de.cuioss.workflow.dsl;
     exports de.cuioss.workflow.model;
+    exports de.cuioss.workflow.runtime;
     exports de.cuioss.workflow.spi;
     exports de.cuioss.workflow.verify;
 }

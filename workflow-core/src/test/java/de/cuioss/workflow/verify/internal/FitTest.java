@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.InputType;
+import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.spi.Arguments;
 
@@ -143,5 +144,37 @@ class FitTest {
     private static DynamicTest input(String name, InputType type, List<ArgValue> fitting) {
         return dynamicTest(name,
                 () -> assertEquals(fitting, EVERY.stream().filter(value -> Fit.fits(value, type)).toList()));
+    }
+
+    @TestFactory
+    @DisplayName("What an actor sends fits a parameter by its form, its bounds and its values, and each element of a list")
+    Stream<DynamicTest> shouldFitParameter() {
+        var two = new ParamValue.IntValue(2);
+        var red = new ParamValue.TextValue("red");
+        var sentence = new ParamValue.TextValue("abcdef");
+        var reds = new ParamValue.ListValue(List.of(red, red));
+        var mixed = new ParamValue.ListValue(List.of(red, two));
+        var sentences = new ParamValue.ListValue(List.of(red, sentence));
+        var none = new ParamValue.ListValue(List.of());
+        List<ParamValue> every = List.of(two, red, sentence, reds, mixed, sentences, none);
+        record Sent(String name, ParameterType type, List<ParamValue> fitting) {
+        }
+
+        return Stream.of(
+                new Sent("an integer without bounds", new ParameterType.IntType(null), List.of(two)),
+                new Sent("an integer at its bounds", new ParameterType.IntType(new Bounds(2, 2)), List.of(two)),
+                new Sent("an integer outside its bounds", new ParameterType.IntType(new Bounds(3, 9)), List.of()),
+                new Sent("a text without bounds", new ParameterType.TextType(null), List.of(red, sentence)),
+                new Sent("a text of two to four characters", SHORT, List.of(red)),
+                new Sent("an enumeration", COLOUR, List.of(red)),
+                new Sent("a list of an enumeration", new ParameterType.ListType(COLOUR), List.of(reds, none)),
+                new Sent("a list of short texts", new ParameterType.ListType(SHORT), List.of(reds, none)),
+                new Sent("a list of texts", new ParameterType.ListType(new ParameterType.TextType(null)),
+                        List.of(reds, sentences, none)),
+                new Sent("a list of a type of the dialect", new ParameterType.ListType(SCHEMA),
+                        List.of(reds, mixed, sentences, none)),
+                new Sent("a type of the dialect", SCHEMA, every))
+                .map(each -> dynamicTest(each.name(), () -> assertEquals(each.fitting(),
+                        every.stream().filter(value -> Fit.fits(value, each.type())).toList())));
     }
 }

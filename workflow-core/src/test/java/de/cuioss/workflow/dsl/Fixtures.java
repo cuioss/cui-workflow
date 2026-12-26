@@ -41,6 +41,9 @@ public final class Fixtures {
     /** The directory of the texts that the parser reads into a unit. */
     public static final String WELL_FORMED = "well-formed";
 
+    /** The directory of the texts whose units the verifier takes together. */
+    public static final String VERIFIED = "verified";
+
     /** The directory of the texts that the parser refuses. */
     public static final String MALFORMED = "malformed";
 

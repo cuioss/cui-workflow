@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.dsl;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -73,14 +75,21 @@ class RoundTripTest {
     @Test
     @DisplayName("The fixtures hold the text that uses every part of the test dialect")
     void shouldFindFixtures() {
-        assertTrue(Fixtures.names(Fixtures.WELL_FORMED).contains("order"));
+        assertAll(
+                () -> assertTrue(Fixtures.names(Fixtures.WELL_FORMED).contains("order")),
+                () -> assertTrue(Fixtures.names(Fixtures.VERIFIED)
+                        .containsAll(List.of("dotted-atom", "start-caller", "start-entry"))));
     }
 
     @TestFactory
-    @DisplayName("A well-formed fixture is printed back character for character")
+    @DisplayName("A well-formed fixture, and one that is verified, is printed back character for character")
     Stream<DynamicTest> shouldPrintFixtureAsRead() {
-        return Fixtures.names(Fixtures.WELL_FORMED).stream().map(name -> dynamicTest(name, () -> {
-            var text = Fixtures.wellFormed(name);
+        return Stream.of(Fixtures.WELL_FORMED, Fixtures.VERIFIED).flatMap(RoundTripTest::shouldPrintFixturesOf);
+    }
+
+    private static Stream<DynamicTest> shouldPrintFixturesOf(String directory) {
+        return Fixtures.names(directory).stream().map(name -> dynamicTest(directory + "/" + name, () -> {
+            var text = Fixtures.text(directory, name);
 
             var printed = UnitPrinter.print(Fixtures.unit(name + Fixtures.SUFFIX, text), Fixtures.dialect());
 

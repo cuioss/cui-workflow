@@ -34,11 +34,14 @@ public final class Keywords {
     public static final String FORMAT = "format";
     /** Opens the line that names the scope of a unit. */
     public static final String SCOPE = "scope";
-    /** Opens the line that names the state in which a unit without entries starts. */
+    /**
+     * Opens the line that names the state in which a unit without entries starts. A unit may use it as the name of an
+     * entry, where it is told by the word {@link #ENTRY} before it, and as no other name.
+     */
     public static final String START = "start";
     /**
      * Opens the line that binds an entry to a state, and stands before the name of an entry in a call. It is the one
-     * keyword that a unit may use as a name, because it is told by its position.
+     * keyword that a unit may use for every name, because it is told by its position.
      */
     public static final String ENTRY = "entry";
     /** Opens the line that moves an instance out of a removed state. */
@@ -82,8 +85,8 @@ public final class Keywords {
             TERMINAL, AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
 
     /**
-     * The words that a unit must not use as a name, whatever the dialect: every keyword but {@link #ENTRY}. A dialect
-     * adds its own with {@link Words#reserved()}.
+     * The words that a unit must not use as a name, whatever the dialect: every keyword but {@link #ENTRY}. The one
+     * exception is {@link #START}, which can name an entry. A dialect adds its own with {@link Words#reserved()}.
      */
     public static final Set<String> RESERVED = ALL.stream().filter(keyword -> !ENTRY.equals(keyword))
             .collect(Collectors.toUnmodifiableSet());

@@ -249,7 +249,7 @@ public final class Dialect<S, E> {
 
         /**
          * The rule of a finding: something is named that the builder does not hold: a part to replace, the relation of
-         * a form, or the class of an outcome of an action.
+         * a form, the class of an outcome of an action, or what an atom takes after a dot.
          */
         public static final String UNKNOWN_ID = "dialect.unknown-id";
 
@@ -391,8 +391,9 @@ public final class Dialect<S, E> {
          * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
          * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a class of an
          * outcome is no word or one of the classes of the core, when a form is given for a relation that the words do
-         * not name, when an action names a class of an outcome that the words do not name, when a part to replace was
-         * not there, and when an option is out of range. A builder whose replacement failed stays refused.
+         * not name, when an action names a class of an outcome that the words do not name, when an atom takes an
+         * argument after a dot that it does not declare, or has no alias to stand before the dot, when a part to
+         * replace was not there, and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -409,6 +410,7 @@ public final class Dialect<S, E> {
             reportSharedKeywords(findings);
             reportKeywordsOfTheFormat(findings);
             reportWhatNoTextWrites(findings);
+            reportDottedArguments(findings);
             reportOutcomeClasses(findings);
             reportForms(findings);
             reportOptions(findings);
@@ -511,6 +513,22 @@ public final class Dialect<S, E> {
                         .map(word -> Finding.ofDialect(UNKNOWN_ID, "The action '" + action.id()
                                 + "' names the " + OUTCOME_CLASS + " '" + word + "', which the words do not name"))
                         .forEach(findings::add);
+            }
+        }
+
+        /** Reports an atom that takes an argument after a dot without a keyword before the dot, or without declaring it. */
+        private void reportDottedArguments(List<Finding> findings) {
+            for (var atom : atoms) {
+                atom.dottedArgument().ifPresent(dotted -> {
+                    if (atom.alias().isEmpty()) {
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
+                                + "' takes the argument '" + dotted + "' after a dot and has no alias before it"));
+                    }
+                    if (atom.arguments().stream().noneMatch(argument -> argument.name().equals(dotted))) {
+                        findings.add(Finding.ofDialect(UNKNOWN_ID, "The atom '" + atom.id()
+                                + "' takes the argument '" + dotted + "' after a dot, which it does not declare"));
+                    }
+                });
             }
         }
 

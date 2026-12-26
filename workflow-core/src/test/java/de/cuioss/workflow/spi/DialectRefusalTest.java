@@ -58,6 +58,31 @@ import de.cuioss.workflow.testdialect.WordsClause;
 @DisplayName("A dialect is refused")
 class DialectRefusalTest {
 
+    /** An atom that takes the argument {@code name} after a dot. */
+    private record DottedAtom(String id, @Nullable String keyword, List<ParameterDeclaration> arguments)
+            implements GuardAtom<Order> {
+
+        @Override
+        public Optional<String> alias() {
+            return Optional.ofNullable(keyword);
+        }
+
+        @Override
+        public Optional<String> dottedArgument() {
+            return Optional.of("name");
+        }
+
+        @Override
+        public Set<String> reasonKeys() {
+            return Set.of();
+        }
+
+        @Override
+        public Grant evaluate(Order order, Arguments args, Instance instance) {
+            return new Grant.Held();
+        }
+    }
+
     /** An atom that has nothing but its names. */
     private record NamedAtom(String id, @Nullable String keyword) implements GuardAtom<Order> {
 
@@ -143,6 +168,20 @@ class DialectRefusalTest {
                         Dialect.Builder.KEYWORD_CLASH, keyword),
                 refusal("the alias " + keyword, neutral().atom(new NamedAtom("order.any", keyword)),
                         Dialect.Builder.KEYWORD_CLASH, keyword)));
+    }
+
+    @TestFactory
+    @DisplayName("An atom that takes an argument after a dot has an alias and declares the argument")
+    Stream<DynamicTest> shouldRefuseDottedArgument() {
+        var name = ParameterDeclaration.optionalText("name");
+
+        return Stream.of(
+                refusal("no alias to stand before the dot",
+                        neutral().atom(new DottedAtom("order.sent", null, List.of(name))),
+                        Dialect.Builder.UNKNOWN_ID, "order.sent"),
+                refusal("an argument that is not declared",
+                        neutral().atom(new DottedAtom("order.sent", "sent", List.of())),
+                        Dialect.Builder.UNKNOWN_ID, "order.sent"));
     }
 
     @Test

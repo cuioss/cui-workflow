@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-@DisplayName("What an action answers")
+@DisplayName("What an action and an entered step answer")
 class ActionResultTest {
 
     @Test
@@ -48,5 +48,19 @@ class ActionResultTest {
         ActionResult<String> result = new ActionResult.Unsettled<>("the payment cannot be told");
 
         assertEquals(List.of(), result.effects());
+    }
+
+    @Test
+    @DisplayName("A step that waits holds a copy of its effects, in their order, that cannot be changed")
+    void shouldCopyEffectsOfWaiting() {
+        var given = new ArrayList<>(List.of("print", "send"));
+
+        Entered<String> entered = new Entered.Waiting<>(given);
+        given.clear();
+        var effects = entered.effects();
+
+        assertAll(
+                () -> assertEquals(List.of("print", "send"), effects),
+                () -> assertThrows(UnsupportedOperationException.class, effects::clear));
     }
 }

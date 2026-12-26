@@ -1,0 +1,15 @@
+---
+type: parcel
+exit: broken
+---
+workflow crate version 1 format 1
+scope parcel
+start open
+
+state open
+    link next keep [noop] ()
+        do order.pack
+            packed -> shut
+            empty -> broken
+
+state shut terminal kept success

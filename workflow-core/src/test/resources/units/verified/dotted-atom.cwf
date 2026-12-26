@@ -1,0 +1,22 @@
+---
+type: order
+---
+workflow dotted-atom version 1 format 1
+scope shop
+start open
+
+state open
+    call parcel entry express(weight = 1, tag = store.label)
+        delivered -> marking
+            guard result.pushed
+        delivered -> closed
+            guard not result.pushed
+        lost -> closed
+
+state marking
+    link next mark [noop] ()
+        guard result.any-other(times = 2) and paid
+        do order.mark(colour = red)
+            marked -> closed
+
+state closed terminal done success

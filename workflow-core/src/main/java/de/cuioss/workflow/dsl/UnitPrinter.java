@@ -17,6 +17,7 @@ package de.cuioss.workflow.dsl;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -281,9 +282,19 @@ public final class UnitPrinter {
         return binds < asked ? "(" + text + ")" : text;
     }
 
-    /** Writes an atom by the alias that the dialect gives it, or as {@code predicate:<id>} when it has none. */
+    /**
+     * Writes an atom by the alias that the dialect gives it, or as {@code predicate:<id>} when it has none, with a dot
+     * and the word of the argument that the atom takes there before the other arguments.
+     */
     private String atom(Guard.Atom atom) {
-        return dialect.atom(atom.id()).flatMap(GuardAtom::alias).orElse(Keywords.PREDICATE + ":" + atom.id())
-                + arguments(atom.args());
+        var ofDialect = dialect.atom(atom.id());
+        var name = ofDialect.flatMap(GuardAtom::alias).orElse(Keywords.PREDICATE + ":" + atom.id());
+        var dotted = ofDialect.flatMap(GuardAtom::dottedArgument);
+        if (dotted.isPresent() && atom.args().get(dotted.get()) instanceof ArgValue.EnumValue(var word)) {
+            var others = new LinkedHashMap<>(atom.args());
+            others.remove(dotted.get());
+            return name + "." + word + arguments(others);
+        }
+        return name + arguments(atom.args());
     }
 }

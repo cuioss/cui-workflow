@@ -22,7 +22,8 @@ package de.cuioss.workflow.spi;
  * @param chainLimit      how many states one step can pass through without resting
  * @param sizes           the bounds of a unit text
  * @param implicitStepOut whether an actor can leave a called unit through the act {@code step_out}, which no unit
- *                        declares
+ *                        declares. Neither the verification nor the runtime reads it: the act is refused as every
+ *                        other one that the state does not declare
  * @since 0.1.0
  */
 public record Options(int callDepth, int chainLimit, SizeBounds sizes, boolean implicitStepOut) {

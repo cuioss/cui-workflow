@@ -24,13 +24,15 @@ import java.util.Optional;
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.InputType;
+import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Tells whether a value fits a declared type. A type that is a word of the dialect takes every value: the core does not
- * know which ones it admits. A name of several words fits such a type alone.
+ * know which ones it admits. A name of several words fits such a type alone. The verification holds what a unit text writes
+ * to it, and the runtime what comes in with a call, so that both admit the same.
  */
-final class Fit {
+public final class Fit {
 
     private Fit() {
     }
@@ -50,8 +52,14 @@ final class Fit {
         };
     }
 
-    /** {@return whether a value that a call writes out fits the type of the input it binds} */
-    static boolean fits(ArgValue value, InputType type) {
+    /**
+     * Tells whether a value fits the type of the input it binds.
+     *
+     * @param value the value that a call writes out, or that starts a unit
+     * @param type  the type of the input
+     * @return whether the value fits
+     */
+    public static boolean fits(ArgValue value, InputType type) {
         return switch (type) {
             case InputType.OfDialect _ -> true;
             case InputType.IntInput(var bounds) -> value instanceof ArgValue.IntValue(var number)
@@ -60,6 +68,27 @@ final class Fit {
                     && values.contains(word);
             case InputType.EnumListInput(var values) -> value instanceof ArgValue.EnumList(var words)
                     && values.containsAll(words);
+        };
+    }
+
+    /**
+     * Tells whether a value that an actor sent fits the type of the parameter.
+     *
+     * @param value the value
+     * @param type  the type of the parameter
+     * @return whether the value fits
+     */
+    public static boolean fits(ParamValue value, ParameterType type) {
+        return switch (type) {
+            case ParameterType.OfDialect _ -> true;
+            case ParameterType.IntType(var bounds) -> value instanceof ParamValue.IntValue(var number)
+                    && within(number, bounds);
+            case ParameterType.EnumType(var values) -> value instanceof ParamValue.TextValue(var word)
+                    && values.contains(word);
+            case ParameterType.TextType(var bounds) -> value instanceof ParamValue.TextValue(var text)
+                    && hasLength(text, bounds);
+            case ParameterType.ListType(var element) -> value instanceof ParamValue.ListValue(var elements)
+                    && elements.stream().allMatch(each -> fits(each, element));
         };
     }
 

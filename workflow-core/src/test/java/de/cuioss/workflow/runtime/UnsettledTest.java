@@ -1,0 +1,315 @@
+/*
+ * Copyright © 2026-present CUI-OpenSource-Software (info@cuioss.de)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.cuioss.workflow.runtime;
+
+import static de.cuioss.workflow.runtime.RuntimeFixtures.ELAPSED;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.PACK;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.SENT;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.changed;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.deep;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.desk;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.ship;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.unsettledDetailOf;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+
+import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParamValue;
+import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.UnitRef;
+import de.cuioss.workflow.spi.Action;
+import de.cuioss.workflow.spi.ActionResult;
+import de.cuioss.workflow.spi.Arguments;
+import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Entered;
+import de.cuioss.workflow.spi.Grant;
+import de.cuioss.workflow.spi.GuardAtom;
+import de.cuioss.workflow.spi.Options;
+import de.cuioss.workflow.spi.Parameters;
+import de.cuioss.workflow.testdialect.NeutralDialect;
+import de.cuioss.workflow.testdialect.Notice;
+import de.cuioss.workflow.testdialect.Order;
+import de.cuioss.workflow.testdialect.Order.Payment;
+
+/**
+ * A step that comes to no result changes nothing and returns no effect. Where the cause is a part of the dialect that
+ * breaks its contract, the fault is logged, and the log line holds nothing of the client.
+ */
+@DisplayName("A step is unsettled")
+class UnsettledTest {
+
+    /** What a faulty part answers, and no log line and no detail may repeat. */
+    private static final String SECRET = "s3cret";
+    private static final UnitRef RETRYING = new UnitRef("retrying", 1);
+    private static final UnitRef PROBING = new UnitRef("probing", 1);
+    private static final ParamValue ROME = new ParamValue.TextValue("Rome");
+
+    private final LoggedFaults logged = new LoggedFaults();
+
+    /** An action that takes the place of another one with the same declarations and answers what a test gives it. */
+    private record Answering(Action<Order, Notice> replaced, ActionResult<Notice> result)
+            implements Action<Order, Notice> {
+
+        @Override
+        public String id() {
+            return replaced.id();
+        }
+
+        @Override
+        public List<ParameterDeclaration> parameters() {
+            return replaced.parameters();
+        }
+
+        @Override
+        public Map<String, OutcomeClass> outcomes() {
+            return replaced.outcomes();
+        }
+
+        @Override
+        public boolean boundsCycle() {
+            return replaced.boundsCycle();
+        }
+
+        @Override
+        public ActionResult<Notice> run(Order order, Arguments args, Parameters params, Instance instance,
+                Instant now) {
+            return result;
+        }
+    }
+
+    /** The atom {@code paid}, which does not hold for a reason that a test gives it. */
+    private record Unpaid(@Nullable String reason) implements GuardAtom<Order> {
+
+        @Override
+        public String id() {
+            return "order.paid";
+        }
+
+        @Override
+        public Optional<String> alias() {
+            return Optional.of("paid");
+        }
+
+        @Override
+        public Set<String> reasonKeys() {
+            return Set.of("UNPAID");
+        }
+
+        @Override
+        public Grant evaluate(Order order, Arguments args, Instance instance) {
+            return new Grant.NotHeld(reason);
+        }
+    }
+
+    @AfterEach
+    void closeLog() {
+        logged.close();
+    }
+
+    @Test
+    @DisplayName("when its action has no outcome, which is no fault")
+    void shouldPassOnDetailOfAction() {
+        var step = RuntimeFixtures.runtime().advance(deep(), RuntimeFixtures.KEEP, by(new Order(Payment.UNKNOWN, 2, "")));
+
+        assertAll(
+                () -> assertEquals("the payment cannot be told", unsettledDetailOf(step)),
+                () -> assertEquals(List.of(), logged.lines()));
+    }
+
+    @Test
+    @DisplayName("without the effects of the actions that ran before in the same step")
+    void shouldDropEffectsOfEarlierActions() {
+        var arrives = ship(Map.of("to", ROME));
+        var stopping = RuntimeFixtures.runtime(answering(new Tell(), new ActionResult.Unsettled<>("no pen")));
+
+        var settled = RuntimeFixtures.runtime().advance(desk("open"), arrives, by(SENT));
+        var unsettled = stopping.advance(desk("open"), arrives, by(SENT));
+
+        assertAll(
+                () -> assertEquals(new Notice("shipped to Rome at " + RuntimeFixtures.NOW),
+                        assertInstanceOf(Step.Resting.class, settled).effects().getFirst()),
+                () -> assertEquals(new Step.Unsettled<>("no pen"), unsettled));
+    }
+
+    @Test
+    @DisplayName("when the guard of a pair of routes cannot be told, and nothing is routed")
+    void shouldNotRouteUndecidedPair() {
+        var undecided = new GuardAtom<Order>() {
+
+            private final GuardAtom<Order> replaced = NeutralDialect.create().atom("order.result").orElseThrow();
+
+            @Override
+            public String id() {
+                return replaced.id();
+            }
+
+            @Override
+            public Optional<String> alias() {
+                return replaced.alias();
+            }
+
+            @Override
+            public Optional<String> dottedArgument() {
+                return replaced.dottedArgument();
+            }
+
+            @Override
+            public List<ParameterDeclaration> arguments() {
+                return replaced.arguments();
+            }
+
+            @Override
+            public Set<String> reasonKeys() {
+                return replaced.reasonKeys();
+            }
+
+            @Override
+            public Grant evaluate(Order order, Arguments args, Instance instance) {
+                return new Grant.Undecided("the result cannot be read");
+            }
+        };
+
+        var step = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(undecided)))
+                .advance(deep(), RuntimeFixtures.KEEP, by(SENT));
+
+        assertAll(
+                () -> assertEquals("the result cannot be read", unsettledDetailOf(step)),
+                () -> assertEquals(List.of(), logged.lines()));
+    }
+
+    @Test
+    @DisplayName("when nothing binds a required input of a called unit")
+    void shouldNotCallWithoutRequiredInput() {
+        var step = RuntimeFixtures.runtime().advance(desk("open"), PACK, by(new Order(Payment.PAID, 2, "")));
+
+        assertAll(
+                () -> assertEquals("Nothing binds the input 'tag' of the unit 'box'", unsettledDetailOf(step)),
+                () -> assertEquals(List.of(), logged.lines()));
+    }
+
+    @Test
+    @DisplayName("when an action answers an outcome that it does not declare, which is logged")
+    void shouldLogUndeclaredOutcome() {
+        var dialect = answering(new Tell(), new ActionResult.Outcome<>(SECRET, List.of()));
+
+        var step = RuntimeFixtures.runtime(dialect).advance(desk("open"), ship(Map.of("to", ROME)), by(SENT));
+
+        assertFault("CUI_WORKFLOW-200",
+                "The state 'noting' of the unit 'desk' got an outcome that is not declared", step);
+    }
+
+    @Test
+    @DisplayName("when an atom gives a reason that it does not declare, or none, which is logged")
+    void shouldLogUndeclaredReason() {
+        for (var reason : new String[] {SECRET, null}) {
+            var runtime = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(new Unpaid(reason))));
+
+            var step = runtime.advance(desk("open"), PACK, by(SENT));
+
+            assertFault("CUI_WORKFLOW-201", "The atom 'order.paid' gave a reason that it does not declare", step);
+        }
+    }
+
+    @Test
+    @DisplayName("when it passes through more states than the dialect admits, which is logged")
+    void shouldLogChainLimit() {
+        var endless = answering(NeutralDialect.create().action("order.retry").orElseThrow(),
+                new ActionResult.Outcome<>("again", List.of()));
+
+        var step = RuntimeFixtures.runtime(endless).start(RETRYING, START, Map.of(), by(SENT));
+
+        assertFault("CUI_WORKFLOW-202", "A step passed through more than 50 states without resting, the last one"
+                + " 'trying' of the unit 'retrying'", step);
+    }
+
+    @Test
+    @DisplayName("only when the limit of the chain is passed: as many states as the limit are admitted")
+    void shouldAdmitChainOfTheLimit() {
+        assertAll(
+                () -> assertInstanceOf(Step.Resting.class, limited(3).advance(desk("open"), PACK, by(SENT))),
+                () -> assertInstanceOf(Step.Unsettled.class, limited(2).advance(desk("open"), PACK, by(SENT))));
+    }
+
+    @Test
+    @DisplayName("when a step waits that awaits no event, which is logged")
+    void shouldLogWaitingForNothing() {
+        var runtime = RuntimeFixtures.runtime(RuntimeFixtures.probing(List.of(), new Entered.Waiting<>(List.of())));
+
+        var step = runtime.start(PROBING, START, Map.of(), by(SENT));
+
+        assertFault("CUI_WORKFLOW-203",
+                "The step 'probe' in the state 'probing' of the unit 'probing' waits, but awaits no event", step);
+    }
+
+    @Test
+    @DisplayName("when the dialect that runs the units lacks a part of the one that verified them, which is logged")
+    void shouldLogUnknownPart() {
+        var bare = Dialect.<Order, Notice>builder().build().orElseThrow();
+        var actionless = Dialect.<Order, Notice>builder().atom(new Unpaid("UNPAID")).build().orElseThrow();
+        var kindless = RuntimeFixtures.runtime(RuntimeFixtures.dialect(), bare);
+        var elsewhere = RuntimeFixtures.runtime(RuntimeFixtures.dialect(), actionless);
+
+        assertAll(
+                () -> assertFault("CUI_WORKFLOW-204", unknown("order.paid"),
+                        kindless.advance(desk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
+                () -> assertFault("CUI_WORKFLOW-204", unknown("order.mark"),
+                        elsewhere.advance(desk("open"), RuntimeFixtures.act("open", "drop"), by(SENT))),
+                () -> assertFault("CUI_WORKFLOW-204", unknown("probe"),
+                        kindless.start(PROBING, START, Map.of(), by(SENT))),
+                () -> assertEquals(Refusal.Code.NO_MIGRATION, RuntimeFixtures.refusalOf(
+                        kindless.advance(desk("pausing"), ELAPSED, by(SENT))).code()));
+    }
+
+    private static Runtime<Order, Notice> limited(int chainLimit) {
+        var options = RuntimeFixtures.dialect().options();
+        return RuntimeFixtures.runtime(changed(builder -> builder.options(
+                new Options(options.callDepth(), chainLimit, options.sizes(), options.implicitStepOut()))));
+    }
+
+    private static Dialect<Order, Notice> answering(Action<Order, Notice> replaced, ActionResult<Notice> result) {
+        return changed(builder -> builder.replaceAction(new Answering(replaced, result)));
+    }
+
+    private static String unknown(String part) {
+        return "The dialect has no '" + part + "', which a verified unit cites: the units were verified with another"
+                + " dialect";
+    }
+
+    /** Expects one log line since the last check, the same text in the result, and nothing else in either. */
+    private void assertFault(String identifier, String text, Step<Notice> step) {
+        var lines = logged.lines();
+        logged.clear();
+        assertAll(
+                () -> assertEquals(new Step.Unsettled<>(text), step),
+                () -> assertEquals(List.of("SEVERE " + identifier + ": " + text), lines));
+    }
+}

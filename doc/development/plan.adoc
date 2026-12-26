@@ -161,7 +161,7 @@ from the inputs of the unit and from what an actor sends
 |settles O3: how entering a step kind says that the step rests; settles P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
 is a value (WFC-B6)
-|open
+|started, with the staged spec `PLAN-CORE-5-core-runtime`
 
 |CORE-6
 |`diagram`: the Mermaid and terminal renderings with an optional active state, and the neutral layout graph (WFC-L1)
