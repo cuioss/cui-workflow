@@ -40,7 +40,8 @@ import de.cuioss.workflow.spi.Keywords;
  * <ol>
  * <li>{@code stateDiagram-v2};</li>
  * <li>{@code state "<id>" as <alias>} for every state in the order of the unit, then for every exit that a route leads
- * to, in the order of the exits;</li>
+ * to, in the order of the exits, then for every other name that the start, an entry or a route leads to, so that
+ * Mermaid shows it as it is written;</li>
  * <li>{@code <alias> : <description>} for each of them, a state by its description ({@link UnitDrawing}) and an exit
  * by {@code exit};</li>
  * <li>{@code [*] --> <alias>} into the start state, or for a unit that binds entries
@@ -53,12 +54,14 @@ import de.cuioss.workflow.spi.Keywords;
  * <p>Every line names a state by its alias. The alias of a name is the name with every character that is no letter of
  * {@code a} to {@code z} in either case, no digit of {@code 0} to {@code 9} and no underscore turned into an
  * underscore; a name without a character has the alias {@code _}. Where that alias is taken already, the
- * name gets the first free one of {@code <alias>_2}, {@code <alias>_3} and so on; taken from the start are the words
- * that Mermaid 13.0.0 reads as a statement and not as a state, whatever their case: {@code accDescr},
+ * name gets the first free one of {@code <alias>_2}, {@code <alias>_3} and so on. Taken from the start, whatever
+ * their case, are the words that Mermaid 13.0.0 reads as a statement and not as a state, {@code accDescr},
  * {@code accTitle}, {@code as}, {@code class}, {@code classDef}, {@code click}, {@code default}, {@code href},
- * {@code note}, {@code scale}, {@code state}, {@code stateDiagram} and {@code style}. The aliases are given in a fixed
- * order: the states in the order of the unit, then every other name that the start, an entry or a route leads to, in
- * that order. A text that Mermaid shows is written by {@link MermaidText}.
+ * {@code note}, {@code scale}, {@code state}, {@code stateDiagram} and {@code style}, and {@code root}, a state of
+ * which it does not draw. No alias ends in {@code direction} either, because Mermaid reads that word with
+ * {@code TB}, {@code BT}, {@code RL} or {@code LR} at the start of the next line as a statement. The aliases are given
+ * in a fixed order: the states in the order of the unit, then every other name that the start, an entry or a route
+ * leads to, in that order. A text that Mermaid shows is written by {@link MermaidText}.
  *
  * <p>An active state that is no state of the unit marks nothing.
  *
@@ -72,8 +75,11 @@ public final class MermaidRenderer {
     private static final String ACTIVE_STYLE = "classDef active fill:#90ee90";
 
     /** The words that no alias may be, in lower case. */
-    private static final Set<String> STATEMENT_WORDS = Set.of("accdescr", "acctitle", "as", "class", "classdef",
-            "click", "default", "href", "note", "scale", "state", "statediagram", "style");
+    private static final Set<String> NO_ALIAS = Set.of("accdescr", "acctitle", "as", "class", "classdef", "click",
+            "default", "href", "note", "root", "scale", "state", "statediagram", "style");
+
+    /** What no alias may end in, in lower case. */
+    private static final String NO_ENDING = "direction";
 
     private final StringBuilder out = new StringBuilder();
 
@@ -102,6 +108,9 @@ public final class MermaidRenderer {
         line(0, "stateDiagram-v2");
         drawing.states().forEach(state -> declare(state.id(), aliases));
         exits.forEach(exit -> declare(exit, aliases));
+        aliases.keySet().stream().filter(name -> !exits.contains(name)
+                && drawing.states().stream().noneMatch(state -> state.id().equals(name)))
+                .forEach(name -> declare(name, aliases));
         drawing.states().forEach(state -> describe(state.id(), state.description(), aliases));
         exits.forEach(exit -> describe(exit, UnitDrawing.EXIT, aliases));
         if (unit.entries().isEmpty()) {
@@ -138,7 +147,7 @@ public final class MermaidRenderer {
      * the entries and the targets of the routes.
      */
     private static Map<String, String> aliases(Unit unit, List<DrawnState> states, List<Edge> edges) {
-        var taken = new HashSet<>(STATEMENT_WORDS);
+        var taken = new HashSet<>(NO_ALIAS);
         var aliases = new LinkedHashMap<String, String>();
         states.forEach(state -> aliases.computeIfAbsent(state.id(), name -> allocate(name, taken)));
         aliases.computeIfAbsent(unit.start(), name -> allocate(name, taken));
@@ -154,10 +163,17 @@ public final class MermaidRenderer {
             preferred.append('_');
         }
         var candidate = preferred.toString();
-        for (var suffix = 2; !taken.add(candidate.toLowerCase(Locale.ROOT)); suffix++) {
+        var suffix = 1;
+        while (!isFree(candidate.toLowerCase(Locale.ROOT), taken)) {
+            suffix++;
             candidate = preferred + "_" + suffix;
         }
         return candidate;
+    }
+
+    /** Takes an alias, given in lower case, where no line can be misread with it and no other name has it. */
+    private static boolean isFree(String alias, Set<String> taken) {
+        return !alias.endsWith(NO_ENDING) && taken.add(alias);
     }
 
     private static boolean isOfAlias(int character) {

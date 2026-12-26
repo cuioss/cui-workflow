@@ -24,6 +24,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -44,10 +45,24 @@ class MermaidTextTest {
     /** The characters a text is put together from: letters, a digit, the blank and what Mermaid reads as syntax. */
     private static final String ALPHABET = "ab1  :;#{}\"'<>&*_\\`%$~^.,()[]=/|?!+-@Ä→\n\t";
 
+    /** What a text is put together from beside single characters: the words and pairs that Mermaid reads as syntax. */
+    private static final List<String> WORDS = List.of("direction", "reDirection ", " lr", "](", "[[", "- ", "::", "__");
+
     /** The characters that stand for themselves nowhere in a written text. */
     private static final String NEVER_PLAIN = ";#{}\"<>&*\\`%$~^→\n\t";
 
     private static final Pattern ENTITY_CODE = Pattern.compile("#(\\d+);");
+
+    /** What stands for an entity code where a written text is searched for what it holds as itself. */
+    private static final String CODED = "\u0001";
+
+    /**
+     * What a written text never holds as itself: a colon that no letter and no digit follows, an underscore that is not
+     * between two of them, the word that starts a statement on the direction of a diagram, the start of a link, two
+     * opening brackets, and a hyphen with a blank at the start.
+     */
+    private static final Pattern SYNTAX = Pattern.compile(
+            ":(?![a-zA-Z0-9Ä])|(?<![a-zA-Z0-9Ä])_|_(?![a-zA-Z0-9Ä])|(?i:direction)|\\]\\(|\\[\\[|^ *- ");
 
     @TestFactory
     @DisplayName("A character that Mermaid reads as syntax or as markup is written as its entity code")
@@ -78,23 +93,47 @@ class MermaidTextTest {
                 written("a letter and a sign beyond ASCII", "Ä→b", "Ä#8594;b"),
                 written("a character beyond the basic plane", "x\uD83D\uDE00y", "x#128512;y"),
                 written("a line feed and a tab", "a\nb\tc", "a#10;b#9;c"),
+                written("the word of a direction statement", "direction lr", "#100;irection lr"),
+                written("that word within a word and in capitals", "reDIRECTION", "re#68;IRECTION"),
+                written("that word after a colon and after an underscore", "a:direction_direction",
+                        "a#58;#100;irection#95;#100;irection"),
+                written("a link of Markdown", "[x](y)", "[x]#40;y)"),
+                written("a parenthesis after a blank", "[x] (y)", "[x] (y)"),
+                written("two opening brackets", "a[[fork]]", "a#91;[fork]]"),
+                written("a hyphen and a blank at the start", "- a - b", "#45; a - b"),
+                written("a hyphen and a blank after blanks", "  - a", "  #45; a"),
+                written("a hyphen and a blank after a line feed", "a\n - b", "a#10; - b"),
+                written("a hyphen at the start of a word", "-a", "-a"),
+                written("blanks only", "   ", "#32;"),
                 written("no character", "", "#32;"));
     }
 
     @RepeatedTest(200)
     @DisplayName("Whatever a text holds, its entity codes stand for what is not written as itself")
     void shouldWriteTextThatStandsForItself() {
-        var text = Stream.generate(Generators.integers(0, ALPHABET.length() - 1)::next)
-                .limit(Generators.integers(1, 16).next())
-                .map(index -> String.valueOf(ALPHABET.charAt(index))).collect(Collectors.joining());
+        var text = Stream.generate(MermaidTextTest::text).filter(candidate -> !candidate.isBlank()).findFirst()
+                .orElseThrow();
 
         var written = MermaidText.of(text);
 
         assertEquals(text, ENTITY_CODE.matcher(written).replaceAll(
                 code -> Matcher.quoteReplacement(Character.toString(Integer.parseInt(code.group(1))))), written);
-        var plain = ENTITY_CODE.matcher(written).replaceAll("");
+        var plain = ENTITY_CODE.matcher(written).replaceAll(CODED);
         assertFalse(plain.chars().anyMatch(character -> NEVER_PLAIN.indexOf(character) >= 0), written);
-        assertFalse(plain.endsWith(":") || plain.contains("::"), written);
+        assertFalse(SYNTAX.matcher(plain).find(), written);
+    }
+
+    /** A text of up to 16 parts. */
+    private static String text() {
+        var parts = Generators.integers(0, ALPHABET.length() + WORDS.size() - 1);
+        return Stream.generate(parts::next).limit(Generators.integers(1, 16).next()).map(MermaidTextTest::part)
+                .collect(Collectors.joining());
+    }
+
+    /** One part of a generated text: a character of the alphabet, or one of the words. */
+    private static String part(int index) {
+        return index < ALPHABET.length() ? String.valueOf(ALPHABET.charAt(index))
+                : WORDS.get(index - ALPHABET.length());
     }
 
     private static DynamicTest written(String name, String text, String expected) {

@@ -16,7 +16,6 @@
 package de.cuioss.workflow.diagram.internal;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import de.cuioss.workflow.diagram.LayoutGraph;
 import de.cuioss.workflow.diagram.internal.UnitDrawing.DrawnState;

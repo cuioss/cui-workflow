@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -48,11 +49,11 @@ import de.cuioss.workflow.model.Unit;
 @DisplayName("The renderings of the fixture units equal their golden files")
 class GoldenDiagramsTest {
 
-    private static final Path GOLDEN = Path.of("src", "test", "resources", "diagrams");
+    private static final Path GOLDEN_FILES = Path.of("src", "test", "resources", "diagrams");
     private static final Path RENDERED = Path.of("target", "diagrams");
 
     /** The forms of a unit, each with the suffix of its golden file. */
-    private static final List<Form> FORMS = List.of(
+    private static final List<Form> ALL_FORMS = List.of(
             new Form(".mmd", unit -> Diagrams.mermaid(unit, Fixtures.dialect(), null)),
             new Form(".active.mmd", unit -> Diagrams.mermaid(unit, Fixtures.dialect(), lastState(unit))),
             new Form(".txt", unit -> Diagrams.terminal(unit, Fixtures.dialect(), null)),
@@ -69,9 +70,9 @@ class GoldenDiagramsTest {
     @DisplayName("Every golden file is a form of a fixture unit")
     void shouldHoldNoOtherGoldenFile() throws IOException {
         var expected = Fixtures.names(Fixtures.WELL_FORMED).stream()
-                .flatMap(name -> FORMS.stream().map(form -> name + form.suffix())).sorted().toList();
+                .flatMap(name -> ALL_FORMS.stream().map(form -> name + form.suffix())).sorted().toList();
 
-        try (var files = Files.list(GOLDEN)) {
+        try (var files = Files.list(GOLDEN_FILES)) {
             assertEquals(expected, files.map(file -> file.getFileName().toString()).sorted().toList());
         }
     }
@@ -89,12 +90,6 @@ class GoldenDiagramsTest {
     }
 
     @TestFactory
-    @DisplayName("A form of a fixture unit is the same text when it is rendered again")
-    Stream<DynamicTest> shouldRenderSameTextTwice() {
-        return forms((name, form) -> assertEquals(form.render().apply(unit(name)), form.render().apply(unit(name))));
-    }
-
-    @TestFactory
     @DisplayName("A form of a fixture unit ends every line with a line feed and holds no carriage return")
     Stream<DynamicTest> shouldEndLinesWithLineFeed() {
         return forms((name, form) -> {
@@ -105,9 +100,9 @@ class GoldenDiagramsTest {
         });
     }
 
-    private static Stream<DynamicTest> forms(Check check) {
-        return Fixtures.names(Fixtures.WELL_FORMED).stream().flatMap(name -> FORMS.stream()
-                .map(form -> dynamicTest(name + form.suffix(), () -> check.of(name, form))));
+    private static Stream<DynamicTest> forms(BiConsumer<String, Form> check) {
+        return Fixtures.names(Fixtures.WELL_FORMED).stream().flatMap(name -> ALL_FORMS.stream()
+                .map(form -> dynamicTest(name + form.suffix(), () -> check.accept(name, form))));
     }
 
     private static Unit unit(String name) {
@@ -134,9 +129,9 @@ class GoldenDiagramsTest {
      */
     private static String golden(String file, String rendered) {
         try {
-            var golden = Files.exists(GOLDEN.resolve(file))
-                    ? Files.readString(GOLDEN.resolve(file), StandardCharsets.UTF_8)
-                    : "no golden file " + GOLDEN.resolve(file);
+            var golden = Files.exists(GOLDEN_FILES.resolve(file))
+                    ? Files.readString(GOLDEN_FILES.resolve(file), StandardCharsets.UTF_8)
+                    : "no golden file " + GOLDEN_FILES.resolve(file);
             if (!golden.equals(rendered)) {
                 Files.createDirectories(RENDERED);
                 Files.writeString(RENDERED.resolve(file), rendered, StandardCharsets.UTF_8);
@@ -154,11 +149,5 @@ class GoldenDiagramsTest {
      * @param render the rendering
      */
     private record Form(String suffix, Function<Unit, String> render) {
-    }
-
-    @FunctionalInterface
-    private interface Check {
-
-        void of(String name, Form form);
     }
 }

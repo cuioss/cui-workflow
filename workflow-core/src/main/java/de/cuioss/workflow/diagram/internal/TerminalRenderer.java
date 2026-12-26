@@ -40,7 +40,10 @@ import de.cuioss.workflow.spi.Dialect;
  * a state without a route.
  *
  * <p>A cell is as wide as the longest one of its column, counted in code points, so the borders stand in one column
- * where every character takes one cell of the terminal. An active state that is no state of the unit marks nothing.
+ * where every character takes one cell of the terminal. A control character would break a line or steer the terminal,
+ * so a cell shows a picture in its place: for one below the blank and for the delete character the control picture
+ * of Unicode ({@code U+2400} and following), for any other one and for a line or paragraph separator the replacement
+ * character {@code U+FFFD}. An active state that is no state of the unit marks nothing.
  *
  * @since 0.1.0
  */
@@ -49,6 +52,10 @@ public final class TerminalRenderer {
     private static final String NONE = "-";
     private static final String ACTIVE_MARK = "*";
     private static final String CONTINUATION = " ";
+    private static final int CONTROL_PICTURES = 0x2400;
+    private static final int DELETE = 0x7F;
+    private static final int DELETE_PICTURE = 0x2421;
+    private static final int REPLACEMENT = 0xFFFD;
     private static final List<String> HEADER =
             List.of("State", "Act (relation)", "Offered when", "Outcome -> Target", "Routed when");
     private static final List<String> NO_ROUTE = List.of(NONE, NONE, NONE, NONE);
@@ -83,11 +90,11 @@ public final class TerminalRenderer {
     /** Lays out the lines of one state: the lines of its first cell beside one line for every route. */
     private static List<List<String>> block(DrawnState state, boolean active) {
         var first = new ArrayList<String>();
-        first.add((active ? ACTIVE_MARK : "") + state.id());
+        first.add((active ? ACTIVE_MARK : "") + shown(state.id()));
         if (active) {
             first.add(CONTINUATION + "(ACTIVE)");
         }
-        first.add(CONTINUATION + state.description());
+        first.add(CONTINUATION + shown(state.description()));
         var routes = routes(state.edges());
         var lines = new ArrayList<List<String>>();
         for (var index = 0; index < Math.max(first.size(), routes.size()); index++) {
@@ -105,14 +112,14 @@ public final class TerminalRenderer {
         Act before = null;
         for (var edge : edges) {
             var act = edge.act();
-            var outcome = edge.outcome() + " -> " + edge.target().name();
+            var outcome = shown(edge.outcome() + " -> " + edge.target().name());
             var routedWhen = orNone(edge.routedWhen());
             if (act == null) {
                 routes.add(List.of(NONE, NONE, outcome, routedWhen));
             } else if (act.equals(before)) {
                 routes.add(List.of("", "", outcome, routedWhen));
             } else {
-                routes.add(List.of(act.id() + " (" + act.relation() + ")", orNone(edge.offeredWhen()), outcome,
+                routes.add(List.of(shown(act.id() + " (" + act.relation() + ")"), orNone(edge.offeredWhen()), outcome,
                         routedWhen));
             }
             before = act;
@@ -121,7 +128,26 @@ public final class TerminalRenderer {
     }
 
     private static String orNone(@Nullable String text) {
-        return text != null ? text : NONE;
+        return text != null ? shown(text) : NONE;
+    }
+
+    /** Writes a text for a cell: every control character and every separator of lines as a picture. */
+    private static String shown(String text) {
+        var out = new StringBuilder(text.length());
+        text.codePoints().map(TerminalRenderer::picture).forEach(out::appendCodePoint);
+        return out.toString();
+    }
+
+    private static int picture(int character) {
+        if (character < ' ') {
+            return CONTROL_PICTURES + character;
+        }
+        if (character == DELETE) {
+            return DELETE_PICTURE;
+        }
+        var type = Character.getType(character);
+        return type == Character.CONTROL || type == Character.LINE_SEPARATOR || type == Character.PARAGRAPH_SEPARATOR
+                ? REPLACEMENT : character;
     }
 
     private static int[] widths(List<List<List<String>>> blocks) {

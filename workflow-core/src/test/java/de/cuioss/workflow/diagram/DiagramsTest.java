@@ -52,6 +52,9 @@ class DiagramsTest {
     private static final String RESOURCE = "drawn.cwf";
     private static final Location NOWHERE = new Location(RESOURCE, 1, 1);
 
+    /** The keyword of a step kind that the test dialect does not have. */
+    private static final String PAUSE = "pause";
+
     private static final String HEADER = """
             ---
             type: order
@@ -118,6 +121,50 @@ class DiagramsTest {
                     """, diagram);
         }
 
+        /** Mermaid 13.0.0 parses this diagram and shows the five ids, their descriptions and the transitions. */
+        @Test
+        @DisplayName("An id that Mermaid does not show as an alias, or reads as a statement, gets a number")
+        void shouldNotUseAliasThatMermaidReads() {
+            var unit = unit("""
+                    start tbd
+
+                    state tbd
+                        auto order.pack
+                            packed -> direction
+                            empty -> root
+
+                    state direction terminal done success
+
+                    state root terminal done success
+
+                    state lrs
+                        auto order.pack
+                            packed -> redirection
+
+                    state redirection terminal done success
+                    """);
+
+            var diagram = Diagrams.mermaid(unit, dialect, null);
+
+            assertEquals("""
+                    stateDiagram-v2
+                        state "tbd" as tbd
+                        state "#100;irection" as direction_2
+                        state "root" as root_2
+                        state "lrs" as lrs
+                        state "re#100;irection" as redirection_2
+                        tbd : auto order.pack
+                        direction_2 : terminal done
+                        root_2 : terminal done
+                        lrs : auto order.pack
+                        redirection_2 : terminal done
+                        [*] --> tbd
+                        tbd --> direction_2 : auto / packed
+                        tbd --> root_2 : auto / empty
+                        lrs --> redirection_2 : auto / packed
+                    """, diagram);
+        }
+
         @Test
         @DisplayName("An alias that a number made is not given to a later id")
         void shouldNotGiveAnAliasTwice() {
@@ -180,6 +227,7 @@ class DiagramsTest {
                         state "open" as open
                         state "closed" as closed
                         state "lost" as lost
+                        state "nowhere" as nowhere
                         open : auto order.pack
                         closed : terminal closed
                         lost : exit
@@ -252,8 +300,8 @@ class DiagramsTest {
     class BuiltUnit {
 
         /** A unit whose first state is of a step kind that the test dialect lacks, and whose ids no text admits. */
-        private final Unit built = built(List.of(
-                new State("", new StateBody.Step("pause", List.of(new Token("a", NOWHERE), new Token("b", NOWHERE)),
+        private final Unit built = unitOf(List.of(
+                new State("", new StateBody.Step(PAUSE, List.of(new Token("a", NOWHERE), new Token("b", NOWHERE)),
                         List.of(new Route("done", "é x", null, List.of(), NOWHERE)), NOWHERE), List.of(), NOWHERE, 1),
                 new State("é x", new StateBody.Terminal("done", OutcomeClass.SUCCESS), List.of(), NOWHERE, 2)), "");
 
@@ -274,14 +322,74 @@ class DiagramsTest {
         }
 
         @Test
+        @DisplayName("An alias is compared without its case, with the words of Mermaid and with the aliases given")
+        void shouldCompareAliasWithoutCase() {
+            var done = new StateBody.Terminal("done", OutcomeClass.SUCCESS);
+            var unit = unitOf(List.of(new State("Class", done, List.of(), NOWHERE, 1),
+                    new State("class_2", done, List.of(), NOWHERE, 2)), "Class");
+
+            var diagram = Diagrams.mermaid(unit, dialect, "class_2");
+
+            assertEquals("""
+                    stateDiagram-v2
+                        state "Class" as Class_2
+                        state "class_2" as class_2_2
+                        Class_2 : terminal done
+                        class_2_2 : terminal done
+                        [*] --> Class_2
+                        classDef active fill:#90ee90
+                        class class_2_2 active
+                    """, diagram);
+        }
+
+        /** Mermaid 13.0.0 parses this diagram and shows the three names as they are written. */
+        @Test
+        @DisplayName("A start and a target that name no state are named in a Mermaid diagram as they are written")
+        void shouldNameWhatIsNoStateAsWritten() {
+            var unit = unitOf(List.of(new State("a.b", new StateBody.Step(PAUSE, List.of(),
+                    List.of(new Route("done", "a-b", null, List.of(), NOWHERE)), NOWHERE), List.of(), NOWHERE, 1)),
+                    "gone.away");
+
+            var diagram = Diagrams.mermaid(unit, dialect, null);
+
+            assertEquals("""
+                    stateDiagram-v2
+                        state "a.b" as a_b
+                        state "gone.away" as gone_away
+                        state "a-b" as a_b_2
+                        a_b : pause
+                        [*] --> gone_away
+                        a_b --> a_b_2 : pause / done
+                    """, diagram);
+        }
+
+        @Test
+        @DisplayName("A table shows a control character by a picture and counts every character once")
+        void shouldKeepTableInItsColumns() {
+            var unit = unitOf(List.of(new State("a\nb\u001B\u007F\u0085\u2028", new StateBody.Terminal("\uD83D\uDE00",
+                    OutcomeClass.SUCCESS), List.of(), NOWHERE, 1)), "");
+
+            var table = Diagrams.terminal(unit, dialect, null);
+
+            assertEquals("""
+                    ┌─────────────┬────────────────┬──────────────┬───────────────────┬─────────────┐
+                    │ State       │ Act (relation) │ Offered when │ Outcome -> Target │ Routed when │
+                    ├─────────────┼────────────────┼──────────────┼───────────────────┼─────────────┤
+                    │ a␊b␛␡\uFFFD\uFFFD     │ -              │ -            │ -                 │ -           │
+                    │  terminal \uD83D\uDE00 │                │              │                   │             │
+                    └─────────────┴────────────────┴──────────────┴───────────────────┴─────────────┘
+                    """, table);
+        }
+
+        @Test
         @DisplayName("A step of a kind of the dialect is described by the shape of the kind")
         void shouldDescribeStepByItsShape() {
-            var withPause = dialect.toBuilder().stepKind(new NamedStep("pause")).build().orElseThrow();
+            var withPause = dialect.toBuilder().stepKind(new NamedStep(PAUSE)).build().orElseThrow();
 
             var graph = Diagrams.layout(built, withPause);
 
             assertAll(
-                    () -> assertEquals(new LayoutGraph.Node("", "pause", "pause"), graph.nodes().getFirst()),
+                    () -> assertEquals(new LayoutGraph.Node("", PAUSE, PAUSE), graph.nodes().getFirst()),
                     () -> assertEquals(List.of(new LayoutGraph.Edge("", "é x", "done", "pause / done")),
                             graph.edges()));
         }
@@ -292,7 +400,7 @@ class DiagramsTest {
             var states = new ArrayList<>(built.states());
             states.add(new State("last", new StateBody.Terminal("done", OutcomeClass.SUCCESS), List.of(), NOWHERE, 3));
 
-            var graph = Diagrams.layout(built(states, "é x"), dialect);
+            var graph = Diagrams.layout(unitOf(states, "é x"), dialect);
 
             assertEquals(List.of("é x", "", "last"), graph.nodes().stream().map(LayoutGraph.Node::id).toList());
         }
@@ -300,12 +408,12 @@ class DiagramsTest {
         @Test
         @DisplayName("A unit whose start is no state keeps the order of its states")
         void shouldKeepOrderWithoutStartState() {
-            var graph = Diagrams.layout(built(built.states(), "gone"), dialect);
+            var graph = Diagrams.layout(unitOf(built.states(), "gone"), dialect);
 
             assertEquals(List.of("", "é x"), graph.nodes().stream().map(LayoutGraph.Node::id).toList());
         }
 
-        private static Unit built(List<State> states, String start) {
+        private static Unit unitOf(List<State> states, String start) {
             return new Unit(new UnitRef("built", 1), 1, "shop", "order", List.of(), List.of(), List.of(), Map.of(),
                     List.of(), start, states, List.of(), NOWHERE);
         }

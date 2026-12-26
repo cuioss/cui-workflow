@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.cuioss.workflow.dsl.Fixtures;
@@ -50,6 +51,9 @@ class GuardTextTest {
     private static final String RESOURCE = "sale.cwf";
     private static final Location NOWHERE = new Location(RESOURCE, 1, 1);
     private static final String GUARD = "guard ";
+
+    /** The id of the guard atom of the test dialect that takes parameters. */
+    private static final String FILLED = "order.filled";
 
     private final Unit sale = Fixtures.unit(RESOURCE, Fixtures.wellFormed("sale"));
 
@@ -80,7 +84,7 @@ class GuardTextTest {
 
         return Stream.of(
                 expression("an atom with an alias", paid, "paid"),
-                expression("an atom without an alias", atom("order.filled", Map.of()), "predicate:order.filled"),
+                expression("an atom without an alias", atom(FILLED, Map.of()), "predicate:order.filled"),
                 expression("an atom that the dialect does not have", atom("order.unknown", Map.of()),
                         "predicate:order.unknown"),
                 expression("an or of ands", new Guard.Or(List.of(both, paid)), "paid and paid or paid"),
@@ -93,12 +97,12 @@ class GuardTextTest {
                 expression("a not of an and", new Guard.Not(both), "not (paid and paid)"),
                 expression("a not of a not", new Guard.Not(new Guard.Not(paid)), "not (not paid)"),
                 expression("a not in an and", new Guard.And(List.of(new Guard.Not(paid), paid)), "not paid and paid"),
-                expression("an atom with a number, a word and a list", atom("order.filled", arguments()),
+                expression("an atom with a number, a word and a list", atom(FILLED, arguments()),
                         "predicate:order.filled(items = 2, mode = fast, stops = [a, b], none = [])"),
                 expression("an atom with a text that the dialect bound",
-                        atom("order.filled", Map.of("source", new ArgValue.TextValue("a/b c"))),
+                        atom(FILLED, Map.of("source", new ArgValue.TextValue("a/b c"))),
                         "predicate:order.filled(source = a/b c)"),
-                expression("an atom with a list of texts", atom("order.filled",
+                expression("an atom with a list of texts", atom(FILLED,
                         Map.of("sources", new ArgValue.TextList(List.of("a/b", "c d")))),
                         "predicate:order.filled(sources = [a/b, c d])"));
     }
@@ -162,7 +166,7 @@ class GuardTextTest {
     }
 
     private static void addGuards(List<Guard> guards, List<Route> routes) {
-        routes.stream().map(Route::guard).filter(guard -> guard != null).forEach(guards::add);
+        routes.stream().map(Route::guard).filter(Objects::nonNull).forEach(guards::add);
     }
 
     /** What the printer writes after {@code guard}, line by line. */
