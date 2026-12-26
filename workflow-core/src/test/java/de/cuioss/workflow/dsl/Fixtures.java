@@ -36,30 +36,33 @@ import de.cuioss.workflow.testdialect.Order;
  * The unit texts of the test dialect: the well-formed ones, each in the form the printer writes, and the malformed
  * ones, each of which leaves the format at one place.
  */
-final class Fixtures {
+public final class Fixtures {
 
     /** The directory of the texts that the parser reads into a unit. */
-    static final String WELL_FORMED = "well-formed";
+    public static final String WELL_FORMED = "well-formed";
 
     /** The directory of the texts that the parser refuses. */
-    static final String MALFORMED = "malformed";
+    public static final String MALFORMED = "malformed";
 
     /** The suffix of a unit text. */
-    static final String SUFFIX = TextFormat.SUFFIX;
+    public static final String SUFFIX = TextFormat.SUFFIX;
 
     private static final Path ROOT = Path.of("src", "test", "resources", "units");
 
     private Fixtures() {
     }
 
-    static Dialect<Order, Notice> dialect() {
+    /**
+     * @return the test dialect
+     */
+    public static Dialect<Order, Notice> dialect() {
         return NeutralDialect.create();
     }
 
     /**
      * @return the names of the texts of a directory, without the suffix, in the order of the names
      */
-    static List<String> names(String directory) {
+    public static List<String> names(String directory) {
         try (var files = Files.list(ROOT.resolve(directory))) {
             return files.map(file -> file.getFileName().toString())
                     .filter(name -> name.endsWith(SUFFIX))
@@ -71,7 +74,10 @@ final class Fixtures {
         }
     }
 
-    static String text(String directory, String name) {
+    /**
+     * @return the text of a directory with this name, which has no suffix
+     */
+    public static String text(String directory, String name) {
         try {
             return Files.readString(ROOT.resolve(directory).resolve(name + SUFFIX), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -82,18 +88,21 @@ final class Fixtures {
     /**
      * @return the rule and the place of a finding, as {@code <rule> <resource>:<line>:<column>}
      */
-    static String place(Finding finding) {
+    public static String place(Finding finding) {
         return finding.rule() + " " + finding.resource() + ":" + finding.line() + ":" + finding.column();
     }
 
-    static String wellFormed(String name) {
+    /**
+     * @return the well-formed text with this name, which has no suffix
+     */
+    public static String wellFormed(String name) {
         return text(WELL_FORMED, name);
     }
 
     /**
      * Reads a text that has to be a unit without a warning.
      */
-    static Unit unit(String resource, String text) {
+    public static Unit unit(String resource, String text) {
         return switch (UnitParser.parse(resource, text, dialect())) {
             case Parsed.Ready(var unit, var warnings) when warnings.isEmpty() -> unit;
             case Parsed.Ready(_, var warnings) -> fail("The text was read with warnings: " + warnings);
@@ -104,7 +113,7 @@ final class Fixtures {
     /**
      * Reads a text that has to be refused.
      */
-    static List<Finding> refusal(String resource, String text) {
+    public static List<Finding> refusal(String resource, String text) {
         return switch (UnitParser.parse(resource, text, dialect())) {
             case Parsed.Ready(var unit, _) -> fail("The text was read into the unit " + unit.ref());
             case Parsed.Refused(var findings) -> findings;

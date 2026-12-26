@@ -1,0 +1,14 @@
+stateDiagram-v2
+    state "sent" as sent
+    state "sent.again" as sent_again
+    state "delivered" as delivered
+    state "lost" as lost
+    sent : auto order.ship
+    sent_again : call shop.parcel
+    delivered : exit
+    lost : exit
+    [*] --> sent : entry main
+    [*] --> sent_again : entry retry
+    sent --> delivered : auto / shipped
+    sent_again --> delivered : call / delivered
+    sent_again --> lost : call / lost

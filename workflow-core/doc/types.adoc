@@ -10,7 +10,7 @@ xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
 How the specification of xref:design.adoc[Design of `workflow-core`] becomes Java: the types of each package, the interfaces a client implements, and how a
 name in a unit text is bound to a client's code. xref:requirements.adoc[Requirements of `workflow-core`] states what the core must do; xref:design.adoc[Design of `workflow-core`] what it models.
 
-*Status:* the packages `model`, `spi` and `dsl` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
+*Status:* the packages `model`, `spi`, `dsl` and `diagram` are built, and their Javadoc is their reference. Every other type here is a proposal. The parts that only pm's move onto the core settles (xref:../../doc/clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]) are marked. Where this page and xref:design.adoc[Design of `workflow-core`] disagree, xref:design.adoc[Design of `workflow-core`] holds.
 
 *Conventions*, from xref:requirements.adoc[Requirements of `workflow-core`] (WFC-B4 to WFC-B7, WFC-Q4):
 
@@ -54,7 +54,8 @@ act.
 
 |draw
 |`+Diagrams.mermaid(Unit unit, Dialect<?, ?> dialect, @Nullable String activeState)+`
-|the diagram text
+|the diagram text; `Diagrams.terminal` with the same arguments gives the table for a terminal, and
+`+Diagrams.layout(Unit unit, Dialect<?, ?> dialect)+` the `LayoutGraph` (<<diagram,`diagram`>>)
 
 |===
 
@@ -163,7 +164,7 @@ quotes, and its place, in the order of the text. It is what the printer writes b
 from it into parts of their own, `type` into `Unit.type`, `exit` into `Unit.exits`, and `input` with `+input_type+` into
 `Unit.inputs`; the fields of these keys stay in the list, so a unit that is put together in code names them in both
 places. Every other key is one the dialect names (`Words.frontmatterKeys`), and what it means is the client's, as is
-what the description of a unit shows of it (<<describe,`verify`, `diagram`, `describe`>>).
+what the description of a unit shows of it (<<describe,`verify`, `describe`>>).
 
 [[spi]]
 == `spi`: what a client implements
@@ -410,13 +411,39 @@ record Refusal(Code code, @Nullable String reason, String detail) {
 
 `Event` is a type of <<model,`model`>>. `+Step<E>+` is as in xref:design.adoc#runtime[Design of `workflow-core`: The runtime]. `Migrated` mirrors `Offered`: an `Instance`, or `NoMigration`.
 
+[[diagram]]
+== `diagram`: the renderings
+
+Built: the package `de.cuioss.workflow.diagram`, described by its Javadoc
+(`workflow-core/src/main/java/de/cuioss/workflow/diagram/`). It depends on <<model,`model`>> and <<spi,`spi`>>. What
+the renderings show is in xref:design.adoc#text-diagram[Design of `workflow-core`: Text and diagram].
+
+[cols="1,3",options="header"]
+|===
+|Part |Types
+
+|The two texts
+|`Diagrams.mermaid(unit, dialect, activeState)`, a state diagram of Mermaid, and
+`Diagrams.terminal(unit, dialect, activeState)`, a table for a terminal. The active state is the id of a state, or
+`null` for none
+
+|The layout graph
+|`Diagrams.layout(unit, dialect)` answers with `LayoutGraph`, a record of `LayoutGraph.Node` (id, kind, label) and
+`LayoutGraph.Edge` (from, to, kind, label). It holds no position, no direction and no active state, and it checks
+nothing: who lays the graph out adds them
+
+|===
+
+The three functions take a `Unit`, not `VerifiedUnits`: they check nothing and draw a unit that the verification
+refuses as well. No function has a result for a refusal, because none refuses. The readers of a unit and the writers
+of the two texts are classes of the package `de.cuioss.workflow.diagram.internal`, which the module does not export.
+A step kind contributes its shape through `StepKind.shape` (<<step-kind,A step kind>>).
+
 [[describe]]
-== `verify`, `diagram`, `describe`
+== `verify`, `describe`
 
 * *`verify`* exports `Verifier`, `Verification` and `VerifiedUnits`; the `Finding` it reports is a type of <<spi,`spi`>>. The
 generic checks are internal classes, one per rule id.
-* *`diagram`* exports `Diagrams` (Mermaid and terminal text) and the neutral layout graph. A step kind contributes
-its shape through `StepKind.shape`.
 * *`describe`* exports three entry points and their records, for a user interface (WFC-L2 to -L4):
 
 [source,java]
@@ -469,8 +496,8 @@ and `Stage` are not shown). Where the two sides differed, the records are the co
 [[lands]]
 == Where each requirement lands
 
-The types of <<model,`model`>>, <<spi,`spi`>> and <<dsl,`dsl`>> are built. The others, those of `verify`, `runtime`,
-`diagram` and `describe`, are not.
+The types of <<model,`model`>>, <<spi,`spi`>>, <<dsl,`dsl`>> and <<diagram,`diagram`>> are built. The others, those of
+`verify`, `runtime` and `describe`, are not.
 
 [cols="1,1",options="header"]
 |===
@@ -516,7 +543,7 @@ The types of <<model,`model`>>, <<spi,`spi`>> and <<dsl,`dsl`>> are built. The o
 |`GuardAtom`, `Action`: the core's own contracts, which pm adapts its `Primitive` to
 
 |WFC-L1
-|`Diagrams`
+|`Diagrams`, `LayoutGraph`
 
 |WFC-L2 to -L4
 |`Structures`, `Catalogues`, `Validations` and their records

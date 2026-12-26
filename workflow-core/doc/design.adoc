@@ -303,6 +303,52 @@ same shape (rule, resource, line, column, message).
 
 |===
 
+The package `diagram` is built (xref:types.adoc#diagram[Types of `workflow-core`: `diagram`]). Its three forms, the
+Mermaid diagram, the table for a terminal and the layout graph, show the states and the routes of a unit, in the order
+of the unit. They check nothing, so they also draw a unit that the verification refuses.
+
+* *A state* is shown with its id and a description: `terminal` with its outcome, `auto` with the id of its action,
+`call` with the unit it calls, `link` for a state that waits for acts, and for a step kind the label of its shape
+(<<dialect,The dialect>>). A step kind that the dialect does not have is described by its keyword and its tokens.
+* *A route* is one transition. Its label names what takes the route, the guards and the outcome:
+`<trigger> [<guard of the act>] [<guard of the route>] / <outcome>`. The trigger is `auto`, `call`, the route label of
+the shape of a step kind, or for an act its relation, its id and its form (`next pack [noop]`). A guard is written by
+its expression, as the text format writes it. The table keeps the two guards in columns of their own, _Offered when_
+and _Routed when_. The clauses of the dialect, on a state, an act, a route or a guard, are not shown.
+* *An exit* that a route leads to is a state with the description `exit` in the Mermaid diagram and a node of the kind
+`exit` in the layout graph. The table names it as the target of the route. A route to a name that is neither a state
+nor an exit of the unit is shown in the two texts with the name as it is written, and the layout graph has no edge
+for it.
+* *An entry* is, in the Mermaid diagram, an arrow from the start marker to the state of the entry, labelled
+`entry <name>`; a unit without entries has one arrow to its start state. The layout graph has the start state as its
+first node where the start names a state of the unit; who draws a unit that is not verified compares the id of the
+first node with the start of the unit. The table shows neither the start nor an entry.
+* *The active state* is marked in the two texts where its id is given: in the Mermaid diagram by the class `active`, in
+the table by `*` before the id and the line `(ACTIVE)`. An id that names no state of the unit marks nothing, because an
+instance can rest in a state that a later version of its unit no longer has. The layout graph holds no active state,
+no position and no direction: who lays it out adds them.
+
+The Mermaid text is a `stateDiagram-v2` in the forms of
+https://mermaid.js.org/syntax/stateDiagram.html[Mermaid's documentation of state diagrams]: `state "<id>" as <alias>`,
+`<alias> : <description>`, `[*] --> <alias>`, `<alias> --> <alias> : <label>`, and `classDef` with `class` for the
+active state. Two rules keep a text of a unit from being read as syntax of Mermaid. What they cover was found by
+parsing and drawing with Mermaid 13.0.0, and each case is a test of the package:
+
+* *An alias* holds letters, digits and underscores only. Every other character of the id becomes an underscore, and an
+alias that is taken gets a number (`a_b_2`). A word that Mermaid reads as a statement, such as `state`, `note`, `class`
+and `default`, is never used as one: the state `note` gets the alias `note_2`. The same holds for `root`, a state of
+which Mermaid does not draw, and for an alias that ends in `direction`, which Mermaid reads as a statement together
+with the start of the next line.
+* *An id, a description and a label* hold as themselves only the characters that Mermaid shows as they stand. Every
+other one is written as an entity code (`#59;` for a semicolon). Mermaid documents the codes for flowcharts
+(https://mermaid.js.org/syntax/flowchart.html#entity-codes-to-escape-characters[Entity codes to escape characters]),
+and its state diagrams decode them as well. A character that is harmless alone is written as its code where Mermaid
+reads it with its neighbours: the first letter of the word `direction`, the parenthesis of a Markdown link, the first
+of two opening brackets, and a hyphen before a blank at the start.
+
+The table for a terminal shows a control character by a picture, so that a text of a unit neither breaks a line nor
+steers the terminal.
+
 [[format]]
 === The text format
 
@@ -698,13 +744,17 @@ packages hold 29,305 lines, but they are not generic as they stand:
 |===
 
 *Comes over largely as it is:* the lexer and parser core, the printer, the graph (`UnitGraph`), the call stack, the
-three-valued guard evaluation, the fuzzer of transitions (`TransitionFuzzer`), the Mermaid and terminal renderers, the
-layout graph.
+three-valued guard evaluation, the fuzzer of transitions (`TransitionFuzzer`).
 
 *Moved with `dsl`,* from pm at `1fb49bb58`: the lexer; of the parser the cursor over a line, the descent of a guard, the
 types, the values and the refusal with its place; of the printer its one form; and the reader of the frontmatter with
 its refusals. The statements of a plan stayed in pm: what a unit text needs of them is a clause or a step kind of pm's
 dialect. The fuzzer of malformed texts in the tests of `dsl` has no donor: pm's fuzzer walks transitions.
+
+*Kept with `diagram`,* from pm at `19bd9a945`: the lines of the Mermaid text, the rule for an alias, and the record of
+the layout graph without its direction. The renderers themselves read plan types: `MermaidRenderer` groups the states
+by `Phase`, `StateTransitions` matches the state bodies of a plan, and `UnitLayoutGraph` takes pm's definition. So
+those of the core are written against its own model.
 
 [[boundary]]
 == How the boundary is kept
@@ -715,7 +765,9 @@ enforcer rule in `workflow-core/pom.xml`, and the others are the tests `PackageA
 `ClientTermAbsenceTest`. That the parts of a dialect which do not fit together end in findings is shown by the tests of
 `spi`. That every malformed fixture and every fuzzed text that is malformed by the way it is made ends in findings,
 that no fuzzed text at all ends in an exception, and that every well-formed fixture is printed back as it was read, is shown by the tests of `dsl` (`MalformedUnitsTest`, `TextFuzzTest`, `RoundTripTest`) on
-the unit texts of the test dialect (`workflow-core/src/test/resources/units`). The other checks
+the unit texts of the test dialect (`workflow-core/src/test/resources/units`). That the two texts of every well-formed
+fixture, each with and without an active state, and its layout graph equal their golden files
+(`workflow-core/src/test/resources/diagrams`) is shown by the tests of `diagram` (`GoldenDiagramsTest`). The other checks
 come with the package they need (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]), or are the client's.
 
 [cols="1,1,1",options="header"]

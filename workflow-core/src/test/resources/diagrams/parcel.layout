@@ -1,0 +1,7 @@
+node sent | auto | auto order.ship
+node sent.again | call | call shop.parcel
+node delivered | exit | exit
+node lost | exit | exit
+edge sent -> delivered | shipped | auto / shipped
+edge sent.again -> delivered | delivered | call / delivered
+edge sent.again -> lost | lost | call / lost

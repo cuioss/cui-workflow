@@ -1,0 +1,23 @@
+stateDiagram-v2
+    state "open" as open
+    state "packing" as packing
+    state "waiting" as waiting
+    state "sent" as sent
+    state "closed" as closed
+    state "lost" as lost
+    open : link
+    packing : auto order.pack
+    waiting : timer pause
+    sent : call parcel
+    closed : terminal done
+    lost : exit
+    [*] --> open
+    open --> packing : next pack [noop] [paid and predicate:order.filled(items = 2)] / packed
+    open --> closed : next pack [noop] [paid and predicate:order.filled(items = 2)] [not paid] / empty
+    open --> waiting : alt ship#58;#60;item#62; [submit] / shipped
+    open --> closed : back cancel:late [noop] [(paid or predicate:order.filled(items = 1)) and not (paid and paid)] / packed
+    packing --> waiting : auto / packed
+    packing --> closed : auto / empty
+    waiting --> sent : timer [paid or paid and not paid] / expired
+    sent --> closed : call / delivered
+    sent --> lost : call / lost

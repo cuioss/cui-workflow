@@ -12,7 +12,7 @@ stated. State: 2026-12-26.
 [[state]]
 == State of the repository
 
-* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi` and `dsl` of `workflow-core`
+* *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl` and `diagram` of `workflow-core`
 with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the empty module `workflow-api`, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.

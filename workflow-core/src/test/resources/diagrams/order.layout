@@ -1,0 +1,15 @@
+node open | link | link
+node packing | auto | auto order.pack
+node waiting | timer | timer pause
+node sent | call | call parcel
+node closed | terminal | terminal done
+node lost | exit | exit
+edge open -> packing | packed | next pack [noop] [paid and predicate:order.filled(items = 2)] / packed
+edge open -> closed | empty | next pack [noop] [paid and predicate:order.filled(items = 2)] [not paid] / empty
+edge open -> waiting | shipped | alt ship:<item> [submit] / shipped
+edge open -> closed | packed | back cancel:late [noop] [(paid or predicate:order.filled(items = 1)) and not (paid and paid)] / packed
+edge packing -> waiting | packed | auto / packed
+edge packing -> closed | empty | auto / empty
+edge waiting -> sent | expired | timer [paid or paid and not paid] / expired
+edge sent -> closed | delivered | call / delivered
+edge sent -> lost | lost | call / lost
