@@ -161,7 +161,7 @@ from the inputs of the unit and from what an actor sends
 |settles how entering a step kind says that the step rests, and P4 for the test dialect
 |the property tests hold: equal arguments give equal results, `offer` and `normalise` change nothing; every refusal
 is a value (WFC-B6)
-|landed, pull request 53
+|landed, pull request 54
 
 |CORE-6
 |`diagram`: the Mermaid and terminal renderings with an optional active state, and the neutral layout graph (WFC-L1)
