@@ -130,7 +130,7 @@ class BindingRuleTest {
     private static State withOtherKind(State state) {
         return state.body() instanceof StateBody.Step step
                 ? new State(state.id(), new StateBody.Step("siren", step.tokens(), step.clauses(), step.routes(),
-                        step.location()), state.clauses(), state.location(), state.lastLine())
+                step.location()), state.clauses(), state.location(), state.lastLine())
                 : state;
     }
 }
