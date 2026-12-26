@@ -35,8 +35,8 @@ Every development dependency is a dependency, and none is added without approval
 `ui/workflow` and one lock file. npm links `workflow-ui` to `ui-base` through the workspace.
 * *From inside,* a developer builds with npm and needs no Maven. *From outside,* a full build installs Node and npm,
 installs exactly the lock file and runs the scripts `build`, `test:ci`, `lint` and `check`.
-* *The tools are the ones both web apps use,* in their version ranges; where the two differ, pm's newer range is
-taken. Three differences follow from building libraries and not an app: no SvelteKit, the Svelte packaging tool
+* *The tools are the ones both web apps use,* each in the newest major version that runs on the Node of the build and
+that the other tools accept. Three differences follow from building libraries and not an app: no SvelteKit, the Svelte packaging tool
 `@sveltejs/package`, and `eslint-plugin-svelte`, with which the two import rules are ESLint rules.
 * *The list is the approved set.* It is in
 xref:../development/rollout-ui.adoc#modules[Rollout of the User Interface Modules: The repository gains three modules]. A tool beyond it needs a new

@@ -50,8 +50,9 @@
               <a
                 href={searchOf({ host, theme })}
                 aria-current={host === choice.host && theme === choice.theme ? 'page' : undefined}
-                >{host}, {theme}</a
               >
+                {host}, {theme}
+              </a>
             </li>
           {/each}
         {/each}
@@ -90,12 +91,12 @@
         <Button shortcut="Alt+S">With a shortcut</Button>
         <Button variant="primary" busy>Busy</Button>
         <Button disabled>Disabled</Button>
-        <Button variant="primary" disabledReason="Nothing has changed since the last save"
-          >With a reason</Button
-        >
-        <Button disabledReason="The reason stands at the start of the line" reasonAlign="start"
-          >Reason at the start</Button
-        >
+        <Button variant="primary" disabledReason="Nothing has changed since the last save">
+          With a reason
+        </Button>
+        <Button disabledReason="The reason stands at the start of the line" reasonAlign="start">
+          Reason at the start
+        </Button>
       </div>
     </section>
 

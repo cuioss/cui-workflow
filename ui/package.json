@@ -23,7 +23,6 @@
     "gates": "npm run gates --workspaces --if-present"
   },
   "overrides": {
-    "domutils": "^4.1.0",
-    "parse5": "^8.1.1"
+    "domutils": "^4.1.0"
   }
 }

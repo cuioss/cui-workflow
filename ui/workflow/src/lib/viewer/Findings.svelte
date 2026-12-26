@@ -79,28 +79,28 @@
               label={text(`workflow.findings.severity.${finding.severity}`)}
             />
             <span class="findings__rule">{finding.rule}</span>
-            <span class="findings__quiet"
-              >{nameOr(text, `workflow.stage.${finding.stage}`, finding.stage)}</span
-            >
+            <span class="findings__quiet">
+              {nameOr(text, `workflow.stage.${finding.stage}`, finding.stage)}
+            </span>
             {#if finding.scope}
               <span class="findings__quiet">{finding.scope}</span>
             {/if}
           </span>
           <span class="findings__message">{stripControlSequences(finding.message)}</span>
           {#if onSelectLine}
-            <Button variant="ghost" size="sm" onclick={() => onSelectLine(finding.line)}
-              >{text('workflow.findings.place', {
+            <Button variant="ghost" size="sm" onclick={() => onSelectLine(finding.line)}>
+              {text('workflow.findings.place', {
                 line: finding.line,
                 column: finding.column,
-              })}</Button
-            >
+              })}
+            </Button>
           {:else}
-            <span class="findings__quiet"
-              >{text('workflow.findings.place', {
+            <span class="findings__quiet">
+              {text('workflow.findings.place', {
                 line: finding.line,
                 column: finding.column,
-              })}</span
-            >
+              })}
+            </span>
           {/if}
         </li>
       {/each}

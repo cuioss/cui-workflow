@@ -23,11 +23,11 @@
     <div id="editor" contenteditable="true">
       Text
       <span id="part" contenteditable="true">part</span>
-      <span contenteditable="false"
-        >fixed <span contenteditable="inherit"
-          ><span id="inner" contenteditable="true">inner</span></span
-        ></span
-      >
+      <span contenteditable="false">
+        fixed <span contenteditable="inherit">
+          <span id="inner" contenteditable="true">inner</span>
+        </span>
+      </span>
     </div>
     <button id="more" onclick={() => (menu = true)}>More</button>
   </div>
