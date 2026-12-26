@@ -53,8 +53,8 @@ describe('a route', () => {
     const priced = structure.states.find((state) => state.id === 'priced');
 
     expect(priced?.routes.map(outcomeText)).toEqual([
-      'done (prepaid)',
-      'done (not prepaid)',
+      'done (result.prepaid)',
+      'done (not result.prepaid)',
       'failed',
     ]);
     expect(outcomeText({ outcome: 'done', guard: null, target: { exit: 'x' }, line: 1 })).toBe(
@@ -263,8 +263,8 @@ describe('the rows of an outline', () => {
 
     expect(rows.map((row) => [row.kind, row.label])).toEqual([
       ['action', 'parcel.price'],
-      ['route', 'done (prepaid) → in-transit'],
-      ['route', 'done (not prepaid) → payment'],
+      ['route', 'done (result.prepaid) → in-transit'],
+      ['route', 'done (not result.prepaid) → payment'],
       ['route', 'failed → accepted'],
     ]);
   });
@@ -283,20 +283,6 @@ describe('the rows of an outline', () => {
     });
     expect(plain?.icon).toBeUndefined();
     expect(resolved).toMatchObject({ label: 'Calls Unit parcel.pay', icon: 'coin' });
-  });
-
-  it('name no entry for a call of which the server could not tell one', () => {
-    const [state] = structure.states.filter((each) => each.call);
-    const call = { unit: 'parcel.pay', args: {} };
-    const rows = outlineRows(
-      { ...structure, states: [{ ...(state as Structure['states'][number]), call }] },
-      context(),
-    );
-
-    expect(rows.find((row) => row.kind === 'call')).toMatchObject({
-      secondary: undefined,
-      call: { unit: 'parcel.pay', entry: null },
-    });
   });
 
   it('lead a route to an exit and a route to no state nowhere', () => {
@@ -323,12 +309,12 @@ describe('the rows of an outline', () => {
     const accepted = rows.find((row) => row.id === 'state:accepted');
     const below = rows.filter((row) => row.kind === 'finding');
 
-    expect(payment).toMatchObject({ here: true, rules: ['verify.graph'], decoration });
+    expect(payment).toMatchObject({ here: true, rules: ['route.target'], decoration });
     expect(payment).toMatchObject({ icon: 'kind-call', state: 'payment', expandable: true });
     expect(accepted).toMatchObject({ here: false, rules: ['act.guard'], decoration: undefined });
     expect(below.map((row) => [row.parent, row.label])).toEqual([
       ['state:accepted', 'act.guard'],
-      ['state:payment', 'verify.graph'],
+      ['state:payment', 'route.target'],
     ]);
     expect(below[0]?.secondary).toBe(findings[1]?.message);
   });

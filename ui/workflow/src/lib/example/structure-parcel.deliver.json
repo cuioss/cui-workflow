@@ -1,302 +1,272 @@
 {
-  "unit" : {
-    "id" : "parcel.deliver",
-    "version" : 3
+  "unit": {
+    "id": "parcel.deliver",
+    "version": 3
   },
-  "type" : "parcel",
-  "scope" : "shipment",
-  "displayName" : "Deliver a parcel",
-  "icon" : "parcel",
-  "entries" : [
+  "type": "parcel",
+  "scope": "shipment",
+  "displayName": "Deliver a parcel",
+  "icon": "parcel",
+  "entries": [
     {
-      "name" : "start",
-      "state" : "accepted",
-      "description" : "A parcel is handed in at the counter"
+      "name": "start",
+      "state": "accepted",
+      "line": 10,
+      "description": "A parcel is handed in at the counter"
     }
   ],
-  "exits" : [
+  "exits": [
     {
-      "name" : "delivered",
-      "description" : "The parcel reached its address"
+      "name": "delivered",
+      "description": "The parcel reached its address"
     },
     {
-      "name" : "returned",
-      "description" : null
+      "name": "returned"
     },
     {
-      "name" : "lost",
-      "description" : null
+      "name": "lost"
     }
   ],
-  "states" : [
+  "states": [
     {
-      "id" : "accepted",
-      "kind" : "wait",
-      "line" : 10,
-      "lastLine" : 18,
-      "acts" : [
+      "id": "accepted",
+      "kind": "wait",
+      "line": 15,
+      "lastLine": 22,
+      "acts": [
         {
-          "id" : "weigh",
-          "relation" : "next",
-          "action" : "parcel.weigh",
-          "line" : 11
+          "id": "weigh",
+          "relation": "next",
+          "action": "parcel.weigh",
+          "line": 16
         },
         {
-          "id" : "refuse",
-          "relation" : "next",
-          "action" : "parcel.refuse",
-          "line" : 15
+          "id": "refuse",
+          "relation": "next",
+          "action": "parcel.refuse",
+          "line": 20
         }
       ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "routes": [
         {
-          "outcome" : "recorded",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "priced"
+          "outcome": "recorded",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "priced"
           },
-          "line" : 14,
-          "guard" : null
+          "line": 19
         },
         {
-          "outcome" : "recorded",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "sent-back"
+          "outcome": "recorded",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "sent-back"
           },
-          "line" : 18,
-          "guard" : null
+          "line": 22
         }
       ]
     },
     {
-      "id" : "priced",
-      "kind" : "auto",
-      "line" : 20,
-      "lastLine" : 26,
-      "acts" : [ ],
-      "action" : "parcel.price",
-      "call" : null,
-      "routes" : [
+      "id": "priced",
+      "kind": "auto",
+      "line": 24,
+      "lastLine": 28,
+      "acts": [],
+      "action": "parcel.price",
+      "routes": [
         {
-          "outcome" : "done",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "in-transit"
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "guard": "result.prepaid",
+          "target": {
+            "state": "in-transit"
           },
-          "line" : 22,
-          "guard" : "prepaid"
+          "line": 26
         },
         {
-          "outcome" : "done",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "payment"
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "guard": "not result.prepaid",
+          "target": {
+            "state": "payment"
           },
-          "line" : 24,
-          "guard" : "not prepaid"
+          "line": 27
         },
         {
-          "outcome" : "failed",
-          "outcomeClass" : "FAILURE",
-          "target" : {
-            "state" : "accepted"
+          "outcome": "failed",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "state": "accepted"
           },
-          "line" : 26,
-          "guard" : null
+          "line": 28
         }
       ]
     },
     {
-      "id" : "payment",
-      "kind" : "call",
-      "line" : 28,
-      "lastLine" : 31,
-      "acts" : [ ],
-      "action" : null,
-      "call" : {
-        "unit" : "parcel.pay",
-        "entry" : "start",
-        "args" : {
-          "amount" : "result.price",
-          "attempts" : "3"
+      "id": "payment",
+      "kind": "call",
+      "line": 30,
+      "lastLine": 33,
+      "acts": [],
+      "call": {
+        "unit": "parcel.pay",
+        "entry": "start",
+        "args": {
+          "amount": "result.price"
         }
       },
-      "routes" : [
+      "routes": [
         {
-          "outcome" : "paid",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "in-transit"
+          "outcome": "paid",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "in-transit"
           },
-          "line" : 30,
-          "guard" : null
+          "line": 32
         },
         {
-          "outcome" : "declined",
-          "outcomeClass" : "FAILURE",
-          "target" : {
-            "state" : "accepted"
+          "outcome": "declined",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "state": "accepted"
           },
-          "line" : 31,
-          "guard" : null
+          "line": 33
         }
       ]
     },
     {
-      "id" : "in-transit",
-      "kind" : "handover",
-      "line" : 33,
-      "lastLine" : 36,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "in-transit",
+      "kind": "handover",
+      "line": 35,
+      "lastLine": 38,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "arrived",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "at-door"
+          "outcome": "arrived",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "at-door"
           },
-          "line" : 35,
-          "guard" : null
+          "line": 37
         },
         {
-          "outcome" : "missing",
-          "outcomeClass" : "FAILURE",
-          "target" : {
-            "state" : "lost"
+          "outcome": "missing",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "state": "lost"
           },
-          "line" : 36,
-          "guard" : null
+          "line": 38
         }
       ]
     },
     {
-      "id" : "at-door",
-      "kind" : "wait",
-      "line" : 38,
-      "lastLine" : 44,
-      "acts" : [
+      "id": "at-door",
+      "kind": "wait",
+      "line": 40,
+      "lastLine": 46,
+      "acts": [
         {
-          "id" : "hand-over",
-          "relation" : "next",
-          "action" : "parcel.hand-over",
-          "line" : 39
+          "id": "hand-over",
+          "relation": "next",
+          "action": "parcel.hand-over",
+          "line": 41
         },
         {
-          "id" : "nobody-home",
-          "relation" : "next",
-          "action" : "parcel.note",
-          "line" : 42
+          "id": "nobody-home",
+          "relation": "next",
+          "action": "parcel.note",
+          "line": 44
         }
       ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "routes": [
         {
-          "outcome" : "recorded",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "delivered"
+          "outcome": "recorded",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "delivered"
           },
-          "line" : 41,
-          "guard" : null
+          "line": 43
         },
         {
-          "outcome" : "noted",
-          "outcomeClass" : "postponed",
-          "target" : {
-            "state" : "in-transit"
+          "outcome": "recorded",
+          "outcomeClass": "SKIP",
+          "target": {
+            "state": "in-transit"
           },
-          "line" : 44,
-          "guard" : null
+          "line": 46
         }
       ]
     },
     {
-      "id" : "sent-back",
-      "kind" : "call",
-      "line" : 46,
-      "lastLine" : 48,
-      "acts" : [ ],
-      "action" : null,
-      "call" : {
-        "unit" : "parcel.return",
-        "entry" : "start",
-        "args" : { }
+      "id": "sent-back",
+      "kind": "call",
+      "line": 48,
+      "lastLine": 50,
+      "acts": [],
+      "call": {
+        "unit": "parcel.return",
+        "entry": "start",
+        "args": {}
       },
-      "routes" : [
+      "routes": [
         {
-          "outcome" : "done",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "returned"
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "returned"
           },
-          "line" : 48,
-          "guard" : null
+          "line": 50
         }
       ]
     },
     {
-      "id" : "delivered",
-      "kind" : "terminal",
-      "line" : 50,
-      "lastLine" : 50,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "delivered",
+      "kind": "terminal",
+      "line": 52,
+      "lastLine": 53,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "delivered",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "exit" : "delivered"
+          "outcome": "delivered",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "exit": "delivered"
           },
-          "line" : 50,
-          "guard" : null
+          "line": 53
         }
       ]
     },
     {
-      "id" : "returned",
-      "kind" : "terminal",
-      "line" : 52,
-      "lastLine" : 52,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "returned",
+      "kind": "terminal",
+      "line": 55,
+      "lastLine": 56,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "returned",
-          "outcomeClass" : "SKIP",
-          "target" : {
-            "exit" : "returned"
+          "outcome": "returned",
+          "outcomeClass": "SKIP",
+          "target": {
+            "exit": "returned"
           },
-          "line" : 52,
-          "guard" : null
+          "line": 56
         }
       ]
     },
     {
-      "id" : "lost",
-      "kind" : "terminal",
-      "line" : 54,
-      "lastLine" : 54,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "lost",
+      "kind": "terminal",
+      "line": 58,
+      "lastLine": 59,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "lost",
-          "outcomeClass" : "FAILURE",
-          "target" : {
-            "exit" : "lost"
+          "outcome": "lost",
+          "outcomeClass": "FAILURE",
+          "target": {
+            "exit": "lost"
           },
-          "line" : 54,
-          "guard" : null
+          "line": 59
         }
       ]
     }

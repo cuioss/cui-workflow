@@ -22,8 +22,6 @@ themselves and ship one client for this API (WFU-C3).
 [[requirements]]
 == The requirements
 
-All four are met: the module is built.
-
 [cols="1,4,2,1",options="header"]
 |===
 |ID |Requirement |Source |Needed by
@@ -44,7 +42,7 @@ All four are met: the module is built.
 |P, A
 
 |WFA-4
-|The JSON of the records is the contract, and the types of the package `workflow-ui` follow it. A Java test of the module writes the recorded JSON of the neutral example, in which every component of every record has a value, and a test of the package reads it.
+|The JSON of the records is the contract, and the types of the package `workflow-ui` follow it. A Java test of the module writes the recorded JSON of the neutral example, and a test of the package reads it.
 |WFC-L2 to -L4 (the records of `describe`); WFU-C1
 |U
 

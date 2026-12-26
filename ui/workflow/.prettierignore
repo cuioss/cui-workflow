@@ -5,6 +5,3 @@
 /.gates/
 # Copies of the hosts' files, kept as they are.
 /src/test/tokens/
-# Written by the test RecordedExampleTest of workflow-api, and compared by it character for character.
-/src/lib/example/*.json
-!/src/lib/example/instance.json

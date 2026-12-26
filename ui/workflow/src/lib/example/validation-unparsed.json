@@ -1,27 +1,26 @@
 {
-  "valid" : false,
-  "stages" : [
+  "valid": false,
+  "stages": [
     {
-      "name" : "parse",
-      "status" : "FAILED"
+      "name": "parse",
+      "status": "FAILED"
     },
     {
-      "name" : "verify",
-      "status" : "NOT_RUN"
+      "name": "verify",
+      "status": "NOT_RUN"
     }
   ],
-  "findings" : [
+  "findings": [
     {
-      "stage" : "parse",
-      "rule" : "dsl.structure",
-      "severity" : "ERROR",
-      "resource" : "parcel.deliver",
-      "line" : 11,
-      "column" : 52,
-      "message" : "Expected ')' but the line ends",
-      "scope" : null
+      "stage": "parse",
+      "rule": "syntax",
+      "severity": "ERROR",
+      "resource": "parcel.deliver",
+      "line": 16,
+      "column": 39,
+      "message": "A closing bracket is missing"
     }
   ],
-  "structure" : null,
-  "digest" : "sha256:59f0ef297aad1ee4cdb866815d52fa1caa5672e9187ebc8966f780f2eef235c9"
+  "structure": null,
+  "digest": "sha256:d34e34cdbd2cd2261f28d263cd19cec59120b0849bf5e486b59dec11468441f6"
 }

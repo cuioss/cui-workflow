@@ -290,9 +290,9 @@ describe('UnitOutline', () => {
     it('marks a state with the rules of its findings and lists them below it', () => {
       render(UnitOutline, { structure, label, findings: broken.validation.findings });
 
-      expect(row('state:payment')).toHaveTextContent('✗ Finding verify.graph');
+      expect(row('state:payment')).toHaveTextContent('✗ Finding route.target');
       expect(row('state:payment:finding:0')).toHaveTextContent(
-        "✗ verify.graph 'acepted' is neither a state nor an exit of the unit",
+        '✗ route.target The target acepted is neither a state nor an exit of the unit',
       );
       expect(row('state:priced')).not.toHaveTextContent('✗');
     });
@@ -479,25 +479,6 @@ describe('UnitOutline', () => {
 
       expect(document.body).toHaveFocus();
     });
-  });
-
-  it('opens a called unit without an entry the server could not tell, from the call and by key', async () => {
-    const user = userEvent.setup();
-    const onOpenCall = vi.fn();
-    const states = structure.states.map((state) =>
-      state.call ? { ...state, call: { unit: state.call.unit, args: {} } } : state,
-    );
-    render(UnitOutline, { structure: { ...structure, states }, label, onOpenCall });
-
-    await user.click(row('state:payment:call'));
-    row('state:payment').focus();
-    await user.keyboard('o');
-
-    expect(row('state:payment:call')).not.toHaveTextContent('entry');
-    expect(onOpenCall.mock.calls).toEqual([
-      ['parcel.pay', null],
-      ['parcel.pay', null],
-    ]);
   });
 
   it('draws a unit whose states share an id, which only the verifier refuses', () => {

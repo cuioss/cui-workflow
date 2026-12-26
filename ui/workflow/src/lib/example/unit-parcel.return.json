@@ -1,9 +1,9 @@
 {
-  "unit" : {
-    "id" : "parcel.return",
-    "version" : 2
+  "unit": {
+    "id": "parcel.return",
+    "version": 2
   },
-  "text" : "---\ntype: parcel\n---\nworkflow parcel.return version 2 format 1\nscope shipment\nstart labelled\n\nstate labelled\n    auto parcel.label\n        done -> collected\n\nstate collected\n    step scan\n        scanned -> done\n\nstate done terminal done success\n",
-  "readonly" : true,
-  "digest" : "sha256:d0cc6e4de71c58bdfb1cf2c25003101c727eb8eb29e9fdab632472a372d3218f"
+  "text": "---\nunit: parcel.return\nversion: 2\ntype: parcel\nscope: shipment\n---\n\nentry start -> labelled\nexit done\n\nstate labelled\n    do parcel.label\n    done -> collected\n\nstate collected\n    step scan (code: text)\n    scanned -> done\n\nstate done\n    terminal done success\n",
+  "readonly": true,
+  "digest": "sha256:6cc5e04c84b95b5d0f147b3841fdfdb82fdc92404a64100bf1996ea523dc47cf"
 }

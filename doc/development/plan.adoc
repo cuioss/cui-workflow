@@ -46,7 +46,7 @@ built here: no task deletes it, and it stays.
                                     │                    API-1 describe, workflow-api ◄──┘ (after CORE-4)
                                     │                          │ the recorded example
  this           UI-1 tools of ui/ ─► UI-2 base, viewer controls ─► UI-3 viewer ─► UI-4 base, the rest ─► UI-5 editor
- repository                        (UI-2 and UI-3 need no core;
+ repository                        (UI-2 and UI-3 start against a hand-written example and need no core;
  (ui/)                              UI-4 and UI-5 start when PM-2 has shown the viewer in pm)
 
  the clients    PM-1 pm-workflow (after CORE-7)   PM-2 pm on the viewer (after UI-3)     PM-3 pm on the editor (after UI-5)
@@ -226,7 +226,7 @@ no "workflow"
 |UI-3
 |`workflow-ui/viewer`: `UnitFlow`, `UnitOutline`, `UnitView`, `UnitText`, `Findings`, the contract types and the
 neutral example (WFU-C*, WFU-V*; xref:../../ui/workflow/doc/design.adoc#viewer[Design of `workflow-ui`: The viewer])
-|UI-2
+|UI-2; the example: hand-written at first, the recorded one of `API-1` when it exists
 |draws the five icons of the state kinds
 |the package's tests and gates pass on the example; the word test finds no host word; loading the viewer loads no
 editor; a snapshot of the artifact with both packages is deployed

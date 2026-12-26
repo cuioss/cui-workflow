@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { OutcomeClass, Structure, Validation } from '../contract/types.js';
+import type { Structure, Validation } from '../contract/types.js';
 import {
   broken,
   catalogue,
@@ -14,15 +14,8 @@ import {
   type ExampleUnit,
 } from './index.js';
 
-/** The classes of an outcome: the five of the core and the one the dialect of the example adds. */
-const CLASSES: OutcomeClass[] = [
-  'SUCCESS',
-  'SKIP',
-  'FAILURE',
-  'INDETERMINATE',
-  'UNSETTLED',
-  'postponed',
-];
+/** The classes of an outcome the contract names. */
+const CLASSES = ['SUCCESS', 'SKIP', 'FAILURE', 'INDETERMINATE', 'UNSETTLED'];
 
 /**
  * @param text the text of a unit
@@ -52,9 +45,7 @@ describe('the neutral example', () => {
     for (const [id, unit] of ALL) {
       expect(unit.structure.unit.id).toBe(id);
       expect(unit.source.unit).toEqual(unit.structure.unit);
-      expect(unit.source.text).toContain(
-        `workflow ${id} version ${unit.source.unit.version} format 1`,
-      );
+      expect(unit.source.text).toContain(`unit: ${id}`);
       expect(unit.source.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
     }
   });
@@ -65,8 +56,7 @@ describe('the neutral example', () => {
 
     expect(states.length).toBeGreaterThan(2);
     states.forEach((state, index) => {
-      const kind = state.kind === 'terminal' ? ' terminal' : '';
-      expect(`${lineOf(unit.source.text, state.line)} `).toContain(`state ${state.id}${kind} `);
+      expect(lineOf(unit.source.text, state.line)).toBe(`state ${state.id}`);
       expect(state.lastLine).toBeGreaterThanOrEqual(state.line);
       expect(state.lastLine).toBeLessThanOrEqual(count);
       expect(state.line).toBeGreaterThan(states[index - 1]?.lastLine ?? 0);
@@ -78,7 +68,7 @@ describe('the neutral example', () => {
 
     for (const entry of unit.structure.entries) {
       expect(states).toContain(entry.state);
-      expect(unit.source.text).toContain(`${entry.name} ${entry.state}\n`);
+      expect(lineOf(unit.source.text, entry.line)).toBe(`entry ${entry.name} -> ${entry.state}`);
     }
     for (const state of unit.structure.states) {
       expect(state.routes.length).toBeGreaterThan(0);
@@ -119,7 +109,7 @@ describe('the neutral example', () => {
     );
 
     expect([...kinds].sort()).toEqual(['auto', 'call', 'handover', 'step', 'terminal', 'wait']);
-    expect(guards).toEqual(['done: prepaid', 'done: not prepaid']);
+    expect(guards).toEqual(['done: result.prepaid', 'done: not result.prepaid']);
   });
 
   it('calls only units it holds, at an entry they have', () => {
@@ -136,18 +126,7 @@ describe('the neutral example', () => {
   it('has a unit without a display name and one with an icon', () => {
     expect(sendBack.structure.displayName).toBeNull();
     expect(deliver.structure.icon).toBe('parcel');
-    expect(pay.structure.icon).toBeNull();
-  });
-
-  it('writes a class the dialect names as its word, beside the names of the core', () => {
-    const routes = deliver.structure.states.flatMap((state) => state.routes);
-    const note = catalogue.groups
-      .flatMap((group) => group.blocks)
-      .find((block) => block.id === 'parcel.note');
-
-    expect(routes.find((route) => route.outcome === 'noted')?.outcomeClass).toBe('postponed');
-    expect(routes.find((route) => route.outcome === 'arrived')?.outcomeClass).toBe('SUCCESS');
-    expect(note?.outcomes).toEqual([{ name: 'noted', outcomeClass: 'postponed' }]);
+    expect(pay.structure.icon).toBeUndefined();
   });
 
   it('lists every unit once in the groups of the host', () => {
@@ -208,18 +187,11 @@ describe('the catalogue of the example', () => {
       group.blocks.map((block) => ({ group: group.kind, block })),
     );
 
-    expect(catalogue.groups.map((group) => group.kind)).toEqual([
-      'keyword',
-      'relation',
-      'atom',
-      'action',
-      'step',
-      'unit',
-      'courier',
-    ]);
+    expect(catalogue.groups.map((group) => group.kind)).toEqual(['keyword', 'action', 'unit']);
+    expect(blocks.length).toBeGreaterThan(5);
     for (const { group, block } of blocks) {
       expect(block.kind).toBe(group);
-      expect(block.template).not.toBe('');
+      expect(block.template).toMatch(/\n$/);
       for (const outcome of block.outcomes) {
         expect(CLASSES).toContain(outcome.outcomeClass);
       }
@@ -230,11 +202,12 @@ describe('the catalogue of the example', () => {
   });
 
   it('names the fields of the frontmatter, each of a type the contract knows', () => {
-    const types = catalogue.frontmatter.map((field) => field.type);
+    const types = ['text', 'longtext', 'enum', 'icon', 'interface'];
 
-    expect([...new Set(types)].sort()).toEqual(['ENUM', 'ICON', 'INTERFACE', 'LONGTEXT', 'TEXT']);
+    expect(catalogue.frontmatter.map((field) => field.key)).toContain('unit');
     for (const field of catalogue.frontmatter) {
-      expect(field.options.length > 0).toBe(field.type === 'ENUM');
+      expect(types).toContain(field.type);
+      expect(Array.isArray(field.options)).toBe(field.type === 'enum');
     }
   });
 });

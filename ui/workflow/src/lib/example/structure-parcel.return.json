@@ -1,83 +1,73 @@
 {
-  "unit" : {
-    "id" : "parcel.return",
-    "version" : 2
+  "unit": {
+    "id": "parcel.return",
+    "version": 2
   },
-  "type" : "parcel",
-  "scope" : "shipment",
-  "displayName" : null,
-  "icon" : null,
-  "entries" : [
+  "type": "parcel",
+  "scope": "shipment",
+  "displayName": null,
+  "entries": [
     {
-      "name" : "start",
-      "state" : "labelled",
-      "description" : null
+      "name": "start",
+      "state": "labelled",
+      "line": 8
     }
   ],
-  "exits" : [
+  "exits": [
     {
-      "name" : "done",
-      "description" : null
+      "name": "done"
     }
   ],
-  "states" : [
+  "states": [
     {
-      "id" : "labelled",
-      "kind" : "auto",
-      "line" : 8,
-      "lastLine" : 10,
-      "acts" : [ ],
-      "action" : "parcel.label",
-      "call" : null,
-      "routes" : [
+      "id": "labelled",
+      "kind": "auto",
+      "line": 11,
+      "lastLine": 13,
+      "acts": [],
+      "action": "parcel.label",
+      "routes": [
         {
-          "outcome" : "done",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "collected"
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "collected"
           },
-          "line" : 10,
-          "guard" : null
+          "line": 13
         }
       ]
     },
     {
-      "id" : "collected",
-      "kind" : "step",
-      "line" : 12,
-      "lastLine" : 14,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "collected",
+      "kind": "step",
+      "line": 15,
+      "lastLine": 17,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "scanned",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "state" : "done"
+          "outcome": "scanned",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "state": "done"
           },
-          "line" : 14,
-          "guard" : null
+          "line": 17
         }
       ]
     },
     {
-      "id" : "done",
-      "kind" : "terminal",
-      "line" : 16,
-      "lastLine" : 16,
-      "acts" : [ ],
-      "action" : null,
-      "call" : null,
-      "routes" : [
+      "id": "done",
+      "kind": "terminal",
+      "line": 19,
+      "lastLine": 20,
+      "acts": [],
+      "routes": [
         {
-          "outcome" : "done",
-          "outcomeClass" : "SUCCESS",
-          "target" : {
-            "exit" : "done"
+          "outcome": "done",
+          "outcomeClass": "SUCCESS",
+          "target": {
+            "exit": "done"
           },
-          "line" : 16,
-          "guard" : null
+          "line": 20
         }
       ]
     }
