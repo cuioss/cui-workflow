@@ -4,29 +4,28 @@
 
 ## START HERE
 
-**Resume anchor**: PLAN-CORE-1, PLAN-CORE-2, PLAN-CORE-3, PLAN-UI-1, PLAN-CI-1, PLAN-UI-2 and PLAN-UI-3 landed. PLAN-CORE-4 is emitted (2026-12-26) and waits for the operator's start; it holds ten deliverables, 6 to 10 are the grammar fixes from the PLAN-CORE-3 landing. PLAN-CORE-6 is admitted and shares 8 paths with PLAN-CORE-4: emit it beside PLAN-CORE-4 only on the operator's word, otherwise after it. PLAN-CORE-5 and PLAN-API-1 wait for PLAN-CORE-4; PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients; PLAN-REL-1 is /release only. When the operator confirms the start: transition to running. When a plan lands: analyze, then next. At each landing and at each resume: re-read PM-2, PM-1, LIB-1 and Adoptium. Hand-off form: /land-spec <spec>
+**Resume anchor**: PLAN-CORE-6 landed 2026-12-26 (pull request 45, landings/PLAN-CORE-6.md); its leftovers are deliverable 6 of PLAN-CORE-7. PLAN-CORE-4 is running (operator, 2026-12-26) and holds ten deliverables; it rebases onto the pages PLAN-CORE-6 changed. Nothing is emittable: PLAN-CORE-5 and PLAN-API-1 wait for PLAN-CORE-4, PLAN-CORE-7 for PLAN-CORE-5; PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients; PLAN-REL-1 is /release only. When PLAN-CORE-4 lands: analyze, then next (PLAN-CORE-5 and PLAN-API-1). At each landing and at each resume: re-read PM-2, PM-1, LIB-1 and Adoptium. Hand-off form: /land-spec <spec>
 **Phase**: orchestrating
-**Archived**: 7 rows in queue/archive/, 7 files in plans/archive/ and 0 charters in workstreams/archive/
+**Archived**: 8 rows in queue/archive/, 8 files in plans/archive/ and 0 charters in workstreams/archive/
+**Running**:
+- PLAN-CORE-4 (WS-01)
 **Parked**:
 - PLAN-UI-4 (WS-02)
 - PLAN-UI-5 (WS-02)
 - PLAN-REL-1 (WS-03)
 **Queue** (staged, in order):
-1. PLAN-CORE-4 (WS-01)
-2. PLAN-CORE-5 (WS-01)
-3. PLAN-CORE-6 (WS-01)
-4. PLAN-API-1 (WS-01)
-5. PLAN-CORE-7 (WS-01)
+1. PLAN-CORE-5 (WS-01)
+2. PLAN-API-1 (WS-01)
+3. PLAN-CORE-7 (WS-01)
 
 ## Ordered Queue
 
 | # | Plan | Workstream | Status | Surface (expected) | Lane |
 |---|------|------------|--------|--------------------|------|
-| 1 | PLAN-CORE-4 | WS-01 | staged | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/de/cuioss/workflow/verify/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
+| 1 | PLAN-CORE-4 | WS-01 | running | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/design.adoc; workflow-core/doc/requirements.adoc; workflow-core/doc/types.adoc; workflow-core/src/main/java/de/cuioss/workflow/dsl/; workflow-core/src/main/java/de/cuioss/workflow/model/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/de/cuioss/workflow/verify/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
 | 2 | PLAN-CORE-5 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/runtime/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
-| 3 | PLAN-CORE-6 | WS-01 | staged | doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/src/main/java/de/cuioss/workflow/diagram/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
-| 4 | PLAN-API-1 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; ui/workflow/doc/types.adoc; ui/workflow/src/lib/example/; workflow-api/; workflow-core/README.adoc; workflow-core/doc/; workflow-core/src/main/java/de/cuioss/workflow/describe/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
-| 5 | PLAN-CORE-7 | WS-01 | staged | AGENTS.md; README.adoc; doc/README.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/pom.xml; workflow-core/src/test/ | plan-marshall |
-| 6 | PLAN-UI-4 | WS-02 | parked | doc/development/open-points.adoc; doc/development/plan.adoc; ui/base/ | plan-marshall |
-| 7 | PLAN-UI-5 | WS-02 | parked | AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0008-A_shared_viewer_and_editor_on_a_base_built_to_move_out.adoc; doc/adr/0011-The_REST_contract_is_the_JSON_of_the_records.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; doc/development/rollout.adoc; doc/evidence/current-state-ui.adoc; ui/base/doc/; ui/workflow/; workflow-api/doc/design.adoc | plan-marshall |
-| 8 | PLAN-REL-1 | WS-03 | parked | AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0001-One_workflow_core_for_three_clients.adoc; doc/adr/0004-One_text_format_the_line_DSL.adoc; doc/adr/clients/0015-Tasks_for_someone.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; doc/development/rollout.adoc; doc/evidence/current-state.adoc | plan-marshall |
+| 3 | PLAN-API-1 | WS-01 | staged | doc/adr/0012-The_dependencies_of_the_modules.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; ui/workflow/doc/types.adoc; ui/workflow/src/lib/example/; workflow-api/; workflow-core/README.adoc; workflow-core/doc/; workflow-core/src/main/java/de/cuioss/workflow/describe/; workflow-core/src/main/java/de/cuioss/workflow/spi/; workflow-core/src/main/java/module-info.java; workflow-core/src/test/ | plan-marshall |
+| 4 | PLAN-CORE-7 | WS-01 | staged | AGENTS.md; README.adoc; doc/README.adoc; doc/clients/pm-design.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; workflow-core/README.adoc; workflow-core/doc/; workflow-core/doc/design.adoc; workflow-core/pom.xml; workflow-core/src/main/java/de/cuioss/workflow/diagram/; workflow-core/src/test/ | plan-marshall |
+| 5 | PLAN-UI-4 | WS-02 | parked | doc/development/open-points.adoc; doc/development/plan.adoc; ui/base/ | plan-marshall |
+| 6 | PLAN-UI-5 | WS-02 | parked | AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0008-A_shared_viewer_and_editor_on_a_base_built_to_move_out.adoc; doc/adr/0011-The_REST_contract_is_the_JSON_of_the_records.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; doc/development/rollout.adoc; doc/evidence/current-state-ui.adoc; ui/base/doc/; ui/workflow/; workflow-api/doc/design.adoc | plan-marshall |
+| 7 | PLAN-REL-1 | WS-03 | parked | AGENTS.md; README.adoc; doc/README.adoc; doc/adr/0001-One_workflow_core_for_three_clients.adoc; doc/adr/0004-One_text_format_the_line_DSL.adoc; doc/adr/clients/0015-Tasks_for_someone.adoc; doc/development/README.adoc; doc/development/open-points.adoc; doc/development/plan.adoc; doc/development/rollout-ui.adoc; doc/development/rollout.adoc; doc/evidence/current-state.adoc | plan-marshall |
