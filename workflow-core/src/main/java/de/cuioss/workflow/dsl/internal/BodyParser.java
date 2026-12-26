@@ -166,8 +166,7 @@ public final class BodyParser {
         var spec = clauseAboveScope();
         while (spec.isPresent()) {
             if (!spec.get().places().contains(Place.VERBATIM)) {
-                throw context.refuse(ParseRules.CLAUSE_PLACE, statements.first(),
-                        "The clause '" + spec.get().keyword() + "' does not stand " + where(Place.VERBATIM));
+                throw outOfPlace(spec.get(), statements.first(), where(Place.VERBATIM));
             }
             clauses.add(whole(spec.get()));
             spec = clauseAboveScope();
@@ -205,7 +204,7 @@ public final class BodyParser {
         refuseHidden(text, start, end, line.number());
         var kept = start == end ? List.<Token>of()
                 : List.of(new Token(text.substring(start, end),
-                        new Location(context.resource(), line.number(), start + 1)));
+                new Location(context.resource(), line.number(), start + 1)));
         var clause = new Clause(spec.keyword(), kept, context.location(keyword));
         findings.addAll(spec.check(clause));
         return clause;
@@ -580,17 +579,21 @@ public final class BodyParser {
         return clauseOn(nextClause().orElseThrow(), statements.next(), place);
     }
 
-    /** Reads a clause from where its keyword stands to the end of the line. */
     private Refusal beforeRoutes(ClauseSpec spec) {
-        return context.refuse(ParseRules.CLAUSE_PLACE, statements.first(),
-                "The clause '" + spec.keyword() + "' does not stand before the routes");
+        return outOfPlace(spec, statements.first(), "before the routes");
     }
 
+    /** Refuses a clause at its keyword, because it does not stand where the text writes it. */
+    private Refusal outOfPlace(ClauseSpec spec, Lexeme keyword, String where) {
+        return context.refuse(ParseRules.CLAUSE_PLACE, keyword,
+                "The clause '" + spec.keyword() + "' does not stand " + where);
+    }
+
+    /** Reads a clause from where its keyword stands to the end of the line. */
     private Clause clauseOn(ClauseSpec spec, LineCursor line, Place place) {
         var keyword = line.expect(spec.keyword());
         if (!spec.places().contains(place)) {
-            throw context.refuse(ParseRules.CLAUSE_PLACE, keyword,
-                    "The clause '" + spec.keyword() + "' does not stand " + where(place));
+            throw outOfPlace(spec, keyword, where(place));
         }
         var clause = new Clause(spec.keyword(), tokens(line), context.location(keyword));
         findings.addAll(spec.check(clause));

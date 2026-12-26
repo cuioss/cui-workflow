@@ -57,7 +57,7 @@ public final class TimerStep implements StepKind<Order, Notice> {
         if (step.tokens().size() > 1) {
             findings.add(Finding.error(RULE, step.tokens().get(1).location(), "A timer has one name"));
         }
-        step.clauses().stream().filter(clause -> clause.keyword().equals(EVERY)).skip(1)
+        step.clauses().stream().filter(clause -> EVERY.equals(clause.keyword())).skip(1)
                 .map(clause -> Finding.error(RULE, clause.location(), "A timer says once how often it notifies"))
                 .forEach(findings::add);
         return findings;

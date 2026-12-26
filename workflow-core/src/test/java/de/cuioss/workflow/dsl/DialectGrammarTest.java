@@ -67,6 +67,11 @@ class DialectGrammarTest {
     private static final String THE_ACT = "link next go [noop] ()";
     private static final String THE_ACTION = "do order.pack";
     private static final String CLOSED = "state closed terminal done success\n";
+    private static final String CALLING = """
+            state closed
+                call parcel(tag = store.label, weight = 2)
+                    delivered -> open
+            """;
 
     /** A clause that takes a whole line and checks nothing, so that a line without a text is read. */
     private record Mark() implements ClauseSpec {
@@ -102,7 +107,7 @@ class DialectGrammarTest {
 
         assertAll(
                 () -> assertEquals(List.of(new Clause(TimerStep.EVERY,
-                        List.of(new Token("2", at(12, 11)), new Token("hours", at(12, 13))), at(12, 5))),
+                                List.of(new Token("2", at(12, 11)), new Token("hours", at(12, 13))), at(12, 5))),
                         step.clauses()),
                 () -> assertEquals(List.of(new Token("pause", at(11, 11))), step.tokens()),
                 () -> assertEquals(List.of("expired"), step.routes().stream().map(Route::outcome).toList()));
@@ -175,17 +180,16 @@ class DialectGrammarTest {
     Stream<DynamicTest> shouldReadDottedValueEverywhere() {
         return Stream.of("do order.pack(a = store.note)", "do order.pack(a = timer.paid.state, b = [x, y])",
                 "do order.pack(a = a.b.c.d)", "do order.pack(a = a-1.b_2)").map(action -> dynamicTest(action, () -> {
-                    var text = sale.replace(THE_ACTION, action);
+            var text = sale.replace(THE_ACTION, action);
 
-                    assertEquals(text, UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect()));
-                }));
+            assertEquals(text, UnitPrinter.print(Fixtures.unit(SALE, text), Fixtures.dialect()));
+        }));
     }
 
     @TestFactory
     @DisplayName("A name of several words is a value of a call and of an atom as well")
     Stream<DynamicTest> shouldReadDottedValueOfCallAndAtom() {
-        var call = sale.replace(CLOSED, "state closed\n    call parcel(tag = store.label, weight = 2)\n"
-                + "        delivered -> open\n");
+        var call = sale.replace(CLOSED, CALLING);
         var atom = sale.replace("guard paid", "guard predicate:order.filled(items = store.count) and paid");
         return Stream.of(
                 dynamicTest("a call", () -> {
@@ -251,8 +255,8 @@ class DialectGrammarTest {
     @DisplayName("A line that the dialect takes is kept whole: braces, quotes, a number sign and marks")
     void shouldKeepWholeLine() {
         assertEquals(List.of(
-                new Clause("stamp", List.of(new Token(WHOLE, at(5, 7))), at(5, 1)),
-                new Clause("stamp", List.of(new Token("plain words -> and marks", at(6, 7))), at(6, 1))),
+                        new Clause("stamp", List.of(new Token(WHOLE, at(5, 7))), at(5, 1)),
+                        new Clause("stamp", List.of(new Token("plain words -> and marks", at(6, 7))), at(6, 1))),
                 unit.verbatim());
     }
 
@@ -265,7 +269,7 @@ class DialectGrammarTest {
 
         assertAll(
                 () -> assertEquals(List.of(List.of(new Token("a\tb", new Location(SALE, 5, 10))),
-                        List.of(new Token("-> c", new Location(SALE, 6, 7)))),
+                                List.of(new Token("-> c", new Location(SALE, 6, 7)))),
                         read.verbatim().stream().map(Clause::tokens).toList()),
                 () -> assertEquals(sale.replace(SCOPE, "stamp a\tb\nstamp -> c\n" + SCOPE),
                         UnitPrinter.print(read, Fixtures.dialect())));

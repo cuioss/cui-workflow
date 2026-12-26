@@ -199,7 +199,7 @@ class NeutralDialectTest {
         var once = new Arguments(Map.of(OrderMark.COLOUR, new ArgValue.EnumValue("red")),
                 Map.of(OrderMark.TIMES, new ArgValue.EnumValue("twice")));
         var twice = new Arguments(Map.of(OrderMark.COLOUR, new ArgValue.EnumValue("green"),
-                OrderMark.TIMES, new ArgValue.IntValue(2), OrderMark.NOTE, new ArgValue.Reference("store.note")),
+                        OrderMark.TIMES, new ArgValue.IntValue(2), OrderMark.NOTE, new ArgValue.Reference("store.note")),
                 Map.of());
         var marked = new Notice("marked green with store.note");
 
