@@ -15,8 +15,8 @@
  */
 package de.cuioss.workflow.dsl.internal;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -187,7 +187,7 @@ public final class NameReader {
             line.expect("=");
             if (arguments.put(name.text(), argValue(line)) != null) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, name,
-                        "The argument '" + name.text() + "' is given twice");
+                        "The argument '" + context.echo(name.text()) + "' is given twice");
             }
         } while (line.consumeIf(COMMA));
         line.expect(CLOSE_ARGUMENTS);
@@ -219,23 +219,22 @@ public final class NameReader {
      * @throws Refusal when a value stands there twice or the list leaves the grammar
      */
     public List<String> values(LineCursor line, String separator, String container) {
-        var values = new ArrayList<String>();
+        var values = new LinkedHashSet<String>();
         do {
             var value = value(line);
-            if (values.contains(value.text())) {
+            if (!values.add(value.text())) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, value,
                         "The value '" + context.echo(value.text()) + "' stands twice in the " + container);
             }
-            values.add(value.text());
         } while (line.consumeIf(separator));
         line.expect(CLOSE_LIST);
-        return values;
+        return List.copyOf(values);
     }
 
     private void refuseReserved(Lexeme token, String what) {
         if (token.kind() == Lexeme.Kind.WORD && context.isReserved(token.text())) {
             throw context.refuse(ParseRules.RESERVED_WORD, token,
-                    "'" + token.text() + "' is a reserved word and cannot be " + what);
+                    "'" + context.echo(token.text()) + "' is a reserved word and cannot be " + what);
         }
     }
 }

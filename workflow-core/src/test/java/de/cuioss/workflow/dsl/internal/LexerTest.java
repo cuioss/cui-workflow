@@ -77,11 +77,11 @@ class LexerTest {
     }
 
     @Test
-    @DisplayName("Lines without a token are left out; the others keep their number and their text up to its line end")
+    @DisplayName("Lines without a token are left out; the others keep their number and their text up to the line end")
     void shouldNumberLines() {
-        var lines = Lexer.tokenize("---\nskipped\n---\n\nstate a # one\r\n   \n  auto b", 4);
+        var lines = Lexer.tokenize("---\nskipped\n---\n\nstate a # one\r\n   \n  auto b\r", 4);
 
-        assertEquals(List.of("5 [state a # one] 2", "7 [  auto b] 2"), lines.stream()
+        assertEquals(List.of("5 [state a # one] 2", "7 [  auto b\r] 3"), lines.stream()
                 .map(line -> line.number() + " [" + line.text() + "] " + line.tokens().size()).toList());
     }
 

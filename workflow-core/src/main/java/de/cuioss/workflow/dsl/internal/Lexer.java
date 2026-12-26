@@ -64,13 +64,18 @@ public final class Lexer {
         var lines = new ArrayList<Line>();
         var raw = text.split("\n", -1);
         for (var index = firstLine - 1; index < raw.length; index++) {
-            var line = raw[index].endsWith("\r") ? raw[index].substring(0, raw[index].length() - 1) : raw[index];
+            var line = index < raw.length - 1 ? withoutCarriageReturn(raw[index]) : raw[index];
             var tokens = tokenizeLine(line, index + 1, 0);
             if (!tokens.isEmpty()) {
                 lines.add(new Line(index + 1, line, tokens));
             }
         }
         return List.copyOf(lines);
+    }
+
+    /** Takes the carriage return from the end of a line that a line feed ends. */
+    private static String withoutCarriageReturn(String line) {
+        return line.endsWith("\r") ? line.substring(0, line.length() - 1) : line;
     }
 
     /**

@@ -65,7 +65,7 @@ public final class NeutralDialect {
                 .unitTypes("order", "parcel")
                 .relations("next", "alt", "back")
                 .frontmatterKeys("name", "author")
-                .inputTypes("path", "label")
+                .inputTypes("path", "label", "list<path>")
                 .parameterTypes("schema")
                 .placeholders("item")
                 .reserved("timer", "paid")

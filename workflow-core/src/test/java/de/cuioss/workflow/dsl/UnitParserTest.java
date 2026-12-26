@@ -20,16 +20,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.time.Duration;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 
@@ -54,6 +59,7 @@ import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Token;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.model.UnitRef;
+import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.testdialect.NamedStep;
 
 /**
@@ -222,15 +228,36 @@ class UnitParserTest {
                 OutcomeClass.INDETERMINATE, "indeterminate", OutcomeClass.UNSETTLED, "unsettled");
         var dialect = Fixtures.dialect();
 
-        return words.entrySet().stream().map(word -> DynamicTest.dynamicTest(word.getValue(), () -> {
-            var text = Fixtures.wellFormed("sale").replace("terminal done success", "terminal done " + word.getValue());
+        return Stream.concat(Stream.of(DynamicTest.dynamicTest("every class has its word",
+                () -> assertEquals(EnumSet.allOf(OutcomeClass.class), words.keySet()))),
+                words.entrySet().stream().map(word -> DynamicTest.dynamicTest(word.getValue(), () -> {
+                    var text = Fixtures.wellFormed("sale").replace("terminal done success",
+                            "terminal done " + word.getValue());
 
+                    var unit = Fixtures.unit("sale.cwf", text);
+
+                    assertAll(
+                            () -> assertEquals(new StateBody.Terminal("done", word.getKey()),
+                                    state(unit, "closed").body()),
+                            () -> assertEquals(text, UnitPrinter.print(unit, dialect)));
+                })));
+    }
+
+    @Test
+    @DisplayName("Each form of an act is read from its word and written back as it")
+    void shouldReadForm() {
+        var words = Map.of(Form.SUBMIT, "submit", Form.NOOP, "noop");
+        var sale = Fixtures.wellFormed("sale");
+
+        var read = words.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, word -> {
+            var text = sale.replace("go [noop] ()", "go [" + word.getValue() + "] ()");
             var unit = Fixtures.unit("sale.cwf", text);
-
-            assertAll(
-                    () -> assertEquals(new StateBody.Terminal("done", word.getKey()), state(unit, "closed").body()),
-                    () -> assertEquals(text, UnitPrinter.print(unit, dialect)));
+            return actsOf(unit, "open").getFirst().form() + " " + text.equals(UnitPrinter.print(unit, Fixtures.dialect()));
         }));
+
+        assertAll(
+                () -> assertEquals(EnumSet.allOf(Form.class), words.keySet()),
+                () -> assertEquals(Map.of(Form.SUBMIT, "SUBMIT true", Form.NOOP, "NOOP true"), read));
     }
 
     @Test
@@ -306,6 +333,47 @@ class UnitParserTest {
                                         new Location("sale.cwf", 5, 1))),
                         unit.inputs()),
                 () -> assertEquals(text.replace("\"path\"", "path"), UnitPrinter.print(unit, Fixtures.dialect())));
+    }
+
+    @Test
+    @DisplayName("A list of the dialect is a type of an input, and a list of a type of the dialect a type of a parameter")
+    void shouldReadListOfDialect() {
+        var dialect = Fixtures.dialect();
+        var text = Fixtures.wellFormed("sale")
+                .replace("type: order\n", "type: order\ninput: files\ninput_type: list < path > [ a  b ]?\n")
+                .replace("go [noop] ()", "go [submit] (p: list < schema >, q: list<schema[x]>?)");
+
+        var unit = Fixtures.unit("sale.cwf", text);
+        var printed = UnitPrinter.print(unit, dialect);
+        var again = Fixtures.unit("sale.cwf", printed);
+
+        assertAll(
+                () -> assertEquals(List.of(new InputType.OfDialect("list<path>", " a  b ")),
+                        unit.inputs().stream().map(InputDeclaration::type).toList()),
+                () -> assertEquals(List.of(new ParameterType.ListType(new ParameterType.OfDialect("schema", null)),
+                        new ParameterType.ListType(new ParameterType.OfDialect("schema", "x"))),
+                        actsOf(unit, "open").getFirst().parameters().stream().map(ParameterDeclaration::type).toList()),
+                () -> assertTrue(printed.contains("\ninput_type: list < path > [ a  b ]?\n"), printed),
+                () -> assertTrue(printed.contains("(p: list<schema>, q: list<schema[x]>?)\n"), printed),
+                () -> assertEquals(unit.inputs().getFirst().type(), again.inputs().getFirst().type()),
+                () -> assertEquals(actsOf(unit, "open").getFirst().parameters(),
+                        actsOf(again, "open").getFirst().parameters()));
+    }
+
+    @Test
+    @DisplayName("An enumeration of as many values as a text can hold is read in the time of one pass")
+    void shouldReadManyValues() {
+        var count = 100_000;
+        var values = IntStream.range(count, 2 * count).mapToObj(number -> "v" + number).collect(Collectors.joining("|"));
+        var text = Fixtures.wellFormed("sale").replace("go [noop] ()", "go [submit] (kind: enum[" + values + "])");
+        var dialect = Fixtures.dialect().toBuilder().options(Options.DEFAULTS).build().orElseThrow();
+
+        var parsed = assertTimeout(Duration.ofSeconds(5), () -> UnitParser.parse("sale.cwf", text, dialect));
+        var unit = assertInstanceOf(Parsed.Ready.class, parsed).unit();
+
+        var type = assertInstanceOf(ParameterType.EnumType.class,
+                actsOf(unit, "open").getFirst().parameters().getFirst().type());
+        assertEquals(count, type.values().size());
     }
 
     @Test
@@ -395,7 +463,7 @@ class UnitParserTest {
     /** An expression as its operators and the ids of its atoms, each atom with its line and column. */
     private static String shape(Guard.Expression expression) {
         return switch (expression) {
-            case Guard.Atom(var id, var _, var location) -> id + "@" + location.line() + ":" + location.column();
+            case Guard.Atom(var id, _, var location) -> id + "@" + location.line() + ":" + location.column();
             case Guard.And(var terms) -> shape("and", terms);
             case Guard.Or(var terms) -> shape("or", terms);
             case Guard.Not(var term) -> "not(" + shape(term) + ")";

@@ -137,8 +137,10 @@ class DialectRefusalTest {
                         Dialect.Builder.INVALID_WORD, "Path"),
                 refusal("a list that is not closed", neutral().words(typed("list<path", "schema")),
                         Dialect.Builder.INVALID_WORD, "list<path"),
-                refusal("a list of a list", neutral().words(typed("path", "list<list<schema>>")),
-                        Dialect.Builder.INVALID_WORD, "list<list<schema>>"));
+                refusal("a list of a list", neutral().words(typed("list<list<path>>", "schema")),
+                        Dialect.Builder.INVALID_WORD, "list<list<path>>"),
+                refusal("a list as a type of a parameter, which the list of the core writes",
+                        neutral().words(typed("path", "list<schema>")), Dialect.Builder.INVALID_WORD, "list<schema>"));
     }
 
     @TestFactory
@@ -149,15 +151,15 @@ class DialectRefusalTest {
                         Dialect.Builder.KEYWORD_CLASH, keyword),
                 refusal("the type of a parameter " + keyword, neutral().words(typed("path", keyword)),
                         Dialect.Builder.KEYWORD_CLASH, keyword),
-                refusal("the type of a parameter list<" + keyword + ">",
-                        neutral().words(typed("path", "list<" + keyword + ">")), Dialect.Builder.KEYWORD_CLASH,
+                refusal("the type of an input list<" + keyword + ">",
+                        neutral().words(typed("list<" + keyword + ">", "schema")), Dialect.Builder.KEYWORD_CLASH,
                         "list<" + keyword + ">")));
     }
 
     @Test
-    @DisplayName("A type of the dialect is a word or a list of one, a step kind words with one blank between them")
+    @DisplayName("A type of an input is a word or a list of one, a step kind words with one blank between them")
     void shouldAcceptWhatATextWrites() {
-        var built = neutral().words(typed("list<path>", "list<schema-2>")).stepKind(new NamedStep("pause a_b now-1"))
+        var built = neutral().words(typed("list<path>", "schema-2")).stepKind(new NamedStep("pause a_b now-1"))
                 .clause(clause("x")).atom(new NamedAtom("order.any", "a-b_1")).build();
 
         assertInstanceOf(Built.Ready.class, built);

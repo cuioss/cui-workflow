@@ -340,8 +340,8 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause is the first word of a step
 kind, and no two atoms share an alias; no clause, no first word of a step kind and no alias is a keyword of the text
 format (`Keywords`); a clause and an alias are words of the format, a step kind such words with one blank between them,
-and a type of an input or of a parameter a word or `+list<word>+` whose word is no keyword; an atom or an action to
-replace is there; every option is in its range
+a type of a parameter a word and a type of an input a word or `+list<word>+`, the word no keyword; an atom or an action
+to replace is there; every option is in its range
 |findings; no dialect
 
 |verify (the generic rule "binding")

@@ -17,8 +17,6 @@ package de.cuioss.workflow.dsl.internal;
 
 import org.jspecify.annotations.Nullable;
 
-import java.util.Comparator;
-import java.util.Optional;
 import java.util.Set;
 
 
@@ -30,8 +28,9 @@ import de.cuioss.workflow.spi.Keywords;
 
 /**
  * Reads the type of an input and of a parameter. The types of the core are {@code text}, {@code int}, {@code enum[...]}
- * and {@code list<...>}; every other type is a word of the dialect, with what the text writes in brackets after it,
- * which is kept as written and not read.
+ * and {@code list<...>}; every other type is one of the dialect, a word or for an input also {@code list<word>},
+ * with what the text writes in brackets after it, which is kept as written and not read. The list of the core takes a
+ * type of the dialect as its element, so the dialect names no list as a type of a parameter.
  */
 public final class TypeReader {
 
@@ -81,8 +80,8 @@ public final class TypeReader {
             line.expect(CLOSE_ELEMENT);
             return new InputType.EnumListInput(values);
         }
-        var word = wordOfDialect(line, context.dialect().words().inputTypes(), "a type of an input");
-        return new InputType.OfDialect(word, argument(line));
+        var type = typeOfDialect(line, context.dialect().words().inputTypes(), true, "a type of an input");
+        return new InputType.OfDialect(type, argument(line));
     }
 
     /**
@@ -93,8 +92,7 @@ public final class TypeReader {
      * @throws Refusal when no type of a parameter stands there
      */
     public ParameterType parameterType(LineCursor line) {
-        var words = context.dialect().words().parameterTypes();
-        if (!line.nextIs(Keywords.LIST) || !line.peekIs(1, OPEN_ELEMENT) || startsWithWord(line, words).isPresent()) {
+        if (!line.nextIs(Keywords.LIST)) {
             return scalarType(line);
         }
         line.expect(Keywords.LIST);
@@ -115,8 +113,8 @@ public final class TypeReader {
             line.expect(OPEN);
             return new ParameterType.EnumType(names.values(line, VALUE_SEPARATOR, SET));
         }
-        var word = wordOfDialect(line, context.dialect().words().parameterTypes(), "a type of a parameter");
-        return new ParameterType.OfDialect(word, argument(line));
+        var type = typeOfDialect(line, context.dialect().words().parameterTypes(), false, "a type of a parameter");
+        return new ParameterType.OfDialect(type, argument(line));
     }
 
     /** Reads {@code [<low>..<high>]}, or nothing where the type names no bounds. */
@@ -131,32 +129,21 @@ public final class TypeReader {
         return new Bounds(low, high);
     }
 
-    private String wordOfDialect(LineCursor line, Set<String> words, String what) {
-        var found = line.next(what);
-        var word = startsWithWord(found, line.text(), words);
-        if (word.isEmpty()) {
-            throw context.refuse(ParseRules.UNKNOWN_WORD, found, "'" + context.echo(found.text()) + "' is not " + what);
+    /**
+     * Reads a type of the dialect: a word, or where the dialect may name a list, {@code list<word>}, with or without
+     * blanks between its tokens.
+     */
+    private String typeOfDialect(LineCursor line, Set<String> types, boolean listAdmitted, String what) {
+        var first = line.next(what);
+        var type = first.text();
+        if (listAdmitted && first.is(Keywords.LIST) && line.consumeIf(OPEN_ELEMENT)) {
+            type = Keywords.LIST + OPEN_ELEMENT + line.next(what).text() + CLOSE_ELEMENT;
+            line.expect(CLOSE_ELEMENT);
         }
-        line.skipTo(found.column() + word.get().length());
-        return word.get();
-    }
-
-    private static Optional<String> startsWithWord(LineCursor line, Set<String> words) {
-        return line.hasNext() ? startsWithWord(line.peek(), line.text(), words) : Optional.empty();
-    }
-
-    /** Finds the longest word of the dialect that the text writes at a token. A word can hold marks: {@code list<path>}. */
-    private static Optional<String> startsWithWord(Lexeme at, String text, Set<String> words) {
-        var start = at.column() - 1;
-        return words.stream()
-                .filter(word -> !word.isEmpty() && text.startsWith(word, start) && endsThere(text, start + word.length()))
-                .max(Comparator.comparingInt(String::length));
-    }
-
-    /** Tells whether a word that ends before an index is not the beginning of a longer one. */
-    private static boolean endsThere(String text, int end) {
-        return end >= text.length() || !Lexer.isWordCharacter(text.charAt(end))
-                || !Lexer.isWordCharacter(text.charAt(end - 1));
+        if (first.kind() != Lexeme.Kind.WORD || !types.contains(type)) {
+            throw context.refuse(ParseRules.UNKNOWN_WORD, first, "'" + context.echo(type) + "' is not " + what);
+        }
+        return type;
     }
 
     /** Reads what stands in brackets after a word of the dialect, as the text writes it, or nothing. */

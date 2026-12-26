@@ -57,7 +57,9 @@ import de.cuioss.workflow.spi.Keywords;
  * between them where the text they were read from had none. Every line ends with a line feed.
  *
  * <p>The printer checks nothing: it writes the unit it is given. A unit that holds what no text can write, such as an
- * argument that the dialect bound, gives a text that the parser refuses or reads into another unit.
+ * argument that the dialect bound, gives a text that the parser refuses or reads into another unit. Nor does it hold
+ * the text against the length that the dialect admits: this form can be longer than the text a unit was read from, and
+ * the parser refuses a text beyond that length.
  *
  * @since 0.1.0
  */
@@ -144,7 +146,7 @@ public final class UnitPrinter {
                 routes(2, routes);
             }
             case StateBody.Wait(var acts) -> acts.forEach(this::act);
-            case StateBody.Step(var kind, var tokens, var routes, var _) -> {
+            case StateBody.Step(var kind, var tokens, var routes, _) -> {
                 line(1, kind + tokens(tokens));
                 routes(2, routes);
             }

@@ -18,6 +18,7 @@ package de.cuioss.workflow.dsl.internal;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -84,6 +85,8 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
         private final TypeReader types;
         private final List<InputDeclaration> inputs = new ArrayList<>();
         private final List<ExitDeclaration> exits = new ArrayList<>();
+        private final Set<String> inputNames = new HashSet<>();
+        private final Set<String> exitNames = new HashSet<>();
         private @Nullable String type;
         private @Nullable Field openInput;
 
@@ -146,8 +149,9 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
             var name = names.name(line, "the name of an exit");
             line.expectEnd();
             requireWhole(entry, name);
-            if (exits.stream().anyMatch(exit -> exit.name().equals(name))) {
-                throw context.refuse(ParseRules.DUPLICATE_ID, at, "The exit '" + name + "' is declared twice");
+            if (!exitNames.add(name)) {
+                throw context.refuse(ParseRules.DUPLICATE_ID, at,
+                        "The exit '" + context.echo(name) + "' is declared twice");
             }
             return new ExitDeclaration(name, field.location());
         }
@@ -159,9 +163,9 @@ public record Declarations(String type, List<InputDeclaration> inputs, List<Exit
             var name = names.parameterName(line);
             line.expectEnd();
             requireWhole(entry, name.text());
-            if (inputs.stream().anyMatch(input -> input.name().equals(name.text()))) {
+            if (!inputNames.add(name.text())) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, name,
-                        "The input '" + name.text() + "' is declared twice");
+                        "The input '" + context.echo(name.text()) + "' is declared twice");
             }
             return field;
         }

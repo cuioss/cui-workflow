@@ -23,8 +23,10 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.dsl.ParseRules;
@@ -194,7 +196,7 @@ public final class BodyParser {
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
         if (entries.put(name, state) != null) {
-            throw context.refuse(ParseRules.DUPLICATE_ID, at, "The entry '" + name + "' is bound twice");
+            throw context.refuse(ParseRules.DUPLICATE_ID, at, "The entry '" + context.echo(name) + "' is bound twice");
         }
     }
 
@@ -221,7 +223,7 @@ public final class BodyParser {
             var at = line.hasNext() ? line.peek() : keyword;
             var id = names.dottedName(line, THE_ID_OF_A_STATE);
             if (!ids.add(id)) {
-                throw context.refuse(ParseRules.DUPLICATE_ID, at, "The state '" + id + "' is declared twice");
+                throw context.refuse(ParseRules.DUPLICATE_ID, at, "The state '" + context.echo(id) + "' is declared twice");
             }
             var terminal = terminal(line);
             line.expectEnd();
@@ -241,16 +243,22 @@ public final class BodyParser {
     }
 
     private OutcomeClass outcomeClass(LineCursor line) {
-        var what = "an outcome class (success, skip, failure, indeterminate or unsettled)";
+        var what = "an outcome class (" + wordsOf(OutcomeClass.values()) + ")";
         var word = names.word(line, what);
-        return switch (word.text()) {
-            case "success" -> OutcomeClass.SUCCESS;
-            case "skip" -> OutcomeClass.SKIP;
-            case "failure" -> OutcomeClass.FAILURE;
-            case "indeterminate" -> OutcomeClass.INDETERMINATE;
-            case "unsettled" -> OutcomeClass.UNSETTLED;
-            default -> throw context.expected(what, word);
-        };
+        return constantOf(OutcomeClass.values(), word.text()).orElseThrow(() -> context.expected(what, word));
+    }
+
+    /** Finds the constant that the format writes as a word: the one whose name in lower case the word is. */
+    private static <T extends Enum<T>> Optional<T> constantOf(T[] constants, String word) {
+        return Arrays.stream(constants).filter(constant -> wordOf(constant).equals(word)).findFirst();
+    }
+
+    private static String wordsOf(Enum<?>[] constants) {
+        return Arrays.stream(constants).map(BodyParser::wordOf).collect(Collectors.joining(", "));
+    }
+
+    private static String wordOf(Enum<?> constant) {
+        return constant.name().toLowerCase(Locale.ROOT);
     }
 
     private StateBody body() {
@@ -380,14 +388,10 @@ public final class BodyParser {
         if (!line.consumeIf(OPEN_FORM)) {
             return null;
         }
-        var what = "a form (submit or noop)";
+        var what = "a form (" + wordsOf(Form.values()) + ")";
         var word = names.word(line, what);
         line.expect(CLOSE_FORM);
-        return switch (word.text()) {
-            case "submit" -> Form.SUBMIT;
-            case "noop" -> Form.NOOP;
-            default -> throw context.expected(what, word);
-        };
+        return constantOf(Form.values(), word.text()).orElseThrow(() -> context.expected(what, word));
     }
 
     private List<ParameterDeclaration> parameters(LineCursor line) {
@@ -401,7 +405,7 @@ public final class BodyParser {
             var name = names.parameterName(line);
             if (!declared.add(name.text())) {
                 throw context.refuse(ParseRules.DUPLICATE_ID, name,
-                        "The parameter '" + name.text() + "' is declared twice");
+                        "The parameter '" + context.echo(name.text()) + "' is declared twice");
             }
             line.expect(COLON);
             var type = types.parameterType(line);

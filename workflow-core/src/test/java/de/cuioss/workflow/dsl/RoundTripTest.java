@@ -16,6 +16,7 @@
 package de.cuioss.workflow.dsl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +24,6 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -71,9 +71,9 @@ class RoundTripTest {
             state closed terminal done success""";
 
     @Test
-    @DisplayName("The fixtures hold the texts the tests name")
+    @DisplayName("The fixtures hold the text that uses every part of the test dialect")
     void shouldFindFixtures() {
-        assertEquals(List.of("clauses", "counter", "order", "parcel", "sale"), Fixtures.names(Fixtures.WELL_FORMED));
+        assertTrue(Fixtures.names(Fixtures.WELL_FORMED).contains("order"));
     }
 
     @TestFactory

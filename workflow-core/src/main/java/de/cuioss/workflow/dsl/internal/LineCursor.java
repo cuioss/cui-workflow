@@ -158,17 +158,6 @@ public final class LineCursor {
         return rest;
     }
 
-    /**
-     * Takes the tokens that start before a column.
-     *
-     * @param column the column, counted from 1, at which the first token to keep starts
-     */
-    public void skipTo(int column) {
-        while (hasNext() && peek().column() < column) {
-            position++;
-        }
-    }
-
     private int endColumn() {
         return line.tokens().isEmpty() ? line.text().length() + 1 : line.tokens().getLast().endColumn();
     }

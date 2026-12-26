@@ -188,6 +188,8 @@ class UnitParserRefusalTest {
                 refused("a carriage return within a comment", "scope shop", "scope shop # a\rstate b terminal done success",
                         ParseRules.STRUCTURE, 5, 15),
                 refused("a carriage return within a line", "scope shop", "scope\rshop", ParseRules.STRUCTURE, 5, 6),
+                refused("a carriage return at the end of a text, with no line feed after it", "done success\n",
+                        "done success\r", ParseRules.STRUCTURE, 14, 35),
                 refused("a line separator in a comment", "scope shop", "scope shop #" + Character.toString(0x2028),
                         ParseRules.STRUCTURE, 5, 13),
                 refused("a control character in a line of its own", "scope shop",
@@ -266,6 +268,35 @@ class UnitParserRefusalTest {
         var message = Fixtures.refusal(RESOURCE, sale.replace("scope shop", "scope " + word)).getFirst().message();
 
         assertEquals("'" + "x".repeat(bound) + "...' is no scope of the dialect", message);
+    }
+
+    @TestFactory
+    @DisplayName("A name that stands twice is cut to the bound of the dialect before a message repeats it")
+    Stream<DynamicTest> shouldCutEchoOfName() {
+        var bound = Fixtures.dialect().options().sizes().echo();
+        var name = "x".repeat(bound + 1);
+        var closed = "state closed terminal done success";
+
+        return Stream.of(
+                cut("an argument", "do order.pack", "do order.pack(" + name + " = 1, " + name + " = 2)"),
+                cut("a parameter", "go [noop] ()", "go [submit] (" + name + ": text, " + name + ": text)"),
+                cut("an entry", "start open", "entry " + name + " -> open\nentry " + name + " -> open"),
+                cut("a state", closed, closed.replace("closed", name) + "\n" + closed.replace("closed", name)),
+                cut("an exit", "type: order\n", "type: order\nexit: " + name + "\nexit: " + name + "\n"),
+                cut("an input", "type: order\n", "type: order\n" + ("input: " + name + "\ninput_type: int\n").repeat(2)));
+    }
+
+    private DynamicTest cut(String part, String target, String replacement) {
+        return dynamicTest(part, () -> {
+            var bound = Fixtures.dialect().options().sizes().echo();
+
+            var findings = Fixtures.refusal(RESOURCE, sale.replace(target, replacement));
+
+            assertAll(
+                    () -> assertEquals(List.of(ParseRules.DUPLICATE_ID), findings.stream().map(Finding::rule).toList()),
+                    () -> assertTrue(findings.getFirst().message().contains("'" + "x".repeat(bound) + "...'"),
+                            findings.getFirst().message()));
+        });
     }
 
     private DynamicTest refused(String name, String target, String replacement, String rule, int line, int column) {

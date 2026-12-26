@@ -16,6 +16,7 @@
 package de.cuioss.workflow.spi;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The keywords of the text format of a unit. They stand with the dialect and not with the parser, because a dialect is
@@ -74,18 +75,18 @@ public final class Keywords {
     public static final String LIST = "list";
 
     /**
-     * The words that a unit must not use as a name, whatever the dialect: every keyword but {@link #ENTRY}. A dialect
-     * adds its own with {@link Words#reserved()}.
-     */
-    public static final Set<String> RESERVED = Set.of(WORKFLOW, VERSION, FORMAT, SCOPE, START, MIGRATE, STATE, TERMINAL,
-            AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
-
-    /**
      * Every keyword of the text format. A dialect takes none of them for a clause, for the first word of a step kind,
      * for an alias or for a type.
      */
     public static final Set<String> ALL = Set.of(WORKFLOW, VERSION, FORMAT, SCOPE, START, ENTRY, MIGRATE, STATE,
             TERMINAL, AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
+
+    /**
+     * The words that a unit must not use as a name, whatever the dialect: every keyword but {@link #ENTRY}. A dialect
+     * adds its own with {@link Words#reserved()}.
+     */
+    public static final Set<String> RESERVED = ALL.stream().filter(keyword -> !ENTRY.equals(keyword))
+            .collect(Collectors.toUnmodifiableSet());
 
     private Keywords() {
     }

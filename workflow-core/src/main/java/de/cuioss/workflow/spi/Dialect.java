@@ -223,6 +223,8 @@ public final class Dialect<S, E> {
     public static final class Builder<S, E> {
 
         private static final String BLANK = " ";
+        private static final String CLAUSE = "clause";
+        private static final String ALIAS = "alias of an atom";
         private static final String LIST_OPEN = Keywords.LIST + "<";
         private static final String LIST_CLOSE = ">";
 
@@ -379,8 +381,9 @@ public final class Dialect<S, E> {
          * <p>The parts are refused when two of one kind share an id, a keyword or a rule, when a clause and a step kind
          * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
          * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
-         * kind is not such words with one blank between them, when a type of an input or of a parameter is neither a
-         * word nor {@code list<word>} or its word is a keyword of the text format, when a part to replace was not there,
+         * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
+         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a part to
+         * replace was not there,
          * and when an option is out of range. A builder whose replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
@@ -388,13 +391,13 @@ public final class Dialect<S, E> {
         public Built<S, E> build() {
             var findings = new ArrayList<>(failedReplacements);
             reportRepeated(names(words.scopes(), Scope::word), DUPLICATE_ID, "scope", findings);
-            reportRepeated(names(clauses, ClauseSpec::keyword), DUPLICATE_ID, "clause", findings);
+            reportRepeated(names(clauses, ClauseSpec::keyword), DUPLICATE_ID, CLAUSE, findings);
             reportRepeated(names(stepKinds, StepKind::keyword), DUPLICATE_ID, "step kind", findings);
             reportRepeated(names(atoms, GuardAtom::id), DUPLICATE_ID, "atom", findings);
             reportRepeated(names(actions, Action::id), DUPLICATE_ID, "action", findings);
             reportRepeated(names(checks, Check::rule), DUPLICATE_ID, "check", findings);
             reportRepeated(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), KEYWORD_CLASH,
-                    "alias of an atom", findings);
+                    ALIAS, findings);
             reportSharedKeywords(findings);
             reportKeywordsOfTheFormat(findings);
             reportWhatNoTextWrites(findings);
@@ -422,9 +425,9 @@ public final class Dialect<S, E> {
         }
 
         private void reportKeywordsOfTheFormat(List<Finding> findings) {
-            reportTaken(names(clauses, ClauseSpec::keyword), "clause", findings);
+            reportTaken(names(clauses, ClauseSpec::keyword), CLAUSE, findings);
             reportTaken(names(stepKinds, kind -> firstWordOf(kind.keyword())), "step kind", findings);
-            reportTaken(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), "alias of an atom", findings);
+            reportTaken(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), ALIAS, findings);
         }
 
         private static void reportTaken(List<String> names, String kind, List<Finding> findings) {
@@ -435,15 +438,15 @@ public final class Dialect<S, E> {
         }
 
         private void reportWhatNoTextWrites(List<Finding> findings) {
-            reportNoWords(names(clauses, ClauseSpec::keyword), "clause", findings);
-            reportNoWords(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), "alias of an atom", findings);
+            reportNoWords(names(clauses, ClauseSpec::keyword), CLAUSE, findings);
+            reportNoWords(atoms.stream().flatMap(atom -> atom.alias().stream()).toList(), ALIAS, findings);
             names(stepKinds, StepKind::keyword).stream()
                     .filter(keyword -> !Arrays.stream(keyword.split(BLANK, -1)).allMatch(Keywords::isWord)).distinct()
                     .map(keyword -> Finding.ofDialect(INVALID_WORD, "The step kind '" + keyword
                             + "' is not one word of the text format or several with one blank between them"))
                     .forEach(findings::add);
-            reportTypes(words.inputTypes(), "type of an input", findings);
-            reportTypes(words.parameterTypes(), "type of a parameter", findings);
+            reportTypes(words.inputTypes(), true, findings);
+            reportTypes(words.parameterTypes(), false, findings);
         }
 
         private static void reportNoWords(List<String> names, String kind, List<Finding> findings) {
@@ -453,13 +456,18 @@ public final class Dialect<S, E> {
                     .forEach(findings::add);
         }
 
-        /** Reports a type that is neither a word nor a list of one, and one whose word is a type of the text format. */
-        private static void reportTypes(Set<String> types, String kind, List<Finding> findings) {
+        /**
+         * Reports a type that is no word, or for an input neither a word nor a list of one, and one whose word is a
+         * keyword of the text format. A list is no type of a parameter: the list of the core takes a type of the
+         * dialect as its element, and a text could not tell the two apart.
+         */
+        private static void reportTypes(Set<String> types, boolean ofInput, List<Finding> findings) {
+            var kind = ofInput ? "type of an input" : "type of a parameter";
+            var form = ofInput ? "neither a word of the text format nor 'list<word>'" : "no word of the text format";
             for (var type : types.stream().sorted().toList()) {
-                var word = elementOf(type);
+                var word = ofInput ? elementOf(type) : type;
                 if (!Keywords.isWord(word)) {
-                    findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type
-                            + "' is neither a word of the text format nor 'list<word>'"));
+                    findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type + "' is " + form));
                 } else if (Keywords.ALL.contains(word)) {
                     findings.add(Finding.ofDialect(KEYWORD_CLASH,
                             "The " + kind + " '" + type + "' takes a keyword of the text format"));

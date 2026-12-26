@@ -96,7 +96,7 @@ final class Fixtures {
     static Unit unit(String resource, String text) {
         return switch (UnitParser.parse(resource, text, dialect())) {
             case Parsed.Ready(var unit, var warnings) when warnings.isEmpty() -> unit;
-            case Parsed.Ready(var _, var warnings) -> fail("The text was read with warnings: " + warnings);
+            case Parsed.Ready(_, var warnings) -> fail("The text was read with warnings: " + warnings);
             case Parsed.Refused(var findings) -> fail("The text was refused: " + findings);
         };
     }
@@ -106,7 +106,7 @@ final class Fixtures {
      */
     static List<Finding> refusal(String resource, String text) {
         return switch (UnitParser.parse(resource, text, dialect())) {
-            case Parsed.Ready(var unit, var _) -> fail("The text was read into the unit " + unit.ref());
+            case Parsed.Ready(var unit, _) -> fail("The text was read into the unit " + unit.ref());
             case Parsed.Refused(var findings) -> findings;
         };
     }

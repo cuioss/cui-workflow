@@ -362,8 +362,8 @@ plain, or it stands between double quotes with `\"` and `\\` as the only escapes
 and nothing else, and it refuses a comment, an indented or blank line, a value that starts with an indicator character
 of YAML (https://yaml.org/spec/1.2.2/#53-indicator-characters[YAML 1.2.2, 5.3 Indicator Characters]), and a tab. The core reads four keys: `type`, once, a unit type of the dialect; `exit`, the
 name of an exit; and `input`, the name of an input, with `+input_type+` directly below it: `+enum[a|b]+`, `int` with
-optional bounds, `+list<enum[a|b]>+`, or a type of the dialect with what stands in brackets after it, and `?` at the end
-for an input that may be left out. Every other key is one the dialect names, and its check is the client's. The model
+optional bounds, `+list<enum[a|b]>+`, or a type of the dialect, a word or `+list<word>+`, with what stands in brackets
+after it, and `?` at the end for an input that may be left out. Every other key is one the dialect names, and its check is the client's. The model
 keeps every field (xref:types.adoc#frontmatter[Types of `workflow-core`: The frontmatter]).
 * *The start.* A unit has the line `start` or binds its entries, never both. A unit that binds entries starts at the
 state of its first entry.
@@ -398,7 +398,9 @@ parentheses that a guard needs and no others; an atom by its alias; a line feed 
 that the core keeps unread, the first stands one blank after its keyword, and two of them stand without a blank between
 them where the text had none. For a text in this form
 `print(parse(text)) = text` (WFC-D6). A comment, other spacing, a carriage return before a line feed, a quoted value
-that could stand plain, a left-out form and spare parentheses are read and not kept.
+that could stand plain, a left-out form and spare parentheses are read and not kept. The printer checks nothing, the
+length that the dialect admits included: this form can be longer than the text a unit was read from, and the parser
+refuses a text beyond that length.
 
 [[dialect]]
 == The dialect: the one extension surface
@@ -459,9 +461,11 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 *A dialect takes no keyword of the format and only what a text can write.* The builder refuses a dialect whose clause,
 whose step kind with its first word or whose alias of an atom is a keyword of the text format, and one whose clause is
 the first word of a step kind: the parser could not tell the two apart. It refuses a clause or an alias that is no word
-of the format, a step kind that is not such words with one blank between them, and a type of an input or of a
-parameter that is neither a word nor `+list<word>+` or whose word is a keyword: no unit text could write them, or the
-type would take the place of one of the core (xref:types.adoc#binding[Types of `workflow-core`: Binding]).
+of the format, a step kind that is not such words with one blank between them, a type of a parameter that is no word,
+a type of an input that is neither a word nor `+list<word>+`, and a type whose word is a keyword: no unit text could
+write them, or the type would take the place of one of the core. A list is no type of a parameter of the dialect,
+because the list of the core takes a type of the dialect as its element
+(xref:types.adoc#binding[Types of `workflow-core`: Binding]).
 
 *Why clauses and not typed attributes.* pm's grammar carries plan words at every level, and git-forms needs three
 of its own on an act. One opaque mechanism serves both, keeps the round trip, and gives the core no noun to learn.
