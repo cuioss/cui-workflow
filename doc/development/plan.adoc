@@ -41,7 +41,7 @@ built here: no task deletes it, and it stays.
 ....
  this           EPIC-1 the epic
  repository        │
- (Java)         CORE-1 model ─► CORE-2 spi ─► CORE-3 dsl ─► CORE-4 verify ─► CORE-5 runtime ─► CORE-7 kit, snapshots ─► REL-1
+ (Java)         CORE-1 model ─► CORE-2 spi ─► CORE-3 dsl ─► CORE-4 verify ─► CORE-5 runtime ─► CORE-7 kit, snapshots ─► CORE-8 hold, step_out ─► REL-1
                                     │             └────► CORE-6 diagram            │
                                     │                    API-1 describe, workflow-api ◄──┘ (after CORE-4)
                                     │                          │ the recorded example
@@ -49,14 +49,14 @@ built here: no task deletes it, and it stays.
  repository                        (UI-2 and UI-3 need no core;
  (ui/)                              UI-4 and UI-5 start when PM-2 has shown the viewer in pm)
 
- the clients    PM-1 pm-workflow (after CORE-7)   PM-2 pm on the viewer (after UI-3)     PM-3 pm on the editor (after UI-5)
+ the clients    PM-1 pm-workflow (after CORE-8)   PM-2 pm on the viewer (after UI-3)     PM-3 pm on the editor (after UI-5)
                 LIB-1 git-forms  (after CORE-7)   AN-WF-4 Audit Notary: viewer (after UI-3)
                                                   AN-WF-5 Audit Notary: editor (after UI-5)
                 AN-WF-1 ─► AN-WF-2 (need no artifact)   AN-WF-3 (after LIB-1)
                 LIB-2, AN-WF-6 the releases (after REL-1)
 ....
 
-Three lines of work run side by side: the Java modules (`CORE-1` to `CORE-7`, `API-1`), the
+Three lines of work run side by side: the Java modules (`CORE-1` to `CORE-8`, `API-1`), the
 packages under `ui/` (`UI-1` to `UI-5`), and the clients' own repositories. Only the first two are work
 of this repository.
 
@@ -100,7 +100,7 @@ of pm-workflow is published here. `CORE-3` is the first task that copies some.
 [[engine]]
 == The engine: `workflow-core` and `workflow-api`
 
-`CORE-1` to `CORE-7` of xref:rollout.adoc#order[Rollout: Order], and `API-1` of
+`CORE-1` to `CORE-8` of xref:rollout.adoc#order[Rollout: Order], and `API-1` of
 xref:rollout-ui.adoc#order[Rollout of the User Interface Modules: Order]. The tasks follow the package arrows of
 xref:../../workflow-core/doc/design.adoc#packages[Design of `workflow-core`: Packages]: a package is built after the ones it
 depends on. Every task brings the boundary checks of the code it adds
@@ -178,6 +178,19 @@ xref:rollout.adoc#home[Rollout: Home])
 |—
 |a client's test can run its own units through parser, printer, verifier and runtime with the kit alone
 |landed, pull request 61
+
+|CORE-8
+|What pm alone needs of the runtime, before `PM-1`: a step that is held at a state and the way on from it (`resume`),
+and the act `+step_out+` with the verifier's part (WFC-X8, WFC-X9; ADR-0007;
+xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). The conformance kit covers
+both
+|CORE-7
+|the two exceptions to the test _Two clients_
+(xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule])
+|a test of the neutral dialect for each place where pm stops a plan
+(xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]); a dialect that uses
+neither gets the same steps, offers and findings as without them
+|landed, pull request 66
 
 |API-1
 |`describe` in the core (`Structures`, `Catalogues`, `Validations`) and the module `workflow-api`: the interface,
@@ -270,7 +283,7 @@ is fixed where it shows (ADR-0001).
 |pm-workflow on the core: the plan dialect, the adapters for primitives and status, then the deletion of the moved
 code (xref:../clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps])
 |`pm-mcp-core`
-|CORE-7
+|CORE-8
 |shows P1 to P4: whether the step-kind contract grows, pm's result guard as an atom on a guarded route, the data per frame beside the frames (ADR-0005, ADR-0006)
 |open
 
@@ -347,7 +360,7 @@ profile (ADR-0013)
 |REL-1
 |The first release of `workflow-core` and `workflow-api` to Maven Central, `0.1.0`: a deliberate dispatch from
 `main` through the runbook `.claude/skills/release/SKILL.md`, and nothing else
-|CORE-7 and API-1; `PM-1` and `LIB-1` green on snapshots, so that the fixes they send back are in it.
+|CORE-7, CORE-8 and API-1; `PM-1` and `LIB-1` green on snapshots, so that the fixes they send back are in it.
 xref:../evidence/current-state.adoc[Current State of the Engine] is deleted with it: both clients then run on the
 core
 |open

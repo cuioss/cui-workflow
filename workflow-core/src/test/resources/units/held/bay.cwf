@@ -1,0 +1,25 @@
+---
+type: parcel
+input: tag
+input_type: label
+---
+workflow bay version 1 format 1
+scope parcel
+start telling
+
+state telling
+    auto order.tell
+        told -> binning
+
+state binning
+    call bin
+        kept -> shelf
+        stepped_out -> shelf
+
+state shelf
+    link next keep [noop] ()
+        do order.pack
+            packed -> stored
+            empty -> shelf
+
+state stored terminal stored success

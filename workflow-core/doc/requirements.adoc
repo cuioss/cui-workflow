@@ -107,7 +107,7 @@ walks through the units of the test dialect.
 |ID |Requirement |Source |Needed by
 
 |WFC-X1
-|`start`, `advance`, `offer` and `normalise` are functions of their arguments. They call nothing but what the dialect registered. With pure actions, equal arguments give equal results.
+|`start`, `advance`, `resume`, `offer` and `normalise` are functions of their arguments. They call nothing but what the dialect registered. With pure actions, equal arguments give equal results.
 |owner; GDR-STORE-3 (the per-attempt step re-runs an act)
 |D
 
@@ -140,6 +140,16 @@ walks through the units of the test dialect.
 |An action that cannot produce an outcome leaves the instance unchanged and says so in one generic form. So does a part of a dialect that breaks its contract, and the core logs that.
 |pm (pending conditions), generalised
 |D, P
+
+|WFC-X8
+|A dialect can hold a step at a state that the step has entered and that need not rest: at every state, before the state does anything, by a part that reads the subject and the instance; by an action or a step kind at its own state; by the input resolver at a call. The step answers the instance in that state and the effects up to there, and nothing after it has run. `resume` goes on from such a state without an event. The instance gains no component (WFC-I1): whether it was held is the client's to record.
+|pm (pauses, conditions, a refused call); the owner, as an exception to the test _Two clients_ (ADR-0007)
+|P
+
+|WFC-X9
+|With an option of the dialect on, an actor leaves a called unit through the act `+step_out+`, which no unit declares: `offer` says that it can be performed, `advance` ends one call, and the calling state routes the outcome `+stepped_out+`. The verifier asks every call for that route and refuses a unit that declares the act. With the option off nothing of it applies.
+|pm (`stepOut`); the owner, as an exception to the test _Two clients_ (ADR-0007)
+|P
 
 |===
 
@@ -349,7 +359,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |WFC-I1, -I2
 |xref:design.adoc#instance[Design of `workflow-core`: The instance]
 
-|WFC-X1 to -X7
+|WFC-X1 to -X9
 |xref:design.adoc#runtime[Design of `workflow-core`: The runtime]; xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]
 
 |WFC-V1, -V2

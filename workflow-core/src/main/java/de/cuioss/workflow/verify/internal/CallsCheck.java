@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -28,6 +29,7 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.VerifyRules;
 
@@ -37,7 +39,8 @@ import de.cuioss.workflow.verify.VerifyRules;
  * unit with at most one. Every argument is an input of the unit and fits its type, and every required input is
  * written; one whose type is a word of the dialect may be left to the input resolver of a dialect that has one. What
  * the unit can end with, its exits and the outcomes of its terminal states, is routed as the outcomes of an action
- * are.
+ * are. Where the dialect lets an actor leave a called unit ({@link Options#implicitStepOut()}), every unit can end
+ * with the outcome {@value Options#STEPPED_OUT} as well, whether or not one of its terminal states has it.
  */
 final class CallsCheck implements Check {
 
@@ -72,8 +75,17 @@ final class CallsCheck implements Check {
         }
         entry(state, call, called, findings);
         arguments(state, call, called, findings);
-        findings.addAll(RouteCoverage.findings(rule(), "the unit '" + call.unit() + "'", Units.ends(called),
+        findings.addAll(RouteCoverage.findings(rule(), "the unit '" + call.unit() + "'", ends(called),
                 call.routes(), state.location()));
+    }
+
+    /** {@return what a call of a unit routes: what the unit ends with, and the outcome of an actor who leaves it} */
+    private Set<String> ends(Unit called) {
+        var ends = Units.ends(called);
+        if (dialect.options().implicitStepOut()) {
+            ends.add(Options.STEPPED_OUT);
+        }
+        return ends;
     }
 
     private void entry(State state, StateBody.Call call, Unit called, List<Finding> findings) {

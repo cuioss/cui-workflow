@@ -39,13 +39,14 @@ import de.cuioss.workflow.runtime.Refusal;
 import de.cuioss.workflow.runtime.Runtime;
 import de.cuioss.workflow.runtime.Step;
 import de.cuioss.workflow.spi.Grant;
+import de.cuioss.workflow.spi.Options;
 
 /**
  * The runtime of verified units and a dialect, called by a test and held to what the core promises of it: that
  * {@code offer} and {@code normalise} change nothing, that an act is refused by {@code advance} as {@code offer} shows
  * it, and, for a dialect whose actions change nothing themselves, that equal arguments give equal results.
  *
- * <p>The four functions are those of {@link Runtime}. The static methods say what a step is expected to be and fail
+ * <p>The five functions are those of {@link Runtime}. The static methods say what a step is expected to be and fail
  * with the step that came instead.
  *
  * @param <S> the subject of the dialect
@@ -65,9 +66,12 @@ public final class Run<S, E> {
     }
 
     /**
-     * Makes a run that performs every {@code start} and every {@code advance} a second time, in another runtime of
-     * the same units, and expects the same step. It is for a dialect whose actions, atoms and step kinds read their
-     * arguments alone and change nothing: an action that acts on the world before it answers would act twice.
+     * Makes a run that performs every {@code start}, every {@code advance} and every {@code resume} a second time, in
+     * another runtime of the same units, and expects the same step. That holds for the steps that
+     * {@link #offersWhatAdvanceChecks} performs as well. It is for a dialect whose actions, atoms and step kinds read
+     * their arguments alone and change nothing, and whose effects are equal when their values are: an action that acts
+     * on the world before it answers would act twice, and an effect without an {@code equals} by value is never equal
+     * to the one of the second step.
      *
      * @return the run that repeats
      */
@@ -118,6 +122,23 @@ public final class Run<S, E> {
     }
 
     /**
+     * Goes on from the state in which an instance stands, without an event
+     * ({@link Runtime#resume(Instance, Invocation)}).
+     *
+     * @param instance   the instance, as a step that was held left it
+     * @param invocation the subject and the time
+     * @return the step
+     */
+    public Step<E> resume(Instance instance, Invocation<S> invocation) {
+        var step = runtime.resume(instance, invocation);
+        if (repeating) {
+            assertEquals(step, source.get().resume(instance, invocation),
+                    () -> "Going on from " + instance + " a second time gives the same step");
+        }
+        return step;
+    }
+
+    /**
      * Expects the acts of the state in which an instance rests to be offered, and the offer to change nothing: a
      * second offer is equal, and the instance of the offer is the one that {@code normalise} answers.
      *
@@ -160,7 +181,11 @@ public final class Run<S, E> {
      * offered as held is not refused for its guard, and one that is not held is refused with the same reason. An act
      * that is offered as undecided is refused as undecided, or, where a part of the dialect broke its contract, ends
      * the step as one that could not be settled, with the fault that the offer named. Every act is performed for
-     * this, so its action runs.
+     * this, so its action runs, and a run that repeats performs it twice.
+     *
+     * <p>The same holds for the act {@value Options#STEP_OUT}, which no unit declares: where the offer says that an
+     * actor can leave the called unit, {@code advance} performs the act, and where it does not, {@code advance}
+     * refuses it as an act that the state does not have.
      *
      * <p>The expectation fails for a state that offers no act, and for an act whose parameters {@code advance}
      * refuses: its guard was not reached then, so the caller gives parameters that fit.
@@ -176,7 +201,7 @@ public final class Run<S, E> {
         assertFalse(offer.acts().isEmpty(), () -> "The state '" + state + "' offers no act");
         for (var offered : offer.acts()) {
             var act = offered.act();
-            var step = runtime.advance(instance, new Event.Act(state, act.id(), params.apply(act)), invocation);
+            var step = advance(instance, new Event.Act(state, act.id(), params.apply(act)), invocation);
             var refusal = step instanceof Step.Refused<E>(var refused) ? Optional.of(refused)
                     : Optional.<Refusal>empty();
             assertFalse(refusal.filter(refused -> refused.code() == Refusal.Code.PARAMETERS).isPresent(),
@@ -193,6 +218,24 @@ public final class Run<S, E> {
                     assertTrue(Optional.of(Refusal.Code.GUARD_UNDECIDED.toString()).equals(guard)
                             || new Step.Unsettled<E>(detail).equals(step), message);
             }
+        }
+        if (offer.stepOut() || offer.acts().stream().noneMatch(offered -> Options.STEP_OUT.equals(offered.act().id()))) {
+            stepsOutAsOffered(instance, invocation, offer);
+        }
+    }
+
+    /** Holds the act that no unit declares to the offer: performed where it is offered, unknown where it is not. */
+    private void stepsOutAsOffered(Instance instance, Invocation<S> invocation, Offered.Offer offer) {
+        var state = offer.instance().state();
+        var step = advance(instance, new Event.Act(state, Options.STEP_OUT, Map.of()), invocation);
+        var refusal = step instanceof Step.Refused<E>(var refused) ? Optional.of(refused.code())
+                : Optional.<Refusal.Code>empty();
+        if (offer.stepOut()) {
+            assertEquals(Optional.empty(), refusal, () -> "The act '" + Options.STEP_OUT + "' in the state '" + state
+                    + "' is performed as it was offered; advance answered " + step);
+        } else {
+            assertEquals(Optional.of(Refusal.Code.UNKNOWN_ACT), refusal, () -> "The act '" + Options.STEP_OUT
+                    + "' in the state '" + state + "' is unknown as it was not offered; advance answered " + step);
         }
     }
 
@@ -220,6 +263,17 @@ public final class Run<S, E> {
      */
     public static <E> Step.Ended<E> ended(Step<E> step) {
         return step instanceof Step.Ended<E> ended ? ended : fail("The step ends the unit; it was " + step);
+    }
+
+    /**
+     * Expects a step to be held at a state.
+     *
+     * @param step the step
+     * @param <E>  the effect
+     * @return the hold, with the instance in the state at which the step was held and the effects up to there
+     */
+    public static <E> Step.Held<E> held(Step<E> step) {
+        return step instanceof Step.Held<E> held ? held : fail("The step is held; it was " + step);
     }
 
     /**

@@ -18,7 +18,8 @@ package de.cuioss.workflow.spi;
 import java.util.List;
 
 /**
- * What an {@link Action} or a {@link StepKind} answers. The choice is closed.
+ * What an {@link Action} or a {@link StepKind} answers. The choice is closed: an outcome, which is routed; that the
+ * step holds at this state, with what was done up to it; or that no outcome could be produced, which changes nothing.
  *
  * @param <E> the effect: what the client is asked to do
  * @since 0.1.0
@@ -38,6 +39,28 @@ public sealed interface ActionResult<E> extends Entered<E> {
          * Copies the list.
          */
         public Outcome {
+            effects = List.copyOf(effects);
+        }
+    }
+
+    /**
+     * The step holds at the state of this answer, which takes no route. The runtime ends the step there
+     * ({@code Step.Held}): the instance stands in this state, and the client gets the effects of the step up to here
+     * and these. Nothing after it runs. The client goes on from the state later ({@code Runtime.resume}), which does
+     * again what entering the state does: the action of a state without an actor runs again, and a step kind is
+     * entered again. A state that waits for an actor rests again, with its acts.
+     *
+     * <p>It differs from {@link Unsettled} in what stays: an unsettled step changes nothing and returns no effect.
+     *
+     * @param effects what the client is asked to do, in this order; may be empty
+     * @param <E>     the effect
+     */
+    record Held<E>(List<E> effects) implements ActionResult<E> {
+
+        /**
+         * Copies the list.
+         */
+        public Held {
             effects = List.copyOf(effects);
         }
     }

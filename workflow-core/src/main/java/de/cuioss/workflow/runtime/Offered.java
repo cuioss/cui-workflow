@@ -34,8 +34,12 @@ public sealed interface Offered {
      *                 this one
      * @param acts     every act of the state, in the order of the text, whether it is granted or not; empty when the
      *                 state waits for no actor
+     * @param stepOut  whether an actor can leave the called unit now through the act
+     *                 {@value de.cuioss.workflow.spi.Options#STEP_OUT}, which no unit declares and which is therefore
+     *                 none of {@code acts}: the dialect switches it on, the state waits for an actor, and a call is
+     *                 open. The act has no guard and takes no parameter
      */
-    record Offer(Instance instance, List<OfferedAct> acts) implements Offered {
+    record Offer(Instance instance, List<OfferedAct> acts, boolean stepOut) implements Offered {
 
         /**
          * Copies the list.

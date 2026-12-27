@@ -49,13 +49,15 @@ import de.cuioss.workflow.spi.Arguments;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Entered;
 import de.cuioss.workflow.spi.Grant;
+import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.Parameters;
 import de.cuioss.workflow.verify.VerifiedUnits;
 import de.cuioss.workflow.verify.internal.Fit;
 
 /**
  * One call of the runtime: where the run stands while the step goes on, and the effects it has gathered. It is made for
- * the call and dropped with it, so a step that comes to no result leaves nothing behind.
+ * the call and dropped with it, so a step that comes to no result leaves nothing behind. A step that is held answers
+ * with where it stands and with those effects.
  *
  * <p>A method that answers with an {@link Optional} goes one piece of the way: it is empty while the way goes on, and
  * holds the result once the step has one.
@@ -72,6 +74,7 @@ final class Passage<S, E> {
     private final List<E> effects = new ArrayList<>();
     private Instance instance;
     private int passed;
+    private boolean pastHold;
 
     /**
      * Stands an instance in its state.
@@ -92,7 +95,8 @@ final class Passage<S, E> {
     }
 
     /**
-     * Enters the state in which the instance stands and goes on until a state rests or the outermost unit ends.
+     * Enters the state in which the instance stands and goes on until a state rests, the outermost unit ends or the
+     * step is held.
      *
      * @return the result
      */
@@ -102,6 +106,17 @@ final class Passage<S, E> {
             result = enter();
         } while (result.isEmpty());
         return result.get();
+    }
+
+    /**
+     * Goes on from the state in which the instance stands, as {@link #chain()} does, but does not ask the hold of the
+     * dialect for that first state.
+     *
+     * @return the result
+     */
+    Step<E> resume() {
+        pastHold = true;
+        return chain();
     }
 
     /**
@@ -124,9 +139,25 @@ final class Passage<S, E> {
      * @return the acts, each with its grant
      */
     Offered offer() {
-        var acts = state().body() instanceof StateBody.Wait(var declared) ? declared : List.<Act>of();
+        var state = state();
+        var acts = state.body() instanceof StateBody.Wait(var declared) ? declared : List.<Act>of();
         return new Offered.Offer(instance, acts.stream().map(act -> new OfferedAct(act, decide(act.guard()).grant()))
-                .toList());
+                .toList(), canStepOut(state));
+    }
+
+    /**
+     * {@return whether an actor can leave the called unit from a state: the dialect admits it, the state waits for an
+     * actor, and a call is open}
+     */
+    private boolean canStepOut(State state) {
+        return dialect.options().implicitStepOut() && state.body() instanceof StateBody.Wait
+                && !instance.frames().isEmpty();
+    }
+
+    /** Ends the innermost call for an actor who leaves it, so that the calling state routes the outcome. */
+    private Optional<Step<E>> stepOut(Event.Act sent) {
+        return sent.params().isEmpty() ? leave(Options.STEPPED_OUT)
+                : refused(Refusal.Code.PARAMETERS, null, "The act '" + Options.STEP_OUT + "' takes no parameter");
     }
 
     private Optional<Step<E>> act(Event.Act sent) {
@@ -134,6 +165,9 @@ final class Passage<S, E> {
         if (!state.id().equals(sent.state())) {
             return refused(Refusal.Code.STALE_STATE, null, "The act was offered in another state than '" + state.id()
                     + "', in which the instance rests");
+        }
+        if (Options.STEP_OUT.equals(sent.act()) && canStepOut(state)) {
+            return stepOut(sent);
         }
         var offered = state.body() instanceof StateBody.Wait(var acts)
                 ? acts.stream().filter(act -> act.id().equals(sent.act())).findFirst()
@@ -187,8 +221,11 @@ final class Passage<S, E> {
                 .findFirst().map(each -> "needs a value for the parameter '" + each.name() + "' that has its type");
     }
 
-    /** Enters the state in which the instance stands, and rests there or goes on. */
+    /** Enters the state in which the instance stands, and is held there, rests there or goes on. */
     private Optional<Step<E>> enter() {
+        if (holdsHere()) {
+            return held();
+        }
         return switch (state().body()) {
             case StateBody.Wait _ -> resting();
             case StateBody.Step step -> enter(step);
@@ -213,6 +250,22 @@ final class Passage<S, E> {
                 yield resting();
             }
         };
+    }
+
+    /**
+     * Asks the hold of the dialect for the state in which the instance stands. It is not asked for the first state
+     * of a step that goes on without an event.
+     */
+    private boolean holdsHere() {
+        if (pastHold) {
+            pastHold = false;
+            return false;
+        }
+        return dialect.hold().filter(hold -> hold.holdsAt(invocation.subject(), instance)).isPresent();
+    }
+
+    private Optional<Step<E>> held() {
+        return Optional.of(new Step.Held<>(instance, effects));
     }
 
     /** Counts a state that does not rest, and ends the step when it is one more than the dialect admits. */
@@ -242,6 +295,10 @@ final class Passage<S, E> {
             case ActionResult.Outcome<E>(var outcome, var asked) -> {
                 effects.addAll(asked);
                 yield route(outcome, routes);
+            }
+            case ActionResult.Held<E>(var asked) -> {
+                effects.addAll(asked);
+                yield held();
             }
             case ActionResult.Unsettled<E>(var detail) -> unsettled(detail);
         };
@@ -289,10 +346,13 @@ final class Passage<S, E> {
     private Optional<Step<E>> call(StateBody.Call call) {
         var called = units.find(call.unit()).orElseThrow();
         var args = new LinkedHashMap<>(call.args());
+        var resolver = dialect.inputResolver().orElse(null);
         for (var input : called.inputs()) {
-            if (!args.containsKey(input.name()) && input.type() instanceof InputType.OfDialect) {
-                dialect.inputResolver()
-                        .flatMap(resolver -> resolver.resolve(called, input, invocation.subject(), instance))
+            if (resolver != null && !args.containsKey(input.name()) && input.type() instanceof InputType.OfDialect) {
+                if (resolver.declines(called, input, invocation.subject(), instance)) {
+                    return held();
+                }
+                resolver.resolve(called, input, invocation.subject(), instance)
                         .ifPresent(value -> args.put(input.name(), value));
             }
             if (!args.containsKey(input.name()) && !input.optional()) {

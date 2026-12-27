@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 /**
- * Offering and performing acts on an instance: which acts are possible now, and the step that performs one.
+ * Offering and performing acts on an instance: which acts are possible now, the step that performs one, and the way on
+ * from a state at which a step was held.
  */
 @NullMarked
 package de.cuioss.workflow.runtime;

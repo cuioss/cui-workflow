@@ -55,7 +55,8 @@ what a step asks the client to do (xref:types.adoc#type-parameters[Types of `wor
 |The words
 |`words`, `options`
 |`Words`: the scopes, unit types and relations of its units, the keys of the frontmatter, its types and its reserved
-words. `Options`: call depth, chain limit and size bounds
+words. `Options`: call depth, chain limit, size bounds, and whether an actor leaves a called unit through the act
+`+step_out+` (<<hold,Holding a step>>)
 
 |A guard atom
 |`atom`
@@ -65,7 +66,7 @@ one of those keys, or `Grant.Undecided`
 |An action
 |`action`
 |`Action`: an id, its outcomes with their classes, the parameters an actor sends, and `run`, which answers an outcome
-with its effects or `ActionResult.Unsettled`
+with its effects, `ActionResult.Held` or `ActionResult.Unsettled`
 
 |A state body of its own
 |`stepKind`
@@ -81,7 +82,11 @@ with its effects or `ActionResult.Unsettled`
 
 |An unbound input
 |`inputResolver`
-|`InputResolver`: the value of an input of a type of the dialect that a call leaves out
+|`InputResolver`: the value of an input of a type of the dialect that a call leaves out, or that the call is declined
+
+|A hold
+|`hold`
+|`StateHold`: whether a step ends at a state that it enters (<<hold,Holding a step>>)
 
 |What a user interface shows
 |`labels`, `blocks`
@@ -107,8 +112,47 @@ nothing has changed, and the fault is logged with its identifier
 what the unit text names, and holds no subject, no argument and no value of a parameter (WFC-Q4).
 * *No exception as an answer.* A part that cannot answer says so with `ActionResult.Unsettled` or `Grant.Undecided`.
 
-The conformance kit asserts the two rules that a test can assert of any dialect, equal results for equal calls and an
-offer that agrees with what `advance` checks (xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]).
+The conformance kit asserts the two rules that a test can assert, equal results for equal calls and an offer that
+agrees with what `advance` checks (xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]). The first is
+asserted by a run that repeats every step, so it is for a dialect whose parts change nothing and whose effects have an
+`equals` by value; the second holds for any dialect.
+
+[[hold]]
+== Holding a step
+
+A step of the runtime ends where a state rests or where the outermost unit ends. A client that must stop elsewhere, at
+a state that runs an action or calls a unit, holds the step there (xref:design.adoc#runtime[Design of `workflow-core`: The runtime]). A dialect that uses none of the following is never held.
+
+[cols="1,3",options="header"]
+|===
+|Part |When it holds the step
+
+|`StateHold`
+|`holdsAt(subject, instance)` is asked at every state that a step enters, before the state does anything, and answers
+from what the client shows in the subject. The step ends in that state: its action has not run, its call is not made,
+its step is not entered
+
+|An action, a step kind
+|answers `ActionResult.Held` with its effects. The step ends at the state of the answer, which takes no route
+
+|`InputResolver`
+|`declines` answers `true` for an input of a call. The step ends at the state that calls, and no frame is opened
+|===
+
+*The answer is `Step.Held`,* with the instance in that state and the effects of the step up to there. The client applies
+the effects, stores the instance, and records with it that it was held: the instance has no mark of it, and in a step
+that awaits an event a held instance equals one that waits. Later the client calls `resume`, not `advance`. `resume`
+does what entering the state does and does not ask `StateHold` for that first state; an action, a step kind or the
+resolver can hold it there again. A step held in the outermost unit goes on without the arguments of `start`, so what
+the unit reads later is in the subject.
+
+*`Held` and `Unsettled` differ in what stays.* An unsettled step changes nothing and returns no effect, and the client
+offers the same event again. A held step keeps what it did up to the state.
+
+*The act `+step_out+`.* With `Options.implicitStepOut` on, an actor leaves a called unit through an act that no unit
+declares: `offer` says in `Offer.stepOut` whether it can be performed, and `advance` takes it as
+`Event.Act(state, Options.STEP_OUT, Map.of())`. Every call of the dialect's units then routes the outcome
+`+stepped_out+`, and no unit declares an act of that name; the verifier refuses a unit that does not hold either.
 
 [[step-kind]]
 == A step kind
@@ -117,7 +161,8 @@ A step kind gives the units of a dialect a state body of the client's own: a key
 outcomes, the events it awaits, what entering it does, and how an event becomes an outcome
 (xref:types.adoc#step-kind[Types of `workflow-core`: A step kind]).
 
-*Entering answers one of three* (`Entered`): that the step waits, an outcome, or that none could be produced. A step
+*Entering answers one of four* (`Entered`): that the step waits, an outcome, that the step of the runtime is held at
+the state (<<hold,Holding a step>>), or that no outcome could be produced. A step
 that awaits an event may answer an outcome at once, when entering decided already. A step that awaits no event must
 not answer that it waits: nothing could move it on, and the step of the runtime ends `Unsettled`.
 

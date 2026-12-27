@@ -37,7 +37,7 @@ public final class NeutralDialect {
     /**
      * Builds the dialect.
      *
-     * @return a dialect that uses every extension point
+     * @return a dialect that uses every extension point but those that hold a step, which {@link #stepping()} adds
      */
     public static Dialect<Order, Notice> create() {
         return extended().inputResolver(new LabelResolver()).build().orElseThrow();
@@ -50,6 +50,24 @@ public final class NeutralDialect {
      */
     public static Dialect<Order, Notice> unresolved() {
         return extended().build().orElseThrow();
+    }
+
+    /**
+     * Builds the dialect with everything that holds a step and with the act through which an actor leaves a called
+     * unit: the hold {@link OrderHold}, the action {@code order.check} and the step kind {@link LatchStep}, which hold
+     * at their state, the input resolver
+     * {@link PrintedLabels}, which declines a call, and the option of the implicit act. A unit of it routes the outcome
+     * of that act at every call.
+     *
+     * @return the dialect of {@link #create()} with these parts
+     */
+    public static Dialect<Order, Notice> stepping() {
+        return extended().options(options(true)).inputResolver(new PrintedLabels()).hold(new OrderHold())
+                .action(new OrderCheck()).stepKind(new LatchStep()).build().orElseThrow();
+    }
+
+    private static Options options(boolean implicitStepOut) {
+        return new Options(3, 50, new Options.SizeBounds(20_000, 40, 60), implicitStepOut);
     }
 
     private static Dialect.Builder<Order, Notice> extended() {
@@ -76,7 +94,7 @@ public final class NeutralDialect {
     private static Dialect.Builder<Order, Notice> parts(Words words) {
         return Dialect.<Order, Notice>builder()
                 .words(words)
-                .options(new Options(3, 50, new Options.SizeBounds(20_000, 40, 60), true))
+                .options(options(false))
                 .clause(new WordsClause("about", Set.of(Place.HEADER, Place.STATE)))
                 .clause(new WordsClause("with", Set.of(Place.ACT)))
                 .clause(new WordsClause("logs", Set.of(Place.ROUTE)))

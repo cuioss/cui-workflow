@@ -32,16 +32,16 @@ import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.runtime.Migrated;
 import de.cuioss.workflow.runtime.Refusal;
-import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.verify.VerifiedUnits;
 
 /**
  * Moves an instance to the current version of its units, from the outermost one inwards.
  *
- * @param units   the current units
- * @param dialect the dialect, which says whether a step awaits an event
+ * <p>It asks no state whether it rests: an instance stands in a state that does not rest where a step was held.
+ *
+ * @param units the current units
  */
-record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
+record Migrations(VerifiedUnits units) {
 
     /**
      * Moves an instance.
@@ -70,10 +70,6 @@ record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
         if (state.isEmpty()) {
             return refused("The unit '" + unit.ref().id() + "' has neither the state of the instance nor a migration"
                     + " out of it");
-        }
-        if (!Definitions.rests(state.get(), dialect) && !hasEnded(state.get(), frames.isEmpty())) {
-            return refused("The state '" + state.get().id() + "' of the unit '" + unit.ref().id()
-                    + "' does not rest, so no event moves the instance on");
         }
         return new Migrated.Current(new Instance(outermost.get().ref(), state.get().id(), frames));
     }
@@ -112,10 +108,6 @@ record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
                 .filter(input -> before.containsKey(input.name()))
                 .forEach(input -> arguments.putIfAbsent(input.name(), before.get(input.name())));
         return arguments;
-    }
-
-    private static boolean hasEnded(State state, boolean outermost) {
-        return outermost && state.body() instanceof StateBody.Terminal;
     }
 
     private static Migrated refused(String detail) {

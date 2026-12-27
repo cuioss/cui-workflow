@@ -546,7 +546,8 @@ change, as if it had ended a moment earlier, and the next act reads the new vari
 * *The wire mapping* is one function from `OfferedDocumentAct` to the record `DocumentTransition`: the id gets the
 type's prefix and `finalize` becomes `release`; `reason` becomes `+workflow.reason.<outcome in kebab case>+`.
 * *The start-up check* (xref:documents-design.adoc#changing[Design of the Document Clients: Changing a definition]) is `OpenDocuments.withoutTarget()`: for every indexed document with a status,
-`runtime.normalise(instance)`, collecting each `NoMigration`.
+`runtime.normalise(instance)`, collecting each `NoMigration` and each instance whose state, after the move, neither
+waits for an actor nor ends its unit.
 
 [[lands]]
 == Where each requirement lands

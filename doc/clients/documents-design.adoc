@@ -610,7 +610,9 @@ means from the next act: an act that is running when the setting changes is orde
 release, or of the builder in an Audit Notary release, keeps its `migrate` declarations. An instance whose state has
 no target is refused with `+NO_MIGRATION+` (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]) and offers no act. Audit Notary checks for this at start
 (ADR-0018): it runs `normalise` over every open document and reports each one without a target
-in the log and in the administration view. `GET /api/v1/status` carries none of it, because it is answered
+in the log and in the administration view. A document that a migration has led to a state which neither waits for an
+actor nor ends its unit counts as one without a target: the core admits such an instance for a client that goes on
+with `resume`, and the document flow does not. `GET /api/v1/status` carries none of it, because it is answered
 without a login (`rest-api.adoc:32`). It starts regardless, so that the other documents stay
 reachable. A release that cannot map a state ships the old unit beside the new one (the second-unit rule above),
 so the report is normally empty.

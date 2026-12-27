@@ -37,7 +37,7 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
 |the generic checks come from the core (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]). pm keeps, as its rule set: Rules 4, 8, 10, 13 and 14, the step-completion part of Rule 9, the plan checks inside Rules 1, 2, 3, 6, 11 and 12, and the compiled invariants (`InvariantId`: INV-GEN, -INIT, -REFINE, -OUTLINE, -PLAN, -EXEC, -FIN, -ADJ, -REPLAN, -AXIS, -GIT, -REM)
 
 |`engine`
-|the interpreter, the call stack and the guard evaluation come from the core. pm keeps: `LoopBackBudget`, `+Remediation*+`, `ModelWait`, `WaitSelection`, `WaitSlices`, the re-planning classes (`+Replan*+`, `RevisionGuards`, `PrerequisiteCycle` and their ports), the merge section, pause and phase derivation, the plan composition, the entity addressing, the pending condition, its ids and its clock
+|the interpreter, the call stack and the guard evaluation come from the core. pm keeps: `LoopBackBudget`, `+Remediation*+`, `ModelWait`, `WaitSelection`, `WaitSlices`, the re-planning classes (`+Replan*+`, `RevisionGuards`, `PrerequisiteCycle` and their ports), the merge section, pause and phase derivation, the plan composition, the entity addressing, the pending condition, its ids and its clock. Where a plan stops and how it goes on is the core's, told by pm's dialect (<<hold,Where a plan stops>>)
 
 |primitives
 |each registered pm `Primitive` is wrapped as a core action by an adapter in pm-workflow. `Primitive`, `PrimitiveRegistry` and the other SPI types stay in pm-core, with their reflection
@@ -88,6 +88,73 @@ join the measure.
 * *pm-core, pm-runtime and the providers* change no line (WFP-5): the diff of the move touches pm-workflow, the
 root POM and the documentation only.
 * *The banned dependencies* of pm-workflow stay banned by the enforcer rules of the root POM (WFP-7).
+
+[[hold]]
+== Where a plan stops
+
+pm stores a plan in states where no instance of the core rests, and goes on from them. The core does the same for a
+dialect that asks for it (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime];
+ADR-0007), so `status.json` names the state it names today. The lines are those of
+`pm-workflow/src/main/java/de/planmarshall/workflow/engine/WorkflowEngine.java` of `pm-mcp-core` at `eb6aad3ed`.
+
+[cols="2,3,2,4",options="header"]
+|===
+|Case |Where pm stops |Lines |The part of the core that pm's adapter uses
+
+|The pause `+after_phase+`
+|at the first state that is entered with no phase on the stack, as a rule a call
+|859 to 877, 1649 to 1651
+|the hold of the dialect (`StateHold`). It reads the pause from the subject and the open calls from the instance, and
+the step ends at that state as `Step.Held`, before the call is made
+
+|The pause `+after_task+`
+|at the state that the settled task leads to: an `auto` state, or a job state before its job starts
+|625, 870 to 871
+|the hold of the dialect. A job state is not entered then, so its step kind has asked for nothing: the adapter
+records that the plan was held, and the job starts when it goes on
+
+|The pause `now`
+|at any state outside the merge section, also on leaving it
+|863 to 868, 876
+|the hold of the dialect, also at a state that waits for an actor and at a terminal state of a called unit before it
+returns
+
+|A condition that an action raises
+|at the state of that action, which takes no route; what ran before it in the step is kept
+|1654 to 1660
+|the adapter of the primitive answers `ActionResult.Held` with its effects. The condition itself stays pm's: the
+adapter records it beside the instance
+
+|A call that is refused
+|at the state that calls
+|1664 to 1669
+|the input resolver declines the call (`InputResolver.declines`); no frame is opened. The core asks it for an input
+of a type of the dialect that the call leaves out, and for no other. Where pm refuses a call for another reason, the
+hold of the dialect ends the step at the state that calls
+
+|Going on
+|from the stored state: its action runs, its call is made, its step is entered, its end returns to the caller
+|549 to 568
+|`Runtime.resume`. It does not ask the hold of the dialect for the state it goes on from, and asks it at every state
+after that one
+
+|The fallback of a spent condition budget
+|nowhere: the scope enters a state of the outermost unit directly and goes on from it (`unwindToFallback`)
+|1029 to 1071
+|the adapter stands the instance in that state, with no frame, and calls `Runtime.resume`
+
+|`+step_out+`
+|nowhere: from a state that waits for an actor, inside a called unit, exactly one call ends with `+stepped_out+`
+(`stepOut`)
+|956 to 997
+|`Options.implicitStepOut` is on in the plan dialect. `Offer.stepOut` says that the act can be performed, `advance`
+performs it as an act of the name `Options.STEP_OUT`, and the rule `verify.calls` asks every call for the route
+
+|===
+
+Whether a plan was held is not in the instance (WFC-I1). pm records it as it does today, in its status beside the
+instance: the pending condition, the pause, and for a job state whether its job was started. The adapter calls
+`resume` for a plan that was held and `advance` for one that waits.
 
 [[steps]]
 == Steps

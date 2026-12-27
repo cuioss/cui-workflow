@@ -1,0 +1,17 @@
+---
+type: order
+---
+workflow vault version 1 format 1
+scope shop
+start locked
+
+state locked
+    latch
+        open -> desk
+
+state desk
+    link next check [noop] ()
+        do order.check
+            checked -> closed
+
+state closed terminal done success

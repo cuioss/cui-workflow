@@ -21,8 +21,9 @@ import java.util.List;
 import de.cuioss.workflow.model.Instance;
 
 /**
- * What a call of {@link Runtime#start} or {@link Runtime#advance} answers. The choice is closed. After the last two,
- * {@link Refused} and {@link Unsettled}, nothing has changed and the client applies nothing.
+ * What a call of {@link Runtime#start}, {@link Runtime#advance} or {@link Runtime#resume} answers. The choice is
+ * closed. After the last two, {@link Refused} and {@link Unsettled}, nothing has changed and the client applies
+ * nothing.
  *
  * @param <E> the effect: what the client is asked to do
  * @since 0.1.0
@@ -72,6 +73,37 @@ public sealed interface Step<E> {
     }
 
     /**
+     * The step was held at a state: the hold of the dialect said so when the step entered the state, an action or a
+     * step kind answered it there, or the input resolver declined the call that the state makes
+     * ({@link de.cuioss.workflow.spi.StateHold}, {@link de.cuioss.workflow.spi.ActionResult.Held},
+     * {@link de.cuioss.workflow.spi.InputResolver#declines}). Nothing after it has run: no action, no call and no step
+     * kind that the step would have come to. The client keeps the instance, applies the effects, and goes on later
+     * with {@link Runtime#resume}.
+     *
+     * <p>The instance alone does not always say that it was held. In a state that runs an action, calls a unit or
+     * ends a called unit it does, because no instance rests there. In a state that waits for an actor it need not:
+     * the acts of the state are offered and performed as in one that rests. In a step that awaits an event it does
+     * not, and there it matters: a step that the hold of the dialect stopped was not entered, so nothing has asked
+     * the client for what the step waits for, and the instance is the same as one that waits. So the client records
+     * with the instance that it was held, as it records the end of a run through an exit, and calls
+     * {@link Runtime#resume} for it and not {@link Runtime#advance}.
+     *
+     * @param instance where the run stands now: in the state at which the step was held
+     * @param effects  what the client is asked to do, in the order in which the step came to it: the effects up to
+     *                 the hold, and those of the answer that held it
+     * @param <E>      the effect
+     */
+    record Held<E>(Instance instance, List<E> effects) implements Step<E> {
+
+        /**
+         * Copies the list.
+         */
+        public Held {
+            effects = List.copyOf(effects);
+        }
+    }
+
+    /**
      * The step was refused. Nothing changed.
      *
      * @param refusal why
@@ -91,7 +123,7 @@ public sealed interface Step<E> {
     /**
      * An action, a step or a guard on a route could not tell where to go on, or a part of the dialect broke its
      * contract, which is logged. Nothing changed: the effects of the actions that ran before in the same step are not
-     * returned either.
+     * returned either. Only a step that was held returns them ({@link Held}).
      *
      * @param detail why there is no result; it holds no subject and no value of an argument or a parameter
      * @param <E>    the effect

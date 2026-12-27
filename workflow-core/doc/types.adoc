@@ -210,6 +210,9 @@ inputs of the unit
 |An unbound input
 |`InputResolver`
 
+|A hold
+|`StateHold`: whether a step ends at a state that it enters
+
 |What a user interface shows
 |`UnitLabels`, the names and descriptions for a person; `BlockSource` with `BlockDeclaration`, the building blocks that
 the core cannot derive; `FrontmatterField`, a key of the frontmatter with the type of its value
@@ -235,10 +238,11 @@ its body, its outcomes with their classes, the events it awaits, what entering i
 the least certain interface of the package. Whether pm's three plan state bodies fit it is what its move onto the core
 shows (P1 of xref:../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
 
-Entering a step answers with `Entered`, a closed choice of three. `Entered.Waiting` says that the step waits for one of
-its events, and carries the effects of entering. The other two are those of an action (`ActionResult`): an outcome,
+Entering a step answers with `Entered`, a closed choice of four. `Entered.Waiting` says that the step waits for one of
+its events, and carries the effects of entering. The other three are those of an action (`ActionResult`): an outcome,
 which is routed at once, also in a step that awaits an event, because what the step would wait for can be there already;
-and `Unsettled`. An event is answered with an `ActionResult` alone: an event that the step awaits ends the wait or
+`Held`, which ends the step of the runtime at this state with its effects; and `Unsettled`. An event is answered with
+an `ActionResult` alone: an event that the step awaits ends the wait, holds the step of the runtime at the state, or
 changes nothing.
 
 [[dialect-type]]
@@ -253,8 +257,11 @@ replaces one atom or one action by its id.
 * *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, the keys of the
 frontmatter, each with what a form asks for, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
 the reserved words. Beside them it names the classes of an outcome that the dialect adds to those of the core
-(`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and the implicit `+step_out+`, which neither the verifier nor the
-runtime reads (O5 of xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions]).
+(`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and whether an actor leaves a called unit through the act
+`+step_out+`, with the names of that act and of its outcome (xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
+* *Three parts can hold a step:* `StateHold`, which the dialect may have and which is asked at every state that a step
+enters; an action or a step kind, with the answer `ActionResult.Held`; and the input resolver, with `declines`. A
+dialect that has none of them is never held.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
 (`InputType.OfDialect`, `ParameterType.OfDialect`). The core does not know which values such a type admits, so the
 verifier and the runtime accept every value for an input, an argument or a parameter of it: a value of an enumeration, a number,
@@ -449,18 +456,19 @@ Built: the package `de.cuioss.workflow.runtime`, described by its Javadoc
 |Part |Types
 
 |The functions
-|`Runtime.of(units, dialect)` makes the runtime of verified units. Its functions are `start`, `advance`, `offer` and
-`normalise`. It holds the units and the dialect and nothing else, so one runtime serves every instance and every
+|`Runtime.of(units, dialect)` makes the runtime of verified units. Its functions are `start`, `advance`, `resume`,
+`offer` and `normalise`. It holds the units and the dialect and nothing else, so one runtime serves every instance and every
 thread
 
 |What comes in with a call
 |`Invocation`: the subject and the time. The instance and the event are types of <<model,`model`>>
 
-|What `start` and `advance` answer
-|`Step`, a closed choice: `Resting`, `Ended`, `Refused` and `Unsettled`
+|What `start`, `advance` and `resume` answer
+|`Step`, a closed choice: `Resting`, `Ended`, `Held`, `Refused` and `Unsettled`
 
 |What `offer` answers
-|`Offered`, a closed choice: `Offer` with an `OfferedAct` for each act, or `NoMigration`
+|`Offered`, a closed choice: `Offer` with an `OfferedAct` for each act and whether the act `+step_out+` can be
+performed, or `NoMigration`
 
 |What `normalise` answers
 |`Migrated`, a closed choice: `Current` with the instance, or `NoMigration`
@@ -572,6 +580,12 @@ the rules `VerifyRules.GRAPH` and `VerifyRules.CALLS`
 
 |WFC-X7
 |`ActionResult.Unsettled`, which is an `Entered` as well; `Step.Unsettled`
+
+|WFC-X8
+|`StateHold` with `Dialect.hold`, `ActionResult.Held`, `InputResolver.declines`; `Step.Held`, `Runtime.resume`
+
+|WFC-X9
+|`Options.implicitStepOut` with `Options.STEP_OUT` and `Options.STEPPED_OUT`; `Offered.Offer.stepOut`
 
 |WFC-V1, -V2
 |`Verifier`, `Verification`, `VerifyRules`; `Check`, `UnitLookup`, `Finding`, `Dialect.checks`

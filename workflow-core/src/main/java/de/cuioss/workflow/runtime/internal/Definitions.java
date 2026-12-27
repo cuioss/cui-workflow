@@ -21,7 +21,6 @@ import java.util.Optional;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
-import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Keywords;
 
 /**
@@ -55,18 +54,5 @@ final class Definitions {
             return named;
         }
         return called.entries().keySet().stream().findFirst().orElse(Keywords.START);
-    }
-
-    /**
-     * {@return whether an event can move an instance out of a state} The step of a kind that the dialect does not have is
-     * taken to rest, so that the missing part shows as a fault when an event comes.
-     */
-    static boolean rests(State state, Dialect<?, ?> dialect) {
-        return switch (state.body()) {
-            case StateBody.Wait _ -> true;
-            case StateBody.Step step -> dialect.stepKind(step.kind())
-                    .map(kind -> !kind.awaitedEvents(step).isEmpty()).orElse(true);
-            case StateBody.Auto _, StateBody.Call _, StateBody.Terminal _ -> false;
-        };
     }
 }
