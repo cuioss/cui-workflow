@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-API-1",
+  "slug": "describe-and-api",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "rb-api-1-describe-and-api",
+  "pr": "53, 55",
+  "landing": "landings/PLAN-API-1.md",
+  "seq": 10
+}
