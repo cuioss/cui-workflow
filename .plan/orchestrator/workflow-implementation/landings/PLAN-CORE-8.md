@@ -85,4 +85,6 @@ One pull request, squash-merged through the merge queue. Pull request 65 (`6159e
 - Row `PLAN-CORE-8`: `shipped`, `pr` 66; archived with its spec. The workstream WS-01 has no open plan.
 - L2-1 and L2-2 with the false claims L2-4 and L3-1 to L3-6 go to PLAN-UI-5 as deliverables 11 and 12 (operator, 2026-12-27; Decisions
   of `epic.md`). The other points stay in this record.
-- F1 of the lane is for `LIB-1`, F2 and L2-1 for `PM-1`: neither repository has been told from here.
+- F2 of the lane, L2-1, L2-4 and L3-4 are told to `PM-1`: a message in the inbox of the epic `pm-mcp-core-closure` of `pm-mcp-core`
+  (`workflow-implementation-001.md`, pull request 1311 there, `1cd5e1451`, 2026-12-27). F1 is for `LIB-1`; `git-document-repository` has not
+  been told from here.

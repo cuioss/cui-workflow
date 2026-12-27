@@ -157,7 +157,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-27 — The two majors of the PLAN-CORE-8 landing and its false page statements are appended to PLAN-UI-5 as deliverables 11 and 12
   (operator). The plan then holds twelve, over the cap of six. The orchestrator recommended a plan of its own, PLAN-CORE-9, before
   `PM-1`; the third way was the record alone. `PM-1` can therefore start from a page that does not say what pm's adapter asks before it
-  calls `resume` or `advance`. `0.1.0` can be released before PLAN-UI-5 and would then hold the gap of the catalogue. The minors stay in `landings/PLAN-CORE-8.md`.
+  calls `resume` or `advance`; pm is told by a message instead (next entry). `0.1.0` can be released before PLAN-UI-5 and would then hold the gap of the catalogue. The minors stay in `landings/PLAN-CORE-8.md`.
+- 2026-12-27 — `pm-mcp-core` is told that `PM-1` can start and what its adapter checks itself: the pending condition, the pause and the
+  refused call (operator). The message is in the inbox of its epic `pm-mcp-core-closure` (`workflow-implementation-001.md`), landed
+  there with pull request 1311 (`1cd5e1451`).
 
 ## Open Defects
 
@@ -174,6 +177,7 @@ None open.
 - The external waits of the parked rows (see Queue annotations): `PM-2` for PLAN-UI-4 and PLAN-UI-5, `PM-1` and `LIB-1` for
   PLAN-REL-1 — re-check at each landing. `PM-2`: a message with what it needs is queued in the inbox of the epic
   `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there.
+  `PM-1`: its message is on `main` of `pm-mcp-core` since 2026-12-27, in the inbox of the epic `pm-mcp-core-closure`.
   Read 2026-12-27 at the landing of PLAN-CORE-8: `pm-mcp-clients` `788d170b`, `git-document-repository` `12ca8979` and `pm-mcp-core` `03507fc10`
   use no artifact of this repository; the match in `src/guard-controls/workflow-core-tests` of pm is its own build guard
   [keep: open_item — the three waits are open and are read again at each landing]
