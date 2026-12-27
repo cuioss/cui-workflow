@@ -196,6 +196,8 @@ takes the unit to start, and the other three an instance; `normalise` takes noth
 * *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (<<dialect,The dialect>>).
 * *Resting.* An instance rests in a state that waits for acts, and in a step that says so when it is entered
 (`Entered.Waiting`). A step that awaits an event can have an outcome at once, which is routed as that of an action is.
+The runtime stops in no other state and goes on from no other one; that pm stores a plan in a state that does not rest
+is O6 of xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
 * *The end.* `Step.Ended` names the outcome of the outermost unit. The instance stands in the terminal state, or, where
 a route led to an exit, in the state from which it led out: an exit is no state. Whether a run has ended is the
 client's to record, because the instance alone does not say it of an exit.
@@ -216,8 +218,9 @@ a run, finds the instance in a terminal state and records it. An instance that h
 same way, and the runtime cannot tell the two apart.
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that names what the unit text names and holds no subject, argument or parameter value. The one
-exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where a
-negated atom holds, because no atom gave one. `start` refuses with `PARAMETERS` alone: the unit, its version or the
+exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where the
+guard fails through negated atoms alone: an atom that holds under `not` gave no reason. Where a term that fails has a
+reason, the first such term gives the reason of the guard. `start` refuses with `PARAMETERS` alone: the unit, its version or the
 entry is not there, or the arguments do not fit.
 * *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that an action or a step does not
 declare, a reason that an atom does not declare, a step that waits and awaits no event, a part that the dialect of the
@@ -293,7 +296,7 @@ checks are the graph-only parts of pm's rules:
 
 |11 cycles
 |`verify.cycles`
-|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`), on a state of which one route leaves the cycle: it does not lead back to the state through states that do not rest, and a state that bounds its own cycle in this way ends the way back. A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting
+|a cycle of states that do not rest holds an action that bounds it (`Action.boundsCycle`), on a state of which one route leaves the cycle: it does not lead back to the state through states that do not rest, and a state that bounds its own cycle in this way ends the way back. A state rests when it waits for an actor or is a step that awaits an event, so a cycle through it goes on only when an event arrives; a call rests unless the called unit can be passed through without resting. The rule reads the unit and the dialect and not the subject, so it takes every step that awaits an event for one that rests. Such a step can answer an outcome when it is entered; a cycle through it is verified all the same, and where the step answers at once on every pass the runtime ends the cycle at the chain limit: the step is `Unsettled`, no effect is returned, and the fault is logged (`CycleThroughStepTest`; xref:extending.adoc#step-kind[Extending `workflow-core`: A step kind])
 |the measures and events of jobs and tasks
 
 |12 relation and form
@@ -386,12 +389,14 @@ The Mermaid text is a `stateDiagram-v2` in the forms of
 https://mermaid.js.org/syntax/stateDiagram.html[Mermaid's documentation of state diagrams]: `state "<id>" as <alias>`,
 `<alias> : <description>`, `[*] --> <alias>`, `<alias> --> <alias> : <label>`, and `classDef` with `class` for the
 active state. Two rules keep a text of a unit from being read as syntax of Mermaid. What they cover was found by
-parsing and drawing with Mermaid 13.0.0, and each case is a test of the package:
+parsing and drawing with Mermaid 13.0.0, and each case is a test of the package, every word that is never an alias
+among them:
 
 * *An alias* holds letters, digits and underscores only. Every other character of the id becomes an underscore, and an
 alias that is taken gets a number (`a_b_2`). A word that Mermaid reads as a statement, such as `state`, `note`, `class`
 and `default`, is never used as one: the state `note` gets the alias `note_2`. The same holds for `root`, a state of
-which Mermaid does not draw, and for an alias that ends in `direction`, which Mermaid reads as a statement together
+which Mermaid does not draw, for `root_start` and `root_end`, the names that Mermaid gives its own start and end
+marker, with which a state of that alias becomes one, and for an alias that ends in `direction`, which Mermaid reads as a statement together
 with the start of the next line.
 * *An id, a description and a label* hold as themselves only the characters that Mermaid shows as they stand. Every
 other one is written as an entity code (`#59;` for a semicolon). Mermaid documents the codes for flowcharts
@@ -779,7 +784,8 @@ dialect's building blocks, and the validation of a text in one call (<<descripti
 three from what the other packages hold and adds no rule of its own. The shared viewer and editor read nothing else (xref:../../ui/workflow/doc/requirements.adoc[Requirements of `workflow-ui`], xref:../../ui/workflow/doc/design.adoc#contract[Design of `workflow-ui`: The contract, as the UI reads it]).
 * *Exported:* every package above. *Internal* sub-packages hold the lexer, the checks, the interpreter and the renderers.
 * *One artifact.* With WFC-B2 and WFC-B3 no provider and no foundation module sees the core, so a separate SPI artifact has
-no reader. The conformance kit (<<boundary,How the boundary is kept>>) is its test jar, not a second module.
+no reader. The conformance kit (<<boundary,How the boundary is kept>>) is its test jar, not a second module: the
+packages `conformance` and `testdialect` of its tests, which the main jar does not hold.
 
 [[fit]]
 == Fit, client by client
@@ -892,7 +898,7 @@ those of the core are written against its own model.
 [[boundary]]
 == How the boundary is kept
 
-The checks of the core are built, all but the conformance kit. They run in every build of the module and hold for every package from its first type: the closed list is an
+The checks of the core are built. They run in every build of the module and hold for every package from its first type: the closed list is an
 enforcer rule in `workflow-core/pom.xml`, and the others are the tests `PackageArrowsTest`, `BoundaryRulesTest` and
 `ClientTermAbsenceTest`. That the parts of a dialect which do not fit together end in findings is shown by the tests of
 `spi`. That every malformed fixture and every fuzzed text that is malformed by the way it is made ends in findings,
@@ -904,8 +910,15 @@ there. That the two texts of every well-formed fixture, each with and without an
 equal their golden files (`workflow-core/src/test/resources/diagrams`) is shown by the tests of `diagram`
 (`GoldenDiagramsTest`). That every refused act ends in a `Refused`, that equal arguments give equal results and that
 `offer` and `normalise` change nothing is shown by the tests of `runtime` (`RefusalTest`, `RuntimePropertiesTest`), the
-second and the third on generated walks through the units under `runtime` there. The conformance kit comes with a task
-of its own (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The engine]).
+second and the third on generated walks through the units under `runtime` there.
+
+The conformance kit is built: the package `de.cuioss.workflow.conformance` in the tests of the module, which the test
+jar holds together with the neutral test dialect (`de.cuioss.workflow.testdialect`). Its types are `Conformance`, for
+the parser, the printer and the verifier, `Run`, for the runtime, and `LoggedFaults`, for what the core logs
+(xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]). That a client can use it alone is shown by
+`KitClientTest`, which runs the units of a dialect of its own through all four, and by `KitBoundaryTest`: the kit, the
+test dialect and that client depend on the exported packages of the core, on JSpecify and on JUnit, and on nothing
+else of the module.
 
 [cols="1,1,1",options="header"]
 |===
@@ -940,10 +953,10 @@ of its own (xref:../../doc/development/plan.adoc#engine[Implementation Plan: The
 |WFC-B4
 
 |A *conformance kit*: a test jar with which a client runs its own units through parser, printer, verifier and runtime
-|published by the core; used by pm-workflow and git-forms
+|the test jar of `workflow-core` (the execution `conformance-kit` in `workflow-core/pom.xml`); used by pm-workflow and git-forms
 |a core release that breaks a client's dialect
 
-|pm's 18 fixture units and golden diagrams: byte-identical through the plan dialect; `status.json` byte-identical through the adapter
+|pm's 18 fixture units parse, verify, print and run the same through the plan dialect; `status.json` is byte-identical through the adapter. Of pm's golden diagrams the core's renderings can equal one, the Mermaid text of a unit without a phase (`diagram-fixture.mmd`): it has the line forms of `Diagrams.mermaid`. Around these lines pm composes what is its own: the grouping of states by phase, and in the diagram of an instance the title and the blocks of pruned elements and waived gates (`instance-fixture.mmd`). pm keeps its table for a terminal, which has four columns under pm's headings where the core's has five neutral ones, its AsciiDoc tables and its positioned layouts (`diagram-fixture.txt`, `instance-fixture.txt`, the two `.adoc` files and the four `layout-*.json`); the files are those under `pm-workflow/src/test/resources/diagram/` of `pm-mcp-core` at `eb6aad3ed`
 |pm-workflow
 |xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]
 

@@ -1,0 +1,173 @@
+= Using workflow-core
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
+
+How a client calls the core, and how it tests its own dialect and units with the conformance kit. What the core must do
+is in xref:requirements.adoc[Requirements of `workflow-core`], what it models in
+xref:design.adoc[Design of `workflow-core`]; the reference of every type is its Javadoc. How a client writes its
+dialect is in xref:extending.adoc[Extending `workflow-core`].
+
+[[calls]]
+== The calls
+
+A client has one dialect, built once, and calls the core with it. Every call is a function of its arguments and returns
+a value; none throws for a text, a unit or an act that it refuses
+(xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary], WFC-B4 and WFC-B6).
+
+[cols="1,2,2",options="header"]
+|===
+|Package |Call |Answers
+
+|`dsl`
+|`UnitParser.parse(resource, text, dialect)`
+|`Parsed.Ready` with the unit and its warnings, or `Parsed.Refused` with the findings
+
+|`dsl`
+|`UnitPrinter.print(unit, dialect)`
+|the text of the unit in the one form of the printer
+
+|`verify`
+|`Verifier.verify(units, dialect)`, with a `Baseline` where units change
+|`Verification.Verified` with the verified units, or `Verification.Refused` with the findings
+
+|`runtime`
+|`Runtime.of(verifiedUnits, dialect)`, then `start`, `advance`, `offer` and `normalise`
+|a `Step`, an `Offered` or a `Migrated`
+
+|`diagram`
+|`Diagrams.mermaid`, `Diagrams.terminal` and `Diagrams.layout`
+|two texts and a graph
+
+|`describe`
+|`Structures.of`, `Catalogues.of` and `Validations.of`
+|records for a user interface
+|===
+
+The order is fixed by the types: the runtime takes verified units only, and the verifier alone makes them
+(xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
+
+[source,java]
+----
+Dialect<Lamp, Signal> dialect = LampDialect.create();
+
+if (!(UnitParser.parse("lamp.cwf", text, dialect) instanceof Parsed.Ready(var unit, _))) {
+    return; // Parsed.Refused holds the findings
+}
+if (!(Verifier.verify(List.of(unit), dialect) instanceof Verification.Verified(var units, _))) {
+    return; // Verification.Refused holds the findings
+}
+Runtime<Lamp, Signal> runtime = Runtime.of(units, dialect);
+Step<Signal> step = runtime.start(unit.ref(), "start", Map.of(), new Invocation<>(lamp, now));
+----
+
+A `Step.Resting` and a `Step.Ended` hold the instance to store and the effects to perform. After a `Step.Refused` and a
+`Step.Unsettled` nothing has changed, and the client applies nothing.
+
+[[logging]]
+== What the core logs
+
+The core logs faults only: a part of the client's dialect did something against its contract. Each message has an
+identifier and is listed in xref:LogMessages.adoc[Log Messages of `workflow-core`]. A step in which one is logged ends
+`Unsettled` with the same text. The logger is `de.cuioss.workflow`, of `java.util.logging`.
+
+[[kit]]
+== The conformance kit
+
+The conformance kit is the test jar of `workflow-core`. With it a client runs its own units through the parser, the
+printer, the verifier and the runtime of the version it builds against, so that a release of the core that breaks its
+dialect fails in the client's own build (WFC-Q5 of
+xref:requirements.adoc#build[Requirements of `workflow-core`: Build, quality and release]).
+
+[[kit-declare]]
+=== What a client declares
+
+Two dependencies at test scope, beside `workflow-core` itself: the test jar, and JUnit Jupiter, whose assertions the
+kit uses. The kit brings no other dependency.
+
+[source,xml]
+----
+<dependency>
+    <groupId>de.cuioss</groupId>
+    <artifactId>workflow-core</artifactId>
+    <version>${version.workflow-core}</version>
+    <type>test-jar</type>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-api</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+
+The jar holds two packages: `de.cuioss.workflow.conformance`, the kit, and `de.cuioss.workflow.testdialect`, the neutral
+test dialect of the core, a small shop that uses every extension point of a dialect. Its automatic module name is
+`de.cuioss.workflow.conformance`. The execution `conformance-kit` in `workflow-core/pom.xml` packs it.
+
+[[kit-types]]
+=== Its three types
+
+[cols="1,3",options="header"]
+|===
+|Type |What it does
+
+|`Conformance`
+|Holds the client's dialect. `reads` and `refuses` call the parser; `printsBack` asserts that a text is printed as it
+was read, and `printsStable` that a text in another form reaches the form of the printer in one step; `verifies` and
+`refusesUnits` call the verifier, also against a `Baseline`; `runs` gives a `Run` on verified units. `text` reads a
+unit text from the class path, and `place` writes a finding as `<rule> <resource>:<line>:<column>`.
+
+|`Run`
+|Calls the runtime and unwraps what it answers: `resting`, `ended`, `refused` and `unsettled` each assert the kind of
+a step and return its content. A run made with `repeating()` makes every call twice and asserts that equal arguments
+gave equal results (WFC-X1). `offersWhatAdvanceChecks` performs every act that `offer` lists and asserts that `advance`
+refuses exactly those whose guard `offer` did not grant (WFC-X4).
+
+|`LoggedFaults`
+|Collects what the core logs while it is open, as lines `<level> <message>`, so that a test asserts that a walk logged
+no fault, or which one.
+|===
+
+A method that asserts fails as an assertion of JUnit does, with the findings or the step it got instead. The Javadoc of
+the package is the reference.
+
+[[kit-example]]
+=== A test of a client
+
+The test `KitClientTest` of the module (`workflow-core/src/test/java/de/cuioss/workflow/kitclient`) uses the kit as a
+client does: its dialect, of a lamp that is switched and dimmed, is not the kit's own, and its package depends on the
+kit, the exported packages of the core and JUnit alone, which `KitBoundaryTest` holds. In short:
+
+[source,java]
+----
+class LampUnitsTest {
+
+    private final Conformance<Lamp, Signal> kit = Conformance.of(LampDialect.create());
+
+    @Test
+    void shouldRunItsUnits() {
+        var lamp = kit.printsBack("lamp.cwf", Conformance.text(LampUnitsTest.class, "lamp.cwf"));
+        var fade = kit.printsBack("fade.cwf", Conformance.text(LampUnitsTest.class, "fade.cwf"));
+        var run = kit.runs(kit.verifies(List.of(lamp, fade))).repeating();
+
+        try (var logged = new LoggedFaults()) {
+            var instance = Run.resting(run.start(lamp.ref(), "start", Map.of(), new Invocation<>(plugged, now)));
+            run.offersWhatAdvanceChecks(instance, new Invocation<>(unplugged, now), act -> Map.of());
+
+            var ended = Run.ended(run.advance(instance, new Event.Act("off", "out", Map.of()),
+                    new Invocation<>(plugged, now)));
+
+            assertEquals("removed", ended.outcome());
+            assertEquals(List.of(), logged.lines());
+        }
+    }
+}
+----
+
+The kit asserts what the core promises of any dialect. What a client's own units must do, which state a walk reaches
+and which effect it returns, stays the assertion of the client's test.

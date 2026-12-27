@@ -1,0 +1,135 @@
+= Extending workflow-core
+:toc: left
+:toclevels: 2
+:toc-title: Table of Contents
+:sectnums:
+:source-highlighter: highlight.js
+
+xref:../../doc/README.adoc[cui-workflow documentation] » `workflow-core`
+
+How a client writes its dialect: what it implements, which rules hold for its code, and where its module stands. How
+it calls the core and tests the dialect is in xref:usage.adoc[Using `workflow-core`]. The reference of every interface
+is the Javadoc of the package `de.cuioss.workflow.spi`; why the seams are these is in
+xref:design.adoc#dialect[Design of `workflow-core`: The dialect], and how a name in a unit text is bound to a client's
+code in xref:types.adoc#binding[Types of `workflow-core`: Binding].
+
+[[module]]
+== Where a dialect stands
+
+*One module of a repository uses the core* (WFC-B2 of
+xref:requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]). The dialect, the adapters to the client's
+own contracts and the calls of the core are in that module, and no other module of the repository names
+`workflow-core` in its POM: no foundation module, no provider and no store. The core cannot check this rule, because it
+does not see a client's repository. A client holds it in its own build, with an enforcer rule that bans the dependency
+from every other module (xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]).
+
+The client's existing contract is adapted and does not move into the core (WFC-B3): an action of the dialect wraps what
+the client has, and the core's `Action` stays as small as it is.
+
+[[parts]]
+== The parts of a dialect
+
+A dialect is a value, built once with `Dialect.builder()`. The builder returns a `Built`: the dialect, or the findings
+that refuse it, when two of its parts do not fit together.
+
+[source,java]
+----
+Dialect<Lamp, Signal> dialect = Dialect.<Lamp, Signal>builder()
+        .words(Words.builder()
+                .scope("room", Scope.Terminal.OPTIONAL, false)
+                .unitTypes("lamp")
+                .relations("press")
+                .build())
+        .atom(new Plugged())
+        .action(new Switch())
+        .build().orElseThrow();
+----
+
+Its two type parameters are the client's: `S`, the subject, is its read view of one instance, and `E`, the effect, is
+what a step asks the client to do (xref:types.adoc#type-parameters[Types of `workflow-core`: The two type parameters]).
+
+[cols="1,1,3",options="header"]
+|===
+|Part |Builder method |What the client writes
+
+|The words
+|`words`, `options`
+|`Words`: the scopes, unit types and relations of its units, the keys of the frontmatter, its types and its reserved
+words. `Options`: call depth, chain limit and size bounds
+
+|A guard atom
+|`atom`
+|`GuardAtom`: an id, the reason keys it can give, and `evaluate`, which answers `Grant.Held`, `Grant.NotHeld` with
+one of those keys, or `Grant.Undecided`
+
+|An action
+|`action`
+|`Action`: an id, its outcomes with their classes, the parameters an actor sends, and `run`, which answers an outcome
+with its effects or `ActionResult.Unsettled`
+
+|A state body of its own
+|`stepKind`
+|`StepKind`: <<step-kind,A step kind>>
+
+|A clause
+|`clause`
+|`ClauseSpec`: a keyword with the places where it may stand, and the check of its tokens
+
+|A rule
+|`ruleSet`
+|`Check`: a rule of the client's with its id, which the verifier runs in the same pass as its own
+
+|An unbound input
+|`inputResolver`
+|`InputResolver`: the value of an input of a type of the dialect that a call leaves out
+
+|What a user interface shows
+|`labels`, `blocks`
+|`UnitLabels` and `BlockSource`
+|===
+
+[[rules]]
+== The rules for a client's code
+
+* *No state.* A dialect has one instance of each part, which is called from several threads. Everything a part works
+on comes in with the call.
+* *No effect.* An atom, an action and a step kind read the subject, the arguments and the instance and return a value.
+What is to be done is returned as an effect, and the client performs it after the step
+(WFC-B4; xref:design.adoc#runtime[Design of `workflow-core`: The runtime]). A step is run again on every attempt, so
+equal arguments must give equal results.
+* *What is declared is what is answered.* An action answers one of its `outcomes()`, and an atom that does not hold one
+of its `reasonKeys()`. An answer that is not declared is a fault of the client's code: the step ends `Unsettled`,
+nothing has changed, and the fault is logged with its identifier
+(xref:LogMessages.adoc[Log Messages of `workflow-core`]).
+* *No client data in a text for the log.* The detail of an `Unsettled` or an `Undecided` that a part returns names
+what the unit text names, and holds no subject, no argument and no value of a parameter (WFC-Q4).
+* *No exception as an answer.* A part that cannot answer says so with `ActionResult.Unsettled` or `Grant.Undecided`.
+
+The conformance kit asserts the two rules that a test can assert of any dialect, equal results for equal calls and an
+offer that agrees with what `advance` checks (xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]).
+
+[[step-kind]]
+== A step kind
+
+A step kind gives the units of a dialect a state body of the client's own: a keyword, the check of its tokens, its
+outcomes, the events it awaits, what entering it does, and how an event becomes an outcome
+(xref:types.adoc#step-kind[Types of `workflow-core`: A step kind]).
+
+*Entering answers one of three* (`Entered`): that the step waits, an outcome, or that none could be produced. A step
+that awaits an event may answer an outcome at once, when entering decided already. A step that awaits no event must
+not answer that it waits: nothing could move it on, and the step of the runtime ends `Unsettled`.
+
+*A cycle through a step that answers at once is not refused.* The rule `verify.cycles` takes every step that awaits an
+event for a state that rests, because it reads the unit and the dialect and not the subject
+(xref:design.adoc#verification[Design of `workflow-core`: Verification]). A unit in which such a step lies on a cycle of
+states that otherwise do not rest is therefore verified without an action that bounds the cycle. Where the step then
+answers an outcome on every pass, the runtime ends the cycle at the chain limit of the dialect (`Options`): the step of
+the runtime is `Unsettled`, no effect is returned, the instance is as it was, and the fault `CUI_WORKFLOW-202` is
+logged. So a step kind answers at once only where one of these holds:
+
+* the subject changes between two passes, so that the step waits at a later one;
+* an action on the cycle bounds it (`Action.boundsCycle`), with a route that leaves the cycle;
+* no unit of the dialect places the step on a cycle that does not rest, which a `Check` of the client can hold.
+
+The test `CycleThroughStepTest` of the module shows the three cases: the cycle that the chain limit ends, the same unit
+with a step that waits, and the unit that is refused when the step awaits nothing.

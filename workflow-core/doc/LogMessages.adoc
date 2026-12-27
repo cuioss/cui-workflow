@@ -13,7 +13,9 @@ no subject, no argument and no value of a parameter. The records are in
 `de.cuioss.workflow.runtime.internal.RuntimeLogMessages`.
 
 A step in which one of them is logged ends `Unsettled` with the same text, and nothing has changed
-(xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
+(xref:design.adoc#runtime[Design of `workflow-core`: The runtime]). Which rule of a client's code each one stands for
+is in xref:extending.adoc#rules[Extending `workflow-core`: The rules for a client's code], and how a test reads them
+with the conformance kit in xref:usage.adoc#kit-types[Using `workflow-core`: Its three types].
 
 [[error]]
 == ERROR (200 to 299)

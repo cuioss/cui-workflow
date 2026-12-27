@@ -51,6 +51,13 @@ import de.cuioss.workflow.verify.VerifyRules;
  * the action answers, after the passes that it bounds, an outcome that leads out. A route leaves the cycle when it
  * does not lead back to its state through states that pass at once; a state whose action bounds its cycle in this
  * way ends the way back, so that a cycle is left also through a second one that is bounded.
+ *
+ * <p>The rule takes every step that awaits an event for a state that rests, because it reads the unit and the dialect
+ * and not the subject. Such a step can answer an outcome when it is entered
+ * ({@link de.cuioss.workflow.spi.StepKind#enter(StateBody.Step, Object, de.cuioss.workflow.model.Instance)}), and does not rest then. A cycle through it is therefore verified,
+ * also when it holds no action that bounds it. Where the step answers at once on every pass, the runtime ends the
+ * cycle at the chain limit of the dialect: the step of the runtime is then one that could not be settled
+ * ({@code Step.Unsettled}), without an effect, and the fault is logged.
  */
 final class CyclesCheck implements Check {
 

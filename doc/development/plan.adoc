@@ -177,7 +177,7 @@ xref:rollout.adoc#home[Rollout: Home])
 |CORE-5, CORE-6
 |—
 |a client's test can run its own units through parser, printer, verifier and runtime with the kit alone
-|open
+|landed, pull request 60
 
 |API-1
 |`describe` in the core (`Structures`, `Catalogues`, `Validations`) and the module `workflow-api`: the interface,

@@ -21,6 +21,10 @@ updates:
       # is resolved.
       - dependency-name: "org.apache.maven:apache-maven"
         versions: [">= 3.10.0"]
+      # Jackson has the version that quarkus-bom manages, so that a host on Quarkus and the test of
+      # workflow-api that writes the recorded example use the same one. It changes by hand, together
+      # with the version of quarkus-bom that the comment in the root pom.xml names.
+      - dependency-name: "com.fasterxml.jackson.core:jackson-databind"
 
   # The user interface: the npm workspace of ui/, with one lock file for both packages.
   - package-ecosystem: npm

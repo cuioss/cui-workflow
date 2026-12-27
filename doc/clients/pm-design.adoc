@@ -73,7 +73,15 @@ The requirements are xref:pm-requirements.adoc#behaviour[Requirements of pm-work
 * *Every unit parses, verifies, prints and runs the same (WFP-1).* The file names change to `.cwf` and the content
 does not (WFP-2). The measure is what exists at HEAD: the 18 plan units
 under `pm-workflow/src/test/resources/unit-fixtures/defaults/`, the 113 refused and 9 passing verifier fixtures, the
-35 malformed and 7 valid DSL fixtures, and the golden files of `WorkflowDiagramGeneratorTest`, byte-identical. The
+35 malformed and 7 valid DSL fixtures, and the golden files of `WorkflowDiagramGeneratorTest`, byte-identical. Of
+those golden files (`pm-workflow/src/test/resources/diagram/` at `eb6aad3ed`) one can be a rendering of the core: the
+Mermaid text of a unit without a phase, `diagram-fixture.mmd`, which has the line forms of the core's Mermaid diagram.
+The others stay pm's own, made by pm-workflow: around the core's lines it composes the grouping of states by phase and,
+for an instance, the title and the blocks of pruned elements and waived gates (`instance-fixture.mmd`); and it keeps
+its table for a terminal, whose four columns and headings are not the five neutral ones of the core's
+(`diagram-fixture.txt`, `instance-fixture.txt`), its AsciiDoc tables (`diagram-fixture.adoc`, `instance-fixture.adoc`)
+and its positioned layouts (`layout-*.json`)
+(xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]). The
 default units and the drift tests of `plan-marshall-mcp` are specified and not present yet; once they exist, they
 join the measure.
 * *`status.json`* keeps its format (WFP-3), compared byte for byte through the adapter.
