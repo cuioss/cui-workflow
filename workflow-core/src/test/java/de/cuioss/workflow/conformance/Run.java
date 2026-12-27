@@ -16,6 +16,8 @@
 package de.cuioss.workflow.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Map;
@@ -155,8 +157,13 @@ public final class Run<S, E> {
 
     /**
      * Expects {@code advance} to check the guard of every offered act as {@code offer} showed it: an act that is
-     * offered as held is not refused for its guard, one that is not held is refused with the same reason, and one
-     * that is undecided is refused as undecided. Every act is performed for this, so its action runs.
+     * offered as held is not refused for its guard, and one that is not held is refused with the same reason. An act
+     * that is offered as undecided is refused as undecided, or, where a part of the dialect broke its contract, ends
+     * the step as one that could not be settled, with the fault that the offer named. Every act is performed for
+     * this, so its action runs.
+     *
+     * <p>The expectation fails for a state that offers no act, and for an act whose parameters {@code advance}
+     * refuses: its guard was not reached then, so the caller gives parameters that fit.
      *
      * @param instance   the instance, which rests in a state that waits for acts
      * @param invocation the subject and the time
@@ -165,21 +172,32 @@ public final class Run<S, E> {
     public void offersWhatAdvanceChecks(Instance instance, Invocation<S> invocation,
             Function<Act, Map<String, ParamValue>> params) {
         var offer = offer(instance, invocation);
+        var state = offer.instance().state();
+        assertFalse(offer.acts().isEmpty(), () -> "The state '" + state + "' offers no act");
         for (var offered : offer.acts()) {
             var act = offered.act();
-            var event = new Event.Act(offer.instance().state(), act.id(), params.apply(act));
-            var refusal = runtime.advance(instance, event, invocation) instanceof Step.Refused<E>(var refused)
-                    ? Optional.of(refused) : Optional.<Refusal>empty();
-            var guard = refusal.filter(refused -> refused.code() == Refusal.Code.GUARD_NOT_HELD
-                    || refused.code() == Refusal.Code.GUARD_UNDECIDED).map(Run::guardOf);
-            var expected = switch (offered.grant()) {
-                case Grant.Held _ -> Optional.<String>empty();
-                case Grant.NotHeld(var reason) -> Optional.of(Refusal.Code.GUARD_NOT_HELD + " " + reason);
-                case Grant.Undecided _ -> Optional.of(Refusal.Code.GUARD_UNDECIDED.toString());
-            };
-            assertEquals(expected, guard, () -> "The act '" + act.id() + "' in the state '" + offer.instance().state()
-                    + "' is refused for its guard as it was offered; advance answered " + refusal);
+            var step = runtime.advance(instance, new Event.Act(state, act.id(), params.apply(act)), invocation);
+            var refusal = step instanceof Step.Refused<E>(var refused) ? Optional.of(refused)
+                    : Optional.<Refusal>empty();
+            assertFalse(refusal.filter(refused -> refused.code() == Refusal.Code.PARAMETERS).isPresent(),
+                    () -> "The parameters given for the act '" + act.id() + "' in the state '" + state
+                            + "' do not fit it, so its guard was not checked; advance answered " + refusal);
+            var guard = refusal.filter(Run::isOfGuard).map(Run::guardOf);
+            Supplier<String> message = () -> "The act '" + act.id() + "' in the state '" + state
+                    + "' is refused for its guard as it was offered; advance answered " + step;
+            switch (offered.grant()) {
+                case Grant.Held _ -> assertEquals(Optional.empty(), guard, message);
+                case Grant.NotHeld(var reason) ->
+                    assertEquals(Optional.of(Refusal.Code.GUARD_NOT_HELD + " " + reason), guard, message);
+                case Grant.Undecided(var detail) ->
+                    assertTrue(Optional.of(Refusal.Code.GUARD_UNDECIDED.toString()).equals(guard)
+                            || new Step.Unsettled<E>(detail).equals(step), message);
+            }
         }
+    }
+
+    private static boolean isOfGuard(Refusal refusal) {
+        return refusal.code() == Refusal.Code.GUARD_NOT_HELD || refusal.code() == Refusal.Code.GUARD_UNDECIDED;
     }
 
     /**

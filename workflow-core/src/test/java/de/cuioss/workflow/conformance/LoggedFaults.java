@@ -33,7 +33,8 @@ import java.util.logging.Logger;
  * }
  * }
  *
- * <p>While a capture is open, the records of the core reach no other handler. A capture is used by one test at a time.
+ * <p>While a capture is open, the records of the core are not passed on to the handlers above the logger
+ * {@code de.cuioss.workflow}. A capture is used by one test at a time.
  *
  * @since 0.1.0
  */
@@ -54,7 +55,7 @@ public final class LoggedFaults extends Handler implements AutoCloseable {
     }
 
     /**
-     * {@return the level and the text of each record, in the order in which they were logged, as
+     * {@return the level and the text of each record that the capture kept, in the order in which they were logged, as
      * {@code <level> <text>}}
      */
     public List<String> lines() {

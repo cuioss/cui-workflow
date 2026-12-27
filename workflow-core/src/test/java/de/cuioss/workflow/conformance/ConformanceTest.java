@@ -36,9 +36,11 @@ import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.model.UnitRef;
 import de.cuioss.workflow.runtime.Invocation;
+import de.cuioss.workflow.runtime.OfferedAct;
 import de.cuioss.workflow.runtime.Refusal;
 import de.cuioss.workflow.runtime.Step;
 import de.cuioss.workflow.spi.Action;
@@ -244,8 +246,13 @@ class ConformanceTest {
             run.offersWhatAdvanceChecks(resting, by(new Order(Payment.OPEN, 2, "")), _ -> Map.of());
             run.offersWhatAdvanceChecks(resting, by(new Order(Payment.UNKNOWN, 2, "")), _ -> Map.of());
 
+            var misfit = failureOf(() -> run.offersWhatAdvanceChecks(resting, by(PAID),
+                    _ -> Map.of("weight", new ParamValue.IntValue(3))));
+
+            assertTrue(misfit.startsWith("The parameters given for the act 'pack' in the state 'open' do not fit it"),
+                    misfit);
             assertEquals(List.of(new Grant.NotHeld("UNPAID"), new Grant.Held()),
-                    run.offer(resting, by(new Order(Payment.OPEN, 2, ""))).acts().stream().map(each -> each.grant())
+                    run.offer(resting, by(new Order(Payment.OPEN, 2, ""))).acts().stream().map(OfferedAct::grant)
                             .toList());
         }
     }

@@ -73,7 +73,8 @@ A `Step.Resting` and a `Step.Ended` hold the instance to store and the effects t
 
 The core logs faults only: a part of the client's dialect did something against its contract. Each message has an
 identifier and is listed in xref:LogMessages.adoc[Log Messages of `workflow-core`]. A step in which one is logged ends
-`Unsettled` with the same text. The logger is `de.cuioss.workflow`, of `java.util.logging`.
+`Unsettled` with the same text. The loggers are those of `java.util.logging`, named by the classes that log, below
+`de.cuioss.workflow`.
 
 [[kit]]
 == The conformance kit
@@ -148,6 +149,9 @@ kit, the exported packages of the core and JUnit alone, which `KitBoundaryTest` 
 class LampUnitsTest {
 
     private final Conformance<Lamp, Signal> kit = Conformance.of(LampDialect.create());
+    private final Lamp plugged = new Lamp(true, 0);
+    private final Lamp unplugged = new Lamp(false, 0);
+    private final Instant now = Instant.parse("2026-03-04T05:06:07Z");
 
     @Test
     void shouldRunItsUnits() {

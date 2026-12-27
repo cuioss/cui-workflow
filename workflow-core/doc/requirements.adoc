@@ -117,7 +117,7 @@ walks through the units of the test dialect.
 |D, P
 
 |WFC-X3
-|Guards are three-valued: held, not held, undecided. Not held carries a reason key that an atom declared. It carries none where the guard fails through negated atoms alone, because an atom that holds gives no reason. An undecided guard changes nothing.
+|Guards are three-valued: held, not held, undecided. Not held carries a reason key that an atom declared. It carries none where the guard fails through a negation alone: what stands under `not` holds, or its own reason does not pass the `not`. An undecided guard changes nothing.
 |pm (three values); the reason is new
 |D
 

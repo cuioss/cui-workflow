@@ -7,7 +7,7 @@
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
-stated. State: 2026-12-26.
+stated. State: 2026-12-27.
 
 [[state]]
 == State of the repository
@@ -85,7 +85,7 @@ verifier's part, or the option goes and pm's adapter performs the act. `PM-1` ne
 |O6
 |Whether the runtime stops in a state that does not rest, and goes on from one
 |The runtime stops in a resting state, at the end, or not at all: a step that cannot be settled changes nothing
-(WFC-X7), and `normalise`, which `advance` and `offer` call first, refuses an instance whose state does not rest
+(WFC-X7), and `normalise`, which `advance` and `offer` call first, refuses an instance whose state neither rests nor ends the outermost unit
 (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). pm stores a plan in such a
 state and goes on from it, in two cases. The lines are those of
 `pm-workflow/src/main/java/de/planmarshall/workflow/engine/WorkflowEngine.java` of `pm-mcp-core` at `eb6aad3ed`.
@@ -93,14 +93,14 @@ state and goes on from it, in two cases. The lines are those of
 *The pause `+after_phase+`.* The chain asks at every state it enters whether the pause holds (1649 to 1651), and at
 this point it holds as soon as no phase unit is on the stack (`pauseHolds`, 859 to 877): at the state of the plan unit
 to which the phase returned, which is as a rule the call of the next phase. The status is stored there, and
-`advance` without an event chains on from a state that runs an action or calls a unit (549 to 570). pm's adapter cannot
+`advance` without an event chains on from a state that runs an action or calls a unit (549 to 568). pm's adapter cannot
 do this without the core: the place is between two states of one step, which only the interpreter reaches, and at a call
 the core asks the input resolver alone, for an input that the text leaves out. An action that answers `Unsettled` instead leaves the instance where it rested before
 the step, inside the phase that had ended.
 
 *A condition that an action raises.* A primitive whose reason maps to a condition takes no route: the chain ends with
 the condition set on the state of that primitive, with what the primitives before it in the chain settled (1654 to
-1660; `raise`, 1001 to 1016). `advance` returns a status with a condition unchanged (551 to 553), and once the
+1660). State and call stack stay as they are, as the Javadoc of `raise` says (1001 to 1002). `advance` returns a status with a condition unchanged (551 to 553), and once the
 condition is cleared it runs the same state again (559 to 560). pm's adapter can do this without the core only in
 another form: the action answers `Unsettled`, the adapter records the condition beside the instance, which stays in
 the state where it rested, and offers the same event again when the condition is cleared. The actions that ran before

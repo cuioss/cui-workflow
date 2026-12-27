@@ -196,7 +196,7 @@ takes the unit to start, and the other three an instance; `normalise` takes noth
 * *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (<<dialect,The dialect>>).
 * *Resting.* An instance rests in a state that waits for acts, and in a step that says so when it is entered
 (`Entered.Waiting`). A step that awaits an event can have an outcome at once, which is routed as that of an action is.
-The runtime stops in no other state and goes on from no other one; that pm stores a plan in a state that does not rest
+Beside the end of the outermost unit, the runtime stops in no other state and goes on from no other one; that pm stores a plan in a state that does not rest
 is O6 of xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
 * *The end.* `Step.Ended` names the outcome of the outermost unit. The instance stands in the terminal state, or, where
 a route led to an exit, in the state from which it led out: an exit is no state. Whether a run has ended is the
@@ -219,8 +219,8 @@ same way, and the runtime cannot tell the two apart.
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that names what the unit text names and holds no subject, argument or parameter value. The one
 exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where the
-guard fails through negated atoms alone: an atom that holds under `not` gave no reason. Where a term that fails has a
-reason, the first such term gives the reason of the guard. `start` refuses with `PARAMETERS` alone: the unit, its version or the
+guard fails through a negation alone: what stands under `not` holds and gave no reason, and no reason passes a `not`.
+Where a term that fails has a reason, the first such term gives the reason of the guard. `start` refuses with `PARAMETERS` alone: the unit, its version or the
 entry is not there, or the arguments do not fit.
 * *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that an action or a step does not
 declare, a reason that an atom does not declare, a step that waits and awaits no event, a part that the dialect of the

@@ -125,9 +125,9 @@ event for a state that rests, because it reads the unit and the dialect and not 
 states that otherwise do not rest is therefore verified without an action that bounds the cycle. Where the step then
 answers an outcome on every pass, the runtime ends the cycle at the chain limit of the dialect (`Options`): the step of
 the runtime is `Unsettled`, no effect is returned, the instance is as it was, and the fault `CUI_WORKFLOW-202` is
-logged. So a step kind answers at once only where one of these holds:
+logged. Every pass of one call sees the same subject, so a step that answered at once answers so again. A step kind
+therefore answers at once only where one of these holds:
 
-* the subject changes between two passes, so that the step waits at a later one;
 * an action on the cycle bounds it (`Action.boundsCycle`), with a route that leaves the cycle;
 * no unit of the dialect places the step on a cycle that does not rest, which a `Check` of the client can hold.
 

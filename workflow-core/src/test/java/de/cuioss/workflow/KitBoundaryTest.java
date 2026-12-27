@@ -17,15 +17,20 @@ package de.cuioss.workflow;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.properties.HasName;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.DisplayName;
 
 /**
- * What the module publishes as its test jar can be used by a client: the conformance kit and the neutral test dialect
- * rest on the JDK, on the exported packages of the core and, the kit alone, on the API of JUnit Jupiter. The client of
- * the kit in the tests of this module uses the kit and those packages, and nothing else of the tests.
+ * What the module publishes as its test jar can be used by a client: the conformance kit and the neutral test dialect,
+ * with their sub-packages, rest on the JDK, on the exported packages of the core and, the kit alone, on the API of
+ * JUnit Jupiter. The client of the kit in the tests of this module uses the kit and those packages. A class that the
+ * tests of the module add to an exported package is none of the core: no jar holds it, so none of the three uses one.
+ * The rules read the dependencies that the classes declare; a class that is loaded by its name is not seen.
  */
 @DisplayName("The conformance kit and its client rest on what a client has")
 @AnalyzeClasses(packages = {KitBoundaryTest.KIT, KitBoundaryTest.TEST_DIALECT, KitBoundaryTest.CLIENT})
@@ -35,6 +40,8 @@ class KitBoundaryTest {
     static final String TEST_DIALECT = "de.cuioss.workflow.testdialect";
     static final String CLIENT = "de.cuioss.workflow.kitclient";
 
+    private static final String KIT_AND_BELOW = KIT + "..";
+    private static final String TEST_DIALECT_AND_BELOW = TEST_DIALECT + "..";
     private static final String TESTS = ".*Test(\\$.*)?";
     private static final String[] CORE = {"de.cuioss.workflow.model", "de.cuioss.workflow.spi",
             "de.cuioss.workflow.dsl", "de.cuioss.workflow.verify", "de.cuioss.workflow.runtime",
@@ -43,25 +50,32 @@ class KitBoundaryTest {
     private static final String JSPECIFY = "org.jspecify.annotations";
     private static final String JUNIT = "org.junit.jupiter.api..";
 
-    @ArchTest
-    static final ArchRule kitUsesCoreAndJUnit = classes().that().resideInAPackage(KIT).and()
-            .haveNameNotMatching(TESTS).should().onlyDependOnClassesThat()
-            .resideInAnyPackage(with(KIT, JDK, JSPECIFY, JUNIT));
+    /** A class that the tests of the module compile, as its place on the class path tells. */
+    private static final DescribedPredicate<JavaClass> OF_THE_TESTS = DescribedPredicate.describe(
+            "classes of the tests of the module", type -> type.getSource()
+                    .map(source -> source.getUri().toString().contains("/test-classes/")).orElse(false));
 
     @ArchTest
-    static final ArchRule testDialectUsesCore = classes().that().resideInAPackage(TEST_DIALECT).and()
-            .haveNameNotMatching(TESTS).should().onlyDependOnClassesThat()
-            .resideInAnyPackage(with(TEST_DIALECT, JDK, JSPECIFY));
+    static final ArchRule kitUsesCoreAndJUnit = classes().that().resideInAPackage(KIT_AND_BELOW).and()
+            .haveNameNotMatching(TESTS).should().onlyDependOnClassesThat(published(KIT_AND_BELOW, JUNIT));
+
+    @ArchTest
+    static final ArchRule testDialectUsesCore = classes().that().resideInAPackage(TEST_DIALECT_AND_BELOW).and()
+            .haveNameNotMatching(TESTS).should().onlyDependOnClassesThat(published(TEST_DIALECT_AND_BELOW));
 
     @ArchTest
     static final ArchRule clientUsesKitAlone = classes().that().resideInAPackage(CLIENT).should()
-            .onlyDependOnClassesThat().resideInAnyPackage(with(CLIENT, KIT, JDK, JSPECIFY, JUNIT));
+            .onlyDependOnClassesThat(published(CLIENT, KIT_AND_BELOW, JUNIT));
 
-    /** {@return the exported packages of the core and the given ones} */
-    private static String[] with(String... packages) {
-        var all = new String[CORE.length + packages.length];
-        System.arraycopy(CORE, 0, all, 0, CORE.length);
-        System.arraycopy(packages, 0, all, CORE.length, packages.length);
-        return all;
+    /**
+     * {@return the classes that a user of the given packages has: those packages themselves without the tests in
+     * them, the JDK, JSpecify, and the classes of the exported packages that the module itself holds}
+     */
+    private static DescribedPredicate<JavaClass> published(String... own) {
+        var exported = JavaClass.Predicates.resideInAnyPackage(CORE).and(DescribedPredicate.not(OF_THE_TESTS));
+        var testsOfTheJar = JavaClass.Predicates.resideInAnyPackage(KIT_AND_BELOW, TEST_DIALECT_AND_BELOW)
+                .and(HasName.Predicates.nameMatching(TESTS));
+        var owned = JavaClass.Predicates.resideInAnyPackage(own).and(DescribedPredicate.not(testsOfTheJar));
+        return exported.or(owned).or(JavaClass.Predicates.resideInAnyPackage(JDK, JSPECIFY));
     }
 }

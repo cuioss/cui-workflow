@@ -25,6 +25,10 @@ updates:
       # workflow-api that writes the recorded example use the same one. It changes by hand, together
       # with the version of quarkus-bom that the comment in the root pom.xml names.
       - dependency-name: "com.fasterxml.jackson.core:jackson-databind"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
 
   # The user interface: the npm workspace of ui/, with one lock file for both packages.
   - package-ecosystem: npm
