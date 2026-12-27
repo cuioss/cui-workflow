@@ -56,7 +56,7 @@ tools of the two packages under `ui/` are approved and installed (ADR-0009).
 [[open]]
 == Open decisions
 
-Three decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+One decision is open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -72,49 +72,6 @@ checked by hand before a pull request, with `verify-links` of `pm-documents:ref-
 `CLAUDE.md`). It reports a page that does not exist and an anchor that its page does not define. It runs through
 the executor `.plan/execute-script.py`, which is not part of the repository (<<state,State of the repository>>), so
 CI cannot run it as it is.
-
-|O5
-|What the option of the implicit act `+step_out+` does
-|A dialect can switch on that an actor leaves a called unit through the act `+step_out+`, which no unit declares
-(`Options.implicitStepOut`; xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]). Nothing reads the option: the runtime refuses the
-act as unknown, `offer` does not list it, and the verifier asks no call to route the outcome `+stepped_out+`. pm needs
-it: every call of its units routes `+stepped_out+` (P2). git-forms has it off. So the act does not pass the test
-_Two clients_ of xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule] today. Either the core gains the act with the
-verifier's part, or the option goes and pm's adapter performs the act. `PM-1` needs the answer.
-
-|O6
-|Whether the runtime stops in a state that does not rest, and goes on from one
-|The runtime stops in a resting state, at the end, or not at all: a step that cannot be settled changes nothing
-(WFC-X7), and `normalise`, which `advance` and `offer` call first, refuses an instance whose state neither rests nor ends the outermost unit
-(xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). pm stores a plan in such a
-state and goes on from it, in two cases. The lines are those of
-`pm-workflow/src/main/java/de/planmarshall/workflow/engine/WorkflowEngine.java` of `pm-mcp-core` at `eb6aad3ed`.
-
-*The pause `+after_phase+`.* The chain asks at every state it enters whether the pause holds (1649 to 1651), and at
-this point it holds as soon as no phase unit is on the stack (`pauseHolds`, 859 to 877): at the state of the plan unit
-to which the phase returned, which is as a rule the call of the next phase. The status is stored there, and
-`advance` without an event chains on from a state that runs an action or calls a unit (549 to 568). pm's adapter cannot
-do this without the core: the place is between two states of one step, which only the interpreter reaches, and at a call
-the core asks the input resolver alone, for an input that the text leaves out. An action that answers `Unsettled` instead leaves the instance where it rested before
-the step, inside the phase that had ended.
-
-*A condition that an action raises.* A primitive whose reason maps to a condition takes no route: the chain ends with
-the condition set on the state of that primitive, with what the primitives before it in the chain settled (1654 to
-1660). State and call stack stay as they are, as the Javadoc of `raise` says (1001 to 1002). `advance` returns a status with a condition unchanged (551 to 553), and once the
-condition is cleared it runs the same state again (559 to 560). pm's adapter can do this without the core only in
-another form: the action answers `Unsettled`, the adapter records the condition beside the instance, which stays in
-the state where it rested, and offers the same event again when the condition is cleared. The actions that ran before
-in the step run again then (WFC-X1), and `status.json` names the resting state and not the state of the primitive,
-which the measure of the move does not admit
-(xref:../clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]).
-
-Three ways close it. The core gains both halves: an answer of an action and of a state that is entered which holds the
-step where it is, with the effects up to there, and a call that goes on from a state that does not rest, which
-`normalise` then admits. Or pm changes what it stores, so that a pause and a condition take effect at a resting state
-only, and the measure of its move changes with it. Or the core gains the first half for a condition alone and pm's
-units gain a resting state where a pause can hold. No need of git-forms is known, so the first way has to pass the test
-_Two clients_ of xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]. `PM-1` needs
-the answer, as it needs that of O5.
 
 |===
 
@@ -214,12 +171,6 @@ admits five open calls (`WorkflowStatus.MAX_CALL_DEPTH`)
 |refuses it (`1410-1418`)
 |admits it: the rule `verify.form` asks the form of an act with parameters only
 |restores it
-
-|The outcome `+stepped_out+` of a call
-|is part of the contract of every called unit (`1669-1673`)
-|is routed where a terminal state of the called unit has it. The option of the implicit `+step_out+` is not read (O5)
-|restores it for a call that leaves the route out; cannot where a call routes `+stepped_out+` of a unit without such a terminal
-state, which the core refuses
 
 |Migrations
 |reads those of a released state that is gone, and asks that one of them leads directly to a state (`3263-3287`)

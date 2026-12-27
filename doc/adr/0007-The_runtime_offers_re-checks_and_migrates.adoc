@@ -6,8 +6,8 @@
 :source-highlighter: highlight.js
 
 // adr-metadata
-// summary: The core's runtime offers the acts of a state with grant and reason, re-checks a guard when the act is performed, and applies a unit's migrations at run time
-// tags: runtime, guard, migration
+// summary: The core's runtime offers the acts of a state with grant and reason, re-checks a guard when the act is performed, applies a unit's migrations at run time, holds a step at a state and goes on from it, and performs the act step_out
+// tags: runtime, guard, migration, hold, step_out
 // affects: workflow-core
 // supersedes:
 // end-adr-metadata
@@ -28,9 +28,18 @@ and no unit version, and no engine class reads a migration: pm has the syntax an
 A document has to show a person which acts are open and why one is not, must refuse an act whose guard stopped
 holding between the offer and the request, and must survive a change of its definition while it is in review.
 
+A plan has to stop where no instance rests. pm ends a chain of states at a state that it has entered, when a pause of
+the plan holds there, when a primitive raises a condition, or when a call is refused; it stores the plan in that
+state with what the chain did up to there, and goes on from it later
+(`pm-workflow/src/main/java/de/planmarshall/workflow/engine/WorkflowEngine.java` of `pm-mcp-core` at `eb6aad3ed`,
+lines 549 to 568, 859 to 877 and 1636 to 1694). It also lets an operator leave a called unit through an act that no
+unit declares, which ends exactly one call with the outcome `+stepped_out+` (`stepOut`, lines 956 to 997). A runtime
+that ends a step in a resting state, at the end, or not at all can do neither, and the place where pm stops lies
+between two states of one step, which no code outside the interpreter reaches.
+
 == Decision
 
-The core's runtime has four functions: `start`, `advance`, `offer` and `normalise`
+The core's runtime has five functions: `start`, `advance`, `resume`, `offer` and `normalise`
 (xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]).
 
 * *`offer`* evaluates the guard of every act of the resting state and returns each with its grant, its reason and
@@ -45,9 +54,28 @@ text for.
 * *`normalise` applies the migrations* of the current units to the state and to every frame. It follows a chain of
 migrations (`+a -> b+`, `+b -> c+`) to its end, so an instance read several versions later still arrives. A state
 without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that
-unit. `advance` and `offer` call it first.
+unit. `advance`, `resume` and `offer` call it first. It admits an instance in a state that does not rest.
 
 This is new behaviour for every client. pm receives it and need not use it.
+
+Three further parts are pm's need alone. They are in the core as exceptions to the test _Two clients_
+(xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]; ADR-0001), and a dialect that
+uses none of them gets the steps, the offers and the findings that it gets without them.
+
+* *A step can be held.* A step ends at a state that it has entered, with the instance in that state and the effects
+up to there (`Step.Held`); nothing after it has run. Three parts of a dialect say so: its hold, which is asked at
+every state that a step enters, before the state does anything, and which reads the subject and the instance; an
+action or a step kind, for its own state; and the input resolver, for a call that it declines. A held step differs
+from an unsettled one, which changes nothing and returns no effect.
+* *`resume` goes on from a state,* without an event: it does what entering the state does, and chains on. The hold of
+the dialect is not asked for that first state, so a client that has lifted what held the step gets past it.
+* *The instance keeps its three components.* Whether an instance was held is the client's to record, as the end of a
+run through an exit is. The runtime keeps nothing between two calls, and the limit of a chain holds for each call.
+* *The act `+step_out+`.* With the option of the dialect on, `offer` says that the act can be performed in a state
+that waits for an actor inside a called unit, and `advance` performs it: the innermost call ends, and the calling
+state routes the outcome `+stepped_out+`. The verifier then asks every call for that route, whether or not the called
+unit has a terminal state with that outcome, and refuses a unit that declares an act `+step_out+`. With the option off
+nothing of this applies.
 
 == Consequences
 
@@ -56,16 +84,28 @@ This is new behaviour for every client. pm receives it and need not use it.
 * A user interface shows the acts of a state, and for each one whether it is open and why not, from one call.
 * No old version of a unit is ever loaded: an instance moves to the current one when it is read.
 * The offer and the act cannot disagree for long: the act is checked again when it is performed.
+* pm-workflow moves onto the core without a change of what it stores: a plan stands in the state where pm stops it
+today.
 
 === Negative
 
 * A unit keeps its `migrate` declarations for as long as an instance may still stand in the old state.
 * A guard is evaluated twice for one act, once for the offer and once for the act.
+* The core holds two things that one client needs. The test _Two clients_ no longer decides alone what is in it.
+* An instance does not always say whether it waits or was held: in a step that awaits an event the two are equal, so
+a client has a fact to record beside the instance.
+* A step that is held in the outermost unit goes on without the arguments of `start`, because the instance does not
+keep them.
 
 === Risks
 
 * A change that no map of state names can express cannot be migrated. The document clients answer it with a second
 unit beside the old one (ADR-0018).
+* A client that calls `advance` for an instance that was held before a step was entered performs an event on a step
+that has asked for nothing. The Javadoc of `Step.Held` and the design state the rule; no check of the core finds a
+breach, because the instance does not show it.
+* `resume` enters a waiting step a second time when a client calls it for an instance that waits. The step kind then
+asks the client again for what it waits for.
 
 == Alternatives Considered
 
@@ -77,10 +117,29 @@ and guards alone and so belong in the core
 xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run], pins by default. Rejected: it needs
 every old version of a unit loadable for as long as one instance stands on it, and a changed review rule would not
 hold for the documents already in review.
+* *pm changes what it stores,* so that a pause and a condition take effect at a resting state only, and the runtime
+keeps ending a step in a resting state, at the end, or not at all. Rejected: `status.json` would name another state
+than today, which the measure of pm's move does not admit
+(xref:../clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]), and every plan
+that is stored in such a state would have to be moved.
+* *The core holds a step for an action alone, and pm's units gain a resting state where a pause can hold.* An action
+would answer that the step ends at its state, and nothing would be asked at the states between. Rejected: it changes
+the content of pm's units, which the move keeps, and a pause would still take effect at another state than today.
+* *pm's adapter does it without the core:* its action answers `Unsettled`, and the adapter records the condition
+beside the instance and offers the same event again later. Rejected: an unsettled step takes back what the actions
+before it did, so they run again, and the instance stays in the state where it rested before the step and not in the
+state of the action. A pause between two states of one step cannot be done this way at all.
+* *The option of the act `+step_out+` goes, and pm's adapter performs the act.* Rejected: the act ends one frame of
+the instance and routes an outcome on the state that called, which is what the interpreter does for a terminal state;
+an adapter would have to change frames beside the core and could not make the verifier ask for the route.
+* *Every unit of pm declares the act itself,* in each state that waits for an actor. Rejected: it changes the content
+of pm's units, and an act of a unit takes a route inside that unit, while this one ends the call.
 
 == References
 
 * xref:../../workflow-core/doc/design.adoc#instance[Design of `workflow-core`: The instance] and xref:../../workflow-core/doc/design.adoc#runtime[The runtime]
 * xref:../clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]
 * xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
+* xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]
+* xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]
 * ADR-0001, ADR-0018

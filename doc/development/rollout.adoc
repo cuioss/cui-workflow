@@ -63,7 +63,7 @@ Apache-2.0 header, and pm's artifact-flow specification changes
 == Order
 
 ....
- CORE-1 to CORE-7   workflow-core: the module, its tests, the conformance kit; snapshots (pm design, Steps: step 1)
+ CORE-1 to CORE-8   workflow-core: the module, its tests, the conformance kit; snapshots (pm design, Steps: step 1)
  PM-1   pm-workflow on the core          LIB-1  git-forms on the core (library rollout, Steps)   independent of each other
  REL-1  first release of workflow-core to Maven Central
  LIB-2  first release of the library to Maven Central (all modules, GDR-GEN-1)
@@ -74,7 +74,7 @@ What each task waits for is in xref:plan.adoc[Implementation Plan], and only the
 its reasons. The same order by repository. `══` is work on snapshots, `R` a release to Maven Central:
 
 ....
-                   CORE-1 to CORE-7    PM-1, LIB-1                       REL-1  LIB-2  AN-WF-6
+                   CORE-1 to CORE-8    PM-1, LIB-1                       REL-1  LIB-2  AN-WF-6
  pm-mcp-core                           ══ PM-1: on the core
  workflow-core     ══ the module, ══►  ══ fixes from PM-1, LIB-1 ═══════ R
                       kit, snapshots
@@ -90,7 +90,9 @@ its reasons. The same order by repository. `══` is work on snapshots, `R` a 
 own code until it is green on the core (xref:../clients/pm-design.adoc#steps[Design of the Move of pm-workflow: Steps]), and the decision "one core" returns to the owner.
 * *Audit Notary's documentation, mock and web app* (AN-WF-1 and AN-WF-2, xref:../clients/rollout-audit-notary.adoc#plans[Rollout in Audit Notary: Plans]) use no
 artifact of the core or of the library, so they can start before the core exists.
-* *Snapshots carry `CORE-1` to `CORE-7`, `PM-1`, `LIB-1` and `AN-WF-3`.* pm-mcp-core consumes `git-core` as `0.1.0-SNAPSHOT` today, and Audit Notary
+* *`CORE-8` comes before `PM-1` alone.* It builds what pm needs of the runtime and git-forms does not: a step that is
+held at a state, the way on from it, and the act `+step_out+` (ADR-0007). `LIB-1` starts on what `CORE-7` left.
+* *Snapshots carry `CORE-1` to `CORE-8`, `PM-1`, `LIB-1` and `AN-WF-3`.* pm-mcp-core consumes `git-core` as `0.1.0-SNAPSHOT` today, and Audit Notary
 compiles against snapshots of `git-core` and `git-store` (xref:../evidence/current-state.adoc#glance[Current State of the Engine: At a glance]), so no client waits for a release to build.
 Audit Notary's own release to Maven Central does: it needs `REL-1` and `LIB-2`.
 * *Neither the library nor the core has a release yet* (the library: version `0.1.0-SNAPSHOT`, no tags). A release

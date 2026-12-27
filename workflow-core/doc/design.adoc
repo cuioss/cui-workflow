@@ -38,6 +38,22 @@ Three tests decide whether something belongs in the core:
 
 What fails a test is a client's, and reaches the core through the dialect (<<dialect,The dialect>>) or not at all.
 
+*Two parts of the runtime fail the test _Two clients_ and are in the core all the same* (ADR-0001, ADR-0007). pm needs
+them, and no need of git-forms is known:
+
+* *A step that is held, and the way on from it.* The runtime ends a step at a state that it has entered and that does
+not rest, with the effects up to there, and goes on later from such a state.
+* *The act `+step_out+`,* which no unit declares: with the option of the dialect on, an actor leaves a called unit
+through it, and every call routes the outcome `+stepped_out+`.
+
+Both pass the other two tests: each is stated in states, calls and routes, and needs nothing of the world. They are in
+the core because a client cannot do them beside it. The place where a step is held lies between two states of one
+step, which the interpreter alone reaches, and the call that the act ends is a frame of the instance, which the
+interpreter alone opens and closes. Without them pm would have to change what it stores, which the measure of its move
+does not admit (xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]).
+A dialect that has no part that holds a step, and that leaves the option off, gets the steps, the offers and the
+findings that it gets without them (<<runtime,The runtime>>).
+
 [[context]]
 == Context
 
@@ -113,7 +129,7 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 
 |*Outcome class*
 |success, skip, failure, indeterminate, unsettled; beside them a class that the dialect names, kept as its word
-|`+stepped_out+`: a class that pm's dialect names; the implicit operator act `+step_out+`: a dialect option
+|the class `+stepped_out+`, which pm's dialect names. The outcome of that name and the act `+step_out+` are the core's, where the option of the dialect is on (<<runtime,The runtime>>)
 
 |*Call*
 |callee, entry, written-out arguments: a value of an enumeration, a number, a list, or a name of several words, which is kept as written and which only a type of the dialect takes; a stack of frames; a terminal pops one frame and routes by the callee's exit
@@ -155,9 +171,9 @@ opaque client value; it gains nothing typed.
 [[runtime]]
 === The runtime
 
-It is built: the package `runtime` (xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]). Its four functions
-are `start`, `advance`, `offer` and `normalise`. The first three take an invocation: the subject and the time. `start`
-takes the unit to start, and the other three an instance; `normalise` takes nothing else. The two type parameters are the client's: `S` the subject, `E` the effect
+It is built: the package `runtime` (xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]). Its five functions
+are `start`, `advance`, `resume`, `offer` and `normalise`. The first four take an invocation: the subject and the time. `start`
+takes the unit to start, and the other four an instance; `normalise` takes nothing else. The two type parameters are the client's: `S` the subject, `E` the effect
 (xref:types.adoc#type-parameters[Types of `workflow-core`: The two type parameters]).
 
 ....
@@ -173,6 +189,8 @@ takes the unit to start, and the other three an instance; `normalise` takes noth
                     PARAMETERS                                         Resting         Ended
                                                                        (awaits an      (a terminal with
                                                                         event)          no frame left)
+
+ at each state that the chain enters, and where an action, a step or a call says so:  ──► Held (the state, the effects up to there)
 ....
 
 [cols="1,1",options="header"]
@@ -183,28 +201,62 @@ takes the unit to start, and the other three an instance; `normalise` takes noth
 |checks the arguments against the inputs of the unit, enters the state of the entry, chains to the first resting state. A unit without entries is entered by the name `start`
 
 |`advance`
-|normalises; checks that the event fits the resting state (WFC-X5) and that the parameters fit the act; for an act re-evaluates the guard; runs the action; routes the outcome; chains through auto, call and terminal-return states to the next resting state or the end, within the dialect's chain limit
+|normalises; checks that the event fits the resting state (WFC-X5) and that the parameters fit the act; for an act re-evaluates the guard; runs the action; routes the outcome; chains through auto, call and terminal-return states to the next resting state, the end or a hold, within the dialect's chain limit. Where the dialect has the option on, it performs the act `+step_out+`
+
+|`resume`
+|normalises; does what entering the state of the instance does, without an event: runs its action, makes its call, enters its step or returns to the caller; chains on as `advance` does. It is the way on from a step that was held
 
 |`offer`
-|normalises; evaluates the guard of every act of the resting state and returns each with its grant, its reason and the act itself, clauses included. It changes nothing, and its only refusal is `+NO_MIGRATION+`
+|normalises; evaluates the guard of every act of the resting state and returns each with its grant, its reason and the act itself, clauses included, and says whether the act `+step_out+` can be performed. It changes nothing, and its only refusal is `+NO_MIGRATION+`
 
 |`normalise`
-|applies the migrations of the current units to `state` and to every frame, and re-reads literal arguments from their call sites (xref:../../doc/clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]). A chain of migrations (`+a -> b+`, `+b -> c+`) is followed to its end, so an instance read several versions later still arrives. A state without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that unit. So is a unit that is gone, and a state that does not rest any more, because no event moves an instance on from there. Pure; `advance` and `offer` call it first
+|applies the migrations of the current units to `state` and to every frame, and re-reads literal arguments from their call sites (xref:../../doc/clients/documents-design.adoc#changing[Design of the Document Clients: Changing a definition]). A chain of migrations (`+a -> b+`, `+b -> c+`) is followed to its end, so an instance read several versions later still arrives. A state without a target is the refusal `+NO_MIGRATION+`, and so is a frame whose caller state is no longer a call of that unit. So is a unit that is gone. An instance in a state that does not rest is admitted: a step was held there, and `resume` goes on from it. Pure; `advance`, `resume` and `offer` call it first
 
 |===
 
 * *Events.* The core defines one: `Act(state, act, params)`. Every other event belongs to a step kind (<<dialect,The dialect>>).
 * *Resting.* An instance rests in a state that waits for acts, and in a step that says so when it is entered
 (`Entered.Waiting`). A step that awaits an event can have an outcome at once, which is routed as that of an action is.
-Beside the end of the outermost unit, the runtime stops in no other state and goes on from no other one; that pm stores a plan in a state that does not rest
-is O6 of xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions].
+Beside a resting state and the end of the outermost unit, a step ends only where it is held.
+* *A step that is held* (`Step.Held`) ends at a state that the step has entered, with the instance in that state and
+the effects up to there. Nothing after it has run: no action, no call and no step that the chain would have come to.
+A hold differs from `Unsettled` in what stays: an unsettled step changes nothing and returns no effect (WFC-X7), a held
+one keeps what the step did up to the state and returns its effects.
+Three parts of a dialect can hold a step, and a dialect that has none of them is never held (ADR-0007):
+** *the hold of the dialect* (`StateHold`) is asked at every state that a step enters, before the state does anything.
+It reads the subject and the instance, so it also holds a step at a state that waits for an actor, at a step before it
+is entered, and at a terminal state of a called unit before it returns;
+** *an action,* and a step kind, answers `ActionResult.Held` with its effects: the step ends at the state of that
+answer, which takes no route;
+** *the input resolver* declines a call (`InputResolver.declines`): the step ends at the state that calls, and no frame
+is opened.
+* *Going on.* `resume` takes an instance and no event. The hold of the dialect is not asked for the state from which it
+goes on, so a client that has lifted what held the step gets past it; it is asked at every state after that one, and an
+action, a step kind or the input resolver can hold the step at the first state again. A step that awaits an event is
+entered, also a second time for an instance that waited in it. The runtime does not ask how the instance came into its
+state, so a client can stand an instance in any state of its units and go on from there, a state of the outermost unit
+with no call open for example.
+* *Waiting or held.* An instance has its three components and no mark of a hold (WFC-I1). In a state that runs an
+action, calls a unit or ends a called unit, the instance says that it was held, because none rests there: `advance`
+refuses every event in such a state, and `offer` lists no act. In a state that waits for an actor it need not say so:
+the acts of the state are offered and performed as in one that rests. In a step that awaits an event it does not say
+so, and there it matters: a step at which the hold of the dialect ended the chain was not entered, nothing has asked
+the client for what the step waits for, and the instance equals one that waits. So a client records with the instance
+that it was held, as it records the end of a run through an exit, and calls `resume` for it and not `advance`.
+* *The act `+step_out+`.* Where the dialect has the option on (`Options.implicitStepOut`), an actor can leave a called
+unit through an act that no unit declares. `offer` says that it can be performed (`Offer.stepOut`): in a state that
+waits for an actor, with a call open. `advance` performs it there, without a guard and without parameters: the
+innermost frame ends, and the state that made the call routes the outcome `+stepped_out+`, as it routes the outcome of
+a terminal state. The verifier asks every call for that route and refuses a unit that declares an act of the name
+(<<verification,Verification>>). With the option off the act is unknown, as any act that the state does not have.
 * *The end.* `Step.Ended` names the outcome of the outermost unit. The instance stands in the terminal state, or, where
 a route led to an exit, in the state from which it led out: an exit is no state. Whether a run has ended is the
 client's to record, because the instance alone does not say it of an exit.
 * *Arguments.* A call binds what the text writes and asks the input resolver for an input of a type of the dialect that
 the text leaves out. An input that is required and that nothing binds ends the step `Unsettled`. The arguments of a
 call are in its frame. Those that start the outermost unit are read by the atoms and the actions of that step alone,
-because an instance does not hold them (WFC-I1): what a client needs later belongs to its subject. `start` asks no
+because an instance does not hold them (WFC-I1): what a client needs later belongs to its subject. That holds for a
+step that was held in the outermost unit as well: `resume` goes on without the arguments of `start`. `start` asks no
 resolver, so its caller gives every required input.
 * *Arguments after a change.* `normalise` takes what the call writes now. An input of a type of the dialect that the
 call leaves out keeps the value of the frame: the resolver bound it, or an earlier text of the call wrote it, and a
@@ -272,7 +324,7 @@ checks are the graph-only parts of pm's rules:
 
 |3 graph
 |`verify.graph`
-|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none
+|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none; where the dialect has the option of the act `+step_out+` on, no act of a unit has that id
 |abort terminals, reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
 
 |5 migration
@@ -282,7 +334,7 @@ checks are the graph-only parts of pm's rules:
 
 |6 calls
 |`verify.calls`
-|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states
+|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not one of its terminal states has it. With the option off, a route of `+stepped_out+` of a unit without such a terminal state names no end of that unit and is refused
 |phase fallbacks, remediation, landing variants, the unit-type table
 
 |7 call graph
@@ -573,9 +625,14 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |`+doc.*+`, `+review.*+` (xref:../../doc/clients/documents-design.adoc#act[Design of the Document Clients: The runtime])
 
 |*Actions*
-|id, the arguments that the text writes at it, the parameters that an actor sends, the outcomes with their classes, whether it bounds a cycle of states that do not rest, `run(subject, args, params, instance, now) → outcome, effects`, or unsettled
-|an adapter over each registered pm `Primitive`
+|id, the arguments that the text writes at it, the parameters that an actor sends, the outcomes with their classes, whether it bounds a cycle of states that do not rest, `run(subject, args, params, instance, now) → outcome, effects`, or held at its state with effects, or unsettled
+|an adapter over each registered pm `Primitive`; a primitive that raises a condition answers that the step is held
 |`doc.save`, `doc.submit`, `doc.finalize`, `doc.withdraw`, `review.approve`, `review.changes`
+
+|*Hold*
+|whether a step ends at a state that it enters, before the state does anything: `holdsAt(subject, instance)` (<<runtime,The runtime>>)
+|its pauses
+|none
 
 |*Rule sets*
 |further checks
@@ -583,8 +640,8 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |its own; Audit Notary adds the document profile
 
 |*Input resolver*
-|finds an input no call binds
-|slot, configuration fallback, default
+|finds an input no call binds, or declines the call, which holds the step at the state that calls
+|slot, configuration fallback, default; a call that pm refuses
 |none: every argument is written out
 
 |*Labels*
@@ -598,7 +655,7 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |none: no requirement names one
 
 |*Options*
-|call depth, chain limit, size bounds, the implicit `+step_out+`, which nothing reads yet (O5 of xref:../../doc/development/open-points.adoc#open[Open Points and Where to Continue: Open decisions])
+|call depth, chain limit, size bounds, and whether an actor leaves a called unit through the act `+step_out+` (<<runtime,The runtime>>)
 |5, 1,000, `unit-limits`, on
 |depth 1, a chain limit of a few states, its own size bounds, off
 
@@ -757,8 +814,8 @@ the result. The digest is that of the text, so that a client can prove what it t
 |part of the subject, because the core never reads it
 |a generic rule that needs the actor
 
-|A pending-condition overlay
-|pm
+|A pending-condition overlay, and why a step is held
+|pm. The core ends a step where the dialect says so and keeps no mark of it (<<runtime,The runtime>>)
 |a second client that must block an instance
 
 |===
@@ -911,7 +968,10 @@ there. That the two texts of every well-formed fixture, each with and without an
 equal their golden files (`workflow-core/src/test/resources/diagrams`) is shown by the tests of `diagram`
 (`GoldenDiagramsTest`). That every refused act ends in a `Refused`, that equal arguments give equal results and that
 `offer` and `normalise` change nothing is shown by the tests of `runtime` (`RefusalTest`, `RuntimePropertiesTest`), the
-second and the third on generated walks through the units under `runtime` there.
+second and the third on generated walks through the units under `runtime` there. That a step is held where a part of
+the dialect says so, with the effects up to there and nothing after it, that going on arrives where the same run
+arrives without the hold, and that the act `+step_out+` ends one call, is shown there as well (`HoldTest`,
+`ResumeTest`, `StepOutTest`), on the units under `held`, and for the verifier's part by `StepOutRuleTest`.
 
 The conformance kit is built: the package `de.cuioss.workflow.conformance` in the tests of the module, which the test
 jar holds together with the neutral test dialect (`de.cuioss.workflow.testdialect`). Its types are `Conformance`, for
@@ -957,7 +1017,7 @@ else of the module.
 |the test jar of `workflow-core` (the execution `conformance-kit` in `workflow-core/pom.xml`); used by pm-workflow and git-forms
 |a core release that breaks a client's dialect
 
-|pm's 18 fixture units parse, verify, print and run the same through the plan dialect; `status.json` is byte-identical through the adapter. Of pm's golden diagrams the core's renderings can equal one, the Mermaid text of a unit without a phase (`diagram-fixture.mmd`): it has the line forms of `Diagrams.mermaid`. Around these lines pm composes what is its own: the grouping of states by phase, and in the diagram of an instance the title and the blocks of pruned elements and waived gates (`instance-fixture.mmd`). pm keeps its table for a terminal, which has four columns under pm's headings where the core's has five neutral ones, its AsciiDoc tables and its positioned layouts (`diagram-fixture.txt`, `instance-fixture.txt`, the two `.adoc` files and the four `layout-*.json`); the files are those under `pm-workflow/src/test/resources/diagram/` of `pm-mcp-core` at `eb6aad3ed`
+|pm's 18 fixture units parse, verify, print and run the same through the plan dialect; `status.json` is byte-identical through the adapter. Of pm's golden diagrams the core's renderings can equal one, the Mermaid text of a unit without a phase (`diagram-fixture.mmd`): it has the line forms of `Diagrams.mermaid`. Around these lines pm composes what is its own: the grouping of states by phase, and in the diagram of an instance the title and the blocks of pruned elements and waived gates (`instance-fixture.mmd`). pm keeps its table for a terminal, which has four columns under pm's headings where the core's has five neutral ones, its AsciiDoc tables and its positioned layouts (`diagram-fixture.txt`, `instance-fixture.txt`, the two `.adoc` files and the eleven `layout-*.json`); the files are those under `pm-workflow/src/test/resources/diagram/` of `pm-mcp-core` at `eb6aad3ed`
 |pm-workflow
 |xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]
 

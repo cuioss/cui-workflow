@@ -124,10 +124,14 @@ was read, and `printsStable` that a text in another form reaches the form of the
 unit text from the class path, and `place` writes a finding as `<rule> <resource>:<line>:<column>`.
 
 |`Run`
-|Calls the runtime and unwraps what it answers: `resting`, `ended`, `refused` and `unsettled` each assert the kind of
-a step and return its content. A run made with `repeating()` makes every call twice and asserts that equal arguments
-gave equal results (WFC-X1). `offersWhatAdvanceChecks` performs every act that `offer` lists and asserts that `advance`
-refuses exactly those whose guard `offer` did not grant (WFC-X4).
+|Calls the runtime and unwraps what it answers: `resting`, `ended`, `held`, `refused` and `unsettled` each assert the
+kind of a step and return its content. A run made with `repeating()` performs every `start`, `advance` and `resume`
+twice, the second time in another runtime of the same units, and asserts that equal arguments gave equal results
+(WFC-X1). It runs every action twice, so it is for a dialect whose parts change nothing and whose effects have an
+`equals` by value: an action that acts on the world would act twice, and an effect that is equal to itself alone
+never equals that of the second step. `offersWhatAdvanceChecks` performs every act that `offer` lists and asserts that
+`advance` refuses exactly those whose guard `offer` did not grant (WFC-X4), and that the act `+step_out+` is performed
+where `offer` says it can be and unknown where not; in a run that repeats, it performs each of them twice as well.
 
 |`LoggedFaults`
 |Collects what the core logs while it is open, as lines `<level> <message>`, so that a test asserts that a walk logged
@@ -174,5 +178,6 @@ class LampUnitsTest {
 }
 ----
 
-The kit asserts what the core promises of any dialect. What a client's own units must do, which state a walk reaches
+The lamp dialect fits `repeating()`: its parts read their arguments alone, and its effect is a record. The kit
+asserts what the core promises of any dialect. What a client's own units must do, which state a walk reaches
 and which effect it returns, stays the assertion of the client's test.

@@ -24,7 +24,7 @@ https://github.com/cuioss/cuioss-organization[`cuioss-organization`], configured
 |Module |State
 
 |`workflow-core`
-|The packages `model`, `spi`, `dsl`, `verify`, `runtime`, `diagram` and `describe` are built and exported, the checks of the module's boundary run in its build, and its test jar holds the conformance kit
+|The packages `model`, `spi`, `dsl`, `verify`, `runtime`, `diagram` and `describe` are built and exported, the checks of the module's boundary run in its build, and its test jar holds the conformance kit. The runtime holds a step at a state and performs the act `+step_out+` for a dialect that asks for either (ADR-0007)
 (xref:../../workflow-core/doc/design.adoc#boundary[Design of `workflow-core`: How the boundary is kept])
 
 |`workflow-api`
