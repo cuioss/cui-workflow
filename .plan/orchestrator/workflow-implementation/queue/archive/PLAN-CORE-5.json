@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-CORE-5",
+  "slug": "core-runtime",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "rb-core-5-core-runtime",
+  "pr": "54",
+  "landing": "landings/PLAN-CORE-5.md",
+  "seq": 8
+}

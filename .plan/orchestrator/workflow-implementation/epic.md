@@ -63,12 +63,13 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - PLAN-CORE-3 landed 2026-12-26 (pull request 40, `landings/PLAN-CORE-3.md`).
 - PLAN-CORE-6 landed 2026-12-26 (pull request 45, `landings/PLAN-CORE-6.md`).
 - PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
-- PLAN-CORE-5 — carries, as deliverables 6 and 7, what the landing of PLAN-CORE-4 left for the grammar and the pages on the
-  verifier, and holds seven.
-- PLAN-API-1 — carries, as deliverable 6, the outcome class of the dialect in the browser contract, and holds six. It shares
-  the module descriptor, the pages of `workflow-core`, the package `spi` and the tests with PLAN-CORE-5.
+- PLAN-CORE-5 landed 2026-12-26 (pull request 54, `landings/PLAN-CORE-5.md`).
+- PLAN-API-1 — carries, as deliverable 6, the outcome class of the dialect in the browser contract, and holds six. Part 1 (the
+  package `describe`) landed 2026-12-26 with pull request 53; part 2 (the REST interface, the recorded example, the browser
+  types) is pull request 55. The row stays `running` until it lands and its landing message is here.
 - PLAN-CORE-7 — carries, as deliverable 6, what the landing of PLAN-CORE-6 left (L1-1, L2-1, L3-1, L3-2: the tests of
-  the Mermaid rules, the probes that only a run of Mermaid settles, and the statement on pm's golden diagrams) and holds six.
+  the Mermaid rules, the probes that only a run of Mermaid settles, and the statement on pm's golden diagrams), and as
+  deliverable 7 what the landing of PLAN-CORE-5 left (L1-1, L2-1, L3-1), and holds seven.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
   of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
@@ -143,6 +144,12 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   `start` takes, and all of it has to be in place before `PM-1`. The alternative was a plan of its own. Deliverable 6 asks
   for one run of the parser over pm's units, because two readings each missed constructs.
 
+- 2026-12-27 — The three majors of the PLAN-CORE-5 landing go to PLAN-CORE-7 as deliverable 7 (orchestrator, profile
+  `consolidating`): a cycle that the verifier wrongly takes for one that rests, a requirement and a record that are false now,
+  and a need of pm that no page names. PLAN-CORE-7 passes the cap of six by one: it is the only open plan of the engine and
+  the last one before `PM-1`, which all three concern, and most of the deliverable is pages. The alternatives were a plan of
+  its own, which `PM-1` would wait for as well, and PLAN-API-1, which is running.
+
 ## Open Defects
 
 - Each landing message so far is incomplete for `total_tokens` alone, which is `unknown` because the lane
@@ -163,6 +170,12 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there
   [keep: open_item — the three waits are open and are read again at each landing]
   [decided 2026-12-25: the wait for WFP-13 is retired, see Decisions, "WFP-13 is done"]
+- Two decisions `PM-1` needs before it starts in `pm-mcp-core`, both the operator's. O5 of the open points: whether the core
+  performs the implicit act `step_out` or its option goes. And whether the runtime can stop in a state that does not rest and go
+  on from one, which pm's pause `after_phase` and its raised condition need (`landings/PLAN-CORE-5.md`, L1-1); PLAN-CORE-7 states
+  it as an open point. One function that goes on from the state of an instance would serve both, the hold of a pause apart. The
+  test _Two clients_ of the design speaks against each: git-forms needs neither
+  [keep: open_item — put to the operator before `PM-1` starts]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
   names Java 27 releases as affected, tell the operator at once
   (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
@@ -170,11 +183,14 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
   comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
   Read again 2026-12-26 at the landings of PLAN-CORE-6 and PLAN-CORE-4: unchanged, no release named, nothing on published binaries
+  Read again 2026-12-27 at the landing of PLAN-CORE-5: unchanged since 2026-12-24
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
 - `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6, 0 against 6 at PLAN-CORE-4):
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
+  [decided 2026-12-27: retired. With plugin `0.1.2344` the gate counts them: 5 at PLAN-CORE-5, as the lane did by hand, and read
+  again 19 at PLAN-UI-3, 2 at PLAN-CORE-6 and 2 on the second pull request of PLAN-CORE-4. No report to the plugin is owed]
   [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]
 
 <!-- condensed: history.md -->
