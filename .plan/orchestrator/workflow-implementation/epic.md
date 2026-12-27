@@ -161,9 +161,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Watches
 
-- `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
-  before PLAN-API-1 is emitted, unless the test writes the JSON itself
-  [decided 2026-12-25: Jackson in test scope, see Decisions, "The test of `workflow-api` writes its JSON with Jackson"]
+> ↪ Archived to history.md § "Settled 2026-12-27: the JSON library of PLAN-API-1" — decided, and PLAN-API-1 has landed
+
 - `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
   and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
   includes it (P5 expects that it does)
@@ -192,11 +191,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   Read again 2026-12-27 at the landings of PLAN-CORE-5 and PLAN-API-1: unchanged since 2026-12-24
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
-- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6, 0 against 6 at PLAN-CORE-4):
-  the gate lets a merge pass on them unseen, and each lane counts them by hand
-  [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
-  [decided 2026-12-27: retired. With plugin `0.1.2344` the gate counts them: 5 at PLAN-CORE-5, as the lane did by hand, and read
-  again 19 at PLAN-UI-3, 2 at PLAN-CORE-6 and 2 on the second pull request of PLAN-CORE-4. No report to the plugin is owed]
-  [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]
+
+> ↪ Archived to history.md § "Settled 2026-12-27: review-gate and the findings in a review body, last seen at PLAN-CORE-4" — the plugin counts them since `0.1.2344`
 
 <!-- condensed: history.md -->

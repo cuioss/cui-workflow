@@ -130,3 +130,18 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   the gate lets a merge pass on them unseen, and each lane counts them by hand
   [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
 <!-- end-condense-generation: 1 -->
+
+## Settled 2026-12-27: the JSON library of PLAN-API-1
+
+- `API-1`: the Java test writes recorded JSON, and ADR-0012 approves no JSON library, not for tests either — ask the owner
+  before PLAN-API-1 is emitted, unless the test writes the JSON itself
+  [decided 2026-12-25: Jackson in test scope, see Decisions, "The test of `workflow-api` writes its JSON with Jackson"]
+
+## Settled 2026-12-27: review-gate and the findings in a review body, last seen at PLAN-CORE-4
+
+- `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6, 0 against 6 at PLAN-CORE-4):
+  the gate lets a merge pass on them unseen, and each lane counts them by hand
+  [keep: owed_outside — a defect of the plan-marshall plugin, not of this epic's plans]
+  [decided 2026-12-27: retired. With plugin `0.1.2344` the gate counts them: 5 at PLAN-CORE-5, as the lane did by hand, and read
+  again 19 at PLAN-UI-3, 2 at PLAN-CORE-6 and 2 on the second pull request of PLAN-CORE-4. No report to the plugin is owed]
+  [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]
