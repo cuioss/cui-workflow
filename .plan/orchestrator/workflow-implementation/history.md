@@ -145,3 +145,18 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   [decided 2026-12-27: retired. With plugin `0.1.2344` the gate counts them: 5 at PLAN-CORE-5, as the lane did by hand, and read
   again 19 at PLAN-UI-3, 2 at PLAN-CORE-6 and 2 on the second pull request of PLAN-CORE-4. No report to the plugin is owed]
   [decided 2026-12-25: stays as the tally, see Decisions, "The count of review-body findings"]
+
+## Settled 2026-12-27: two decisions before PM-1, and libatomic1
+
+Both decisions were taken on 2026-12-27 (Decisions of `epic.md`, O5 and O6). `libatomic1` 12.3.0 is installed on the
+operator's machine since 2026-12-27. The two watches as they stood:
+
+- Two decisions `PM-1` needs before it starts in `pm-mcp-core`, both the operator's. O5 of the open points: whether the core
+  performs the implicit act `step_out` or its option goes. And whether the runtime can stop in a state that does not rest and go
+  on from one, which pm's pause `after_phase` and its raised condition need (`landings/PLAN-CORE-5.md`, L1-1); PLAN-CORE-7 states
+  it as an open point. One function that goes on from the state of an instance would serve both, the hold of a pause apart. The
+  test _Two clients_ of the design speaks against each: git-forms needs neither
+  [keep: open_item — put to the operator before `PM-1` starts]
+- `libatomic1` is missing on the operator's machine (checked 2026-12-27): `cui-java-parent` 2.2.1 brings Node 26, which needs
+  it, so each full build there fails in `npm ci`; CI does not. The operator installs the package before the next plan builds
+  [keep: owed_outside — the operator's machine]
