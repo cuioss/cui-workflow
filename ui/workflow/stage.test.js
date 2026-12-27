@@ -40,10 +40,10 @@ beforeEach(() => {
     {
       name: '@cuioss/ui-base',
       version: '0.0.1',
-      exports: { '.': { types: './dist/index.d.ts', svelte: './dist/index.js' } },
+      exports: { '.': { types: './dist/types/index.d.ts', svelte: './dist/src/index.js' } },
       peerDependencies: { svelte: '^5.29.0' },
     },
-    ['dist/index.d.ts', 'dist/index.js'],
+    ['dist/types/index.d.ts', 'dist/src/index.js'],
   );
   collect(
     'workflow-ui',
@@ -51,12 +51,19 @@ beforeEach(() => {
       name: '@cuioss/workflow-ui',
       version: '0.0.1',
       exports: {
-        './viewer': { types: './dist/viewer/index.d.ts', svelte: './dist/viewer/index.js' },
-        './messages/*': './dist/contract/messages/*.json',
+        './viewer': {
+          types: './dist/types/viewer/index.d.ts',
+          svelte: './dist/src/viewer/index.js',
+        },
+        './messages/*': './dist/src/contract/messages/*.json',
       },
       peerDependencies: { svelte: '^5.29.0', '@cuioss/ui-base': '^0.0.1' },
     },
-    ['dist/viewer/index.d.ts', 'dist/viewer/index.js', 'dist/contract/messages/en.json'],
+    [
+      'dist/types/viewer/index.d.ts',
+      'dist/src/viewer/index.js',
+      'dist/src/contract/messages/en.json',
+    ],
   );
 });
 
@@ -127,22 +134,24 @@ describe('staging the collected packages', () => {
     fs.rmSync(path.join(directory, 'workflow-ui', 'dist'), { recursive: true });
 
     expect(() => stage(directory, '0.2.0')).toThrow(
-      '@cuioss/workflow-ui was collected without what it exports: ./dist/viewer/index.d.ts, ./dist/viewer/index.js',
+      '@cuioss/workflow-ui was collected without what it exports: ./dist/types/viewer/index.d.ts, ./dist/src/viewer/index.js',
     );
   });
 
   it('refuses a package whose pattern of exports matches no collected file', () => {
-    fs.rmSync(path.join(directory, 'workflow-ui', 'dist', 'contract'), { recursive: true });
+    fs.rmSync(path.join(directory, 'workflow-ui', 'dist', 'src', 'contract'), { recursive: true });
 
     expect(() => stage(directory, '0.2.0')).toThrow(
-      '@cuioss/workflow-ui was collected without what it exports: ./dist/contract/messages/*.json',
+      '@cuioss/workflow-ui was collected without what it exports: ./dist/src/contract/messages/*.json',
     );
   });
 
   it('refuses a pattern that only a file of another kind would match', () => {
-    fs.rmSync(path.join(directory, 'workflow-ui', 'dist', 'contract', 'messages', 'en.json'));
+    fs.rmSync(
+      path.join(directory, 'workflow-ui', 'dist', 'src', 'contract', 'messages', 'en.json'),
+    );
     fs.writeFileSync(
-      path.join(directory, 'workflow-ui', 'dist', 'contract', 'messages', 'en.txt'),
+      path.join(directory, 'workflow-ui', 'dist', 'src', 'contract', 'messages', 'en.txt'),
       '',
     );
 

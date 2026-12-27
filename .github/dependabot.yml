@@ -46,13 +46,9 @@ updates:
       # (npm view typescript-eslint@8.77.0 peerDependencies, read 2026-12-26).
       - dependency-name: "typescript"
         versions: [">= 6.1.0"]
-      # The next two wait for a newer Node in cui-parent-pom, which sets Node 22. Version 4 asks for
-      # Node ^24.22.0 || >=26.9.0 (npm view @sveltejs/package@4 engines, read 2026-12-24).
-      - dependency-name: "@sveltejs/package"
-        versions: [">= 4.0.0"]
-      # The types follow the Node of the build.
+      # The types follow the Node of the build: cui-parent-pom 2.2.1 sets Node 26.
       - dependency-name: "@types/node"
-        versions: [">= 23.0.0"]
+        versions: [">= 27.0.0"]
 
   # Bumps third-party actions pinned by SHA. The cuioss-organization workflow pins are NOT updated
   # here but by the cuioss-release-bot (org release, consumers list), so this lane is idle until a

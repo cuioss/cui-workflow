@@ -45,11 +45,11 @@ Where this page and xref:design.adoc[Design of `ui-base`] disagree, xref:design.
 [source,json]
 ----
 "exports": {
-  ".":             { "types": "./dist/index.d.ts", "svelte": "./dist/index.js" },
-  "./controls/*":  { "types": "./dist/controls/*.svelte.d.ts", "svelte": "./dist/controls/*.svelte" },
-  "./tokens":      { "types": "./dist/contract/tokens.d.ts", "default": "./dist/contract/tokens.js" },
-  "./structure.css": "./dist/contract/structure.css",
-  "./messages/*":  "./dist/contract/messages/*.json"
+  ".":             { "types": "./dist/types/index.d.ts", "svelte": "./dist/src/index.js" },
+  "./controls/*":  { "types": "./dist/types/controls/*.d.svelte.ts", "svelte": "./dist/src/controls/*.svelte" },
+  "./tokens":      { "types": "./dist/types/contract/tokens.d.ts", "default": "./dist/src/contract/tokens.js" },
+  "./structure.css": "./dist/src/contract/structure.css",
+  "./messages/*":  "./dist/src/contract/messages/*.json"
 }
 ----
 

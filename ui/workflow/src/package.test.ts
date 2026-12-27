@@ -173,8 +173,8 @@ describe('what loading the viewer loads', () => {
     };
 
     expect(manifest.exports['./viewer']).toEqual({
-      types: './dist/viewer/index.d.ts',
-      svelte: './dist/viewer/index.js',
+      types: './dist/types/viewer/index.d.ts',
+      svelte: './dist/src/viewer/index.js',
     });
     expect(Object.keys(manifest.exports).filter((key) => /edit/.test(key))).toEqual([]);
   });

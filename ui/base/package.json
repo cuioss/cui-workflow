@@ -7,19 +7,19 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js"
+      "types": "./dist/types/index.d.ts",
+      "svelte": "./dist/src/index.js"
     },
     "./controls/*": {
-      "types": "./dist/controls/*.svelte.d.ts",
-      "svelte": "./dist/controls/*.svelte"
+      "types": "./dist/types/controls/*.d.svelte.ts",
+      "svelte": "./dist/src/controls/*.svelte"
     },
     "./tokens": {
-      "types": "./dist/contract/tokens.d.ts",
-      "default": "./dist/contract/tokens.js"
+      "types": "./dist/types/contract/tokens.d.ts",
+      "default": "./dist/src/contract/tokens.js"
     },
-    "./structure.css": "./dist/contract/structure.css",
-    "./messages/*": "./dist/contract/messages/*.json"
+    "./structure.css": "./dist/src/contract/structure.css",
+    "./messages/*": "./dist/src/contract/messages/*.json"
   },
   "files": [
     "dist",
@@ -45,12 +45,12 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.50.0",
-    "@sveltejs/package": "^3.0.0",
+    "@sveltejs/package": "^4.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.2.7",
     "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^22.13.0",
+    "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.0.1",

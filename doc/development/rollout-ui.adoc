@@ -41,7 +41,7 @@ apps. The Java module's rollout is xref:rollout.adoc[Rollout]; the evidence is x
        ├── package.json          its scripts, its development dependencies, what it exports
        ├── svelte.config.js      runes only
        ├── tsconfig.json · vite.config.ts · eslint.config.js · stylelint.config.js · .prettierrc
-       └── src/lib/              the source; `build` writes it to dist/
+       └── src/lib/              the source; `build` writes it to dist/src/ and its types to dist/types/
 ....
 
 * *From inside, for development:* `npm install` once in `ui/`, then `npm run build`, `npm test`, `npm run lint` and
@@ -92,7 +92,7 @@ major version that runs on the Node of the build and that the other tools accept
 |For |Development dependencies
 
 |build and type check
-|`svelte` ^5.57, `@sveltejs/vite-plugin-svelte` ^7, `vite` ^8.4, `typescript` ^6 (`typescript-eslint` 8.77 takes no version from 6.1 on: `npm view typescript-eslint@8.77.0 peerDependencies`, read 2026-12-26), `svelte-check` ^4, `@types/node` ^22, and `@sveltejs/package` ^3, which neither web app has: it builds a library where they build an app. Version 4 does not fit: it asks for Node `^24.22.0 \|\| >=26.9.0` (`npm view @sveltejs/package@4 engines`, read 2026-12-24), and `cui-parent-pom` sets Node 22
+|`svelte` ^5.57, `@sveltejs/vite-plugin-svelte` ^7, `vite` ^8.4, `typescript` ^6 (`typescript-eslint` 8.77 takes no version from 6.1 on: `npm view typescript-eslint@8.77.0 peerDependencies`, read 2026-12-26), `svelte-check` ^4, `@types/node` ^26, as `cui-parent-pom` sets Node 26, and `@sveltejs/package` ^4, which neither web app has: it builds a library where they build an app. It asks for Node `^24.22.0 \|\| >=26.9.0` and brings its own `typescript` ^7.1 (`npm view @sveltejs/package@4.0.1 engines dependencies`, read 2026-12-27)
 
 |test
 |`vitest` ^5, `jsdom` ^31, `@testing-library/svelte` ^5, `@testing-library/jest-dom` ^8, `@testing-library/user-event` ^14 (pm only), `@vitest/coverage-v8` ^5

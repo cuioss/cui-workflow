@@ -37,9 +37,9 @@ xref:design.adoc[Design of `workflow-ui`] holds. The donor's interfaces (`FlowRa
 [source,json]
 ----
 "exports": {
-  "./viewer":     { "types": "./dist/viewer/index.d.ts", "svelte": "./dist/viewer/index.js" },
-  "./contract":   { "types": "./dist/contract/types.d.ts" },
-  "./messages/*": "./dist/contract/messages/*.json"
+  "./viewer":     { "types": "./dist/types/viewer/index.d.ts", "svelte": "./dist/src/viewer/index.js" },
+  "./contract":   { "types": "./dist/types/contract/types.d.ts" },
+  "./messages/*": "./dist/src/contract/messages/*.json"
 }
 ----
 
