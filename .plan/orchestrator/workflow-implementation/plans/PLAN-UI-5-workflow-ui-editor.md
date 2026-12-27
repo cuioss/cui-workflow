@@ -50,6 +50,32 @@ Read before starting, all in this repository unless said otherwise:
 10. What `keys.test.ts` of `API-1` leaves open of the check of the example against the contract types (landing of PLAN-UI-3, L2-3; of PLAN-API-1, L2-3): it holds the members and the closed lists of values of the twelve recorded files, and not `instance.json`, which stays hand-written; and in a file that is cast, a value that is `null` where the contract type admits none, or the reverse, stays unseen.
    - Skills: pm-dev-frontend:javascript, pm-dev-frontend:css
    - Persona: module-tester
+11. The catalogue knows the implicit outcome `stepped_out` (landing of PLAN-CORE-8, L2-2): with `Options.implicitStepOut` on, the block of a unit in `Catalogues` names it among its outcomes and writes its route into the template and into every variant, once also where the unit has a terminal state with that outcome. Today the text that the palette inserts lacks the route, and `verify.calls` refuses it at once. With the option off the catalogue stays as it is.
+   - Skills: pm-dev-java:java-core, pm-dev-java:javadoc, pm-dev-java:junit-core
+   - Persona: implementer
+12. What the pages and the Javadoc say of the hold is complete and true (landing of PLAN-CORE-8, L2-1, L2-4, L3-1 to L3-6), as _What is said of the hold_ below lists it.
+   - Skills: pm-dev-java:javadoc, pm-documents:ref-asciidoc, pm-documents:ref-documentation
+   - Persona: documenter
+
+### What is said of the hold
+
+Read `landings/PLAN-CORE-8.md` of this epic first. A page of `doc/clients/` that has left for its client's repository by then is
+skipped, and the landing names it.
+
+- `doc/clients/pm-design.adoc`, _Where a plan stops_: before it calls `resume` or `advance`, pm's adapter asks its own pause, its pending
+  condition and its refusal of a call for the state in which the instance stands, and calls neither while one of them holds. The core
+  does not ask the hold of the dialect for that state (pm `WorkflowEngine.java:549-568`, `:607-624`, `:2116-2137` at `eb6aad3ed`)
+- Javadoc of `Step.Held` and `workflow-core/doc/extending.adoc`, _Holding a step_: after a hold that `StepKind.on` or the action of an act
+  answered, the client sends the event again with `advance`; `resume` would enter the step a second time
+- Javadoc of `Runtime.normalise`: it calls no part of the dialect
+- `workflow-core/doc/design.adoc`, _The one rule_, ADR-0007 and the row `CORE-8` of `plan.adoc`: "the same steps and offers" does not hold after a
+  migration into a state that does not rest, which `normalise` admits for every dialect
+- `workflow-core/doc/design.adoc`: the core calls the hold and the input resolver as well; `.runtime` has `resume`; a client can stand an instance
+  in a state without its frames, so the interpreter is not the only one that ends them
+- `workflow-core/doc/usage.adoc`: `Step.Held` holds an instance and effects as `Resting` and `Ended` do
+- Javadoc of `VerifyRules.GRAPH` and `VerifyRules.CALLS`: the two rules of `step_out`
+- `doc/clients/documents-design.adoc`, `doc/clients/documents-types.adoc`, ADR-0018: a document in a terminal state of a called unit counts as one without
+  a target as well
 
 ### Pages this task rewrites
 
@@ -72,6 +98,12 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 - `README.adoc`
 - `doc/development/plan.adoc`
 - `doc/development/open-points.adoc`
+- `workflow-core/doc/`
+- `doc/adr/0007-The_runtime_offers_re-checks_and_migrates.adoc`
+- `doc/clients/pm-design.adoc`
+- `doc/clients/documents-design.adoc`
+- `doc/clients/documents-types.adoc`
+- `doc/adr/clients/0018-Changing_a_definition_while_documents_run.adoc`
 
 The pages that cite the evidence page are the list of 2026-12-24; search again before deleting it.
 
@@ -85,6 +117,8 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 - a test fails when the viewer shows the id of a state or of an act that the host resolves
 - the test of the example pages fails when the guard against a unit the example does not hold is removed
 - a test fails when `instance.json` lacks a field of the contract types or holds another one, and when a file of the example holds `null` where the contract type admits none
+- a test on the dialect `NeutralDialect.stepping()` fills in the template and every variant of the block of a unit and verifies the text without a finding of `verify.calls`; with the option off the existing tests of `describe` keep what they expect
+- each statement listed under _What is said of the hold_ is corrected, or its page has left the repository and the landing says so
 
 ## Standing Constraints
 
@@ -103,13 +137,15 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 ## Claim Labels
 
 - OBSERVED: the donors are `ProcessDesigner.svelte`, `BlockPalette.svelte`, `frontmatter.ts` and `lineDiff.ts` of `pm-web-app` in `pm-mcp-clients` at `4d4c56ba` — listed with `git ls-files`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-clients 3487d41c: ProcessDesigner.svelte, BlockPalette.svelte, frontmatter.ts, lineDiff.ts in pm-web-app/src/lib (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: pm-mcp-clients 3487d41c: ProcessDesigner.svelte, BlockPalette.svelte, frontmatter.ts, lineDiff.ts in pm-web-app/src/lib (re-read at 915b681: holds)
 - HYPOTHESIS: the cut through the designer runs along the host port as the types page draws it — confirm/refute at `ProcessDesigner.svelte` of `pm-mcp-clients` § `runValidation` (verify-at-outline)
-  - verdict: unverifiable | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; pm-mcp-clients 3487d41c ProcessDesigner.svelte:1921-1952 runValidation sends more than the port validate(text, signal) of types.adoc:265 (re-read at 45df969: holds)
+  - verdict: unverifiable | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: Only building shows; pm-mcp-clients 3487d41c ProcessDesigner.svelte:1921-1952 runValidation sends more than the port validate(text, signal) of types.adoc:265 (re-read at 915b681: holds)
 - OBSERVED: the viewer is built (`UI-3`, `96ee358`). A test of the package holds that `exports` has no key that contains `edit`, so the entry `./editor` changes that test. The word test refuses, in every file of `src/lib` that is no test and in `package.json`, a word that starts with one of six host words, among them the name of the DOM global, so a component reaches the DOM without naming it. `UnitGroup`, `UnitEntry` and `UnitSource` are contract types already, and `UnitText` is a read-only list of lines: the editable text comes with this task — read at `ui/workflow/src/package.test.ts` § `HOST_WORDS` at `96ee358`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/package.test.ts:13-26, :179 holds that no key of exports contains edit; src/lib/contract/types.ts:192-208 UnitEntry, UnitGroup, UnitSource (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/workflow/src/package.test.ts:13-26, :179 holds that no key of exports contains edit; src/lib/contract/types.ts:192-208 UnitEntry, UnitGroup, UnitSource (re-read at 915b681: holds)
 - OBSERVED: the printer keeps no comment and no spacing (WFC-D6), so an editor that saves a printed unit drops them; a comment survives only where the editor changes lines of the text — read at `workflow-core/doc/requirements.adoc` § `Definition` at `1fd1642`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/doc/requirements.adoc:67-68 (WFC-D6): a comment and the spacing are not kept (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: workflow-core/doc/requirements.adoc:67-68 (WFC-D6): a comment and the spacing are not kept (re-read at 915b681: holds)
+- OBSERVED: the catalogue writes the routes of a call from what the called unit ends with and does not read the option, while the verifier asks for the route of `stepped_out` with it on — read at `workflow-core/src/main/java/de/cuioss/workflow/describe/Catalogues.java` § `unit` at `915b681`
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/analyze | rescoped: n/a | evidence: Catalogues.java:174-188 takes the exits from OutcomeView.endsOf(unit); CallsCheck.java ends() adds Options.STEPPED_OUT with the option on
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
@@ -128,6 +164,16 @@ The pages that cite the evidence page are the list of 2026-12-24; search again b
 - OBSERVED: `README.adoc`
 - OBSERVED: `doc/development/plan.adoc`
 - OBSERVED: `doc/development/open-points.adoc`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/describe/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/runtime/`
+- OBSERVED: `workflow-core/src/main/java/de/cuioss/workflow/verify/`
+- OBSERVED: `workflow-core/src/test/`
+- OBSERVED: `workflow-core/doc/`
+- OBSERVED: `doc/adr/0007-The_runtime_offers_re-checks_and_migrates.adoc`
+- OBSERVED: `doc/clients/pm-design.adoc`
+- OBSERVED: `doc/clients/documents-design.adoc`
+- OBSERVED: `doc/clients/documents-types.adoc`
+- OBSERVED: `doc/adr/clients/0018-Changing_a_definition_while_documents_run.adoc`
 
 ## Dependencies and Sequencing
 

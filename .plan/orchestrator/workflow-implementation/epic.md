@@ -11,8 +11,8 @@ slug: workflow-implementation
 
 Turn the documentation of this repository into code: one workflow engine for several clients (`workflow-core`), its
 REST API (`workflow-api`), and the shared user interface for viewing and editing workflows (`ui-base`, `workflow-ui`).
-It is too large for one plan: `doc/development/plan.adoc` lists thirteen building tasks in this repository
-(`CORE-1` to `CORE-7`, `API-1`, `UI-1` to `UI-5`), to which the decisions on O5 and O6 add `CORE-8`, and the release `REL-1`, with dependencies between them and on work
+It is too large for one plan: `doc/development/plan.adoc` lists fourteen building tasks in this repository
+(`CORE-1` to `CORE-8`, `API-1`, `UI-1` to `UI-5`), of which `UI-4` and `UI-5` are open, and the release `REL-1`, with dependencies between them and on work
 in the clients' repositories. The epic is done when each of these tasks has landed by its own _Done when_ and `0.1.0`
 of `workflow-core` and `workflow-api` is released through the `/release` runbook.
 
@@ -38,7 +38,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 | Task | Repository | Waits for, from here | Serves, here |
 |------|------------|----------------------|--------------|
-| `PM-1` | `pm-mcp-core` | PLAN-CORE-8 | PLAN-REL-1; shows P1 to P4 |
+| `PM-1` | `pm-mcp-core` | PLAN-CORE-8 (landed) | PLAN-REL-1; shows P1 to P4 |
 | `PM-2` | `pm-mcp-clients` | PLAN-UI-3 | PLAN-UI-4, PLAN-UI-5; shows P6 |
 | `PM-3` | `pm-mcp-clients` | PLAN-UI-5 | the measure of the editor |
 | `LIB-1` | `git-document-repository` | PLAN-CORE-7 | PLAN-REL-1; fixes to the core |
@@ -58,19 +58,14 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 ## Queue annotations
 
-- Landed, each with its record in `landings/`: PLAN-CORE-1 (pull request 22), PLAN-CORE-2 (25), PLAN-UI-1 (24), PLAN-CI-1 (30),
-  PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
-- PLAN-CORE-3 landed 2026-12-26 (pull request 40, `landings/PLAN-CORE-3.md`).
-- PLAN-CORE-6 landed 2026-12-26 (pull request 45, `landings/PLAN-CORE-6.md`).
-- PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
-- PLAN-CORE-5 landed 2026-12-26 (pull request 54, `landings/PLAN-CORE-5.md`).
-- PLAN-API-1 landed 2026-12-27 (pull requests 53 and 55, `landings/PLAN-API-1.md`).
-- PLAN-CORE-7 landed 2026-12-27 (pull request 61, `landings/PLAN-CORE-7.md`). `LIB-1` can start.
-- PLAN-CORE-8 — not in the plan of the documentation when it was staged: the task adds its row. It builds the decisions on O5 and O6
-  and corrects the three false page statements of the PLAN-CORE-7 landing (L1-1, L2-1, L2-2). `PM-1` waits for it.
+- Landed, each with its record in `landings/PLAN-<task>.md`, which names its pull requests: PLAN-CI-1, PLAN-CORE-1 to PLAN-CORE-8,
+  PLAN-API-1, PLAN-UI-1 to PLAN-UI-3. The engine is complete: WS-01 has no open plan. `LIB-1` and `PM-1` can start.
+
+> ↪ Archived to history.md § "Settled 2026-12-27: the annotations of the landed plans" — all landed
+
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
-  of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
+  of PLAN-UI-3, 11 and 12 from that of PLAN-CORE-8, and holds twelve. At `788d170b` of `pm-mcp-clients`, read 2026-12-27, no build file names an artifact of this
   repository: `PM-2` has not started. The snapshot of `main` carries the artifact since PLAN-UI-3, so `PM-2` and `AN-WF-4` can start.
 - PLAN-REL-1 — parked until `PM-1` and `LIB-1` are green on snapshots. Started by the user with `/release` only; no plan
   command is ever emitted for it.
@@ -159,12 +154,16 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-27 — Both are built by a plan of their own, PLAN-CORE-8, before `PM-1` (orchestrator): no engine plan was open. It carries the
   three majors of the PLAN-CORE-7 landing, each a false statement in a page it rewrites anyway. The workstream WS-01 is open again.
   The minors stay in `landings/PLAN-CORE-7.md`, except the gaps in the tests of the kit, which deliverable 4 closes.
+- 2026-12-27 — The two majors of the PLAN-CORE-8 landing and its false page statements are appended to PLAN-UI-5 as deliverables 11 and 12
+  (operator). The plan then holds twelve, over the cap of six. The orchestrator recommended a plan of its own, PLAN-CORE-9, before
+  `PM-1`; the third way was the record alone. `PM-1` can therefore start from a page that does not say what pm's adapter asks before it
+  calls `resume` or `advance`. `0.1.0` can be released before PLAN-UI-5 and would then hold the gap of the catalogue. The minors stay in `landings/PLAN-CORE-8.md`.
 
 ## Open Defects
 
-- Each landing message so far is incomplete for `total_tokens` alone, which is `unknown` because the lane
-  measures none (`history.md:112-114`).
-  [decided 2026-12-25: accepted, see Decisions, "A landing message that lacks `total_tokens` alone"]
+> ↪ Archived to history.md § "Settled 2026-12-27: total_tokens, and the coordinates of REL-1" — both decided on 2026-12-25
+
+None open.
 
 ## Watches
 
@@ -172,13 +171,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 > ↪ Archived to history.md § "Settled 2026-12-27: the JSON library of PLAN-API-1" — decided, and PLAN-API-1 has landed
 
-- `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
-  and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
-  includes it (P5 expects that it does)
-  [decided 2026-12-25: it does, see Decisions, "`0.1.0` includes `cui-workflow-ui`"]
 - The external waits of the parked rows (see Queue annotations): `PM-2` for PLAN-UI-4 and PLAN-UI-5, `PM-1` and `LIB-1` for
   PLAN-REL-1 — re-check at each landing. `PM-2`: a message with what it needs is queued in the inbox of the epic
-  `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there
+  `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there.
+  Read 2026-12-27 at the landing of PLAN-CORE-8: `pm-mcp-clients` `788d170b`, `git-document-repository` `12ca8979` and `pm-mcp-core` `03507fc10`
+  use no artifact of this repository; the match in `src/guard-controls/workflow-core-tests` of pm is its own build guard
   [keep: open_item — the three waits are open and are read again at each landing]
   [decided 2026-12-25: the wait for WFP-13 is retired, see Decisions, "WFP-13 is done"]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
@@ -188,7 +185,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
   comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
   Read again 2026-12-26 at the landings of PLAN-CORE-6 and PLAN-CORE-4: unchanged, no release named, nothing on published binaries
-  Read again 2026-12-27 at the landings of PLAN-CORE-5, PLAN-API-1 and PLAN-CORE-7: unchanged since 2026-12-24
+  Read again 2026-12-27 at the landings of PLAN-CORE-5, PLAN-API-1, PLAN-CORE-7 and PLAN-CORE-8: unchanged since 2026-12-24
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
 

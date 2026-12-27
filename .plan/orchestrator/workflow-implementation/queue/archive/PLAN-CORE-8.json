@@ -1,0 +1,11 @@
+{
+  "id": "PLAN-CORE-8",
+  "slug": "hold-and-step-out",
+  "workstream": "WS-01",
+  "status": "shipped",
+  "lane": "plan-marshall",
+  "plan_marshall_plan_id": "rb-core-8-hold-and-step-out",
+  "pr": "66",
+  "landing": "landings/PLAN-CORE-8.md",
+  "seq": 16
+}

@@ -23,7 +23,7 @@ The Java line of the repository: the engine built package by package along its a
 | PLAN-CORE-6-core-diagram | shipped | `diagram`, the renderings |
 | PLAN-API-1-describe-and-api | shipped | `describe` and `workflow-api` |
 | PLAN-CORE-7-conformance-kit | shipped | the conformance kit and the module documents |
-| PLAN-CORE-8-hold-and-step-out | staged | O5 and O6 for `PM-1`: the runtime holds, goes on and steps out |
+| PLAN-CORE-8-hold-and-step-out | shipped | O5 and O6 for `PM-1`: the runtime holds, goes on and steps out |
 | PLAN-CI-1-java-27 | shipped | Java 27 back in the CI matrix; not a task of `plan.adoc` |
 
 ## Sequencing and Surface Notes

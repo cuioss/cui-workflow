@@ -70,13 +70,13 @@ is set to `started` with this spec when the work starts, and to `landed` with th
 ## Claim Labels
 
 - OBSERVED: the 19 controls are listed by role, and eight of them are built by `UI-2` — read at `ui/base/doc/design.adoc` § `What is in it`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/doc/design.adoc:63-84 lists 19 by role; ui/base/src/lib/controls holds eight (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/doc/design.adoc:63-84 lists 19 by role; ui/base/src/lib/controls holds eight (re-read at 915b681: holds)
 - HYPOTHESIS: the code of each control comes from the host the table names — confirm/refute at `ui/base/doc/design.adoc` § `Where each control comes from`, against the donor's source (verify-at-outline)
-  - verdict: unverifiable | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: design.adoc:253-285 is a proposal; donor files exist at pm-mcp-clients 3487d41c and Audit-Notary 078e53d (re-read at 45df969: holds)
+  - verdict: unverifiable | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: design.adoc:253-285 is a proposal; donor files exist at pm-mcp-clients 3487d41c and Audit-Notary 078e53d (re-read at 915b681: holds)
 - OBSERVED: the list of what can take the focus in an overlay names links, buttons, inputs, selects, text areas, `tabindex` and `contenteditable`, and nothing else — read at `ui/base/src/lib/mechanism/overlay.ts` § `FOCUSABLE` at `f7f2959`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/lib/mechanism/overlay.ts:52 FOCUSABLE has exactly those selectors (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/lib/mechanism/overlay.ts:52 FOCUSABLE has exactly those selectors (re-read at 915b681: holds)
 - OBSERVED: `UI-3` changed `CountBadge` (the tone `attention` carries a dot) and tightened the checks every control passes: the test of literal texts reads single-quoted attributes, the test of styles reads a style with a comment, and the catalogue has a gate under forced colours — read at `ui/base/src/test/boundary.ts` § `literalTexts` at `96ee358`
-  - verdict: corroborated | checked_at: 45df969 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/test/boundary.ts:33-34, :56; lib/controls/CountBadge.svelte:5, :22; gates/catalogue.spec.ts:180-181 (re-read at 45df969: holds)
+  - verdict: corroborated | checked_at: 915b681 | by: workflow-implementation/cleanup | rescoped: n/a | evidence: ui/base/src/test/boundary.ts:33-34, :56; lib/controls/CountBadge.svelte:5, :22; gates/catalogue.spec.ts:180-181 (re-read at 915b681: holds)
 - Verify-first clause: every OBSERVED statement was read at commit `2a3ffec` of this repository; a statement about
   another repository is checked again at that repository's current commit before it is built on.
 
