@@ -160,3 +160,28 @@ operator's machine since 2026-12-27. The two watches as they stood:
 - `libatomic1` is missing on the operator's machine (checked 2026-12-27): `cui-java-parent` 2.2.1 brings Node 26, which needs
   it, so each full build there fails in `npm ci`; CI does not. The operator installs the package before the next plan builds
   [keep: owed_outside — the operator's machine]
+
+## Settled 2026-12-27: the annotations of the landed plans
+
+- Landed, each with its record in `landings/`: PLAN-CORE-1 (pull request 22), PLAN-CORE-2 (25), PLAN-UI-1 (24), PLAN-CI-1 (30),
+  PLAN-UI-2 (29), PLAN-UI-3 (35) (`history.md:67-71`).
+- PLAN-CORE-3 landed 2026-12-26 (pull request 40, `landings/PLAN-CORE-3.md`).
+- PLAN-CORE-6 landed 2026-12-26 (pull request 45, `landings/PLAN-CORE-6.md`).
+- PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
+- PLAN-CORE-5 landed 2026-12-26 (pull request 54, `landings/PLAN-CORE-5.md`).
+- PLAN-API-1 landed 2026-12-27 (pull requests 53 and 55, `landings/PLAN-API-1.md`).
+- PLAN-CORE-7 landed 2026-12-27 (pull request 61, `landings/PLAN-CORE-7.md`). `LIB-1` can start.
+- PLAN-CORE-8 — not in the plan of the documentation when it was staged: the task adds its row. It builds the decisions on O5 and O6
+  and corrects the three false page statements of the PLAN-CORE-7 landing (L1-1, L2-1, L2-2). `PM-1` waits for it.
+
+## Settled 2026-12-27: total_tokens, and the coordinates of REL-1
+
+PLAN-REL-1 carries the three coordinates in its objective, its first deliverable and its _Done when_. The two entries as they stood:
+
+- Each landing message so far is incomplete for `total_tokens` alone, which is `unknown` because the lane
+  measures none (`history.md:112-114`).
+  [decided 2026-12-25: accepted, see Decisions, "A landing message that lacks `total_tokens` alone"]
+- `REL-1`: since `UI-3` a release publishes a third coordinate, `de.cuioss:cui-workflow-ui`. The row of `REL-1` in the plan
+  and the spec's objective name `workflow-core` and `workflow-api` only — ask the owner before `/release` whether `0.1.0`
+  includes it (P5 expects that it does)
+  [decided 2026-12-25: it does, see Decisions, "`0.1.0` includes `cui-workflow-ui`"]
