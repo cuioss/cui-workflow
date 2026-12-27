@@ -229,7 +229,7 @@ is entered, and at a terminal state of a called unit before it returns;
 ** *an action,* and a step kind, answers `ActionResult.Held` with its effects: the step ends at the state of that
 answer, which takes no route;
 ** *the input resolver* declines a call (`InputResolver.declines`): the step ends at the state that calls, and no frame
-is opened.
+is opened. It is asked for each input of a type of the dialect that the call leaves out, before it binds one.
 * *Going on.* `resume` takes an instance and no event. The hold of the dialect is not asked for the state from which it
 goes on, so a client that has lifted what held the step gets past it; it is asked at every state after that one, and an
 action, a step kind or the input resolver can hold the step at the first state again. A step that awaits an event is
@@ -238,10 +238,11 @@ state, so a client can stand an instance in any state of its units and go on fro
 with no call open for example.
 * *Waiting or held.* An instance has its three components and no mark of a hold (WFC-I1). In a state that runs an
 action, calls a unit or ends a called unit, the instance says that it was held, because none rests there: `advance`
-refuses every event in such a state, and `offer` lists no act. In a state that waits for an actor it need not say so:
+refuses an act and an event of a step kind in such a state, and `offer` lists no act. In a state that waits for an actor it need not say so:
 the acts of the state are offered and performed as in one that rests. In a step that awaits an event it does not say
 so, and there it matters: a step at which the hold of the dialect ended the chain was not entered, nothing has asked
-the client for what the step waits for, and the instance equals one that waits. So a client records with the instance
+the client for what the step waits for, and the instance equals one that waits: `advance` performs an event that the
+step awaits on it. So a client records with the instance
 that it was held, as it records the end of a run through an exit, and calls `resume` for it and not `advance`.
 * *The act `+step_out+`.* Where the dialect has the option on (`Options.implicitStepOut`), an actor can leave a called
 unit through an act that no unit declares. `offer` says that it can be performed (`Offer.stepOut`): in a state that
@@ -971,7 +972,7 @@ equal their golden files (`workflow-core/src/test/resources/diagrams`) is shown 
 second and the third on generated walks through the units under `runtime` there. That a step is held where a part of
 the dialect says so, with the effects up to there and nothing after it, that going on arrives where the same run
 arrives without the hold, and that the act `+step_out+` ends one call, is shown there as well (`HoldTest`,
-`ResumeTest`, `StepOutTest`), on the units under `held`, and for the verifier's part by `StepOutRuleTest`.
+`HoldByStepTest`, `ResumeTest`, `StepOutTest`), on the units under `held`, and for the verifier's part by `StepOutRuleTest`.
 
 The conformance kit is built: the package `de.cuioss.workflow.conformance` in the tests of the module, which the test
 jar holds together with the neutral test dialect (`de.cuioss.workflow.testdialect`). Its types are `Conformance`, for

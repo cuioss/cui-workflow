@@ -43,7 +43,7 @@ class StepOutRuleTest {
 
     private static final String ROUTE = "        stepped_out -> closed\n";
 
-    private static final String CALLER = """
+    private static final String HALL_TEXT = """
             ---
             type: order
             ---
@@ -58,7 +58,7 @@ class StepOutRuleTest {
             state closed terminal done success
             """;
 
-    private static final String CALLED = """
+    private static final String NOOK_TEXT = """
             ---
             type: parcel
             ---
@@ -81,11 +81,11 @@ class StepOutRuleTest {
     private final Dialect<Order, Notice> off = NeutralDialect.create();
 
     private static String caller(boolean routed) {
-        return CALLER.formatted(routed ? ROUTE : "");
+        return HALL_TEXT.formatted(routed ? ROUTE : "");
     }
 
     private static String called(String act, String more) {
-        return CALLED.formatted(act, more);
+        return NOOK_TEXT.formatted(act, more);
     }
 
     private static List<String> findings(Dialect<Order, Notice> dialect, String caller, String called) {

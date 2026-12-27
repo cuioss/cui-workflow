@@ -41,11 +41,10 @@ built from pm-workflow's code.
 
 * *The core runs generic state machines.* It interprets a graph and gives meaning to nothing else
 (xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]).
-* *What one client alone needs stays that client's, with two exceptions that the owner decided for pm:* the runtime
+* *What one client alone needs stays that client's, with two exceptions for pm:* the runtime
 holds a step at a state that does not rest and goes on from it, and it performs the act `+step_out+` (ADR-0007). Both
 are stated in states, calls and routes alone, and pm's adapter cannot do either beside the interpreter: without them
-pm-workflow would not move onto the core with its units and its stored plans as they are. A further exception is the
-owner's decision as these two are.
+pm-workflow would not move onto the core with its units and its stored plans as they are. A further exception is a decision of its own, recorded as these two are.
 * *git-document-repository builds on the core as well.* There is no second workflow format. The library's current
 format and its decisions are input, not a constraint (ADR-0019).
 * *The constrained document workflow survives as a profile on the generic core:* `draft`, `in-review`, `released`,

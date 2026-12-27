@@ -90,7 +90,9 @@ public interface Runtime<S, E> {
      * <p>The instance is moved to the current units first ({@link #normalise}). The guard of an act is evaluated again,
      * whatever an offer said before. An instance that stands in a state which does not rest, where a step was held,
      * takes no event: the act is refused with {@link Refusal.Code#UNKNOWN_ACT}, and an event of a step kind with
-     * {@link Refusal.Code#STALE_STATE}, or with {@link Refusal.Code#UNKNOWN_ACT} in a step that awaits none.
+     * {@link Refusal.Code#STALE_STATE}, or with {@link Refusal.Code#UNKNOWN_ACT} in a step that awaits none. A step
+     * that awaits the event takes it, also where the step was held before it was entered: the instance does not show
+     * that, so the client calls {@link #resume} for an instance that it recorded as held ({@link Step.Held}).
      *
      * <p>Where the dialect switches it on ({@link de.cuioss.workflow.spi.Options#implicitStepOut()}), the act
      * {@value de.cuioss.workflow.spi.Options#STEP_OUT} is performed in a state that waits for an actor inside a called
@@ -112,7 +114,7 @@ public interface Runtime<S, E> {
      * does: a state that runs an action runs it, a call is made, a step kind is entered, a terminal state of a called
      * unit returns to its caller, and the step chains on from there. A state that waits for an actor rests at once,
      * and a terminal state of the outermost unit ends the run. The hold of the dialect is not asked for this first
-     * state, so that a client which has lifted what held the step gets past it; it is asked for every state after
+     * state, which is the one that the instance stands in after it was moved to the current units, so that a client which has lifted what held the step gets past it; it is asked for every state after
      * it. An action, a step kind or the input resolver can hold the step at the first state again.
      *
      * <p>The runtime does not know whether the instance was held: the client says so by calling this function, and

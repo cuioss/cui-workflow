@@ -95,7 +95,8 @@ final class Passage<S, E> {
     }
 
     /**
-     * Enters the state in which the instance stands and goes on until a state rests or the outermost unit ends.
+     * Enters the state in which the instance stands and goes on until a state rests, the outermost unit ends or the
+     * step is held.
      *
      * @return the result
      */
@@ -144,7 +145,10 @@ final class Passage<S, E> {
                 .toList(), canStepOut(state));
     }
 
-    /** {@return whether an actor can leave the called unit from a state: the dialect admits it, and a call is open} */
+    /**
+     * {@return whether an actor can leave the called unit from a state: the dialect admits it, the state waits for an
+     * actor, and a call is open}
+     */
     private boolean canStepOut(State state) {
         return dialect.options().implicitStepOut() && state.body() instanceof StateBody.Wait
                 && !instance.frames().isEmpty();
@@ -249,8 +253,8 @@ final class Passage<S, E> {
     }
 
     /**
-     * Asks the hold of the dialect for the state in which the instance stands, but for the one from which the step
-     * goes on.
+     * Asks the hold of the dialect for the state in which the instance stands. It is not asked for the first state
+     * of a step that goes on without an event.
      */
     private boolean holdsHere() {
         if (pastHold) {

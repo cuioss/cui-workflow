@@ -189,7 +189,7 @@ both
 (xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule])
 |a test of the neutral dialect for each place where pm stops a plan
 (xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]); a dialect that uses
-neither gets the steps, the offers and the findings it had
+neither gets the same steps, offers and findings as without them
 |landed, pull request 66
 
 |API-1

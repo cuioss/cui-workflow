@@ -127,8 +127,10 @@ adapter records it beside the instance
 
 |A call that is refused
 |at the state that calls
-|1663 to 1668
-|the input resolver declines the call (`InputResolver.declines`); no frame is opened
+|1664 to 1669
+|the input resolver declines the call (`InputResolver.declines`); no frame is opened. The core asks it for an input
+of a type of the dialect that the call leaves out, and for no other. Where pm refuses a call for another reason, the
+hold of the dialect ends the step at the state that calls
 
 |Going on
 |from the stored state: its action runs, its call is made, its step is entered, its end returns to the caller

@@ -36,7 +36,7 @@ a value; none throws for a text, a unit or an act that it refuses
 |`Verification.Verified` with the verified units, or `Verification.Refused` with the findings
 
 |`runtime`
-|`Runtime.of(verifiedUnits, dialect)`, then `start`, `advance`, `offer` and `normalise`
+|`Runtime.of(verifiedUnits, dialect)`, then `start`, `advance`, `resume`, `offer` and `normalise`
 |a `Step`, an `Offered` or a `Migrated`
 
 |`diagram`

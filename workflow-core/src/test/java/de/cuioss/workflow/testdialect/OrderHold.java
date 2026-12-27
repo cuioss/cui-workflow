@@ -24,7 +24,7 @@ import de.cuioss.workflow.spi.StateHold;
  */
 public final class OrderHold implements StateHold<Order> {
 
-    private static final String AT = "held at ";
+    private static final String PREFIX = "held at ";
 
     /**
      * Writes the label that holds a step.
@@ -33,7 +33,7 @@ public final class OrderHold implements StateHold<Order> {
      * @return the label of an order that is held there
      */
     public static String at(String state) {
-        return AT + state;
+        return PREFIX + state;
     }
 
     @Override

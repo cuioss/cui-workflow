@@ -60,8 +60,8 @@ class StepOutTest {
         return act(state, Options.STEP_OUT);
     }
 
-    private static Offered.Offer offerOf(Runtime<Order, Notice> runtime, Instance instance) {
-        return assertInstanceOf(Offered.Offer.class, runtime.offer(instance, by(PAID)));
+    private static Offered.Offer offerOf(Runtime<Order, Notice> asked, Instance instance) {
+        return assertInstanceOf(Offered.Offer.class, asked.offer(instance, by(PAID)));
     }
 
     @Test

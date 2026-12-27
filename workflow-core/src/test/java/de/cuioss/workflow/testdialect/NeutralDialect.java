@@ -54,7 +54,8 @@ public final class NeutralDialect {
 
     /**
      * Builds the dialect with everything that holds a step and with the act through which an actor leaves a called
-     * unit: the hold {@link OrderHold}, the action {@code order.check}, which holds at its state, the input resolver
+     * unit: the hold {@link OrderHold}, the action {@code order.check} and the step kind {@link LatchStep}, which hold
+     * at their state, the input resolver
      * {@link PrintedLabels}, which declines a call, and the option of the implicit act. A unit of it routes the outcome
      * of that act at every call.
      *
@@ -62,7 +63,7 @@ public final class NeutralDialect {
      */
     public static Dialect<Order, Notice> stepping() {
         return extended().options(options(true)).inputResolver(new PrintedLabels()).hold(new OrderHold())
-                .action(new OrderCheck()).build().orElseThrow();
+                .action(new OrderCheck()).stepKind(new LatchStep()).build().orElseThrow();
     }
 
     private static Options options(boolean implicitStepOut) {
