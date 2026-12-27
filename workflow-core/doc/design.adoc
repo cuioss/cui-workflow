@@ -264,11 +264,15 @@ call leaves out keeps the value of the frame: the resolver bound it, or an earli
 frame does not tell the two apart. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
 then and that the call leaves out stays unbound.
 * *A migration enters no state,* so it returns no effect, and the current units do not say what the state was that they no longer
-have. Whoever writes one answers for two things. A waiting step moves to a step that awaits the same event, or the
+have. Whoever writes one answers for three things. A waiting step moves to a step that awaits the same event, or the
 client arranges the new wait itself: an event of another kind or name that is still under way is refused. And an open
 run that moves to a terminal state of the outermost unit gets no `Step.Ended`: the client, which records the end of
 a run, finds the instance in a terminal state and records it. An instance that had ended before arrives in the
-same way, and the runtime cannot tell the two apart.
+same way, and the runtime cannot tell the two apart. And a migration can lead an instance that rests to a state that
+does not rest: `normalise` admits it, because a held instance stands in such a state, `offer` lists no act there and
+`advance` refuses one. A client that calls `resume` goes on from it. A client that does not looks at the body of the
+state in the verified unit after the move, and takes an instance that neither waits nor has ended for one without a
+target.
 * *Refusals* are a closed list: `+STALE_STATE+`, `+UNKNOWN_ACT+`, `PARAMETERS`, `+GUARD_NOT_HELD+` (with the reason key),
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that names what the unit text names and holds no subject, argument or parameter value. The one
 exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where the
@@ -335,7 +339,7 @@ checks are the graph-only parts of pm's rules:
 
 |6 calls
 |`verify.calls`
-|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not one of its terminal states has it. With the option off, a route of `+stepped_out+` of a unit without such a terminal state names no end of that unit and is refused
+|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not the unit ends with it. With the option off, a route of `+stepped_out+` of a unit that has neither an exit of that name nor a terminal state with that outcome names no end of that unit and is refused
 |phase fallbacks, remediation, landing variants, the unit-type table
 
 |7 call graph

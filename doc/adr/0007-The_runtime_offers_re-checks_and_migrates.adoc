@@ -105,6 +105,9 @@ unit beside the old one (ADR-0018).
 * A client that calls `advance` for an instance that was held before a step was entered performs an event on a step
 that has asked for nothing. The Javadoc of `Step.Held` and the design state the rule; no check of the core finds a
 breach, because the instance does not show it.
+* `normalise` does not refuse an instance that a migration has led to a state that does not rest, because it cannot
+tell it from one that was held there. A client that never calls `resume` finds such an instance by the body of its
+state, and treats it as one without a target.
 * `resume` enters a waiting step a second time when a client calls it for an instance that waits. The step kind then
 asks the client again for what it waits for.
 

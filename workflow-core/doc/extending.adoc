@@ -161,7 +161,8 @@ A step kind gives the units of a dialect a state body of the client's own: a key
 outcomes, the events it awaits, what entering it does, and how an event becomes an outcome
 (xref:types.adoc#step-kind[Types of `workflow-core`: A step kind]).
 
-*Entering answers one of three* (`Entered`): that the step waits, an outcome, or that none could be produced. A step
+*Entering answers one of four* (`Entered`): that the step waits, an outcome, that the step of the runtime is held at
+the state (<<hold,Holding a step>>), or that no outcome could be produced. A step
 that awaits an event may answer an outcome at once, when entering decided already. A step that awaits no event must
 not answer that it waits: nothing could move it on, and the step of the runtime ends `Unsettled`.
 

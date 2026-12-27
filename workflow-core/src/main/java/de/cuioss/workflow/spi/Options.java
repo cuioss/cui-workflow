@@ -28,7 +28,8 @@ package de.cuioss.workflow.spi;
  *                        state routes. The verification then asks every call for a route of that outcome, whatever
  *                        the called unit ends with, and refuses a unit that declares an act of that id. Without it
  *                        the act is refused as every other one that the state does not declare, and the outcome is
- *                        one of a call only where a terminal state of the called unit has it
+ *                        one of a call only where the called unit ends with it, through an exit of that name or a
+ *                        terminal state with that outcome
  * @since 0.1.0
  */
 public record Options(int callDepth, int chainLimit, SizeBounds sizes, boolean implicitStepOut) {

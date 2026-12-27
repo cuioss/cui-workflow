@@ -42,7 +42,7 @@ old unit is removed once no document stands in it.
 in review, from the next act.
 * *A unit that changes with a release* keeps its `migrate` declarations. Audit Notary checks at start: it runs
 `normalise` over every open document and reports each one without a target in the log and in the administration
-view. It starts regardless, so that the other documents stay reachable.
+view, and with them each one that a migration has led to a state which neither waits for an actor nor ends its unit. It starts regardless, so that the other documents stay reachable.
 
 == Consequences
 

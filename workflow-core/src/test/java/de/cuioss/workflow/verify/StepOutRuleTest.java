@@ -36,7 +36,7 @@ import de.cuioss.workflow.testdialect.Order;
 /**
  * What the option of the implicit act {@code step_out} changes in the verification: with it every call routes the
  * outcome {@code stepped_out}, whatever the called unit ends with, and no unit declares an act of that id. Without it
- * the outcome is one of a call only where a terminal state of the called unit has it.
+ * the outcome is one of a call only where the called unit ends with it, through an exit or a terminal state.
  */
 @DisplayName("The option of the implicit act step_out")
 class StepOutRuleTest {
