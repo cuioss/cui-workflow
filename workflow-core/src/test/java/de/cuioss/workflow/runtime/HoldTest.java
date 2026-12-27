@@ -184,7 +184,7 @@ class HoldTest {
                     () -> assertEquals(new Step.Resting<>(onFloor("ringing"), List.of(OrderCheck.CHECKED, STARTED)),
                             resumed),
                     () -> assertEquals(new Step.Resting<>(onFloor("ringing"),
-                            List.of(NOTED, OrderCheck.CHECKED, STARTED)),
+                                    List.of(NOTED, OrderCheck.CHECKED, STARTED)),
                             direct.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID))));
         }
 

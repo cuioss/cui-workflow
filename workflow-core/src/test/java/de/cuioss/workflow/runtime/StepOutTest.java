@@ -26,7 +26,9 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.refusalOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -71,10 +73,10 @@ class StepOutTest {
         var inOutermostUnit = offerOf(runtime, onFloor("open"));
 
         assertAll(
-                () -> assertEquals(true, inCalledUnit.stepOut()),
+                () -> assertTrue(inCalledUnit.stepOut()),
                 () -> assertEquals(List.of("keep"),
                         inCalledUnit.acts().stream().map(OfferedAct::act).map(Act::id).toList()),
-                () -> assertEquals(false, inOutermostUnit.stepOut()));
+                () -> assertFalse(inOutermostUnit.stepOut()));
     }
 
     @Test
@@ -121,7 +123,7 @@ class StepOutTest {
                 .action(new OrderCheck()).build().orElseThrow());
 
         assertAll(
-                () -> assertEquals(false, offerOf(off, inSlot("sending")).stepOut()),
+                () -> assertFalse(offerOf(off, inSlot("sending")).stepOut()),
                 () -> assertEquals(Refusal.Code.UNKNOWN_ACT,
                         refusalOf(off.advance(inSlot("sending"), stepOut("slot"), by(PAID))).code()));
     }
