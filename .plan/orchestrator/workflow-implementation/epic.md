@@ -64,12 +64,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - PLAN-CORE-6 landed 2026-12-26 (pull request 45, `landings/PLAN-CORE-6.md`).
 - PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
 - PLAN-CORE-5 landed 2026-12-26 (pull request 54, `landings/PLAN-CORE-5.md`).
-- PLAN-API-1 — carries, as deliverable 6, the outcome class of the dialect in the browser contract, and holds six. Part 1 (the
-  package `describe`) landed 2026-12-26 with pull request 53; part 2 (the REST interface, the recorded example, the browser
-  types) is pull request 55. The row stays `running` until it lands and its landing message is here.
+- PLAN-API-1 landed 2026-12-27 (pull requests 53 and 55, `landings/PLAN-API-1.md`).
 - PLAN-CORE-7 — carries, as deliverable 6, what the landing of PLAN-CORE-6 left (L1-1, L2-1, L3-1, L3-2: the tests of
   the Mermaid rules, the probes that only a run of Mermaid settles, and the statement on pm's golden diagrams), and as
-  deliverable 7 what the landing of PLAN-CORE-5 left (L1-1, L2-1, L3-1), and holds seven.
+  deliverable 7 what the landing of PLAN-CORE-5 left (L1-1, L2-1, L3-1), with two false statements found at the landing of PLAN-API-1
+  (L2-1, L2-2), and holds seven.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
   of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
@@ -148,7 +147,11 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   `consolidating`): a cycle that the verifier wrongly takes for one that rests, a requirement and a record that are false now,
   and a need of pm that no page names. PLAN-CORE-7 passes the cap of six by one: it is the only open plan of the engine and
   the last one before `PM-1`, which all three concern, and most of the deliverable is pages. The alternatives were a plan of
-  its own, which `PM-1` would wait for as well, and PLAN-API-1, which is running.
+  its own, which `PM-1` would wait for as well, and PLAN-API-1, which was running.
+- 2026-12-27 — Jackson goes back to the version that `quarkus-bom` manages (orchestrator): the owner approved that version on
+  2026-12-25, and Dependabot raised it past it with pull request 58. PLAN-CORE-7 sets it back and gives Dependabot a rule, in
+  its deliverable 7, with one sentence of the Javadoc of `describe`. Deliverable 10 of PLAN-UI-5 is cut down to what the test
+  of PLAN-API-1 leaves open. The minors stay in `landings/PLAN-API-1.md`.
 
 ## Open Defects
 
@@ -176,6 +179,9 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   it as an open point. One function that goes on from the state of an instance would serve both, the hold of a pause apart. The
   test _Two clients_ of the design speaks against each: git-forms needs neither
   [keep: open_item — put to the operator before `PM-1` starts]
+- `libatomic1` is missing on the operator's machine (checked 2026-12-27): `cui-java-parent` 2.2.1 brings Node 26, which needs
+  it, so each full build there fails in `npm ci`; CI does not. The operator installs the package before the next plan builds
+  [keep: owed_outside — the operator's machine]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
   names Java 27 releases as affected, tell the operator at once
   (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
@@ -183,7 +189,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
   comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
   Read again 2026-12-26 at the landings of PLAN-CORE-6 and PLAN-CORE-4: unchanged, no release named, nothing on published binaries
-  Read again 2026-12-27 at the landing of PLAN-CORE-5: unchanged since 2026-12-24
+  Read again 2026-12-27 at the landings of PLAN-CORE-5 and PLAN-API-1: unchanged since 2026-12-24
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
 - `review-gate` counts none of CodeRabbit's findings in a review body (0 against 2 at PLAN-UI-1, 0 against 10 at PLAN-UI-2, 0 against 18 at PLAN-UI-3, 0 against 2 at PLAN-CORE-6, 0 against 6 at PLAN-CORE-4):
