@@ -25,6 +25,16 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.DisplayName;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.module.ModuleDescriptor;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+
+import de.cuioss.workflow.model.Unit;
+
 /**
  * What the module publishes as its test jar can be used by a client: the conformance kit and the neutral test dialect,
  * with their sub-packages, rest on the JDK, on the exported packages of the core and, the kit alone, on the API of
@@ -43,9 +53,7 @@ class KitBoundaryTest {
     private static final String KIT_AND_BELOW = KIT + "..";
     private static final String TEST_DIALECT_AND_BELOW = TEST_DIALECT + "..";
     private static final String TESTS = ".*Test(\\$.*)?";
-    private static final String[] CORE = {"de.cuioss.workflow.model", "de.cuioss.workflow.spi",
-            "de.cuioss.workflow.dsl", "de.cuioss.workflow.verify", "de.cuioss.workflow.runtime",
-            "de.cuioss.workflow.diagram", "de.cuioss.workflow.describe"};
+    private static final String[] CORE = exported();
     private static final String JDK = "java..";
     private static final String JSPECIFY = "org.jspecify.annotations";
     private static final String JUNIT = "org.junit.jupiter.api..";
@@ -66,6 +74,24 @@ class KitBoundaryTest {
     @ArchTest
     static final ArchRule clientUsesKitAlone = classes().that().resideInAPackage(CLIENT).should()
             .onlyDependOnClassesThat(published(CLIENT, KIT_AND_BELOW, JUNIT));
+
+    /**
+     * {@return the packages that the module descriptor of the core exports to every module} It is read from the
+     * directory of the compiled classes of the core, beside which the tests run.
+     */
+    private static String[] exported() {
+        try {
+            var classes = Path.of(Unit.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            try (var descriptor = Files.newInputStream(classes.resolve("module-info.class"))) {
+                return ModuleDescriptor.read(descriptor).exports().stream().filter(export -> !export.isQualified())
+                        .map(ModuleDescriptor.Exports::source).toArray(String[]::new);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     /**
      * {@return the classes that a user of the given packages has: those packages themselves without the tests in

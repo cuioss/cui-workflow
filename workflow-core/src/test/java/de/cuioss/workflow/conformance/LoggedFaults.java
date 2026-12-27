@@ -34,7 +34,9 @@ import java.util.logging.Logger;
  * }
  *
  * <p>While a capture is open, the records of the core are not passed on to the handlers above the logger
- * {@code de.cuioss.workflow}. A capture is used by one test at a time.
+ * {@code de.cuioss.workflow}. A capture holds every record that the core logs in the JVM, not those of one call: a
+ * test that opens one does not run beside another test that calls the core, or it reads the faults of that test as
+ * well, and that test misses them in its own handlers.
  *
  * @since 0.1.0
  */

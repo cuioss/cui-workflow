@@ -220,7 +220,8 @@ same way, and the runtime cannot tell the two apart.
 `+GUARD_UNDECIDED+`, `+NO_MIGRATION+`, each with a detail that names what the unit text names and holds no subject, argument or parameter value. The one
 exception is `+GUARD_UNDECIDED+`, whose detail is the atom's own. The reason of `+GUARD_NOT_HELD+` is missing where the
 guard fails through a negation alone: what stands under `not` holds and gave no reason, and no reason passes a `not`.
-Where a term that fails has a reason, the first such term gives the reason of the guard. `start` refuses with `PARAMETERS` alone: the unit, its version or the
+Where a term that fails has a reason, the first such term gives the reason of the guard. An `or` without a term,
+which code can build and no text can write, does not hold and has no reason either. `start` refuses with `PARAMETERS` alone: the unit, its version or the
 entry is not there, or the arguments do not fit.
 * *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that an action or a step does not
 declare, a reason that an atom does not declare, a step that waits and awaits no event, a part that the dialect of the

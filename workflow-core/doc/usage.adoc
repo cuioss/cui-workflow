@@ -131,7 +131,8 @@ refuses exactly those whose guard `offer` did not grant (WFC-X4).
 
 |`LoggedFaults`
 |Collects what the core logs while it is open, as lines `<level> <message>`, so that a test asserts that a walk logged
-no fault, or which one.
+no fault, or which one. It collects every record of the core in the JVM, so a test that opens one does not run beside
+another test that calls the core.
 |===
 
 A method that asserts fails as an assertion of JUnit does, with the findings or the step it got instead. The Javadoc of

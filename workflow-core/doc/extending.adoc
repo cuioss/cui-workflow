@@ -93,10 +93,12 @@ with its effects or `ActionResult.Unsettled`
 
 * *No state.* A dialect has one instance of each part, which is called from several threads. Everything a part works
 on comes in with the call.
-* *No effect.* An atom, an action and a step kind read the subject, the arguments and the instance and return a value.
-What is to be done is returned as an effect, and the client performs it after the step
-(WFC-B4; xref:design.adoc#runtime[Design of `workflow-core`: The runtime]). A step is run again on every attempt, so
-equal arguments must give equal results.
+* *No effect, where the client can choose.* An atom and a step kind read the subject, the arguments and the instance
+and return a value. An action does the same where it returns what is to be done as an effect, which the client performs
+after the step (WFC-B4; xref:design.adoc#runtime[Design of `workflow-core`: The runtime]). A step is run again on
+every attempt, and such an action then gives the same result. An action may act on the world itself instead; that is
+the client's choice. What the core promises does not cover that action then: a step that ends `Unsettled` takes back
+nothing it did, and its adapter records the progress in the client's own store, so that a retry finds the work done.
 * *What is declared is what is answered.* An action answers one of its `outcomes()`, and an atom that does not hold one
 of its `reasonKeys()`. An answer that is not declared is a fault of the client's code: the step ends `Unsettled`,
 nothing has changed, and the fault is logged with its identifier
@@ -125,7 +127,8 @@ event for a state that rests, because it reads the unit and the dialect and not 
 states that otherwise do not rest is therefore verified without an action that bounds the cycle. Where the step then
 answers an outcome on every pass, the runtime ends the cycle at the chain limit of the dialect (`Options`): the step of
 the runtime is `Unsettled`, no effect is returned, the instance is as it was, and the fault `CUI_WORKFLOW-202` is
-logged. Every pass of one call sees the same subject, so a step that answered at once answers so again. A step kind
+logged. Entering gets the same subject on every pass of one call, and the same body and instance whenever the cycle
+comes back to the step with the same frames, so a step that answered at once there answers so again. A step kind
 therefore answers at once only where one of these holds:
 
 * an action on the cycle bounds it (`Action.boundsCycle`), with a route that leaves the cycle;
