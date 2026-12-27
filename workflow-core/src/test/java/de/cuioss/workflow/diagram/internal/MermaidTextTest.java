@@ -77,6 +77,10 @@ class MermaidTextTest {
                 written("an underscore in a word", "in_stock", "in_stock"),
                 written("a parenthesis after a blank", "[x] (y)", "[x] (y)"),
                 written("a hyphen at the start of a word", "-a", "-a"),
+                written("a plus sign and a blank at the start", "+ x", "+ x"),
+                written("a number, a full stop and a blank at the start", "1. x", "1. x"),
+                written("a number, a parenthesis and a blank at the start", "1) x", "1) x"),
+                written("three hyphens", "---", "---"),
                 written("a letter beyond ASCII", "Ärger", "Ärger"));
     }
 
@@ -118,6 +122,7 @@ class MermaidTextTest {
                 written("a hyphen and a blank at the start", "- a - b", "#45; a - b"),
                 written("a hyphen and a blank after blanks", "  - a", "  #45; a"),
                 written("a hyphen and a blank after a line feed", "a\n - b", "a#10; - b"),
+                written("a hyphen and a tab at the start", "-\tx", "-#9;x"),
                 written("blanks only", "   ", "#32;"),
                 written("no character", "", "#32;"));
     }

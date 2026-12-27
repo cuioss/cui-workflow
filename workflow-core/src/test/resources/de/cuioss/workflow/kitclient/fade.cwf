@@ -1,0 +1,13 @@
+---
+type: lamp
+---
+workflow fade version 1 format 1
+scope routine
+start waiting
+
+state waiting
+    link press dim [submit] (level: int[1..9])
+        do lamp.dim
+            dimmed -> done
+
+state done terminal faded success

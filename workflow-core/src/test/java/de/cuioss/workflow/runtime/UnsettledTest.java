@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 
 
+import de.cuioss.workflow.conformance.LoggedFaults;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParamValue;

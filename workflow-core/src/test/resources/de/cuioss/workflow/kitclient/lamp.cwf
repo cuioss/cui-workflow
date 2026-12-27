@@ -1,0 +1,22 @@
+---
+type: lamp
+---
+workflow lamp version 1 format 1
+scope room
+start off
+
+state off
+    link press on [noop] ()
+        guard plugged
+        do lamp.switch
+            lit -> glowing
+            dark -> off
+    link press out [noop] ()
+        do lamp.pull
+            pulled -> gone
+
+state glowing
+    call fade
+        faded -> off
+
+state gone terminal removed success

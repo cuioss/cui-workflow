@@ -58,11 +58,12 @@ import de.cuioss.workflow.spi.Keywords;
  * name gets the first free one of {@code <alias>_2}, {@code <alias>_3} and so on. Taken from the start, whatever
  * their case, are the words that Mermaid 13.0.0 reads as a statement and not as a state, {@code accDescr},
  * {@code accTitle}, {@code as}, {@code class}, {@code classDef}, {@code click}, {@code default}, {@code href},
- * {@code note}, {@code scale}, {@code state}, {@code stateDiagram} and {@code style}, and {@code root}, a state of
- * which it does not draw. No alias ends in {@code direction} either, because Mermaid reads that word with
- * {@code TB}, {@code BT}, {@code RL} or {@code LR} at the start of the next line as a statement. The aliases are given
- * in a fixed order: the states in the order of the unit, then every other name that the start, an entry or a route
- * leads to, in that order. A text that Mermaid shows is written by {@link MermaidText}.
+ * {@code note}, {@code scale}, {@code state}, {@code stateDiagram} and {@code style}; {@code root}, a state of
+ * which it does not draw; and {@code root_start} and {@code root_end}, the names that it gives its own start and end
+ * marker, with which a state of that alias becomes one. No alias ends in {@code direction} either, because Mermaid
+ * reads that word with {@code TB}, {@code BT}, {@code RL} or {@code LR} at the start of the next line as a statement.
+ * The aliases are given in a fixed order: the states in the order of the unit, then every other name that the start,
+ * an entry or a route leads to, in that order. A text that Mermaid shows is written by {@link MermaidText}.
  *
  * <p>An active state that is no state of the unit marks nothing.
  *
@@ -77,7 +78,7 @@ public final class MermaidRenderer {
 
     /** The words that no alias may be, in lower case. */
     private static final Set<String> NO_ALIAS = Set.of("accdescr", "acctitle", "as", "class", "classdef", "click",
-            "default", "href", "note", "root", "scale", "state", "statediagram", "style");
+            "default", "href", "note", "root", "root_end", "root_start", "scale", "state", "statediagram", "style");
 
     /** What no alias may end in, in lower case. */
     private static final String NO_ENDING = "direction";
