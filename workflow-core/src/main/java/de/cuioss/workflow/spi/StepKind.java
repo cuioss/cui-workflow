@@ -91,7 +91,9 @@ public interface StepKind<S, E> {
      * @param step     the body
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands
-     * @return that the step waits, or the outcome, each with its effects; or that no outcome could be produced
+     * @return that the step waits, or the outcome, each with its effects; that the step of the runtime holds at this
+     *         state ({@link ActionResult.Held}), which is entered again when the client goes on; or that no outcome
+     *         could be produced
      */
     Entered<E> enter(StateBody.Step step, S subject, Instance instance);
 
@@ -102,7 +104,9 @@ public interface StepKind<S, E> {
      * @param event    the event, one of {@link #awaitedEvents(StateBody.Step)}
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands
-     * @return the outcome with its effects, or that no outcome could be produced
+     * @return the outcome with its effects, that the step of the runtime holds at this state
+     *         ({@link ActionResult.Held}), which is entered again when the client goes on, or that no outcome could
+     *         be produced
      */
     ActionResult<E> on(StateBody.Step step, Event event, S subject, Instance instance);
 

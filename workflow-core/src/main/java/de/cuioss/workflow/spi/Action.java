@@ -81,7 +81,8 @@ public interface Action<S, E> {
      * @param params   what the actor sent with the act; empty when no act runs the action
      * @param instance where the run of the unit stands
      * @param now      the time of the call; an action reads no clock
-     * @return the outcome with its effects, or that no outcome could be produced
+     * @return the outcome with its effects, that the step holds at the state of the action
+     *         ({@link ActionResult.Held}), or that no outcome could be produced
      */
     ActionResult<E> run(S subject, Arguments args, Parameters params, Instance instance, Instant now);
 }

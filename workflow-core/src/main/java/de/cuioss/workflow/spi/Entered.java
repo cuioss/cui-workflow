@@ -19,7 +19,8 @@ import java.util.List;
 
 /**
  * What a {@link StepKind} answers when its state is entered. The choice is closed: an outcome, which is routed at once,
- * or that none could be produced, both as an {@link ActionResult}; or that the step now waits, {@link Waiting}. An
+ * that the step of the runtime holds at the state, or that no outcome could be produced, all three as an
+ * {@link ActionResult}; or that the step now waits, {@link Waiting}. An
  * {@link Action} cannot answer the last one, because only a step has events that move it on.
  *
  * @param <E> the effect: what the client is asked to do
