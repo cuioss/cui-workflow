@@ -7,13 +7,13 @@
 xref:../README.adoc[cui-workflow documentation] » xref:README.adoc[Development] » Open Points
 
 This page is the entry for the next piece of work, and the one place where the open decisions of the repository are
-stated. State: 2026-12-26.
+stated. State: 2026-12-27.
 
 [[state]]
 == State of the repository
 
 * *Built:* the repository, its settings, branch protection and merge queue, the packages `model`, `spi`, `dsl`, `verify`, `runtime`, `diagram` and `describe` of `workflow-core`
-with their tests, a neutral test dialect with its unit texts and the checks of the module's boundary, the module `workflow-api` with the REST interface, its records and
+with their tests, a neutral test dialect with its unit texts, the checks of the module's boundary and the conformance kit, which the test jar of the module holds, the module `workflow-api` with the REST interface, its records and
 the test that writes the recorded example, the Maven module `ui` with the
 tools of its two npm packages and the artifact that holds them built, in `ui-base` the contract, the mechanisms and the eight controls the viewer needs, in
 `workflow-ui` the viewer with the contract types and a neutral example, and the documentation.
@@ -39,7 +39,7 @@ controls; `workflow-ui` has its viewer and no editor. The module attaches both b
 classifier `packages` (xref:rollout-ui.adoc#publishing[Rollout of the User Interface Modules: Publishing]). CI builds the module and analyses its sources with Sonar.
 * *A release builds a Maven site that nobody publishes.* The site goals are in the reusable release workflow of
 `cuioss-organization`; `pages.deploy-at-release: false` only stops the upload. A change belongs to that repository.
-* *A push to `main` that changes code deploys snapshots* of the two Java modules, once its build has passed, and nothing keeps the module `ui` out of it; a push
+* *A push to `main` that changes code deploys snapshots* of the two Java modules, the test jar of `workflow-core` with them, once its build has passed, and nothing keeps the module `ui` out of it; a push
 that changes documentation only skips the build and the deployment. No release exists and no tag.
 
 [[continue]]
@@ -56,7 +56,7 @@ tools of the two packages under `ui/` are approved and installed (ADR-0009).
 [[open]]
 == Open decisions
 
-Two decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
+Three decisions are open. An open decision of the repository is stated here and nowhere else: a new one is added to this
 section, and the page it affects names it by its number and links here. When it is decided it leaves this section:
 an architecture decision becomes a decision record under `doc/adr/` or a part of one, and anything else a statement
 of the page it belongs to.
@@ -81,6 +81,40 @@ act as unknown, `offer` does not list it, and the verifier asks no call to route
 it: every call of its units routes `+stepped_out+` (P2). git-forms has it off. So the act does not pass the test
 _Two clients_ of xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule] today. Either the core gains the act with the
 verifier's part, or the option goes and pm's adapter performs the act. `PM-1` needs the answer.
+
+|O6
+|Whether the runtime stops in a state that does not rest, and goes on from one
+|The runtime stops in a resting state, at the end, or not at all: a step that cannot be settled changes nothing
+(WFC-X7), and `normalise`, which `advance` and `offer` call first, refuses an instance whose state neither rests nor ends the outermost unit
+(xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). pm stores a plan in such a
+state and goes on from it, in two cases. The lines are those of
+`pm-workflow/src/main/java/de/planmarshall/workflow/engine/WorkflowEngine.java` of `pm-mcp-core` at `eb6aad3ed`.
+
+*The pause `+after_phase+`.* The chain asks at every state it enters whether the pause holds (1649 to 1651), and at
+this point it holds as soon as no phase unit is on the stack (`pauseHolds`, 859 to 877): at the state of the plan unit
+to which the phase returned, which is as a rule the call of the next phase. The status is stored there, and
+`advance` without an event chains on from a state that runs an action or calls a unit (549 to 568). pm's adapter cannot
+do this without the core: the place is between two states of one step, which only the interpreter reaches, and at a call
+the core asks the input resolver alone, for an input that the text leaves out. An action that answers `Unsettled` instead leaves the instance where it rested before
+the step, inside the phase that had ended.
+
+*A condition that an action raises.* A primitive whose reason maps to a condition takes no route: the chain ends with
+the condition set on the state of that primitive, with what the primitives before it in the chain settled (1654 to
+1660). State and call stack stay as they are, as the Javadoc of `raise` says (1001 to 1002). `advance` returns a status with a condition unchanged (551 to 553), and once the
+condition is cleared it runs the same state again (559 to 560). pm's adapter can do this without the core only in
+another form: the action answers `Unsettled`, the adapter records the condition beside the instance, which stays in
+the state where it rested, and offers the same event again when the condition is cleared. The actions that ran before
+in the step run again then (WFC-X1), and `status.json` names the resting state and not the state of the primitive,
+which the measure of the move does not admit
+(xref:../clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]).
+
+Three ways close it. The core gains both halves: an answer of an action and of a state that is entered which holds the
+step where it is, with the effects up to there, and a call that goes on from a state that does not rest, which
+`normalise` then admits. Or pm changes what it stores, so that a pause and a condition take effect at a resting state
+only, and the measure of its move changes with it. Or the core gains the first half for a condition alone and pm's
+units gain a resting state where a pause can hold. No need of git-forms is known, so the first way has to pass the test
+_Two clients_ of xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]. `PM-1` needs
+the answer, as it needs that of O5.
 
 |===
 

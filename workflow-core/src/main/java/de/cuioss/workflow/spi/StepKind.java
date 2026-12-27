@@ -81,6 +81,13 @@ public interface StepKind<S, E> {
      * example. A step that awaits no event answers an outcome or that none could be produced; one that waits all the
      * same is a defect of the client, because nothing could move it on.
      *
+     * <p>The verification takes a step that awaits events for one that rests, and so asks for no action that bounds a
+     * cycle through it. A kind that answers an outcome on every pass of such a cycle is not refused: the runtime ends
+     * the cycle at the chain limit of the dialect, with a step that could not be settled, without an effect and with a
+     * logged fault. Every pass of one call gets the same subject, and the same body and instance whenever the cycle
+     * comes back to the step with the same frames, so a kind that answered at once there answers so again: its steps
+     * lie on such a cycle only where an action on the cycle bounds it.
+     *
      * @param step     the body
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands

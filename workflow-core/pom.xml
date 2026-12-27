@@ -47,6 +47,37 @@
     </dependencies>
     <build>
         <plugins>
+            <!-- The conformance kit: the test jar of the module, which a client declares at test scope. It holds the kit
+                 and the neutral test dialect, and none of the tests of the module, so that both of its packages are
+                 packages of this jar alone. The parent names every jar after the module; this one gets a name of its
+                 own, because two modules of one name cannot stand on a module path. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>conformance-kit</id>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>de/cuioss/workflow/conformance/**</include>
+                                <include>de/cuioss/workflow/testdialect/**</include>
+                            </includes>
+                            <excludes>
+                                <exclude>**/*Test.class</exclude>
+                                <exclude>**/*Test$*.class</exclude>
+                            </excludes>
+                            <archive>
+                                <manifestEntries>
+                                    <Automatic-Module-Name>de.cuioss.workflow.conformance</Automatic-Module-Name>
+                                </manifestEntries>
+                            </archive>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- The dependencies of the engine are a closed list: every one of them reaches the build and the native image
                  of every client. Whatever is not included here fails the build, a transitive dependency too. Test scope is
                  free: it reaches no client. A new entry needs the approval of the owner. -->

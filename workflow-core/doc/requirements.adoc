@@ -117,7 +117,7 @@ walks through the units of the test dialect.
 |D, P
 
 |WFC-X3
-|Guards are three-valued: held, not held, undecided. Not held carries a reason key. An undecided guard changes nothing.
+|Guards are three-valued: held, not held, undecided. Not held carries a reason key that an atom declared. It carries none where the guard fails through a negation alone: what stands under `not` holds, or its own reason does not pass the `not`. An undecided guard changes nothing.
 |pm (three values); the reason is new
 |D
 
@@ -237,7 +237,8 @@ These are requirements, and each is checked by a build rule or a test. The check
 WFC-B7 and WFC-B8 run in every build of the module, and so does the part of WFC-B6 that a declaration shows: no public
 method declares a checked exception. The rest of WFC-B4 and WFC-B6, that equal calls give equal results and that a
 refusal ends in a value, is tested with the packages that run and that refuse: `runtime` for a step, `spi` for a refused
-dialect, `dsl` for a malformed unit text and `verify` for a refused unit. WFC-B2 is checked in each client's repository. Which check
+dialect, `dsl` for a malformed unit text and `verify` for a refused unit. WFC-B2 is checked in each client's repository
+(xref:extending.adoc#module[Extending `workflow-core`: Where a dialect stands]). Which check
 stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]. The other pages cite the rules by number.
 
 [cols="1,1,1",options="header"]
@@ -281,7 +282,8 @@ stands where is in xref:design.adoc#boundary[Design of `workflow-core`: How the 
 [[build]]
 == Build, quality and release
 
-Of WFC-Q5 the neutral test dialect is built, in the tests of the module; the conformance kit is not.
+WFC-Q5 is built: the neutral test dialect and the conformance kit are packages of the tests of the module, and its test
+jar holds both (xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]).
 
 [cols="1,1,1,1",options="header"]
 |===
@@ -378,7 +380,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |xref:../../doc/development/rollout.adoc#home[Rollout: Home] (the module); xref:LogMessages.adoc[Log Messages of `workflow-core`]; xref:design.adoc#fit[Design of `workflow-core`: Fit, client by client]
 
 |WFC-Q5
-|xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]
+|xref:design.adoc#boundary[Design of `workflow-core`: How the boundary is kept]; xref:usage.adoc#kit[Using `workflow-core`: The conformance kit]
 
 |WFC-Q6
 |xref:../../doc/development/rollout.adoc#order[Rollout: Order]

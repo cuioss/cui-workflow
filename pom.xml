@@ -54,11 +54,12 @@
             </dependency>
             <!-- Jackson 2.21.9, for the test of workflow-api that writes the recorded example (approved by the owner on
                  2026-12-25, test scope of workflow-api only). It is the version quarkus-bom 4.0.2.1 manages (its POM read
-                 2026-12-26); osv.dev lists no advisory for it (asked 2026-12-26). -->
+                 2026-12-27); osv.dev lists no advisory for it (asked 2026-12-27). Dependabot leaves it there
+                 (.github/dependabot.yml). -->
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
-                <version>2.23.1</version>
+                <version>2.21.9</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

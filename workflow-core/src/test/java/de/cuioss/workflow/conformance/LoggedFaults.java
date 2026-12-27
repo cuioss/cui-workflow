@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.cuioss.workflow.runtime;
+package de.cuioss.workflow.conformance;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,28 +23,51 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 /**
- * What the runtime logs while a test runs, read from {@code java.util.logging}, to which {@code CuiLogger} writes.
+ * What the core logs while a test runs, read from {@code java.util.logging}, to which the logger of the core writes.
+ * The core logs faults only: a part of a dialect did something against its contract. A test opens the capture before
+ * the call and closes it afterwards:
+ * {@snippet :
+ * try (var logged = new LoggedFaults()) {
+ *     var step = run.advance(instance, event, invocation);
+ *     assertEquals(List.of(), logged.lines());
+ * }
+ * }
+ *
+ * <p>While a capture is open, the records of the core are not passed on to the handlers above the logger
+ * {@code de.cuioss.workflow}. A capture holds every record that the core logs in the JVM, not those of one call: a
+ * test that opens one does not run beside another test that calls the core, or it reads the faults of that test as
+ * well, and that test misses them in its own handlers.
+ *
+ * @since 0.1.0
  */
-final class LoggedFaults extends Handler implements AutoCloseable {
+public final class LoggedFaults extends Handler implements AutoCloseable {
 
-    /** The logger of the package that holds the interpreter; its children pass their records up to it. */
-    private static final Logger LOGGER = Logger.getLogger("de.cuioss.workflow.runtime.internal");
+    /** The logger of the packages of the core; the loggers of its classes pass their records up to it. */
+    private static final Logger LOGGER = Logger.getLogger("de.cuioss.workflow");
 
     private final List<LogRecord> records = new ArrayList<>();
     private final boolean usedParents = LOGGER.getUseParentHandlers();
 
-    LoggedFaults() {
+    /**
+     * Starts to capture.
+     */
+    public LoggedFaults() {
         LOGGER.setUseParentHandlers(false);
         LOGGER.addHandler(this);
     }
 
-    /** {@return the level and the text of each record, in the order in which they were logged} */
-    List<String> lines() {
+    /**
+     * {@return the level and the text of each record that the capture kept, in the order in which they were logged, as
+     * {@code <level> <text>}}
+     */
+    public List<String> lines() {
         return records.stream().map(each -> each.getLevel() + " " + each.getMessage()).toList();
     }
 
-    /** Forgets what was logged. */
-    void clear() {
+    /**
+     * Forgets what was logged.
+     */
+    public void clear() {
         records.clear();
     }
 

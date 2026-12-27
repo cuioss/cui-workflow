@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -169,6 +171,26 @@ class DiagramsTest {
                         tbd --> root_2 : auto / empty
                         lrs --> redirection_2 : auto / packed
                     """, diagram);
+        }
+
+        /**
+         * Mermaid 13.0.0 refuses a diagram that has one of the first eleven as an alias. It reads a line that describes
+         * the state {@code accDescr} or {@code accTitle} as a statement about the diagram, draws no state {@code root},
+         * and draws a state {@code root_start} or {@code root_end} as one with its own start or end marker. With the
+         * number it shows each id as a state.
+         */
+        @ParameterizedTest
+        @ValueSource(strings = {"as", "class", "classDef", "click", "default", "href", "note", "scale", "state",
+                "stateDiagram", "style", "accDescr", "accTitle", "root", "root_start", "root_end"})
+        @DisplayName("An id that Mermaid reads as a statement, does not draw or gives to a marker of its own gets a number")
+        void shouldNotUseWordOfMermaidAsAlias(String word) {
+            var unit = BuiltUnit.unitOf(List.of(new State(word, new StateBody.Terminal("done", SUCCESS), List.of(),
+                    NOWHERE, 1)), word);
+
+            var diagram = Diagrams.mermaid(unit, dialect, null);
+
+            assertEquals(String.join("\n", "stateDiagram-v2", "    state \"" + word + "\" as " + word + "_2",
+                    "    " + word + "_2 : terminal done", "    [*] --> " + word + "_2", ""), diagram);
         }
 
         @Test

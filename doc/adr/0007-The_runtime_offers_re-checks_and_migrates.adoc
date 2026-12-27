@@ -35,7 +35,11 @@ The core's runtime has four functions: `start`, `advance`, `offer` and `normalis
 
 * *`offer`* evaluates the guard of every act of the resting state and returns each with its grant, its reason and
 the act itself, clauses included. It changes nothing.
-* *A guard has a reason.* "Not held" carries a reason key that the atom declared.
+* *A guard has a reason.* "Not held" carries a reason key that the atom declared. One case of a unit text has none: a guard that
+fails through a negation alone. What stands under `not` holds there, and what holds gives no reason; and a reason
+that a term under `not` gave does not pass the `not`, because it says why that term fails and not why its negation
+does. The record adds no reason of the core's own for that case: a key that no atom declared would be one that no client has a
+text for.
 * *`advance` re-checks.* It evaluates the guard of the act again before it runs the action.
 * *The instance names its unit and version,* for the outermost unit and for every frame.
 * *`normalise` applies the migrations* of the current units to the state and to every frame. It follows a chain of
