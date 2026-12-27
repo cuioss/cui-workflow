@@ -1,6 +1,8 @@
 /**
- * The neutral example: a small dialect of parcels with three units, written by hand in the shape the
- * REST API answers in. Every test of the package runs on it, and so do the example pages.
+ * The neutral example: a small dialect of parcels with three units. `RecordedExampleTest` of the module
+ * `workflow-api` writes the JSON files from the records of the REST API; `instance.json` alone is
+ * written by hand, because the REST API answers no instance. Every test of the package runs on the
+ * example, and so do the example pages.
  */
 import catalogueJson from './catalogue.json' with { type: 'json' };
 import instanceJson from './instance.json' with { type: 'json' };
@@ -31,7 +33,7 @@ export interface ExampleUnit {
 }
 
 // A JSON file is read with the wide types of its values (`string` for a kind or a severity); the
-// tests of the example check each file against the contract.
+// tests of the example check the values and the members of each file against the contract.
 
 /** The unit that delivers a parcel: every kind of state, a guarded pair of routes and two calls. */
 export const deliver: ExampleUnit = {

@@ -1,0 +1,5 @@
+# Files that a test compares byte for byte, or whose digest it takes: git converts no line ending of them, whatever
+# core.autocrlf says.
+*.cwf -text
+/ui/workflow/src/lib/example/*.json -text
+/workflow-core/src/test/resources/diagrams/* -text

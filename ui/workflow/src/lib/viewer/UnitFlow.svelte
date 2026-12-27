@@ -138,7 +138,7 @@
    */
   function open(state: StructureState): void {
     if (state.call && onOpenCall) {
-      onOpenCall(state.call.unit, state.call.entry);
+      onOpenCall(state.call.unit, state.call.entry ?? null);
     } else if (decorations[state.id]?.opens) {
       onOpenState?.(state.id);
     }
@@ -310,9 +310,11 @@
             <span aria-hidden="true">↳</span>
             <WorkflowIcon id={callIcon} size={16} />
             <span class="unit-flow__name">{callName}</span>
-            <span class="unit-flow__quiet">
-              {text('workflow.flow.call.entry', { entry: state.call.entry })}
-            </span>
+            {#if state.call.entry}
+              <span class="unit-flow__quiet">
+                {text('workflow.flow.call.entry', { entry: state.call.entry })}
+              </span>
+            {/if}
             {#if onOpenCall}
               <Button
                 variant="ghost"

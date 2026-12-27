@@ -51,10 +51,10 @@ describe('UnitText', () => {
 
     expect(rows).toHaveLength(count);
     expect(row(2).querySelector('.unit-text__number')).toHaveTextContent('2');
-    expect(row(2).querySelector('.unit-text__code')?.textContent).toBe('unit: parcel.deliver');
+    expect(row(2).querySelector('.unit-text__code')?.textContent).toBe('type: parcel');
     // The space a line starts with is part of it.
     expect(row(state('accepted').line + 1).querySelector('.unit-text__code')?.textContent).toBe(
-      '    link next weigh (weight: number)',
+      '    link next weigh [submit] (weight: int[0..31500])',
     );
   });
 
@@ -207,7 +207,7 @@ describe('UnitText', () => {
       findings.map((finding) => finding.line).sort((a, b) => a - b),
     );
     expect(row(line).querySelector('.unit-text__mark')).toHaveTextContent('✗');
-    expect(row(line).querySelector('.unit-text__mark')).toHaveTextContent('Finding route.target');
+    expect(row(line).querySelector('.unit-text__mark')).toHaveTextContent('Finding verify.graph');
     expect(row(line - 1).querySelector('.unit-text__mark')).toBeEmptyDOMElement();
   });
 
@@ -218,7 +218,7 @@ describe('UnitText', () => {
     render(UnitText, { text: broken.source.text, findings: two });
 
     expect(row(finding?.line as number).querySelector('.unit-text__mark')).toHaveTextContent(
-      'Finding route.target, Finding second.rule',
+      'Finding verify.graph, Finding second.rule',
     );
   });
 
@@ -252,7 +252,7 @@ describe('UnitText', () => {
     });
 
     expect(screen.getByRole('listbox', { name: 'Text der Einheit' })).toBeInTheDocument();
-    expect(screen.getByText('Befund route.target')).toBeInTheDocument();
+    expect(screen.getByText('Befund verify.graph')).toBeInTheDocument();
   });
 
   describe('a line the host names', () => {

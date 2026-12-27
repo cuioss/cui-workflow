@@ -71,8 +71,8 @@ export interface ViewProps {
   resolveUnit?: (id: string) => ResolvedUnit | undefined;
   /** Called with the id of the state a person chose. */
   onSelect?: (stateId: string) => void;
-  /** Called when a person opens the unit a state calls. */
-  onOpenCall?: (unit: string, entry: string) => void;
+  /** Called when a person opens the unit a state calls; `null` stands for an entry nothing names. */
+  onOpenCall?: (unit: string, entry: string | null) => void;
   /** Called when a person opens a state whose decoration says that it opens. */
   onOpenState?: (stateId: string) => void;
 }
@@ -226,8 +226,8 @@ export function framePath(
 /**
  * @param text the message function of the component
  * @param kind the kind of a state
- * @returns the word for the kind: the host's, the shipped one of the five kinds every dialect has, or
- *   the kind as the dialect writes it
+ * @returns the word for the kind: the host's, the shipped one of a kind the package has a word
+ *   for, or the kind as the dialect writes it
  */
 export function kindWord(text: Messages, kind: string): string {
   return nameOr(text, `workflow.kind.${kind}`, kind);
@@ -264,7 +264,7 @@ export interface OutlineRow {
   /** The state that choosing the row selects. */
   state?: string;
   /** The unit that choosing the row opens. */
-  call?: { unit: string; entry: string };
+  call?: { unit: string; entry: string | null };
   /** The state the row opens one step down, for a state whose decoration says that it opens. */
   opens?: string;
   /** Whether rows stand below it. */
@@ -339,9 +339,11 @@ function rowsBelow(
       id: `${parent}:call`,
       kind: 'call',
       label: context.text('workflow.flow.call', { unit: called?.name ?? state.call.unit }),
-      secondary: context.text('workflow.flow.call.entry', { entry: state.call.entry }),
+      secondary: state.call.entry
+        ? context.text('workflow.flow.call.entry', { entry: state.call.entry })
+        : undefined,
       icon: called?.icon,
-      call: { unit: state.call.unit, entry: state.call.entry },
+      call: { unit: state.call.unit, entry: state.call.entry ?? null },
     });
   }
   const byCall = Boolean(state.call) && context.calling;

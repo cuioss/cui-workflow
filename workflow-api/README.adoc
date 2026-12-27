@@ -4,7 +4,9 @@ The REST API of the shared workflow user interface: one Jakarta REST interface w
 unit's text, a unit's structure, the catalogue, validation) and the records it sends and takes. It holds nothing that
 runs. A client's server implements the interface under its own path prefix.
 
-*State:* an empty structure; nothing is built.
+*State:* built, with its Javadoc: `WorkflowResource` and the four records `ValidationRequest`, `UnitText`, `UnitGroup`
+and `UnitEntry`; the other records are those of the package `describe` of `workflow-core`. The tests hold a small server
+of a neutral dialect, and one of them writes its answers as the recorded example that the packages under `ui/` read.
 
 == Documentation
 

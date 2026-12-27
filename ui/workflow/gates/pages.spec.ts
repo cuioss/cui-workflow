@@ -228,7 +228,7 @@ for (const host of HOSTS) {
         await viewer.getByRole('button', { name: 'Open Take a payment' }).click();
 
         await expect(viewer.locator('[data-here]')).toHaveAttribute('data-state', 'asked');
-        await expect(viewer.getByRole('listbox')).toContainText('unit: parcel.pay');
+        await expect(viewer.getByRole('listbox')).toContainText('workflow parcel.pay version 1');
 
         await viewer.getByRole('button', { name: 'Deliver a parcel' }).click();
         await expect(viewer.locator('[data-here]')).toHaveAttribute('data-state', 'payment');
@@ -261,10 +261,10 @@ for (const host of HOSTS) {
       test('brings the line of a finding a person chooses into view', async ({ page }) => {
         await open(page, host, theme);
         const findings = page.locator('[data-example="findings"]');
-        const line = findings.locator('.unit-text [data-line="33"]');
+        const line = findings.locator('.unit-text [data-line="31"]');
 
         await expect(line).not.toBeInViewport();
-        await findings.getByRole('button', { name: 'Line 33, column 17' }).click();
+        await findings.getByRole('button', { name: 'Line 31, column 9' }).click();
         await expect(line).toBeInViewport();
       });
 
@@ -381,7 +381,7 @@ for (const host of HOSTS) {
           await open(page, host, theme);
           const here = page.locator('[data-example="viewer"] .unit-flow__here');
           const rule = page.locator(
-            '[data-example="findings"] .unit-flow [data-rule="route.target"]',
+            '[data-example="findings"] .unit-flow [data-rule="verify.graph"]',
           );
           const mark = page.locator('[data-example="findings"] .unit-text__line--finding').first();
 
@@ -391,7 +391,7 @@ for (const host of HOSTS) {
             await systemColour(page, 'ButtonText'),
           );
           await expect(rule).toContainText('✗');
-          await expect(rule).toContainText('route.target');
+          await expect(rule).toContainText('verify.graph');
           await expect(mark.locator('.unit-text__mark')).toContainText('✗');
         });
 

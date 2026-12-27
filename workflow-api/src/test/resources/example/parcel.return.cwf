@@ -1,0 +1,16 @@
+---
+type: parcel
+---
+workflow parcel.return version 2 format 1
+scope shipment
+start labelled
+
+state labelled
+    auto parcel.label
+        done -> collected
+
+state collected
+    step scan
+        scanned -> done
+
+state done terminal done success

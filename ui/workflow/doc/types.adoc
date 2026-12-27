@@ -67,13 +67,14 @@ and without the example, and the licence (xref:../../../doc/development/rollout-
 // contract/types.ts
 export interface UnitRef { id: string; version: number; }
 
-export type StateKind = 'terminal' | 'auto' | 'call' | 'wait' | 'step' | (string & {});   // a dialect may add
-export type OutcomeClass = 'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'UNSETTLED';   // the enum's names
+export type StateKind = 'terminal' | 'auto' | 'call' | 'wait' | 'step' | (string & {});   // or a step kind's keyword
+export type OutcomeClass =                                    // a class of the core by name, or a dialect's word
+  'SUCCESS' | 'SKIP' | 'FAILURE' | 'INDETERMINATE' | 'UNSETTLED' | (string & {});
 
 export interface Structure {
   unit: UnitRef; type: string; scope: string;
   displayName?: string | null; icon?: string | null;
-  entries: StructureEntry[];        // name, state, line, description
+  entries: StructureEntry[];        // name, state, description
   exits:   StructureExit[];         // name, description
   states:  StructureState[];
 }
@@ -81,7 +82,7 @@ export interface StructureState {
   id: string; kind: StateKind; line: number; lastLine: number;
   acts:   StructureAct[];                                // a wait state: id, relation, action, line
   action?: string | null;                                // an auto state
-  call?:  StructureCall | null;                          // a call state: unit, entry, args
+  call?:  StructureCall | null;                          // a call state: unit, entry?, args
   routes: StructureRoute[];
 }
 export interface StructureRoute {
@@ -104,17 +105,20 @@ export interface Validation {
 export interface Catalogue {
   version: string; digest: string;
   groups: { kind: string; blocks: Block[] }[];                // in the order a unit is written
-  frontmatter: FrontmatterField[];         // key, type: 'text' | 'longtext' | 'enum' | 'icon' | 'interface',
-}                                          // options, required
+  frontmatter: FrontmatterField[];         // key, options, required, and type:
+}                                          // 'TEXT' | 'LONGTEXT' | 'ENUM' | 'ICON' | 'INTERFACE'
 export interface Block {
   kind: string; id: string;
-  parameters: { name: string; type: string; optional: boolean; bounds?: string | null }[];
-  outcomes:   { name: string; outcomeClass: OutcomeClass }[];
-  usedIn: string[];                                           // the clauses and unit types that take it
+  arguments:  BlockParameter[];                               // what a unit text writes at the block
+  parameters: BlockParameter[];                               // what a person sends with an act that runs it
+  outcomes:   { name: string; outcomeClass?: OutcomeClass | null }[];
+  usedIn: string[];                                           // the places of a unit text that take it
   template: string;                                           // the text Insert puts at the cursor
-  variants?: { label: string; template: string }[] | null;    // a callable unit with several entries
+  variants: { label: string; template: string }[];            // other forms, as the entries of a unit; may be empty
   notHere?: string | null;                                    // a reason key: it cannot be inserted in this unit
 }
+
+export interface BlockParameter { name: string; type: string; optional: boolean; bounds?: string | null; }
 
 export interface Instance { unit: UnitRef; state: string; frames: Frame[]; }
 export interface Frame { unit: UnitRef; entry: string; callerState: string; }
@@ -125,11 +129,16 @@ export interface UnitEntry { id: string; label: string; secondary?: string | nul
 export interface UnitSource { unit: UnitRef; text: string; readonly: boolean; digest: string; }
 ----
 
-* *These are written to mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc#interface[Design of `workflow-api`: The interface and its records]) name by name, in camelCase (ADR-0011). The records are not built, so the types and the example are written by hand from that page; the task that builds the records compares the two. A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package will ship a client for the interface (`createClient`, <<client,The client of the REST API>>), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
+* *These are written to mirror the records of `workflow-api`* (xref:../../../workflow-api/doc/design.adoc#interface[Design of `workflow-api`: The interface and its records]) name by name, in camelCase (ADR-0011). The types are written by hand. The example is not: a Java test of `workflow-api` writes it from the records, every component of every record of an answer has a value in it, and a test of the package compares the members of these types with it (xref:../../../workflow-api/doc/design.adoc#equal[How the two sides are kept equal]). A nullable component of a record is `null` or left out in the JSON, as the server's writer does it, so the property that mirrors one is optional and admits `null`. The package will ship a client for the interface (`createClient`, <<client,The client of the REST API>>), so a host writes no adapter. pm's wire today (`+display_name+`, `outcomes` as
 display strings) is served by its mock only (xref:../../../doc/evidence/current-state-ui.adoc#designer[Current State of the User Interface: What the designer rests on]): pm takes this shape when its server is built.
 * *A structure carries routes as data.* pm's Java structure has them already (`WorkflowStructure.Transition` with a
 state or an exit as target, beside the display strings); its browser type declares the display strings only
 (`+outcomes: string[]+`). Routes as data are what makes a target a link (WFU-V3).
+* *The class of an outcome is one string* for a class of the core and for one of the dialect: the first by the name of
+its constant, the second by its word. The type names the five of the core and admits any word beside them.
+* *A call without an `entry`* is one of which the server could not tell the entry: the text names none, and the called unit
+is missing or has several. The viewer then names none and hands `null` to `onOpenCall`.
+* *An entry carries no line,* because the model of the core keeps none.
 * *`lastLine`* lets the text pane show a state's lines and the cursor find its state without a parse (WFU-V8); `stateAtLine` of the viewer does the second.
 * *An instance stands in a unit of the version it names.* Another version of the unit carries no mark.
 * *An instance names the outermost unit and the state of the innermost.* `unit` is the unit the instance was started
@@ -164,8 +173,8 @@ to `setMessages` of the base, or merges the file into its own catalogue.
 * *The 39 keys* are in the namespace `workflow.` (WFU-C5): `workflow.view.*`, `workflow.kind.*`,
 `workflow.flow.*`, `workflow.text.*`, `workflow.findings.*` and `workflow.stage.*`. A test holds both files to the
 same keys, and each key to a source of the package that writes it.
-* *What a dialect or a host names is resolved by key, with the name as the fallback:* a state kind beyond the five
-(`+workflow.kind.<kind>+`) and a stage (`+workflow.stage.<name>+`).
+* *What a dialect or a host names is resolved by key, with the name as the fallback:* a state kind that the package
+has no word for (`+workflow.kind.<kind>+`) and a stage (`+workflow.stage.<name>+`).
 
 [[viewer]]
 == The viewer
@@ -191,7 +200,7 @@ export interface ViewProps {
   path?: PathStep[];                                     // one step down: the way back, outermost first
   resolveUnit?: (id: string) => ResolvedUnit | undefined;    // the name and the icon of a called unit
   onSelect?: (stateId: string) => void;
-  onOpenCall?: (unit: string, entry: string) => void;
+  onOpenCall?: (unit: string, entry: string | null) => void;
   onOpenState?: (stateId: string) => void;               // for `opens`
 }
 export interface PathStep { label: string; onclick: () => void; }
@@ -276,7 +285,7 @@ interface EditorProps {
   head?: Snippet<[EditorState]>;                         // the host's head line
   act?: Snippet<[EditorState]>;                          // the host's act (WFU-E8)
   findingsExtra?: Snippet<[Validation]>;
-  onOpenCall?: (unit: string, entry: string) => void;
+  onOpenCall?: (unit: string, entry: string | null) => void;
   onLeave?: (proceed: () => void) => void;               // a changed draft: ask first
 }
 export interface EditorState {

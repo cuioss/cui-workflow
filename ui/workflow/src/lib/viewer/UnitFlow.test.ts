@@ -82,11 +82,7 @@ describe('UnitFlow', () => {
       within(routes)
         .getAllByRole('listitem')
         .map((item) => item.textContent?.replaceAll(/\s+/g, ' ').trim()),
-    ).toEqual([
-      'done (result.prepaid) → in-transit',
-      'done (not result.prepaid) → payment',
-      'failed → accepted',
-    ]);
+    ).toEqual(['done (prepaid) → in-transit', 'done (not prepaid) → payment', 'failed → accepted']);
     // Without a host that takes a choice, a target is text.
     expect(within(routes).queryByRole('button')).toBeNull();
   });
@@ -326,9 +322,9 @@ describe('UnitFlow', () => {
       const rule = node('payment').querySelector<HTMLElement>('[data-rule]');
 
       expect(node('payment')).toHaveClass('unit-flow__node--finding');
-      expect(rule).toHaveAttribute('data-rule', 'route.target');
+      expect(rule).toHaveAttribute('data-rule', 'verify.graph');
       expect(rule).toHaveTextContent('✗');
-      expect(within(rule as HTMLElement).getByText('Finding route.target')).toBeInTheDocument();
+      expect(within(rule as HTMLElement).getByText('Finding verify.graph')).toBeInTheDocument();
       expect(node('accepted').querySelector('[data-rule]')).toHaveAttribute(
         'data-rule',
         'act.guard',
@@ -540,6 +536,20 @@ describe('UnitFlow', () => {
     await user.keyboard('{Shift>}O{/Shift}');
 
     expect(onOpenCall).not.toHaveBeenCalled();
+  });
+
+  it('opens a called unit without an entry the server could not tell, and names none', async () => {
+    const user = userEvent.setup();
+    const onOpenCall = vi.fn();
+    const states = structure.states.map((state) =>
+      state.call ? { ...state, call: { ...state.call, entry: null } } : state,
+    );
+    render(UnitFlow, { structure: { ...structure, states }, label, onOpenCall });
+
+    expect(node('payment')).not.toHaveTextContent('entry');
+    await user.click(within(node('payment')).getByRole('button', { name: /^Open/ }));
+
+    expect(onOpenCall).toHaveBeenCalledExactlyOnceWith('parcel.pay', null);
   });
 
   it('draws a unit whose states, entries and exits share a name, which only the verifier refuses', () => {

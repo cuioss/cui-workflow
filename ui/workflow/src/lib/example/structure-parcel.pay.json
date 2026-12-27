@@ -1,130 +1,147 @@
 {
-  "unit": {
-    "id": "parcel.pay",
-    "version": 1
+  "unit" : {
+    "id" : "parcel.pay",
+    "version" : 1
   },
-  "type": "parcel",
-  "scope": "payment",
-  "displayName": "Take a payment",
-  "entries": [
+  "type" : "parcel",
+  "scope" : "payment",
+  "displayName" : "Take a payment",
+  "icon" : null,
+  "entries" : [
     {
-      "name": "start",
-      "state": "asked",
-      "line": 9
+      "name" : "start",
+      "state" : "asked",
+      "description" : null
     }
   ],
-  "exits": [
+  "exits" : [
     {
-      "name": "paid"
+      "name" : "paid",
+      "description" : null
     },
     {
-      "name": "declined"
+      "name" : "declined",
+      "description" : null
     }
   ],
-  "states": [
+  "states" : [
     {
-      "id": "asked",
-      "kind": "wait",
-      "line": 13,
-      "lastLine": 19,
-      "acts": [
+      "id" : "asked",
+      "kind" : "wait",
+      "line" : 13,
+      "lastLine" : 19,
+      "acts" : [
         {
-          "id": "pay",
-          "relation": "next",
-          "action": "payment.take",
-          "line": 14
+          "id" : "pay",
+          "relation" : "next",
+          "action" : "payment.take",
+          "line" : 14
         },
         {
-          "id": "cancel",
-          "relation": "next",
-          "action": "payment.cancel",
-          "line": 17
+          "id" : "cancel",
+          "relation" : "next",
+          "action" : "payment.cancel",
+          "line" : 17
         }
       ],
-      "routes": [
+      "action" : null,
+      "call" : null,
+      "routes" : [
         {
-          "outcome": "recorded",
-          "outcomeClass": "SUCCESS",
-          "target": {
-            "state": "checking"
+          "outcome" : "recorded",
+          "outcomeClass" : "SUCCESS",
+          "target" : {
+            "state" : "checking"
           },
-          "line": 16
+          "line" : 16,
+          "guard" : null
         },
         {
-          "outcome": "recorded",
-          "outcomeClass": "FAILURE",
-          "target": {
-            "state": "declined"
+          "outcome" : "recorded",
+          "outcomeClass" : "SUCCESS",
+          "target" : {
+            "state" : "declined"
           },
-          "line": 19
+          "line" : 19,
+          "guard" : null
         }
       ]
     },
     {
-      "id": "checking",
-      "kind": "auto",
-      "line": 21,
-      "lastLine": 25,
-      "acts": [],
-      "action": "payment.check",
-      "routes": [
+      "id" : "checking",
+      "kind" : "auto",
+      "line" : 21,
+      "lastLine" : 25,
+      "acts" : [ ],
+      "action" : "payment.check",
+      "call" : null,
+      "routes" : [
         {
-          "outcome": "cleared",
-          "outcomeClass": "SUCCESS",
-          "target": {
-            "state": "paid"
+          "outcome" : "cleared",
+          "outcomeClass" : "SUCCESS",
+          "target" : {
+            "state" : "paid"
           },
-          "line": 23
+          "line" : 23,
+          "guard" : null
         },
         {
-          "outcome": "bounced",
-          "outcomeClass": "FAILURE",
-          "target": {
-            "state": "asked"
+          "outcome" : "bounced",
+          "outcomeClass" : "FAILURE",
+          "target" : {
+            "state" : "asked"
           },
-          "line": 24
+          "line" : 24,
+          "guard" : null
         },
         {
-          "outcome": "unknown",
-          "outcomeClass": "INDETERMINATE",
-          "target": {
-            "state": "checking"
+          "outcome" : "unknown",
+          "outcomeClass" : "UNSETTLED",
+          "target" : {
+            "state" : "checking"
           },
-          "line": 25
+          "line" : 25,
+          "guard" : null
         }
       ]
     },
     {
-      "id": "paid",
-      "kind": "terminal",
-      "line": 27,
-      "lastLine": 28,
-      "acts": [],
-      "routes": [
+      "id" : "paid",
+      "kind" : "terminal",
+      "line" : 27,
+      "lastLine" : 27,
+      "acts" : [ ],
+      "action" : null,
+      "call" : null,
+      "routes" : [
         {
-          "outcome": "paid",
-          "outcomeClass": "SUCCESS",
-          "target": {
-            "exit": "paid"
+          "outcome" : "paid",
+          "outcomeClass" : "SUCCESS",
+          "target" : {
+            "exit" : "paid"
           },
-          "line": 28
+          "line" : 27,
+          "guard" : null
         }
       ]
     },
     {
-      "id": "declined",
-      "kind": "terminal",
-      "line": 30,
-      "lastLine": 31,
-      "acts": [],
-      "routes": [
+      "id" : "declined",
+      "kind" : "terminal",
+      "line" : 29,
+      "lastLine" : 29,
+      "acts" : [ ],
+      "action" : null,
+      "call" : null,
+      "routes" : [
         {
-          "outcome": "declined",
-          "outcomeClass": "FAILURE",
-          "target": {
-            "exit": "declined"
+          "outcome" : "declined",
+          "outcomeClass" : "FAILURE",
+          "target" : {
+            "exit" : "declined"
           },
-          "line": 31
+          "line" : 29,
+          "guard" : null
         }
       ]
     }
