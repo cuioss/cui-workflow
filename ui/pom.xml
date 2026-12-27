@@ -226,7 +226,7 @@
                                     </includes>
                                     <excludes>
                                         <exclude>dist/**/*.test.*</exclude>
-                                        <exclude>dist/example/**</exclude>
+                                        <exclude>dist/*/example/**</exclude>
                                     </excludes>
                                 </resource>
                                 <resource>
