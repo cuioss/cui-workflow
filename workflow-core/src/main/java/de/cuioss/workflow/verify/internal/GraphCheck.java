@@ -30,6 +30,7 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.Scope;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.VerifyRules;
@@ -37,7 +38,8 @@ import de.cuioss.workflow.verify.VerifyRules;
 /**
  * The rule {@link VerifyRules#GRAPH}: the states and routes of a unit form one graph. No id is given twice: a unit
  * among those verified together, a state, an act in its state, and no exit has the name of a state, because the target
- * of a route names either. The start state, the state of every entry and the target of every route exist, and the
+ * of a route names either. Where the dialect lets an actor leave a called unit ({@link Options#implicitStepOut()}),
+ * no act has the id {@value Options#STEP_OUT}: the runtime performs that act itself. The start state, the state of every entry and the target of every route exist, and the
  * start state of a unit with entries is the state of the first one. Every state is reached from the start state or from
  * the state of an entry, and every exit is left through. A unit whose scope demands a terminal state has one, and each
  * of its states leads to a terminal state or to an exit; a unit whose scope forbids one has none.
@@ -93,6 +95,13 @@ final class GraphCheck implements Check {
                     .map(act -> Finding.error(rule(), act.location(), THE_STATE + state.id()
                             + "' has two acts with the id '" + act.id() + "'"))
                     .forEach(findings::add);
+            if (dialect.options().implicitStepOut()) {
+                Units.acts(state).stream().filter(act -> Options.STEP_OUT.equals(act.id()))
+                        .map(act -> Finding.error(rule(), act.location(), THE_STATE + state.id()
+                                + "' declares the act '" + Options.STEP_OUT + "', which the dialect gives every"
+                                + " state of a called unit"))
+                        .forEach(findings::add);
+            }
         }
         unit.exits().stream().filter(exit -> states.contains(exit.name()))
                 .map(exit -> Finding.error(rule(), exit.location(), "The exit '" + exit.name()

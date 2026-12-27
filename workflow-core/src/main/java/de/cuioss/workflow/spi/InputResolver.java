@@ -45,4 +45,20 @@ public interface InputResolver<S> {
      * @return the value, or empty when there is none
      */
     Optional<ArgValue> resolve(Unit unit, InputDeclaration input, S subject, Instance instance);
+
+    /**
+     * Says whether the call cannot be made now, for an input that it leaves unbound. The runtime asks before it looks
+     * for the value. Where the resolver declines, the step holds at the state that makes the call
+     * ({@code Step.Held}): no frame is opened, and the client gets the effects of the step up to there. It goes on
+     * from that state later ({@code Runtime.resume}), which makes the call again.
+     *
+     * @param unit     the called unit
+     * @param input    the input of that unit which the call does not bind
+     * @param subject  the client's read view of the instance
+     * @param instance where the run stands: in the state that makes the call
+     * @return whether the step holds at the calling state; {@code false} unless an implementation says otherwise
+     */
+    default boolean declines(Unit unit, InputDeclaration input, S subject, Instance instance) {
+        return false;
+    }
 }

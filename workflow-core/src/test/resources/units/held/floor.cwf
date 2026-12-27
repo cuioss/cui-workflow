@@ -1,0 +1,46 @@
+---
+type: order
+input: weight
+input_type: int[1..50]?
+---
+workflow floor version 1 format 1
+scope shop
+start noting
+
+state noting
+    auto order.tell
+        told -> sending
+
+state sending
+    call bay
+        stored -> packing
+        stepped_out -> waving
+
+state packing
+    call bay
+        stored -> noted
+        stepped_out -> waving
+
+state noted
+    auto order.tell
+        told -> checking
+
+state checking
+    auto order.check
+        checked -> ringing
+
+state ringing
+    timer
+        expired -> open
+
+state open
+    link next pack [noop] ()
+        do order.pack
+            packed -> closed
+            empty -> open
+
+state waving
+    auto order.tell
+        told -> closed
+
+state closed terminal done success

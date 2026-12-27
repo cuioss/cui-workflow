@@ -1,0 +1,14 @@
+---
+type: parcel
+---
+workflow bin version 1 format 1
+scope parcel
+start slot
+
+state slot
+    link next keep [noop] ()
+        do order.pack
+            packed -> full
+            empty -> slot
+
+state full terminal kept success

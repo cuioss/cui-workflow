@@ -58,7 +58,7 @@ public final class Interpreter<S, E> implements Runtime<S, E> {
     public Interpreter(VerifiedUnits units, Dialect<S, E> dialect) {
         this.units = units;
         this.dialect = dialect;
-        migrations = new Migrations(units, dialect);
+        migrations = new Migrations(units);
     }
 
     @Override
@@ -80,6 +80,14 @@ public final class Interpreter<S, E> implements Runtime<S, E> {
     public Step<E> advance(Instance instance, Event event, Invocation<S> invocation) {
         return switch (normalise(instance)) {
             case Migrated.Current(var current) -> passage(current, Map.of(), invocation).advance(event);
+            case Migrated.NoMigration(var refusal) -> new Step.Refused<>(refusal);
+        };
+    }
+
+    @Override
+    public Step<E> resume(Instance instance, Invocation<S> invocation) {
+        return switch (normalise(instance)) {
+            case Migrated.Current(var current) -> passage(current, Map.of(), invocation).resume();
             case Migrated.NoMigration(var refusal) -> new Step.Refused<>(refusal);
         };
     }

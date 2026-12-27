@@ -81,9 +81,9 @@ class OfferTest {
     @DisplayName("is empty for a state that waits for no actor, and after the end")
     void shouldOfferNothing() {
         assertAll(
-                () -> assertEquals(new Offered.Offer(atDesk("pausing"), List.of()),
+                () -> assertEquals(new Offered.Offer(atDesk("pausing"), List.of(), false),
                         runtime.offer(atDesk("pausing"), by(SENT))),
-                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of()),
+                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of(), false),
                         runtime.offer(atDesk("closed"), by(SENT))));
     }
 
@@ -124,7 +124,7 @@ class OfferTest {
     void shouldCopyActs() {
         var given = new ArrayList<>(offered(atDesk("open"), SENT).acts());
         var size = given.size();
-        var offer = new Offered.Offer(atDesk("open"), given);
+        var offer = new Offered.Offer(atDesk("open"), given, false);
         given.clear();
         var acts = offer.acts();
 

@@ -111,7 +111,7 @@ class NormaliseTest {
 
         assertAll(
                 () -> assertEquals(atDesk("closed"), current(scrapped)),
-                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of()),
+                () -> assertEquals(new Offered.Offer(atDesk("closed"), List.of(), false),
                         runtime.offer(scrapped, by(SENT))),
                 () -> assertEquals(Refusal.Code.UNKNOWN_ACT,
                         refusalOf(runtime.advance(scrapped, act("closed", "pack"), by(SENT))).code()));
@@ -139,11 +139,27 @@ class NormaliseTest {
                 refused("a calling state without a target", atDesk("open", from("gone", RuntimeFixtures.BOX))),
                 refused("a calling state that calls no unit any more",
                         atDesk("wrapping", from("noting", RuntimeFixtures.BOX))),
-                refused("a calling state that calls another unit", atDesk("open", from("sending", RuntimeFixtures.CRATE))),
-                refused("a state that runs an action", atDesk("noting")),
-                refused("a state that calls a unit", atDesk("sending")),
-                refused("a step that awaits no event", new Instance(new UnitRef("probing", 1), "probing", List.of())),
-                refused("a terminal state of a called unit", atDesk("arrived", inBox())));
+                refused("a calling state that calls another unit", atDesk("open", from("sending", RuntimeFixtures.CRATE))));
+    }
+
+    @TestFactory
+    @DisplayName("admits a state that does not rest, where a step was held, and offers and takes nothing there")
+    Stream<DynamicTest> shouldAdmitStateThatDoesNotRest() {
+        return Stream.of(
+                admitted("a state that runs an action", atDesk("noting")),
+                admitted("a state that calls a unit", atDesk("sending")),
+                admitted("a step that awaits no event", new Instance(new UnitRef("probing", 1), "probing", List.of())),
+                admitted("a terminal state of a called unit", atDesk("arrived", inBox())));
+    }
+
+    private DynamicTest admitted(String name, Instance instance) {
+        return dynamicTest(name, () -> assertAll(
+                () -> assertEquals(instance, current(instance)),
+                () -> assertEquals(new Offered.Offer(instance, List.of(), false), runtime.offer(instance, by(SENT))),
+                () -> assertEquals(Refusal.Code.UNKNOWN_ACT,
+                        refusalOf(runtime.advance(instance, act(instance.state(), "pack"), by(SENT))).code()),
+                () -> assertEquals(Refusal.Code.STALE_STATE,
+                        refusalOf(runtime.advance(instance, RuntimeFixtures.ELAPSED, by(SENT))).code())));
     }
 
     private static Frame from(String callerState, UnitRef called) {

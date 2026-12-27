@@ -36,7 +36,7 @@ import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
- * input resolver, options, labels and building blocks. Parser, printer, verifier, runtime, diagram and the descriptions
+ * input resolver, hold, options, labels and building blocks. Parser, printer, verifier, runtime, diagram and the descriptions
  * for a user interface all take it.
  *
  * <p>A dialect never changes and holds no static state, so several can exist side by side. A client extends the dialect
@@ -66,6 +66,7 @@ public final class Dialect<S, E> {
     private final Map<String, Action<S, E>> actions;
     private final List<Check> checks;
     private final @Nullable InputResolver<S> inputResolver;
+    private final @Nullable StateHold<S> hold;
     private final UnitLabels labels;
     private final List<BlockSource> blockSources;
 
@@ -78,6 +79,7 @@ public final class Dialect<S, E> {
         actions = byName(parts.actions, Action::id);
         checks = List.copyOf(parts.checks);
         inputResolver = parts.inputResolver;
+        hold = parts.hold;
         labels = parts.labels;
         blockSources = List.copyOf(parts.blockSources);
     }
@@ -108,6 +110,7 @@ public final class Dialect<S, E> {
         builder.actions.addAll(actions.values());
         builder.checks.addAll(checks);
         builder.inputResolver = inputResolver;
+        builder.hold = hold;
         builder.labels = labels;
         builder.blockSources.addAll(blockSources);
         return builder;
@@ -220,6 +223,14 @@ public final class Dialect<S, E> {
     }
 
     /**
+     * {@return what says whether a step holds at a state that it enters, or empty when no step holds between two
+     * states}
+     */
+    public Optional<StateHold<S>> hold() {
+        return Optional.ofNullable(hold);
+    }
+
+    /**
      * {@return what a person reads in place of the ids of a unit; {@link UnitLabels#NONE} when none was set}
      */
     public UnitLabels labels() {
@@ -241,8 +252,8 @@ public final class Dialect<S, E> {
 
     /**
      * Collects the parts of a dialect. A method that takes one of a kind adds it; {@link #words(Words)},
-     * {@link #options(Options)}, {@link #inputResolver(InputResolver)} and {@link #labels(UnitLabels)} replace what was
-     * set before.
+     * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)} and
+     * {@link #labels(UnitLabels)} replace what was set before.
      *
      * @param <S> the subject of the dialect
      * @param <E> the effect of the dialect
@@ -290,6 +301,7 @@ public final class Dialect<S, E> {
         private final List<Check> checks = new ArrayList<>();
         private final List<Finding> failedReplacements = new ArrayList<>();
         private @Nullable InputResolver<S> inputResolver;
+        private @Nullable StateHold<S> hold;
         private UnitLabels labels = UnitLabels.NONE;
         private final List<BlockSource> blockSources = new ArrayList<>();
 
@@ -383,6 +395,18 @@ public final class Dialect<S, E> {
         @SuppressWarnings("unchecked") // a resolver only takes S in
         public Builder<S, E> inputResolver(InputResolver<? super S> resolver) {
             inputResolver = (InputResolver<S>) resolver;
+            return this;
+        }
+
+        /**
+         * Sets what says whether a step holds at a state that it enters.
+         *
+         * @param hold the hold
+         * @return this builder
+         */
+        @SuppressWarnings("unchecked") // a hold only takes S in
+        public Builder<S, E> hold(StateHold<? super S> hold) {
+            this.hold = (StateHold<S>) hold;
             return this;
         }
 
