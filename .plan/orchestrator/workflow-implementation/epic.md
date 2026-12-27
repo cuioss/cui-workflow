@@ -12,7 +12,7 @@ slug: workflow-implementation
 Turn the documentation of this repository into code: one workflow engine for several clients (`workflow-core`), its
 REST API (`workflow-api`), and the shared user interface for viewing and editing workflows (`ui-base`, `workflow-ui`).
 It is too large for one plan: `doc/development/plan.adoc` lists thirteen building tasks in this repository
-(`CORE-1` to `CORE-7`, `API-1`, `UI-1` to `UI-5`) and the release `REL-1`, with dependencies between them and on work
+(`CORE-1` to `CORE-7`, `API-1`, `UI-1` to `UI-5`), to which the decisions on O5 and O6 add `CORE-8`, and the release `REL-1`, with dependencies between them and on work
 in the clients' repositories. The epic is done when each of these tasks has landed by its own _Done when_ and `0.1.0`
 of `workflow-core` and `workflow-api` is released through the `/release` runbook.
 
@@ -38,7 +38,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 | Task | Repository | Waits for, from here | Serves, here |
 |------|------------|----------------------|--------------|
-| `PM-1` | `pm-mcp-core` | PLAN-CORE-7 | PLAN-REL-1; shows P1 to P4 |
+| `PM-1` | `pm-mcp-core` | PLAN-CORE-8 | PLAN-REL-1; shows P1 to P4 |
 | `PM-2` | `pm-mcp-clients` | PLAN-UI-3 | PLAN-UI-4, PLAN-UI-5; shows P6 |
 | `PM-3` | `pm-mcp-clients` | PLAN-UI-5 | the measure of the editor |
 | `LIB-1` | `git-document-repository` | PLAN-CORE-7 | PLAN-REL-1; fixes to the core |
@@ -65,10 +65,9 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - PLAN-CORE-4 landed 2026-12-26 (pull requests 47 and 48, `landings/PLAN-CORE-4.md`).
 - PLAN-CORE-5 landed 2026-12-26 (pull request 54, `landings/PLAN-CORE-5.md`).
 - PLAN-API-1 landed 2026-12-27 (pull requests 53 and 55, `landings/PLAN-API-1.md`).
-- PLAN-CORE-7 — carries, as deliverable 6, what the landing of PLAN-CORE-6 left (L1-1, L2-1, L3-1, L3-2: the tests of
-  the Mermaid rules, the probes that only a run of Mermaid settles, and the statement on pm's golden diagrams), and as
-  deliverable 7 what the landing of PLAN-CORE-5 left (L1-1, L2-1, L3-1), with two false statements found at the landing of PLAN-API-1
-  (L2-1, L2-2), and holds seven.
+- PLAN-CORE-7 landed 2026-12-27 (pull request 61, `landings/PLAN-CORE-7.md`). `LIB-1` can start.
+- PLAN-CORE-8 — not in the plan of the documentation when it was staged: the task adds its row. It builds the decisions on O5 and O6
+  and corrects the three false page statements of the PLAN-CORE-7 landing (L1-1, L2-1, L2-2). `PM-1` waits for it.
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
   of PLAN-UI-3 and holds ten. At `30e12055` of `pm-mcp-clients`, read 2026-12-25, no build file names an artifact of this
@@ -152,6 +151,14 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   2026-12-25, and Dependabot raised it past it with pull request 58. PLAN-CORE-7 sets it back and gives Dependabot a rule, in
   its deliverable 7, with one sentence of the Javadoc of `describe`. Deliverable 10 of PLAN-UI-5 is cut down to what the test
   of PLAN-API-1 leaves open. The minors stay in `landings/PLAN-API-1.md`.
+- 2026-12-27 — O6: the core does it (operator). The runtime can hold a step in a state that does not rest and go on from there, for
+  pm's three pauses, its raised condition and its refused call. The alternatives were that pm changes what it stores, and to decide
+  later. It is an exception to the test _Two clients_, because git-forms needs none of it.
+- 2026-12-27 — O5: the core performs `step_out` (operator), with the verifier's part. The alternatives were to remove the option, and
+  to decide later. It is the same exception.
+- 2026-12-27 — Both are built by a plan of their own, PLAN-CORE-8, before `PM-1` (orchestrator): no engine plan was open. It carries the
+  three majors of the PLAN-CORE-7 landing, each a false statement in a page it rewrites anyway. The workstream WS-01 is open again.
+  The minors stay in `landings/PLAN-CORE-7.md`, except the gaps in the tests of the kit, which deliverable 4 closes.
 
 ## Open Defects
 
@@ -160,6 +167,8 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   [decided 2026-12-25: accepted, see Decisions, "A landing message that lacks `total_tokens` alone"]
 
 ## Watches
+
+> ↪ Archived to history.md § "Settled 2026-12-27: two decisions before PM-1, and libatomic1" — decided, and installed
 
 > ↪ Archived to history.md § "Settled 2026-12-27: the JSON library of PLAN-API-1" — decided, and PLAN-API-1 has landed
 
@@ -172,15 +181,6 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there
   [keep: open_item — the three waits are open and are read again at each landing]
   [decided 2026-12-25: the wait for WFP-13 is retired, see Decisions, "WFP-13 is done"]
-- Two decisions `PM-1` needs before it starts in `pm-mcp-core`, both the operator's. O5 of the open points: whether the core
-  performs the implicit act `step_out` or its option goes. And whether the runtime can stop in a state that does not rest and go
-  on from one, which pm's pause `after_phase` and its raised condition need (`landings/PLAN-CORE-5.md`, L1-1); PLAN-CORE-7 states
-  it as an open point. One function that goes on from the state of an instance would serve both, the hold of a pause apart. The
-  test _Two clients_ of the design speaks against each: git-forms needs neither
-  [keep: open_item — put to the operator before `PM-1` starts]
-- `libatomic1` is missing on the operator's machine (checked 2026-12-27): `cui-java-parent` 2.2.1 brings Node 26, which needs
-  it, so each full build there fails in `npm ci`; CI does not. The operator installs the package before the next plan builds
-  [keep: owed_outside — the operator's machine]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it
   names Java 27 releases as affected, tell the operator at once
   (https://github.com/adoptium/infrastructure/issues/4634). Read 2026-12-25 at the landings of PLAN-UI-2 and PLAN-UI-3: no Java
@@ -188,7 +188,7 @@ What has no spec here belongs to the clients, whose repositories schedule it:
   Read again 2026-12-25 during `handle-open`: still no release named, and no statement on published binaries; one maintainer
   comment ("Looking into this now", 2026-12-24); other projects cite the issue when they switch off an early-access Java in CI
   Read again 2026-12-26 at the landings of PLAN-CORE-6 and PLAN-CORE-4: unchanged, no release named, nothing on published binaries
-  Read again 2026-12-27 at the landings of PLAN-CORE-5 and PLAN-API-1: unchanged since 2026-12-24
+  Read again 2026-12-27 at the landings of PLAN-CORE-5, PLAN-API-1 and PLAN-CORE-7: unchanged since 2026-12-24
   [keep: open_item — the incident is open and is read again at each landing]
   [decided 2026-12-25: keep watching and change nothing, see Decisions, "Adoptium: keep watching"]
 

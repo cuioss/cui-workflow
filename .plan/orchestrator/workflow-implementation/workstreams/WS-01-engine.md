@@ -4,7 +4,7 @@ epic: workflow-implementation
 
 ## Charter
 
-The Java line of the repository: the engine built package by package along its arrows, the conformance kit, and the REST API with the recorded example. It closes when `CORE-7` and `API-1` have landed and snapshots of both modules are deployed.
+The Java line of the repository: the engine built package by package along its arrows, the conformance kit, and the REST API with the recorded example. It closes when `CORE-8` and `API-1` have landed and snapshots of both modules are deployed.
 
 ## Scope
 
@@ -17,12 +17,13 @@ The Java line of the repository: the engine built package by package along its a
 |------|--------|-------|
 | PLAN-CORE-1-core-model | shipped | `model` and the frame of the boundary checks |
 | PLAN-CORE-2-core-spi | shipped | `spi`, the dialect |
-| PLAN-CORE-3-core-dsl | parked | `dsl`, the text format |
-| PLAN-CORE-4-core-verify | staged | `verify`, the verifier |
-| PLAN-CORE-5-core-runtime | staged | `runtime`, the interpreter |
-| PLAN-CORE-6-core-diagram | staged | `diagram`, the renderings |
-| PLAN-API-1-describe-and-api | staged | `describe` and `workflow-api` |
-| PLAN-CORE-7-conformance-kit | staged | the conformance kit and the module documents |
+| PLAN-CORE-3-core-dsl | shipped | `dsl`, the text format |
+| PLAN-CORE-4-core-verify | shipped | `verify`, the verifier |
+| PLAN-CORE-5-core-runtime | shipped | `runtime`, the interpreter |
+| PLAN-CORE-6-core-diagram | shipped | `diagram`, the renderings |
+| PLAN-API-1-describe-and-api | shipped | `describe` and `workflow-api` |
+| PLAN-CORE-7-conformance-kit | shipped | the conformance kit and the module documents |
+| PLAN-CORE-8-hold-and-step-out | staged | O5 and O6 for `PM-1`: the runtime holds, goes on and steps out |
 | PLAN-CI-1-java-27 | shipped | Java 27 back in the CI matrix; not a task of `plan.adoc` |
 
 ## Sequencing and Surface Notes
