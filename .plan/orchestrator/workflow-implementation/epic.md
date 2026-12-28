@@ -65,8 +65,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 
 - PLAN-UI-4, PLAN-UI-5 — parked until `PM-2` has landed in `pm-mcp-clients`. PLAN-UI-4 carries, in its first deliverable,
   the Tab boundary of the overlay from the landing of PLAN-UI-2. PLAN-UI-5 carries the deliverables 7 to 10 from the landing
-  of PLAN-UI-3, 11 and 12 from that of PLAN-CORE-8, and holds twelve. At `788d170b` of `pm-mcp-clients`, read 2026-12-27, no build file names an artifact of this
-  repository: `PM-2` has not started. The snapshot of `main` carries the artifact since PLAN-UI-3, so `PM-2` and `AN-WF-4` can start.
+  of PLAN-UI-3, 11 and 12 from that of PLAN-CORE-8, and holds twelve. `PM-2` has not started and comes late: the order of the clients
+  (operator, 2026-12-27, Decisions of their epic `ui-improvements-3`) is their web plans, then their PLAN-UI3-3, then `PM-2`. PLAN-UI3-3 runs in this
+  repository: it carries what the web plans change over to `ui-base` and `workflow-ui`, and is handed to this epic, which stages it
+  under a name of its own. The snapshot of `main` carries the artifact since PLAN-UI-3, so `AN-WF-4` can start.
 - PLAN-REL-1 — parked until `PM-1` and `LIB-1` are green on snapshots. Started by the user with `/release` only; no plan
   command is ever emitted for it.
 
@@ -161,6 +163,10 @@ What has no spec here belongs to the clients, whose repositories schedule it:
 - 2026-12-27 — `pm-mcp-core` is told that `PM-1` can start and what its adapter checks itself: the pending condition, the pause and the
   refused call (operator). The message is in the inbox of its epic `pm-mcp-core-closure` (`workflow-implementation-001.md`), landed
   there with pull request 1311 (`1cd5e1451`).
+- 2026-12-28 — The messages about `PM-2` and `LIB-1` are landed in the clients' repositories (operator). The one about `PM-2` was written
+  again: that of 2026-12-25 said that `PM-2` can start, which the operator's order of 2026-12-27 there overrules, and lay in the wrong
+  epic. The one about `LIB-1` says that step 0 of `doc/clients/rollout-git-document-repository.adoc` is out of date: PLAN-10, -15, -16,
+  -20 and -24 of the library, which it re-scopes, have shipped. The page is corrected when the library sends back its comparison.
 
 ## Open Defects
 
@@ -175,11 +181,14 @@ None open.
 > ↪ Archived to history.md § "Settled 2026-12-27: the JSON library of PLAN-API-1" — decided, and PLAN-API-1 has landed
 
 - The external waits of the parked rows (see Queue annotations): `PM-2` for PLAN-UI-4 and PLAN-UI-5, `PM-1` and `LIB-1` for
-  PLAN-REL-1 — re-check at each landing. `PM-2`: a message with what it needs is queued in the inbox of the epic
-  `ui-improvements-2` of `pm-mcp-clients` since 2026-12-25 (`workflow-implementation-001.md`); it is not landed there.
+  PLAN-REL-1 — re-check at each landing. `PM-2`: its message is in the inbox of the epic `ui-improvements-3` of
+  `pm-mcp-clients` (pull request 1022 there, `2ed74b456`, 2026-12-28). `LIB-1`: its message is in the inbox of the epic `libraries-iteration-2` of
+  `git-document-repository` (pull request 288 there, `52e9256b`, 2026-12-28).
   `PM-1`: its message is on `main` of `pm-mcp-core` since 2026-12-27, in the inbox of the epic `pm-mcp-core-closure`.
   Read 2026-12-27 at the landing of PLAN-CORE-8: `pm-mcp-clients` `788d170b`, `git-document-repository` `12ca8979` and `pm-mcp-core` `03507fc10`
   use no artifact of this repository; the match in `src/guard-controls/workflow-core-tests` of pm is its own build guard
+  Read 2026-12-28: `pm-mcp-clients` `a23589b9` and `git-document-repository` `5091ca79` use none either. The hand-over of PLAN-UI3-3 is a
+  fourth thing to look for in this inbox
   [keep: open_item — the three waits are open and are read again at each landing]
   [decided 2026-12-25: the wait for WFP-13 is retired, see Decisions, "WFP-13 is done"]
 - Adoptium's security incident: CI installs the newest Java 27 from there. Read at each landing what Adoptium says; when it

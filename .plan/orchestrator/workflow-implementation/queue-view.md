@@ -4,7 +4,7 @@
 
 ## START HERE
 
-**Resume anchor**: No plan runs and none can be emitted: PLAN-CORE-8 landed 2026-12-27 (pull request 66), the engine is complete. PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients; PLAN-UI-5 holds twelve deliverables, the last two from the PLAN-CORE-8 landing. PLAN-REL-1 is /release only and waits for PM-1 and LIB-1. In the clients' repositories PM-1, PM-2 and LIB-1 can start now. PM-1 is told what its page does not say (inbox of pm-mcp-core-closure, pull request 1311 there); LIB-1 has no message from here. At each resume: re-read PM-2, PM-1, LIB-1 and Adoptium; when PM-2 has landed, unpark PLAN-UI-4 and next. Hand-off form: /land-spec <spec>
+**Resume anchor**: No plan runs and none can be emitted: the engine is complete (PLAN-CORE-8, 2026-12-27). PLAN-UI-4 and PLAN-UI-5 stay parked until PM-2 has landed in pm-mcp-clients, and PM-2 comes late there: first their web plans, then their PLAN-UI3-3, which runs in this repository and is handed to this inbox to be staged here, then PM-2 (operator, 2026-12-27). PLAN-UI-5 holds twelve deliverables. PLAN-REL-1 is /release only and waits for PM-1 and LIB-1, which can both start. All three clients are told: PM-1 pull request 1311 of pm-mcp-core, PM-2 1022 of pm-mcp-clients, LIB-1 288 of git-document-repository. At each resume: read the inbox for PLAN-UI3-3 and what the clients send back, re-read PM-2, PM-1, LIB-1 and Adoptium; when PM-2 has landed, unpark PLAN-UI-4 and next. Hand-off form: /land-spec <spec>
 **Phase**: orchestrating
 **Archived**: 13 rows in queue/archive/, 13 files in plans/archive/ and 1 charters in workstreams/archive/
 **Parked**:
