@@ -30,6 +30,9 @@ task's state current there, in its State column, when it starts or lands.
 Every statement about an external product, standard or law cites the source it was checked against; do not add
 unverified statements. The rule holds for code comments as well.
 
+Plan before changing the module structure or adding a module: the decisions are the records in `doc/adr/`, the order is
+in `doc/development/rollout.adoc`.
+
 ## Build
 
 ```bash
@@ -39,8 +42,11 @@ unverified statements. The rule holds for code comments as well.
 
 # Pre-commit auto-fix: license headers and every configured OpenRewrite recipe (modernisation, not only
 # formatting). Review every resulting diff and commit it.
-./mvnw -Ppre-commit clean verify -DskipTests
+./mvnw -Ppre-commit clean verify
 ```
+
+The pre-commit run is the quality gate. OpenRewrite runs after compilation, so a run that rewrote sources did not
+compile or test them: run `./mvnw verify` again before committing the rewrites.
 
 `ui/` is built from outside by `./mvnw clean verify` (`frontend-maven-plugin` installs Node and npm into `ui/target` and runs
 `npm ci` and the scripts `build`, `test:ci`, `gates`, `lint` and `check`), and from inside for development: `npm install` once
@@ -158,6 +164,7 @@ merge commit's first parent and no tag exists. Maven Central releases cannot be 
   Sonatype snapshot repository. That is not a release.
 - There is no Maven site and no GitHub Pages (`pages.deploy-at-release: false`); do not add either back
   without the owner's decision.
+- Ask the owner before touching `.github/project.yml`.
 - Any PR that touches `.github/project.yml` starts the Release workflow on merge. The guard must skip it:
   check the run afterwards.
 
