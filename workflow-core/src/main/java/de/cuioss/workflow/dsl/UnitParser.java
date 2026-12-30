@@ -50,7 +50,8 @@ import de.cuioss.workflow.spi.Severity;
  *
  * <p>A unit whose header names another format than {@link TextFormat#VERSION} is refused at the number, and nothing after
  * it is read. The dialect gives the finding with its {@link de.cuioss.workflow.spi.OtherFormat}; without one it is
- * {@link ParseRules#FORMAT_VERSION}.
+ * {@link ParseRules#FORMAT_VERSION}. The frontmatter is read before the header, by the rules of this format: a unit whose
+ * frontmatter breaks them is refused there, and its format is not looked at.
  *
  * <p>The first place at which the text leaves the grammar ends the reading with one finding. What the dialect finds in
  * its clauses and step kinds up to there is reported with it. For example:

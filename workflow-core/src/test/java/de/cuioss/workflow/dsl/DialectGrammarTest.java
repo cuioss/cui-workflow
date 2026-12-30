@@ -241,6 +241,16 @@ class DialectGrammarTest {
     }
 
     @Test
+    @DisplayName("A frontmatter that this format refuses is refused before the dialect is asked for another format")
+    void shouldRefuseFrontmatterBeforeOtherFormat() {
+        var text = sale.replaceFirst("---\n", "---\ncolour: red\n").replace(FORMAT, "format 2");
+
+        var findings = refusedBy(NeutralDialect.stepping(), SALE, text);
+
+        assertEquals(List.of(ParseRules.UNKNOWN_WORD + " " + SALE + ":2:1"), placesOf(findings));
+    }
+
+    @Test
     @DisplayName("A warning of the dialect for a unit of another format is handed out as an error, else unchanged")
     void shouldTurnWarningForOtherFormatIntoError() {
         var warning = new Finding("shop.old", Severity.WARNING, "other.cwf", 7, 3, "The unit is old");

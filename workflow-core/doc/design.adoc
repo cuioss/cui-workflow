@@ -644,7 +644,9 @@ A dialect can give the finding (`OtherFormat`): it gets the number and its place
 format is to be migrated and that one of a newer format needs a newer program. The parser hands the finding out with its
 rule, its place and its message, and as an error whatever its severity is. Without that part of the dialect the finding
 is the parser's own (`dsl.format-version`). Every whole number from 0 is a format. One that is too large for an `int` is
-none: it is refused as a break of the grammar (`dsl.structure`), and the dialect is not asked.
+none: it is refused as a break of the grammar (`dsl.structure`), and the dialect is not asked. The frontmatter is read
+before the header, by the rules of this format: a unit whose frontmatter breaks them is refused there, and the dialect is
+not asked for its format either.
 * *The form of the printer.* The printer writes one form: the frontmatter with each value plain where a plain value can
 carry it, a value in brackets of a key of the dialect included, and between double quotes otherwise; the header with the
 clause on its line, the whole lines, the scope, the clauses of the header, the start or the entries, and the migrations from the first column; a blank line before each state; four blanks for each level below
@@ -799,7 +801,8 @@ there: `result.<name>`.
 * *An input that the dialect binds is no argument a text owes:* with an input resolver, an input of a type of the dialect
 is shown as one that may be left out, as the verification takes it.
 * *A block says where it stands:* `unit`, `state`, `link`, `route`, `guard`, `step`, `workflow` (the header line) and
-`+input_type+`. A client's block names the places the client means.
+`+input_type+`. The block `text` names `+input_type+` only for a dialect that registers `text` as a type of an input. A
+client's block names the places the client means.
 * *A dialect adds blocks* (`BlockSource`). A block of the same kind and id takes the place of the one the core derives,
 and of two sources the later one wins. A source also says why a block cannot be used where the catalogue is shown, by
 a key that the client turns into a text.

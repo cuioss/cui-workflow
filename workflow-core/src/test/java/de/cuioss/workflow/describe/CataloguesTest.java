@@ -131,6 +131,20 @@ class CataloguesTest {
         }
 
         @Test
+        @DisplayName("the keyword text at the type of an input only for a dialect that registers it as one")
+        void shouldPlaceTextWhereDialectAdmitsIt() {
+            var registering = Dialect.<Order, Notice>builder().words(Words.builder().inputTypes("text").build())
+                    .build().orElseThrow();
+
+            assertAll(
+                    () -> assertEquals(List.of("link"),
+                            block(catalogue, BlockDeclaration.KEYWORD, "text").usedIn()),
+                    () -> assertEquals(List.of("input_type", "link"),
+                            block(Catalogues.of(registering, verify(), VERSION), BlockDeclaration.KEYWORD, "text")
+                                    .usedIn()));
+        }
+
+        @Test
         @DisplayName("the words of the dialect as variants of the keywords that take one")
         void shouldOfferWordsAsVariants() {
             assertAll(
