@@ -120,7 +120,7 @@ public final class Dialect<S, E> {
     }
 
     /**
-     * {@return the closed vocabularies}
+     * {@return the vocabularies}
      */
     public Words words() {
         return words;

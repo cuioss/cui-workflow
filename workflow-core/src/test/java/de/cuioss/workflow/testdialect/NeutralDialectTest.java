@@ -99,6 +99,7 @@ class NeutralDialectTest {
                         words.scopes().stream().map(Scope::terminal).collect(Collectors.toSet())),
                 () -> assertTrue(vocabularies(words).findAny().isPresent()),
                 () -> assertTrue(vocabularies(words).noneMatch(Set::isEmpty)),
+                () -> assertTrue(words.placeholders().test("item")),
                 () -> assertFalse(dialect.stepKinds().isEmpty()),
                 () -> assertFalse(dialect.atoms().isEmpty()),
                 () -> assertTrue(dialect.atoms().stream().anyMatch(atom -> atom.alias().isPresent())),

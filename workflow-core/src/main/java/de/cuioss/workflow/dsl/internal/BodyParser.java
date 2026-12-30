@@ -491,7 +491,7 @@ public final class BodyParser {
             return id + COLON + names.word(line, "the suffix of the id of an act").text();
         }
         var placeholder = names.word(line, "a placeholder");
-        if (!context.dialect().words().placeholders().contains(placeholder.text())) {
+        if (!context.dialect().words().placeholders().test(placeholder.text())) {
             throw unknown(placeholder, "placeholder");
         }
         line.expect(CLOSE_PLACEHOLDER);

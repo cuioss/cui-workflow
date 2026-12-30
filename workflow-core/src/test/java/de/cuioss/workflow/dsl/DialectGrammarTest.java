@@ -178,6 +178,20 @@ class DialectGrammarTest {
         return assertInstanceOf(StateBody.Call.class, read.states().getLast().body()).entry();
     }
 
+    @Test
+    @DisplayName("A dialect that admits every word as a placeholder reads one that it does not name, and prints it back")
+    void shouldReadPlaceholderAdmittedByPredicate() {
+        var admitting = plain.toBuilder().words(Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false)
+                .unitTypes("order").relations("next").placeholders(_ -> true).build()).build().orElseThrow();
+        var text = sale.replace(THE_ACT, "link next go:<other> [noop] ()");
+
+        var read = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, text, admitting)).unit();
+
+        assertAll(
+                () -> assertEquals("go:<other>", firstAct(read)),
+                () -> assertEquals(text, UnitPrinter.print(read, admitting)));
+    }
+
     @TestFactory
     @DisplayName("The type text of an input is one of the dialect that names it, and its brackets are kept unread")
     Stream<DynamicTest> shouldReadTextAsTypeOfAnInput() {

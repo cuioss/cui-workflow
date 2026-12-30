@@ -43,10 +43,10 @@ import de.cuioss.workflow.spi.Severity;
  * comment is, so {@link UnitPrinter} writes a text in one form.
  *
  * <p>The parser checks the grammar and the closed vocabularies of the dialect: its scopes, types of a unit, relations,
- * keys of the frontmatter, types of an input and of a parameter, placeholders, aliases and reserved words. A clause of
- * the dialect and the body of one of its step kinds, with the clauses in it, are kept as tokens and handed to the
- * dialect to check. Whether the
- * unit holds together (its targets exist, its ids resolve, its outcomes are routed) is said by the verification.
+ * keys of the frontmatter, types of an input and of a parameter, aliases and reserved words. It also asks the dialect
+ * whether it admits a placeholder. A clause of the dialect and the body of one of its step kinds, with the clauses in it,
+ * are kept as tokens and handed to the dialect to check. Whether the unit holds together (its targets exist, its ids
+ * resolve, its outcomes are routed) is said by the verification.
  *
  * <p>A unit whose header names another format than {@link TextFormat#VERSION} is refused at the number, and nothing after
  * it is read. The dialect gives the finding with its {@link de.cuioss.workflow.spi.OtherFormat}; without one it is

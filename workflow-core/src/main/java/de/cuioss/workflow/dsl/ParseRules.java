@@ -41,8 +41,9 @@ public final class ParseRules {
     public static final String MISSING_SCOPE = "dsl.missing-scope";
     /**
      * A word stands where the dialect has a closed vocabulary and is none of it: a scope, a type of a unit, a relation, a
-     * key of the frontmatter, a type of an input or of a parameter, a placeholder, the alias of an atom, or the class
-     * of an outcome, whose vocabulary is the classes of the core and those the dialect names.
+     * key of the frontmatter, a type of an input or of a parameter, the alias of an atom, or the class of an outcome,
+     * whose vocabulary is the classes of the core and those the dialect names. Or a placeholder stands in the id of an act
+     * that the dialect does not admit.
      */
     public static final String UNKNOWN_WORD = "dsl.unknown-word";
     /**
