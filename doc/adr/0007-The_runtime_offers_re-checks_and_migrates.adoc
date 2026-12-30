@@ -58,7 +58,7 @@ unit. `advance`, `resume` and `offer` call it first. It admits an instance in a 
 
 This is new behaviour for every client. pm receives it and need not use it.
 
-Two further things are pm's need alone: a step that is held, with the way on from it, and the act `+step_out+`. They
+Two further things of the runtime are pm's need alone: a step that is held, with the way on from it, and the act `+step_out+`. They
 are in the core as exceptions to the test _Two clients_
 (xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]; ADR-0001), and a dialect that
 uses none of them gets the steps, the offers and the findings that it gets without them.
@@ -92,7 +92,7 @@ today.
 
 * A unit keeps its `migrate` declarations for as long as an instance may still stand in the old state.
 * A guard is evaluated twice for one act, once for the offer and once for the act.
-* The core holds two things that one client needs. The test _Two clients_ does not decide alone what is in it.
+* The runtime holds two things that one client needs. The test _Two clients_ does not decide alone what is in it.
 * An instance does not always say whether it waits or was held: in a step that awaits an event the two are equal, so
 a client has a fact to record beside the instance.
 * A step that is held in the outermost unit goes on without the arguments of `start`, because the instance does not
