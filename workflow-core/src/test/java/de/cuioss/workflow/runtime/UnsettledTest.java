@@ -359,10 +359,7 @@ class UnsettledTest {
     void shouldLogSettledStepOut() {
         var settled = new SettledOutcomes(Map.of(HALL.id(),
                 Map.of("sending", Set.of("broken", Options.STEPPED_OUT))));
-        var options = RuntimeFixtures.dialect().options();
-        var leaving = changed(builder -> builder.options(
-                new Options(options.callDepth(), options.chainLimit(), options.sizes(), true)));
-        var run = verified(leaving, settled, HALL_TEXT, NOOK_TEXT);
+        var run = verified(NeutralDialect.stepping(), settled, HALL_TEXT, NOOK_TEXT);
         var inNook = Run.resting(run.start(HALL, START, Map.of(), by(SENT)));
 
         var offer = run.offer(inNook, by(SENT));

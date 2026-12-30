@@ -38,6 +38,7 @@ import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.spi.Action;
@@ -69,9 +70,8 @@ class BindingRuleTest {
 
         @Override
         public List<ParameterDeclaration> parameters() {
-            var optional = ParameterDeclaration.optionalText("note");
-            return Stream.concat(ship.parameters().stream(),
-                    Stream.of(new ParameterDeclaration(optional.name(), optional.type(), false))).toList();
+            var required = new ParameterDeclaration("note", new ParameterType.TextType(null), false);
+            return Stream.concat(ship.parameters().stream(), Stream.of(required)).toList();
         }
 
         @Override
