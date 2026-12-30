@@ -32,7 +32,10 @@ public final class ParseRules {
     public static final String FRONTMATTER = "dsl.frontmatter";
     /** The text does not follow the grammar: a token or a statement is missing, unknown or out of its place. */
     public static final String STRUCTURE = "dsl.structure";
-    /** The header names a version of the text format that this parser does not read. */
+    /**
+     * The header names a version of the text format that this parser does not read. A dialect with an
+     * {@link de.cuioss.workflow.spi.OtherFormat} answers with a finding of its own in its place.
+     */
     public static final String FORMAT_VERSION = "dsl.format-version";
     /** The unit names no scope. */
     public static final String MISSING_SCOPE = "dsl.missing-scope";

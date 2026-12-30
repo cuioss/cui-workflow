@@ -138,13 +138,19 @@ public final class BodyParser {
                 migrations, location);
     }
 
+    /**
+     * Reads the version of the format. Any other than the one of this parser refuses the unit, with the finding of the
+     * dialect or, when it gives none, with the rule of the parser.
+     */
     private int format(LineCursor header) {
         var at = header.hasNext() ? header.peek() : header.first();
-        var format = names.number(header, false);
+        var format = names.number(header, true);
         if (format != TextFormat.VERSION) {
-            throw context.refuse(ParseRules.FORMAT_VERSION, at,
-                    "The unit is written in the format " + format + ", and this parser reads the format "
-                            + TextFormat.VERSION);
+            throw context.dialect().otherFormat()
+                    .map(other -> new Refusal(other.refuse(format, context.location(at))))
+                    .orElseGet(() -> context.refuse(ParseRules.FORMAT_VERSION, at,
+                            "The unit is written in the format " + format + ", and this parser reads the format "
+                                    + TextFormat.VERSION));
         }
         return format;
     }

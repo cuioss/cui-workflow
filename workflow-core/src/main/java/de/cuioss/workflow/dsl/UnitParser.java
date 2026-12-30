@@ -48,6 +48,10 @@ import de.cuioss.workflow.spi.Severity;
  * dialect to check. Whether the
  * unit holds together (its targets exist, its ids resolve, its outcomes are routed) is said by the verification.
  *
+ * <p>A unit whose header names another format than {@link TextFormat#VERSION} is refused at the number, and nothing after
+ * it is read. The dialect gives the finding with its {@link de.cuioss.workflow.spi.OtherFormat}; without one it is
+ * {@link ParseRules#FORMAT_VERSION}.
+ *
  * <p>The first place at which the text leaves the grammar ends the reading with one finding. What the dialect finds in
  * its clauses and step kinds up to there is reported with it. For example:
  * {@snippet :

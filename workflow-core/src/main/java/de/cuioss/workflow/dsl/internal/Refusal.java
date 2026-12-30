@@ -15,11 +15,15 @@
  */
 package de.cuioss.workflow.dsl.internal;
 
-import de.cuioss.workflow.model.Location;
+import org.jspecify.annotations.Nullable;
+
+
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.spi.Severity;
 
 /**
- * What stops the reading of a unit text: the first place at which the text leaves the format. It carries the refusal
+ * What stops the reading of a unit text: the first place at which the text leaves the format, or the finding of the
+ * dialect for a unit of another format. It carries the refusal
  * out of the descent of the readers to {@link de.cuioss.workflow.dsl.UnitParser}, which answers with a finding, and
  * never leaves this module. It holds no stack trace, because it reports a defect of the text and none of the code.
  */
@@ -28,6 +32,8 @@ public final class Refusal extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     private final String rule;
+    /** The resource that a finding of the dialect names; without one the parser names the resource that it reads. */
+    private final @Nullable String resource;
     private final int line;
     private final int column;
 
@@ -42,17 +48,32 @@ public final class Refusal extends RuntimeException {
     public Refusal(String rule, int line, int column, String message) {
         super(message, null, false, false);
         this.rule = rule;
+        this.resource = null;
         this.line = line;
         this.column = column;
     }
 
     /**
+     * Refuses a text with a finding of the dialect.
+     *
+     * @param finding what the dialect says; its severity does not count, because a refusal is an error
+     */
+    public Refusal(Finding finding) {
+        super(finding.message(), null, false, false);
+        this.rule = finding.rule();
+        this.resource = finding.resource();
+        this.line = finding.line();
+        this.column = finding.column();
+    }
+
+    /**
      * Turns the refusal into the finding that the parser answers with.
      *
-     * @param resource the name of the resource that holds the text
-     * @return the finding, an error
+     * @param read the name of the resource that holds the text
+     * @return the finding, an error; a finding of the dialect keeps its rule, its place and its message
      */
-    public Finding toFinding(String resource) {
-        return Finding.error(rule, new Location(resource, line, column), String.valueOf(getMessage()));
+    public Finding toFinding(String read) {
+        return new Finding(rule, Severity.ERROR, resource != null ? resource : read, line, column,
+                String.valueOf(getMessage()));
     }
 }

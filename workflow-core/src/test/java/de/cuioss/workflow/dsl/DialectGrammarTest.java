@@ -28,6 +28,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,6 +55,7 @@ import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.spi.Scope;
+import de.cuioss.workflow.spi.Severity;
 import de.cuioss.workflow.spi.Words;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
@@ -73,6 +75,7 @@ class DialectGrammarTest {
     private static final String RESOURCE = "reminder.cwf";
     private static final String SALE = "sale.cwf";
     private static final String SCOPE = "scope shop";
+    private static final String FORMAT = "format 1";
     private static final String THE_ACT = "link next go [noop] ()";
     private static final String THE_ACTION = "do order.pack";
     private static final String CLOSED = "state closed terminal done success\n";
@@ -199,6 +202,62 @@ class DialectGrammarTest {
                     () -> assertEquals(optional, read.inputs().getFirst().optional()),
                     () -> assertEquals(text, UnitPrinter.print(read, typed)));
         });
+    }
+
+    @TestFactory
+    @DisplayName("The dialect gives the one finding for a unit of another format, and nothing after the number is read")
+    Stream<DynamicTest> shouldRefuseOtherFormatWithFindingOfDialect() {
+        return Stream.of(
+                otherFormat("an older format", "format 0", NeutralDialect.OLDER_FORMAT),
+                otherFormat("a newer format", "format 2", NeutralDialect.NEWER_FORMAT),
+                otherFormat("a newer format with more on its header line", "format 2 ~ extra",
+                        NeutralDialect.NEWER_FORMAT),
+                otherFormat("a newer format with a body that this one refuses", "format 2\nabout\nscope ~",
+                        NeutralDialect.NEWER_FORMAT));
+    }
+
+    private DynamicTest otherFormat(String name, String written, String rule) {
+        return dynamicTest(name, () -> {
+            var findings = refusedBy(NeutralDialect.stepping(), SALE, sale.replace(FORMAT, written));
+
+            assertAll(
+                    () -> assertEquals(List.of(rule + " " + SALE + ":4:32"), placesOf(findings)),
+                    () -> assertEquals(Severity.ERROR, findings.getFirst().severity()));
+        });
+    }
+
+    @Test
+    @DisplayName("A warning of the dialect for a unit of another format is handed out as an error, else unchanged")
+    void shouldTurnWarningForOtherFormatIntoError() {
+        var warning = new Finding("shop.old", Severity.WARNING, "other.cwf", 7, 3, "The unit is old");
+        var warningDialect = plain.toBuilder().otherFormat((_, _) -> warning).build().orElseThrow();
+
+        var findings = refusedBy(warningDialect, SALE, sale.replace(FORMAT, "format 2"));
+
+        assertEquals(List.of(new Finding("shop.old", Severity.ERROR, "other.cwf", 7, 3, "The unit is old")), findings);
+    }
+
+    @Test
+    @DisplayName("The dialect is asked with the number and its place, and only for a number that is another format")
+    void shouldAskDialectForOtherFormatOnly() {
+        var asked = new ArrayList<String>();
+        var asking = plain.toBuilder().otherFormat((format, location) -> {
+            asked.add(format + " " + location);
+            return Finding.error("shop.other", location, "Another format");
+        }).build().orElseThrow();
+
+        var read = UnitParser.parse(SALE, sale, asking);
+        var beyondInt = refusedBy(asking, SALE, sale.replace(FORMAT, "format 99999999999"));
+        var padded = refusedBy(asking, SALE, sale.replace(FORMAT, "format 02"));
+        var askedBefore = List.copyOf(asked);
+        refusedBy(asking, SALE, sale.replace(FORMAT, "format 3"));
+
+        assertAll(
+                () -> assertInstanceOf(Parsed.Ready.class, read),
+                () -> assertEquals(List.of(ParseRules.STRUCTURE + " " + SALE + ":4:32"), placesOf(beyondInt)),
+                () -> assertEquals(List.of(ParseRules.STRUCTURE + " " + SALE + ":4:32"), placesOf(padded)),
+                () -> assertEquals(List.of(), askedBefore),
+                () -> assertEquals(List.of("3 " + new Location(SALE, 4, 32)), asked));
     }
 
     @Test

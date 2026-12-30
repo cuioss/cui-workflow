@@ -36,8 +36,8 @@ import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
- * input resolver, hold, options, labels and building blocks. Parser, printer, verifier, runtime, diagram and the descriptions
- * for a user interface all take it.
+ * input resolver, hold, finding for a unit of another format, options, labels and building blocks. Parser, printer,
+ * verifier, runtime, diagram and the descriptions for a user interface all take it.
  *
  * <p>A dialect never changes and holds no static state, so several can exist side by side. A client extends the dialect
  * of another one with {@link #toBuilder()}, which leaves the original as it is.
@@ -67,6 +67,7 @@ public final class Dialect<S, E> {
     private final List<Check> checks;
     private final @Nullable InputResolver<S> inputResolver;
     private final @Nullable StateHold<S> hold;
+    private final @Nullable OtherFormat otherFormat;
     private final UnitLabels labels;
     private final List<BlockSource> blockSources;
 
@@ -80,6 +81,7 @@ public final class Dialect<S, E> {
         checks = List.copyOf(parts.checks);
         inputResolver = parts.inputResolver;
         hold = parts.hold;
+        otherFormat = parts.otherFormat;
         labels = parts.labels;
         blockSources = List.copyOf(parts.blockSources);
     }
@@ -111,6 +113,7 @@ public final class Dialect<S, E> {
         builder.checks.addAll(checks);
         builder.inputResolver = inputResolver;
         builder.hold = hold;
+        builder.otherFormat = otherFormat;
         builder.labels = labels;
         builder.blockSources.addAll(blockSources);
         return builder;
@@ -231,6 +234,13 @@ public final class Dialect<S, E> {
     }
 
     /**
+     * {@return what gives the finding for a unit of another format, or empty when the parser reports its own rule}
+     */
+    public Optional<OtherFormat> otherFormat() {
+        return Optional.ofNullable(otherFormat);
+    }
+
+    /**
      * {@return what a person reads in place of the ids of a unit; {@link UnitLabels#NONE} when none was set}
      */
     public UnitLabels labels() {
@@ -252,8 +262,8 @@ public final class Dialect<S, E> {
 
     /**
      * Collects the parts of a dialect. A method that takes one of a kind adds it; {@link #words(Words)},
-     * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)} and
-     * {@link #labels(UnitLabels)} replace what was set before.
+     * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)},
+     * {@link #otherFormat(OtherFormat)} and {@link #labels(UnitLabels)} replace what was set before.
      *
      * @param <S> the subject of the dialect
      * @param <E> the effect of the dialect
@@ -302,6 +312,7 @@ public final class Dialect<S, E> {
         private final List<Finding> failedReplacements = new ArrayList<>();
         private @Nullable InputResolver<S> inputResolver;
         private @Nullable StateHold<S> hold;
+        private @Nullable OtherFormat otherFormat;
         private UnitLabels labels = UnitLabels.NONE;
         private final List<BlockSource> blockSources = new ArrayList<>();
 
@@ -407,6 +418,17 @@ public final class Dialect<S, E> {
         @SuppressWarnings("unchecked") // a hold only takes S in
         public Builder<S, E> hold(StateHold<? super S> hold) {
             this.hold = (StateHold<S>) hold;
+            return this;
+        }
+
+        /**
+         * Sets what gives the finding for a unit of another version of the text format.
+         *
+         * @param otherFormat gives the finding
+         * @return this builder
+         */
+        public Builder<S, E> otherFormat(OtherFormat otherFormat) {
+            this.otherFormat = otherFormat;
             return this;
         }
 

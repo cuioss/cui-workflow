@@ -79,6 +79,8 @@ class UnitParserRefusalTest {
                 refused("a word after the header", "format 1", "format 1 extra", ParseRules.STRUCTURE, 4, 34),
                 refused("a header that ends early", " format 1", "", ParseRules.STRUCTURE, 4, 24),
                 refused("a format that is no number", "format 1", "format one", ParseRules.STRUCTURE, 4, 32),
+                refused("a format of zero", "format 1", "format 0", ParseRules.FORMAT_VERSION, 4, 32),
+                refused("a format with a zero before it", "format 1", "format 02", ParseRules.STRUCTURE, 4, 32),
                 refused("an id in upper case", "workflow sale", "workflow Sale", ParseRules.STRUCTURE, 4, 10),
                 refused("a scope with a word after it", "scope shop", "scope shop two", ParseRules.STRUCTURE, 5, 12),
                 refused("an entry bound twice", "start open", "entry main -> open\nentry main -> open",

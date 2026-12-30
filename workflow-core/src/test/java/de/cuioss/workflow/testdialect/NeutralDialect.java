@@ -19,8 +19,11 @@ import java.util.List;
 import java.util.Set;
 
 
+import de.cuioss.workflow.dsl.TextFormat;
 import de.cuioss.workflow.model.Form;
+import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.Place;
 import de.cuioss.workflow.spi.Scope;
@@ -31,13 +34,20 @@ import de.cuioss.workflow.spi.Words;
  */
 public final class NeutralDialect {
 
+    /** The rule with which {@link #stepping()} refuses a unit of an older format. */
+    public static final String OLDER_FORMAT = "shop.older-format";
+
+    /** The rule with which {@link #stepping()} refuses a unit of a newer format. */
+    public static final String NEWER_FORMAT = "shop.newer-format";
+
     private NeutralDialect() {
     }
 
     /**
      * Builds the dialect.
      *
-     * @return a dialect that uses every extension point but those that hold a step, which {@link #stepping()} adds
+     * @return a dialect that uses every extension point but those that hold a step and the finding for a unit of another
+     *         format, which {@link #stepping()} adds; without that finding the parser reports its own rule
      */
     public static Dialect<Order, Notice> create() {
         return extended().inputResolver(new LabelResolver()).build().orElseThrow();
@@ -57,13 +67,21 @@ public final class NeutralDialect {
      * unit: the hold {@link OrderHold}, the action {@code order.check} and the step kind {@link LatchStep}, which hold
      * at their state, the input resolver
      * {@link PrintedLabels}, which declines a call, and the option of the implicit act. A unit of it routes the outcome
-     * of that act at every call.
+     * of that act at every call. It also answers a unit of another format, an older one with {@link #OLDER_FORMAT} and a
+     * newer one with {@link #NEWER_FORMAT}.
      *
      * @return the dialect of {@link #create()} with these parts
      */
     public static Dialect<Order, Notice> stepping() {
         return extended().options(options(true)).inputResolver(new PrintedLabels()).hold(new OrderHold())
-                .action(new OrderCheck()).stepKind(new LatchStep()).build().orElseThrow();
+                .otherFormat(NeutralDialect::refuse).action(new OrderCheck()).stepKind(new LatchStep()).build()
+                .orElseThrow();
+    }
+
+    private static Finding refuse(int format, Location location) {
+        return format < TextFormat.VERSION
+                ? Finding.error(OLDER_FORMAT, location, "The unit has to be rewritten")
+                : Finding.error(NEWER_FORMAT, location, "The program has to be upgraded");
     }
 
     private static Options options(boolean implicitStepOut) {

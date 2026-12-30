@@ -111,6 +111,18 @@ class NeutralDialectTest {
     }
 
     @Test
+    @DisplayName("Its stepping form adds the hold and the finding for a unit of another format")
+    void shouldUseRemainingExtensionPointsWhenStepping() {
+        var stepping = NeutralDialect.stepping();
+
+        assertAll(
+                () -> assertTrue(dialect.hold().isEmpty()),
+                () -> assertTrue(dialect.otherFormat().isEmpty()),
+                () -> assertTrue(stepping.hold().isPresent()),
+                () -> assertTrue(stepping.otherFormat().isPresent()));
+    }
+
+    @Test
     @DisplayName("No client noun is among its words, its ids and the names of its types and members")
     void shouldNameNothingOfAClient() {
         var ids = Stream.of(
