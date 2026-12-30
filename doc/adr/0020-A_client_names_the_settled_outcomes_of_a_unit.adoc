@@ -85,15 +85,16 @@ runs an action with an outcome of the same name.
 * The text format asks for at least one route at every action and at every call. So a state or an act of which every
 outcome is settled and none has a route cannot be written: a run that came to it would have no way on.
 * `offer` reads the state and the open call and not the routes of the call. So it says that the act `+step_out+` can be
-performed also where `+stepped_out+` is settled for the call, and the act then ends the step `Unsettled`.
+performed also where `+stepped_out+` is settled for the call and no route names it, and the act then ends the step
+`Unsettled`.
 * A unit held alone against the rules (`Verifier.findings`) and the findings of a user interface (`Validations`) take
 no settled outcomes, so a composed unit shows a finding there that `verify` does not have.
 
 === Risks
 
-* An action answers a settled outcome all the same, or a called unit ends with one. The run then stands where it stood
-before the step: inside the called unit, with the call open, when the step began there. It stays there until the step
-comes to another outcome or the unit is changed.
+* An action answers a settled outcome that no route names, or a called unit ends with one. The run then stands where it
+stood before the step: inside the called unit, with the call open, when the step began there. It stays there until the
+step comes to another outcome or the unit is changed.
 
 == Alternatives Considered
 
