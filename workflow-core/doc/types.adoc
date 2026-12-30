@@ -214,6 +214,9 @@ inputs of the unit
 |A hold
 |`StateHold`: whether a step ends at a state that it enters
 
+|A unit of another format
+|`OtherFormat`: the finding with which a unit is refused whose header names another version of the text format
+
 |What a user interface shows
 |`UnitLabels`, the names and descriptions for a person; `BlockSource` with `BlockDeclaration`, the building blocks that
 the core cannot derive; `FrontmatterField`, a key of the frontmatter with the type of its value
@@ -256,15 +259,20 @@ business: by hand, through its dependency injection, through a service loader, o
 * *Composition* is `toBuilder()`: a builder that holds every part of a dialect, which itself does not change. A test
 replaces one atom or one action by its id.
 * *`Words`* holds the closed vocabularies: scope words with their two traits, unit types, relations, the keys of the
-frontmatter, each with what a form asks for, the types of an input and of a parameter that the core does not know, the placeholders in the id of an act, and
-the reserved words. Beside them it names the classes of an outcome that the dialect adds to those of the core
+frontmatter, each with what a form asks for, the types of an input and of a parameter that the core does not know, and
+the reserved words. The placeholders in the id of an act can be an open vocabulary: `Words.placeholders` is a predicate
+over a word. The builder takes single words and predicates, and a word is admitted that was named or for which one of the
+predicates holds. Words that name single placeholders alone are equal by value; two with a predicate are equal only when
+they hold the same predicate object, or one whose `equals` says so. Beside them `Words` names the classes of an outcome that the dialect adds to those of the core
 (`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and whether an actor leaves a called unit through the act
 `+step_out+`, with the names of that act and of its outcome (xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
 * *Three parts can hold a step:* `StateHold`, which the dialect may have and which is asked at every state that a step
 enters; an action or a step kind, with the answer `ActionResult.Held`; and the input resolver, with `declines`. A
 dialect that has none of them is never held.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
-(`InputType.OfDialect`, `ParameterType.OfDialect`). The core does not know which values such a type admits, so the
+(`InputType.OfDialect`, `ParameterType.OfDialect`). `text` is such a type for an input where the dialect names it:
+`text[1..20]` is then the word `text` with the argument `1..20`, which the core does not read as bounds. For a parameter
+`text` is a type of the core. The core does not know which values such a type admits, so the
 verifier and the runtime accept every value for an input, an argument or a parameter of it: a value of an enumeration, a number,
 a list, or a name of several words (`ArgValue.Reference`), which no other type takes and which the core keeps and does
 not read. Where a call writes nothing for such an input, the input resolver binds it, with any value. A client that
@@ -419,7 +427,8 @@ Dialect<DocumentView, DocumentEffect> audit = forms.toBuilder().ruleSet(Document
 |no two atoms, actions, step kinds, clauses, checks or scopes share an id, a keyword or a rule, no clause is the first word of a step
 kind, and no two atoms share an alias; the argument that an atom names for the dot is one that it declares, and the atom has an alias; no clause, no first word of a step kind and no alias is a keyword of the text
 format (`Keywords`); a clause and an alias are words of the format, a step kind such words with one blank between them,
-a type of a parameter a word and a type of an input a word or `+list<word>+`, the word no keyword; an atom or an action
+a type of a parameter a word and a type of an input a word or `+list<word>+`, the word no keyword other than in the type
+`text` of an input; an atom or an action
 to replace is there; every option is in its range; a class of an outcome that the words name is a word and none of the
 core, every outcome of an action has a class of the core or one that the words name, and a form is named for a relation
 of the words
@@ -598,7 +607,7 @@ the rules `VerifyRules.GRAPH` and `VerifyRules.CALLS`
 |`Verifier`, `Verification`, `VerifyRules`, `SettledOutcomes`; `Check`, `UnitLookup`, `Finding`, `Dialect.checks`
 
 |WFC-E1 to -E3
-|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `Entered`, `InputResolver`, `ClauseSpec` with `Place`, `Clause` with `Token`
+|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `Entered`, `InputResolver`, `StateHold`, `OtherFormat`, `ClauseSpec` with `Place`, `Clause` with `Token`
 
 |WFC-E4
 |`GuardAtom`, `Action`: the core's own contracts, which pm adapts its `Primitive` to
