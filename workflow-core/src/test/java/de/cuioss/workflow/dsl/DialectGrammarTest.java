@@ -30,6 +30,7 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -130,6 +131,43 @@ class DialectGrammarTest {
                 () -> assertEquals("packing", bound.start()),
                 () -> assertEquals("start",
                         assertInstanceOf(StateBody.Call.class, calling.states().getFirst().body()).entry()));
+    }
+
+    @TestFactory
+    @DisplayName("A keyword and a reserved word of the dialect are the id of an act, its suffix and the name of an entry")
+    Stream<DynamicTest> shouldReadReservedWordInFreedPosition() {
+        return Stream.of("state", "guard", "do", "start", "timer", "paid").flatMap(word -> Stream.of(
+                freed("link next " + word + " [noop] ()", THE_ACT, DialectGrammarTest::firstAct, word),
+                freed("link next " + word + ":again [noop] ()", THE_ACT, DialectGrammarTest::firstAct, word + ":again"),
+                freed("link next go:" + word + " [noop] ()", THE_ACT, DialectGrammarTest::firstAct, "go:" + word),
+                freed("link next " + word + ":state [noop] ()", THE_ACT, DialectGrammarTest::firstAct,
+                        word + ":state"),
+                freed("link next " + word + ":<item> [noop] ()", THE_ACT, DialectGrammarTest::firstAct,
+                        word + ":<item>"),
+                freed("entry " + word + " -> open", "start open",
+                        read -> String.join(",", read.entries().keySet()), word),
+                freed(CLOSED + "\nstate calling\n    call parcel entry " + word + "\n        delivered -> open\n", CLOSED,
+                        DialectGrammarTest::calledEntry, word)));
+    }
+
+    private DynamicTest freed(String line, String target, Function<Unit, String> name, String expected) {
+        return dynamicTest(line.strip(), () -> {
+            var text = sale.replace(target, line);
+
+            var read = Fixtures.unit(SALE, text);
+
+            assertAll(
+                    () -> assertEquals(expected, name.apply(read)),
+                    () -> assertEquals(text, UnitPrinter.print(read, Fixtures.dialect())));
+        });
+    }
+
+    private static String firstAct(Unit read) {
+        return assertInstanceOf(StateBody.Wait.class, read.states().getFirst().body()).acts().getFirst().id();
+    }
+
+    private static String calledEntry(Unit read) {
+        return assertInstanceOf(StateBody.Call.class, read.states().getLast().body()).entry();
     }
 
     @Test

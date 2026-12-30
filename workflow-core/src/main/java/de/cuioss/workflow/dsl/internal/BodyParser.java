@@ -81,6 +81,7 @@ public final class BodyParser {
     private static final String OPTIONAL = "?";
     private static final String BLANK = " ";
     private static final String A_ROUTE = "a route '<outcome> -> <state>'";
+    private static final String THE_NAME_OF_AN_ENTRY = "the name of an entry";
     private static final String AN_OUTCOME = "the name of an outcome";
     private static final String THE_ID_OF_A_STATE = "the id of a state";
 
@@ -271,7 +272,7 @@ public final class BodyParser {
         var line = statements.next();
         line.expect(Keywords.ENTRY);
         var at = line.hasNext() ? line.peek() : line.first();
-        var name = names.entryName(line);
+        var name = names.word(line, THE_NAME_OF_AN_ENTRY).text();
         line.expect(ARROW);
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
@@ -385,7 +386,7 @@ public final class BodyParser {
         var line = statements.next();
         line.expect(Keywords.CALL);
         var unit = names.dottedName(line, "the id of a unit");
-        var entry = line.consumeIf(Keywords.ENTRY) ? names.entryName(line) : null;
+        var entry = line.consumeIf(Keywords.ENTRY) ? names.word(line, THE_NAME_OF_AN_ENTRY).text() : null;
         var arguments = names.arguments(line);
         line.expectEnd();
         return new StateBody.Call(unit, entry, arguments, routes());
@@ -471,14 +472,17 @@ public final class BodyParser {
         return parameters.isEmpty() ? Form.NOOP : Form.SUBMIT;
     }
 
-    /** Reads the id of an act: a name, or a name with {@code :<placeholder>} or {@code :suffix} after it. */
+    /**
+     * Reads the id of an act: a word, or a word with {@code :<placeholder>} or {@code :suffix} after it. The word and the
+     * suffix may be reserved ones, because their place tells them from a keyword.
+     */
     private String actId(LineCursor line) {
-        var id = names.name(line, "the id of an act");
+        var id = names.word(line, "the id of an act").text();
         if (!line.consumeIf(COLON)) {
             return id;
         }
         if (!line.consumeIf(OPEN_PLACEHOLDER)) {
-            return id + COLON + names.name(line, "the suffix of the id of an act");
+            return id + COLON + names.word(line, "the suffix of the id of an act").text();
         }
         var placeholder = names.word(line, "a placeholder");
         if (!context.dialect().words().placeholders().contains(placeholder.text())) {

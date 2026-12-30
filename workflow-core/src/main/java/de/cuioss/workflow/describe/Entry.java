@@ -19,8 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a caller may start a unit. A unit that names its start state in a line {@code start} has one entry, with the
- * name {@code start}. A unit with entries of its own can give that name to one of them as well: {@code start} is the
- * one reserved word that can name an entry.
+ * name {@code start}. A unit with entries of its own can give that name to one of them as well.
  *
  * @param name        the name of the entry
  * @param state       the id of the state it leads to

@@ -46,7 +46,8 @@ import de.cuioss.workflow.model.Form;
  *                        text format and no keyword of it. The list of the core takes one as its element
  * @param placeholders    the words that can stand for an object of the client in the id of an act, such as {@code item} in
  *                        {@code pack:<item>}
- * @param reserved        the words that a unit must not use as a name
+ * @param reserved        the words that a unit must not use as a name. The id of an act, its suffix and the name of an
+ *                        entry are free; a rule of the dialect can forbid a word there
  * @since 0.1.0
  */
 public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Map<String, Form> forms,
@@ -234,7 +235,8 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         }
 
         /**
-         * Adds words that a unit must not use as a name.
+         * Adds words that a unit must not use as a name. The id of an act, its suffix and the name of an entry are
+         * free; a rule of the dialect can forbid a word there.
          *
          * @param words the words
          * @return this builder

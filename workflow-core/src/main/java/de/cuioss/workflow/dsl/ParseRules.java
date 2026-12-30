@@ -42,7 +42,10 @@ public final class ParseRules {
      * of an outcome, whose vocabulary is the classes of the core and those the dialect names.
      */
     public static final String UNKNOWN_WORD = "dsl.unknown-word";
-    /** A keyword of the text format or a reserved word of the dialect stands where the text names something. */
+    /**
+     * A keyword of the text format or a reserved word of the dialect stands where the text names something. Such a word
+     * is admitted as the id of an act, as its suffix and as the name of an entry.
+     */
     public static final String RESERVED_WORD = "dsl.reserved-word";
     /** A name is given twice: a state, an entry, an exit, an input, a parameter, an argument, or a value of a list. */
     public static final String DUPLICATE_ID = "dsl.duplicate-id";

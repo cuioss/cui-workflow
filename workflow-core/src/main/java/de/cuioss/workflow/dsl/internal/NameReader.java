@@ -23,7 +23,6 @@ import java.util.Map;
 
 import de.cuioss.workflow.dsl.ParseRules;
 import de.cuioss.workflow.model.ArgValue;
-import de.cuioss.workflow.spi.Keywords;
 
 /**
  * Reads what a unit text names and writes out: a word, a name, an id of several segments, a number, and the values of
@@ -82,18 +81,6 @@ public final class NameReader {
             throw context.expected(what, token);
         }
         return token.text();
-    }
-
-    /**
-     * Reads the name of an entry, where a unit binds it and where a call names it. The word {@code entry} stands before
-     * it, so {@code start} can name one too, although it is a reserved word everywhere else.
-     *
-     * @param line the line, before the name
-     * @return the name
-     * @throws Refusal when no word stands there, or another reserved one
-     */
-    public String entryName(LineCursor line) {
-        return line.nextIs(Keywords.START) ? line.expect(Keywords.START).text() : name(line, "the name of an entry");
     }
 
     /**
