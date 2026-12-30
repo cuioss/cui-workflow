@@ -45,7 +45,8 @@ act.
 |the text, in the one form of the printer; for a text in that form `print(parse(text)) = text` (WFC-D6)
 
 |verify
-|`+Verifier.verify(Collection<Unit> units, Dialect<?, ?> dialect, Baseline baseline)+`
+|`+Verifier.verify(Collection<Unit> units, Dialect<?, ?> dialect, Baseline baseline, SettledOutcomes settled)+`, also
+without the last argument or the last two
 |`Verification`: `VerifiedUnits` with the warnings, or the findings that refuse the units
 
 |run
@@ -317,10 +318,11 @@ rule holds is in xref:design.adoc#verification[Design of `workflow-core`: Verifi
 |Part |Types
 
 |Verifying
-|`Verifier.verify(units, dialect)` and `Verifier.verify(units, dialect, baseline)` answer with `Verification`, a closed
-choice: `Verified`, the verified units with the warnings, or `Refused`, the findings.
+|`Verifier.verify(units, dialect)`, `Verifier.verify(units, dialect, baseline)` and
+`Verifier.verify(units, dialect, baseline, settled)` answer with `Verification`, a closed choice: `Verified`, the
+verified units with the warnings, or `Refused`, the findings.
 `Verifier.findings(unit, units, dialect, baseline)` holds one unit against the same rules, reads the units it calls
-through a lookup, and answers with its findings alone: it makes no verified unit
+through a lookup, and answers with its findings alone: it makes no verified unit and takes no settled outcomes
 
 |The verified units
 |`VerifiedUnits`: the units in the order in which they were given, and each by its id, as a `UnitLookup`. It has no
@@ -328,6 +330,10 @@ public constructor, and it does not hold the dialect: the runtime takes the dial
 
 |The baseline
 |`Baseline`: for the id of a unit, the state names of its earlier versions (WFC-D5)
+
+|The settled outcomes
+|`SettledOutcomes`: for the id of a unit and the id of a state, the names of the outcomes of actions and of
+called units that need no route there (WFC-V3)
 
 |The rules of a finding
 |`VerifyRules`, the ids of the generic rules. A finding of a client's check carries the client's own rule
@@ -425,11 +431,12 @@ of the words
 
 |verify (the rule `verify.binding`)
 |the arguments that the text writes at an atom or an action are among its `arguments()`, have their types and leave no
-required one out; the value of a `dottedArgument()` is a word; an act's parameters equal the `parameters()` of its action
+required one out; the value of a `dottedArgument()` is a word; an act declares the names of the `parameters()` of its
+action with equal types, and may require one that the action leaves optional, not the other way round
 |a finding
 
 |verify (the rule `verify.outcomes`)
-|every outcome of `outcomes()` is routed exactly once by a route without a guard, or exactly twice by two routes of which one carries a guard and the other its negation. A single route with a guard is a finding
+|every outcome of `outcomes()` is routed exactly once by a route without a guard, or exactly twice by two routes of which one carries a guard and the other its negation. A single route with a guard is a finding. An outcome that the client settled for the state needs no route
 |a finding
 
 |`advance`
@@ -437,7 +444,7 @@ required one out; the value of a `dottedArgument()` is a word; an act's paramete
 |`Refused` with the code `PARAMETERS`
 
 |`advance`
-|a reason returned by an atom is one of its `reasonKeys()`; an outcome returned by an action is one of its `outcomes()`
+|a reason returned by an atom is one of its `reasonKeys()`; an outcome returned by an action has a route: it is one of its `outcomes()`, and not one that the client settled and the state does not route
 |a fault of the client's code: logged (xref:LogMessages.adoc[Log Messages of `workflow-core`]), and the step is `Unsettled`
 
 |===
@@ -587,8 +594,8 @@ the rules `VerifyRules.GRAPH` and `VerifyRules.CALLS`
 |WFC-X9
 |`Options.implicitStepOut` with `Options.STEP_OUT` and `Options.STEPPED_OUT`; `Offered.Offer.stepOut`
 
-|WFC-V1, -V2
-|`Verifier`, `Verification`, `VerifyRules`; `Check`, `UnitLookup`, `Finding`, `Dialect.checks`
+|WFC-V1 to -V3
+|`Verifier`, `Verification`, `VerifyRules`, `SettledOutcomes`; `Check`, `UnitLookup`, `Finding`, `Dialect.checks`
 
 |WFC-E1 to -E3
 |`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `Entered`, `InputResolver`, `ClauseSpec` with `Place`, `Clause` with `Token`

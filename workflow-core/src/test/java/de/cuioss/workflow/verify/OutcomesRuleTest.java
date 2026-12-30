@@ -18,6 +18,8 @@ package de.cuioss.workflow.verify;
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefusedText;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectSettled;
+import static de.cuioss.workflow.verify.VerifyFixtures.settling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -30,7 +32,7 @@ import java.util.stream.Stream;
 
 /**
  * The rule {@code verify.outcomes}: an outcome is routed once without a guard or twice under a guard and its negation,
- * and each other way of routing it is one finding.
+ * and each other way of routing it is one finding. An outcome of an action that the client settled needs no route.
  */
 @DisplayName("The rule outcomes")
 class OutcomesRuleTest {
@@ -46,6 +48,9 @@ class OutcomesRuleTest {
                         empty -> closed
                             guard paid
             """ + GUARDED;
+    private static final String EMPTY = "empty";
+    private static final String CLOSED_BY_EITHER = "        packed -> closed\n        empty -> closed\n";
+    private static final String CLOSED_BY_PACKED = "        packed -> closed\n";
 
     @TestFactory
     @DisplayName("Every outcome of an action and of a step has a route, and no route names another")
@@ -99,6 +104,57 @@ class OutcomesRuleTest {
                         "guard not (not paid)"),
                 verified("a choice", "guard paid", "guard paid or not paid", "guard not paid",
                         "guard not (paid or not paid)"));
+    }
+
+    @TestFactory
+    @DisplayName("A settled outcome of an action needs no route, for every act of the state that is named")
+    Stream<DynamicTest> shouldAdmitSettledOutcomeWithoutRoute() {
+        return Stream.of(
+                expectSettled("the action of a state without an actor", "binding",
+                        VerifyFixtures.changed("binding", CLOSED_BY_EITHER, CLOSED_BY_PACKED),
+                        settling("binding", "packing", EMPTY)),
+                expectSettled("the action of an act", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, ""),
+                        settling(FIXTURE, "open", EMPTY)),
+                expectSettled("the actions of two acts of one state", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, """
+                            link alt again [noop] ()
+                                do order.pack
+                                    packed -> closed
+                        """), settling(FIXTURE, "open", EMPTY)));
+    }
+
+    @TestFactory
+    @DisplayName("A settlement lifts nothing of this rule but the missing route of an action's outcome")
+    Stream<DynamicTest> shouldRefuseWhatSettlementDoesNotLift() {
+        return Stream.of(
+                expectSettled("another outcome that is not settled", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, ""),
+                        settling(FIXTURE, "open", "packed"), at(RULE, "do order.pack", 3)),
+                expectSettled("an outcome of a step", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "expired -> closed", "elapsed -> closed"),
+                        settling(FIXTURE, "waiting", "expired"), at(RULE, "timer pause"),
+                        at(RULE, "elapsed -> closed")),
+                expectSettled("one route under a guard alone", FIXTURE, VerifyFixtures.changed(FIXTURE, GUARDED, ""),
+                        settling(FIXTURE, "open", EMPTY), at(RULE, "empty -> closed")),
+                expectSettled("a route for an outcome that the action has not", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "            packed -> waiting\n",
+                                "            packed -> waiting\n            lost -> closed\n"),
+                        settling(FIXTURE, "open", "lost"), at(RULE, "lost -> closed")));
+    }
+
+    @TestFactory
+    @DisplayName("A settlement that matches nothing is no finding, and the outcome it was meant for stays one")
+    Stream<DynamicTest> shouldIgnoreSettlementWithoutMatch() {
+        var whole = VerifyFixtures.text(VerifyFixtures.VERIFIED, FIXTURE);
+        var unrouted = VerifyFixtures.changed(FIXTURE, PAIR, "");
+        var finding = at(RULE, "do order.pack", 3);
+        return Stream.of(
+                expectSettled("an unknown unit", FIXTURE, whole, settling("missing", "open", EMPTY)),
+                expectSettled("an unknown state", FIXTURE, whole, settling(FIXTURE, "missing", EMPTY)),
+                expectSettled("an unknown outcome", FIXTURE, whole, settling(FIXTURE, "open", "missing")),
+                expectSettled("an outcome that is routed all the same", FIXTURE, whole,
+                        settling(FIXTURE, "open", EMPTY)),
+                expectSettled("a misspelt unit", FIXTURE, unrouted, settling("outcome", "open", EMPTY), finding),
+                expectSettled("a misspelt state", FIXTURE, unrouted, settling(FIXTURE, "opened", EMPTY), finding),
+                expectSettled("a misspelt outcome", FIXTURE, unrouted, settling(FIXTURE, "open", "emtpy"), finding));
     }
 
     /** Changes the two guards of the pair, the second one first, because the first is a part of its text. */

@@ -306,12 +306,13 @@ final class Passage<S, E> {
 
     /**
      * Takes the route of an outcome. The verification found one route for each declared outcome, or a pair of which one
-     * carries the negation of the guard of the other, so an outcome without a route is not declared.
+     * carries the negation of the guard of the other. An outcome without a route is not declared, or the client settled
+     * it when it had the units verified.
      */
     private Optional<Step<E>> route(String outcome, List<Route> routes) {
         var ofOutcome = routes.stream().filter(route -> route.outcome().equals(outcome)).toList();
         if (ofOutcome.isEmpty()) {
-            return faulty(RuntimeLogMessages.ERROR.UNDECLARED_OUTCOME, instance.state(), unit().ref().id());
+            return faulty(RuntimeLogMessages.ERROR.UNROUTED_OUTCOME, instance.state(), unit().ref().id());
         }
         var decision = decide(ofOutcome.getFirst().guard());
         return switch (decision.grant()) {

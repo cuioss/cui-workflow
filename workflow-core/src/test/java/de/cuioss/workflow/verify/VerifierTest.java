@@ -217,16 +217,22 @@ class VerifierTest {
     }
 
     @Test
-    @DisplayName("The units, the dialect and the baseline are owed")
+    @DisplayName("The units, the dialect, the baseline and the settled outcomes are owed")
     void shouldRefuseNull() {
         var units = List.of(parcel());
         var dialect = VerifyFixtures.dialect();
         var baseline = Baseline.none();
+        var settled = SettledOutcomes.none();
 
         assertAll(
                 () -> assertThrows(NullPointerException.class, () -> Verifier.verify(null, dialect, baseline)),
                 () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, null, baseline)),
                 () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, dialect, null)),
+                () -> assertThrows(NullPointerException.class,
+                        () -> Verifier.verify(null, dialect, baseline, settled)),
+                () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, null, baseline, settled)),
+                () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, dialect, null, settled)),
+                () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, dialect, baseline, null)),
                 () -> assertThrows(NullPointerException.class, () -> Verifier.verify(units, null)));
     }
 }

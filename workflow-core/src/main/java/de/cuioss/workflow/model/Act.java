@@ -28,7 +28,7 @@ import java.util.List;
  * @param parameters the parameters that the actor sends with the act
  * @param guard      the condition of the act, or {@code null} when it has none
  * @param action     the action that performs the act
- * @param routes     where each outcome of the action leads
+ * @param routes     where the outcomes of the action lead; one that the client settled can have no route
  * @param clauses    the clauses of the dialect on the act
  * @param location   where the act starts
  * @since 0.1.0

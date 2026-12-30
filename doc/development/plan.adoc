@@ -185,7 +185,7 @@ and the act `+step_out+` with the verifier's part (WFC-X8, WFC-X9; ADR-0007;
 xref:../../workflow-core/doc/design.adoc#runtime[Design of `workflow-core`: The runtime]). The conformance kit covers
 both
 |CORE-7
-|the two exceptions to the test _Two clients_
+|two exceptions to the test _Two clients_
 (xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule])
 |a test of the neutral dialect for each place where pm stops a plan
 (xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]); a dialect that uses

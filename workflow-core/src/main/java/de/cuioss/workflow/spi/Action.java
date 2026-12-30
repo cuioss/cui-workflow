@@ -51,14 +51,18 @@ public interface Action<S, E> {
     }
 
     /**
-     * {@return what an actor sends with an act that runs the action} Every act that runs the action declares equal
-     * ones, whatever their order, and the action reads them from the {@link Parameters}. A state that runs the action
+     * {@return what an actor sends with an act that runs the action} Every act that runs the action declares the same
+     * names with equal types, whatever their order. It may require a parameter that is optional here, and leaves none
+     * optional that is required here. The action reads them from the {@link Parameters}. A state that runs the action
      * without an actor sends none, so the verification refuses it there when one of them is required.
      */
     List<ParameterDeclaration> parameters();
 
     /**
-     * {@return every outcome that the action can return, with its class} A unit routes each of them.
+     * {@return every outcome that the action can return, with its class} A unit routes each of them. The one
+     * exception is an outcome that the client settles for a state when it has the units verified: it needs no route
+     * there. An action that returns it all the same ends the step without a result where no route names it; a route
+     * that the unit still writes is followed.
      */
     Map<String, OutcomeClass> outcomes();
 

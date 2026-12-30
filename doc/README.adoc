@@ -92,6 +92,9 @@ rewritten in place when its decision changes.
 
 |xref:adr/0012-The_dependencies_of_the_modules.adoc[ADR-0012]
 |The dependencies of the modules
+
+|xref:adr/0020-A_client_names_the_settled_outcomes_of_a_unit.adoc[ADR-0020]
+|A client names the settled outcomes of a unit
 |===
 
 The records of the clients leave with the clients' pages:

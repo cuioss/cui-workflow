@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -33,8 +35,18 @@ import java.util.stream.Stream;
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.OutcomeClass;
+import de.cuioss.workflow.model.ParameterDeclaration;
+import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
+import de.cuioss.workflow.spi.Action;
+import de.cuioss.workflow.spi.ActionResult;
+import de.cuioss.workflow.spi.Arguments;
+import de.cuioss.workflow.spi.Parameters;
+import de.cuioss.workflow.testdialect.Notice;
+import de.cuioss.workflow.testdialect.Order;
 
 /**
  * The rule {@code verify.binding}: each way in which a name of the text misses the dialect is one finding at the name.
@@ -47,6 +59,32 @@ class BindingRuleTest {
     private static final String MARK = "do order.mark(colour = red, times = 2, note = store.note)";
     private static final String FILLED = "predicate:order.filled(items = 2)";
     private static final String PARAMETERS = "(note: text?, to: schema[address])";
+
+    /** The action {@code order.ship}, which declares its optional note a second time as a required one. */
+    private record NotingTwice(Action<Order, Notice> ship) implements Action<Order, Notice> {
+
+        @Override
+        public String id() {
+            return ship.id();
+        }
+
+        @Override
+        public List<ParameterDeclaration> parameters() {
+            var required = new ParameterDeclaration("note", new ParameterType.TextType(null), false);
+            return Stream.concat(ship.parameters().stream(), Stream.of(required)).toList();
+        }
+
+        @Override
+        public Map<String, OutcomeClass> outcomes() {
+            return ship.outcomes();
+        }
+
+        @Override
+        public ActionResult<Notice> run(Order order, Arguments args, Parameters params, Instance instance,
+                Instant now) {
+            return ship.run(order, args, params, instance, now);
+        }
+    }
 
     @TestFactory
     @DisplayName("An action, an atom and what the text writes at them are those of the dialect")
@@ -94,13 +132,39 @@ class BindingRuleTest {
                         at(RULE, "link alt ship")),
                 expectRefused("a parameter that the action has not", FIXTURE, PARAMETERS,
                         "(note: text?, to: schema[address], count: int)", at(RULE, "link alt ship")),
-                expectRefused("a parameter that is required where the action has it optional", FIXTURE, PARAMETERS,
-                        "(note: text, to: schema[address])", at(RULE, "link alt ship")),
+                expectRefused("a parameter that is optional where the action requires it", FIXTURE, PARAMETERS,
+                        "(note: text?, to: schema[address]?)", at(RULE, "link alt ship")),
                 expectRefused("a parameter of another type", FIXTURE, PARAMETERS, "(note: text?, to: schema[place])",
                         at(RULE, "link alt ship")),
+                expectRefused("a parameter with bounds that the action does not name", FIXTURE, PARAMETERS,
+                        "(note: text[1..80]?, to: schema[address])", at(RULE, "link alt ship")),
+                expectRefused("a required parameter of another type where the action has it optional", FIXTURE,
+                        PARAMETERS, "(note: int, to: schema[address])", at(RULE, "link alt ship")),
                 expectRefused("an action with a required parameter in a state without an actor", FIXTURE,
                         "auto order.pack\n        packed -> closed\n        empty -> closed",
                         "auto order.ship\n        shipped -> closed", at(RULE, "auto order.ship", 5)));
+    }
+
+    @TestFactory
+    @DisplayName("An act may require a parameter that its action leaves optional")
+    Stream<DynamicTest> shouldVerifyParameterThatOnlyTheActRequires() {
+        return Stream.of(
+                expectVerified("a note that the action does without", FIXTURE, PARAMETERS,
+                        "(note: text, to: schema[address])"));
+    }
+
+    @Test
+    @DisplayName("An act that declares a parameter once does not serve an action that declares it twice")
+    void shouldRefuseSingleParameterForTwoDeclarations() {
+        var text = VerifyFixtures.changed(FIXTURE, PARAMETERS, "(note: text, to: schema[address])");
+        var resource = VerifyFixtures.resource(VerifyFixtures.VERIFIED, FIXTURE);
+        var ship = VerifyFixtures.dialect().action("order.ship").orElseThrow();
+        var twice = VerifyFixtures.dialect().toBuilder().replaceAction(new NotingTwice(ship)).build().orElseThrow();
+
+        var verification = Verifier.verify(List.of(VerifyFixtures.parse(resource, text)), twice);
+
+        assertEquals(List.of(VerifyFixtures.place(RULE, resource, text, "link alt ship", 0)),
+                VerifyFixtures.places(verification));
     }
 
     private static DynamicTest wrongValue(String name, String written) {

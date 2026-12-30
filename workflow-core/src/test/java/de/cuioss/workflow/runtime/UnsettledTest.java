@@ -29,6 +29,7 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.unsettledDetailOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -40,9 +41,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.conformance.Conformance;
 import de.cuioss.workflow.conformance.LoggedFaults;
+import de.cuioss.workflow.conformance.Run;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.ParamValue;
@@ -61,6 +65,8 @@ import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
 import de.cuioss.workflow.testdialect.Order.Payment;
+import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.SettledOutcomes;
 
 /**
  * A step that comes to no result changes nothing and returns no effect. Where the cause is a part of the dialect that
@@ -73,6 +79,59 @@ class UnsettledTest {
     private static final String SECRET = "s3cret";
     private static final UnitRef RETRYING = new UnitRef("retrying", 1);
     private static final UnitRef PROBING = new UnitRef("probing", 1);
+    private static final UnitRef PACKING = new UnitRef("packing", 1);
+    private static final UnitRef HALL = new UnitRef("hall", 1);
+
+    /** A unit whose state routes one of the two outcomes of its action. */
+    private static final String PACKING_TEXT = """
+            ---
+            type: order
+            ---
+            workflow packing version 1 format 1
+            scope shop
+            start filling
+
+            state filling
+                auto order.pack
+                    packed -> closed
+
+            state closed terminal done success
+            """;
+
+    /** A unit whose call routes one of the two ends of the unit that it calls. */
+    private static final String HALL_TEXT = """
+            ---
+            type: order
+            ---
+            workflow hall version 1 format 1
+            scope shop
+            start sending
+
+            state sending
+                call nook
+                    kept -> closed
+
+            state closed terminal done success
+            """;
+
+    /** A called unit that ends through an exit when there is nothing to pack. */
+    private static final String NOOK_TEXT = """
+            ---
+            type: parcel
+            exit: broken
+            ---
+            workflow nook version 1 format 1
+            scope parcel
+            start slot
+
+            state slot
+                link next keep [noop] ()
+                    do order.pack
+                        packed -> full
+                        empty -> broken
+
+            state full terminal kept success
+            """;
     private static final ParamValue ROME = new ParamValue.TextValue("Rome");
 
     private final LoggedFaults logged = new LoggedFaults();
@@ -241,7 +300,7 @@ class UnsettledTest {
         var step = RuntimeFixtures.runtime(dialect).advance(atDesk("open"), ship(Map.of("to", ROME)), by(SENT));
 
         assertFault("CUI_WORKFLOW-200",
-                "The state 'noting' of the unit 'desk' got an outcome that is not declared", step);
+                "The state 'noting' of the unit 'desk' got an outcome that has no route", step);
     }
 
     @Test
@@ -254,8 +313,63 @@ class UnsettledTest {
 
         assertEquals(new Step.Unsettled<>("no probe"), undecided.start(PROBING, START, Map.of(), by(SENT)));
         assertEquals(List.of(), logged.lines());
-        assertFault("CUI_WORKFLOW-200", "The state 'probing' of the unit 'probing' got an outcome that is not declared",
+        assertFault("CUI_WORKFLOW-200", "The state 'probing' of the unit 'probing' got an outcome that has no route",
                 undeclared.start(PROBING, START, Map.of(), by(SENT)));
+    }
+
+    @Test
+    @DisplayName("when an action answers an outcome that the client settled, which is logged and returns no effect")
+    void shouldLogSettledOutcomeThatOccurs() {
+        var settled = new SettledOutcomes(Map.of(PACKING.id(), Map.of("filling", Set.of("empty"))));
+        var filled = packing("packed", settled, PACKING_TEXT);
+        var empty = packing("empty", settled, PACKING_TEXT);
+
+        var ended = filled.start(PACKING, START, Map.of(), by(SENT));
+        var unsettled = empty.start(PACKING, START, Map.of(), by(SENT));
+
+        assertAll(
+                () -> assertEquals("done", Run.ended(ended).outcome()),
+                () -> assertEquals(List.of(), unsettled.effects()),
+                () -> assertFault("CUI_WORKFLOW-200",
+                        "The state 'filling' of the unit 'packing' got an outcome that has no route", unsettled));
+    }
+
+    @Test
+    @DisplayName("when a called unit ends with an outcome that is settled for the caller: the call stays open")
+    void shouldLogSettledEndOfCalledUnit() {
+        var settled = new SettledOutcomes(Map.of(HALL.id(), Map.of("sending", Set.of("broken"))));
+        var filled = packing("packed", settled, HALL_TEXT, NOOK_TEXT);
+        var empty = packing("empty", settled, HALL_TEXT, NOOK_TEXT);
+        var keep = RuntimeFixtures.act("slot", "keep");
+        var inNook = Run.resting(empty.start(HALL, START, Map.of(), by(SENT)));
+
+        var unsettled = empty.advance(inNook, keep, by(SENT));
+        var ended = filled.advance(inNook, keep, by(SENT));
+
+        assertAll(
+                () -> assertEquals(1, inNook.frames().size()),
+                () -> assertEquals(List.of(), unsettled.effects()),
+                () -> assertFault("CUI_WORKFLOW-200",
+                        "The state 'sending' of the unit 'hall' got an outcome that has no route", unsettled),
+                () -> assertEquals("done", Run.ended(ended).outcome()));
+    }
+
+    @Test
+    @DisplayName("when an actor leaves a called unit and stepped_out is settled for the caller: the act is offered")
+    void shouldLogSettledStepOut() {
+        var settled = new SettledOutcomes(Map.of(HALL.id(),
+                Map.of("sending", Set.of("broken", Options.STEPPED_OUT))));
+        var run = verified(NeutralDialect.stepping(), settled, HALL_TEXT, NOOK_TEXT);
+        var inNook = Run.resting(run.start(HALL, START, Map.of(), by(SENT)));
+
+        var offer = run.offer(inNook, by(SENT));
+        var unsettled = run.advance(inNook, RuntimeFixtures.act("slot", Options.STEP_OUT), by(SENT));
+
+        assertAll(
+                () -> assertTrue(offer.stepOut()),
+                () -> assertEquals(List.of(), unsettled.effects()),
+                () -> assertFault("CUI_WORKFLOW-200",
+                        "The state 'sending' of the unit 'hall' got an outcome that has no route", unsettled));
     }
 
     @Test
@@ -336,6 +450,23 @@ class UnsettledTest {
         var options = RuntimeFixtures.dialect().options();
         return RuntimeFixtures.runtime(changed(builder -> builder.options(
                 new Options(options.callDepth(), chainLimit, options.sizes(), options.implicitStepOut()))));
+    }
+
+    /**
+     * {@return the run of the kit on units that are verified with settled outcomes, where {@code order.pack} answers
+     * one outcome and asks for a notice}
+     */
+    private static Run<Order, Notice> packing(String outcome, SettledOutcomes settled, String... texts) {
+        return verified(answering(NeutralDialect.create().action("order.pack").orElseThrow(),
+                new ActionResult.Outcome<>(outcome, List.of(new Notice(SECRET)))), settled, texts);
+    }
+
+    /** {@return the run of the kit on units that a dialect reads, verifies with settled outcomes and runs} */
+    private static Run<Order, Notice> verified(Dialect<Order, Notice> dialect, SettledOutcomes settled,
+            String... texts) {
+        var kit = Conformance.of(dialect);
+        var units = Stream.of(texts).map(text -> kit.reads("unit.cwf", text)).toList();
+        return kit.runs(kit.verifies(units, Baseline.none(), settled));
     }
 
     private static Dialect<Order, Notice> answering(Action<Order, Notice> replaced, ActionResult<Notice> result) {

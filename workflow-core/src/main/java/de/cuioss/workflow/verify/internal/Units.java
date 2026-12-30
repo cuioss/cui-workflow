@@ -89,7 +89,7 @@ final class Units {
 
     /**
      * {@return what a unit can end with: the names of its exits and the outcomes of its terminal states} A caller
-     * routes each of them.
+     * routes each of them, unless the client settled it for the state that calls.
      */
     static Set<String> ends(Unit unit) {
         var ends = exitNames(unit);

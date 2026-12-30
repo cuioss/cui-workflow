@@ -35,6 +35,7 @@ import de.cuioss.workflow.runtime.Runtime;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.SettledOutcomes;
 import de.cuioss.workflow.verify.Verification;
 import de.cuioss.workflow.verify.VerifiedUnits;
 import de.cuioss.workflow.verify.Verifier;
@@ -200,7 +201,20 @@ public final class Conformance<S, E> {
      * @return the verified units, from which a runtime is built
      */
     public VerifiedUnits verifies(Collection<Unit> units, Baseline baseline) {
-        return switch (Verifier.verify(units, dialect, baseline)) {
+        return verifies(units, baseline, SettledOutcomes.none());
+    }
+
+    /**
+     * Expects the verifier to verify units together in which an outcome can have no route, because the client settled
+     * it.
+     *
+     * @param units    the units that belong together: each one with every unit that it calls
+     * @param baseline the state names of the earlier versions of the units
+     * @param settled  the outcomes that need no route, by unit and state
+     * @return the verified units, from which a runtime is built
+     */
+    public VerifiedUnits verifies(Collection<Unit> units, Baseline baseline, SettledOutcomes settled) {
+        return switch (Verifier.verify(units, dialect, baseline, settled)) {
             case Verification.Verified(var verified, _) -> verified;
             case Verification.Refused(var findings) -> fail("The verifier refused the units:" + listed(findings));
         };
@@ -224,7 +238,19 @@ public final class Conformance<S, E> {
      * @return the findings, of which at least one is an error
      */
     public List<Finding> refusesUnits(Collection<Unit> units, Baseline baseline) {
-        return switch (Verifier.verify(units, dialect, baseline)) {
+        return refusesUnits(units, baseline, SettledOutcomes.none());
+    }
+
+    /**
+     * Expects the verifier to refuse units in spite of the outcomes that the client settled.
+     *
+     * @param units    the units
+     * @param baseline the state names of the earlier versions of the units
+     * @param settled  the outcomes that need no route, by unit and state
+     * @return the findings, of which at least one is an error
+     */
+    public List<Finding> refusesUnits(Collection<Unit> units, Baseline baseline, SettledOutcomes settled) {
+        return switch (Verifier.verify(units, dialect, baseline, settled)) {
             case Verification.Verified(var verified, _) -> fail("The verifier verified the units " + verified);
             case Verification.Refused(var findings) -> findings;
         };

@@ -41,6 +41,7 @@ import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.SettledOutcomes;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -70,7 +71,7 @@ class LargeUnitsTest {
 
     /** {@return the rules of what every generic check finds in one unit} */
     private static List<String> rules(Unit unit, UnitLookup units) {
-        return GenericChecks.of(NeutralDialect.create(), Baseline.none()).stream()
+        return GenericChecks.of(NeutralDialect.create(), Baseline.none(), SettledOutcomes.none()).stream()
                 .flatMap(check -> check.check(unit, units).stream()).map(Finding::rule).toList();
     }
 

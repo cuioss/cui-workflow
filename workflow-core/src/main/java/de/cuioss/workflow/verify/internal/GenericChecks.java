@@ -23,6 +23,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.SettledOutcomes;
 
 /**
  * The generic checks of the core, one for each rule, in the order in which the verifier runs them.
@@ -37,13 +38,14 @@ public final class GenericChecks {
      *
      * @param dialect  the dialect that the units are written in
      * @param baseline the state names of the earlier versions of the units
+     * @param settled  the outcomes of actions and of called units that need no route
      * @return the checks, in the order in which they run
      */
-    public static List<Check> of(Dialect<?, ?> dialect, Baseline baseline) {
-        return List.of(new DeclarationsCheck(dialect), new BindingCheck(dialect), new OutcomesCheck(dialect),
-                new GraphCheck(dialect), new MigrationCheck(baseline), new CallsCheck(dialect),
-                new CallGraphCheck(dialect), new OutcomeClassCheck(dialect), new CyclesCheck(dialect),
-                new FormCheck());
+    public static List<Check> of(Dialect<?, ?> dialect, Baseline baseline, SettledOutcomes settled) {
+        return List.of(new DeclarationsCheck(dialect), new BindingCheck(dialect),
+                new OutcomesCheck(dialect, settled), new GraphCheck(dialect), new MigrationCheck(baseline),
+                new CallsCheck(dialect, settled), new CallGraphCheck(dialect), new OutcomeClassCheck(dialect),
+                new CyclesCheck(dialect), new FormCheck());
     }
 
     /**

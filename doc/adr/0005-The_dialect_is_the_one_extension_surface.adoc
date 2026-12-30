@@ -30,9 +30,11 @@ every new client.
 
 == Decision
 
-A client hands the core one object, its dialect, and that is the only way in. Parser, printer, verifier, runtime,
+A client adds to the core through one object, its dialect, and that is the only way in for what it adds. Parser, printer, verifier, runtime,
 diagram and the descriptions for a user interface all take it. Its parts are words, clauses, step kinds, guard atoms,
 actions, rule sets, an input resolver, labels, building blocks and options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
+Two facts about units reach the verifier beside it and add nothing to the core: the state names of their earlier
+versions (WFC-D5) and the outcomes that the client settled (ADR-0020).
 
 * *Clauses are opaque.* The core parses a clause into a keyword, its tokens and a location, lets the dialect check
 it, keeps it in the model, prints it back and never reads it. That generalises pm's grammar without changing one pm
@@ -69,7 +71,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 
 |a guarded route on a call
 |a field: `Route` carries an optional `Guard`, in the grammar of an act's guard
-|a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees
+|a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. The one exception is an outcome of an action or of a call that the client settled: it needs no route (ADR-0020)
 
 |a finding
 |a stable code and a severity; its wording is no contract
@@ -120,4 +122,4 @@ code.
 * xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule] and xref:../../workflow-core/doc/design.adoc#dialect[The dialect]
 * xref:../../workflow-core/doc/types.adoc#spi[Types of `workflow-core`: `spi`]
 * xref:../../workflow-core/doc/requirements.adoc#boundary[Requirements of `workflow-core`: Boundary]
-* ADR-0001, ADR-0004, ADR-0006
+* ADR-0001, ADR-0004, ADR-0006, ADR-0020

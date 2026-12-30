@@ -35,7 +35,7 @@ class ParameterDeclarationTest {
     }
 
     @Test
-    @DisplayName("Two declarations are equal when name, type and optionality are, as an act and its action require")
+    @DisplayName("Two declarations are equal when name, type and optionality are")
     void shouldCompareByValue() {
         var declared = listOfColours("colours", false);
 

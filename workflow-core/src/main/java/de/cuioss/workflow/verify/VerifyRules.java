@@ -32,14 +32,16 @@ public final class VerifyRules {
 
     /**
      * A name of the text does not reach the dialect: an action, an atom or a step kind is unknown, the parameters of
-     * an act are not those of its action, a state without an actor runs an action that needs a parameter, or what the
-     * text writes at an action or an atom does not fit what it declares.
+     * an act are not those of its action, or the act leaves one optional that the action requires, a state without an
+     * actor runs an action that needs a parameter, or what the text writes at an action or an atom does not fit what it
+     * declares. An act may require a parameter that its action leaves optional.
      */
     public static final String BINDING = "verify.binding";
 
     /**
      * An outcome of an action or of a step is not routed exactly once without a guard or by a pair of routes under a
-     * guard and its negation, or a route names an outcome that there is none of.
+     * guard and its negation, or a route names an outcome that there is none of. An outcome of an action that the
+     * client names in {@link SettledOutcomes} needs no route.
      */
     public static final String OUTCOMES = "verify.outcomes";
 
@@ -59,7 +61,8 @@ public final class VerifyRules {
 
     /**
      * A call does not fit the unit it calls: the unit or its entry does not exist, the unit cannot be called, an
-     * argument is not declared, has another type or is missing, or what the unit ends with is not routed.
+     * argument is not declared, has another type or is missing, or what the unit ends with is not routed. An end that
+     * the client names in {@link SettledOutcomes} for the unit and the state that call needs no route.
      */
     public static final String CALLS = "verify.calls";
 

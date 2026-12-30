@@ -69,11 +69,27 @@ public final class Verifier {
      * @return the verified units, or what refuses them
      */
     public static Verification verify(Collection<Unit> units, Dialect<?, ?> dialect, Baseline baseline) {
+        return verify(units, dialect, baseline, SettledOutcomes.none());
+    }
+
+    /**
+     * Verifies units in which an outcome of an action, or what a called unit ends with, can be left without a route,
+     * because the client settled it, and their migrations against the states of their earlier versions.
+     *
+     * @param units    the units that belong together, each with every unit it calls
+     * @param dialect  the dialect of the client
+     * @param baseline the state names of the earlier versions of the units
+     * @param settled  the outcomes that need no route
+     * @return the verified units, or what refuses them
+     */
+    public static Verification verify(Collection<Unit> units, Dialect<?, ?> dialect, Baseline baseline,
+            SettledOutcomes settled) {
         Objects.requireNonNull(dialect, "dialect");
         Objects.requireNonNull(baseline, "baseline");
+        Objects.requireNonNull(settled, "settled");
         var given = List.copyOf(units);
         var lookup = lookupOf(given);
-        var checks = checksOf(dialect, baseline);
+        var checks = checksOf(dialect, baseline, settled);
         var findings = new ArrayList<Finding>();
         var ids = new HashSet<String>();
         for (var unit : given) {
@@ -93,7 +109,7 @@ public final class Verifier {
      * Holds one unit against every rule and follows its calls through a lookup, for a unit that is written while the
      * units it calls are at rest. The units that it calls are read and not verified: what is wrong with one of them is
      * no finding here, and the answer makes nothing that can be run. The lookup answers for the id of the unit itself
-     * with this unit.
+     * with this unit. No outcome counts as settled: each one without a route is a finding.
      *
      * @param unit     the unit
      * @param units    finds the units that it calls
@@ -107,11 +123,12 @@ public final class Verifier {
         Objects.requireNonNull(dialect, "dialect");
         Objects.requireNonNull(baseline, "baseline");
         UnitLookup lookup = id -> unit.ref().id().equals(id) ? Optional.of(unit) : units.find(id);
-        return checksOf(dialect, baseline).stream().flatMap(check -> check.check(unit, lookup).stream()).toList();
+        return checksOf(dialect, baseline, SettledOutcomes.none()).stream()
+                .flatMap(check -> check.check(unit, lookup).stream()).toList();
     }
 
-    private static List<Check> checksOf(Dialect<?, ?> dialect, Baseline baseline) {
-        return Stream.concat(GenericChecks.of(dialect, baseline).stream(), dialect.checks().stream()).toList();
+    private static List<Check> checksOf(Dialect<?, ?> dialect, Baseline baseline, SettledOutcomes settled) {
+        return Stream.concat(GenericChecks.of(dialect, baseline, settled).stream(), dialect.checks().stream()).toList();
     }
 
     /** Finds a unit by its id among the given ones; of two units with one id the first, which a check reports. */

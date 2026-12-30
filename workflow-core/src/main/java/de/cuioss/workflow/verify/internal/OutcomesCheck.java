@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 
 import de.cuioss.workflow.model.ActionCall;
@@ -27,20 +28,24 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.SettledOutcomes;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
  * The rule {@link VerifyRules#OUTCOMES}: every outcome of an action and of a step is routed exactly once by a route
  * without a guard, or by a pair of routes under a guard and its negation, and no route names an outcome that the action
- * or the step has not. An action or a step kind that the dialect lacks is the business of the rule
- * {@link VerifyRules#BINDING}.
+ * or the step has not. An outcome of an action that {@link SettledOutcomes} names for its state needs no route; one
+ * that is routed all the same is held against the rule as any other. An action or a step kind that the dialect lacks is
+ * the business of the rule {@link VerifyRules#BINDING}.
  */
 final class OutcomesCheck implements Check {
 
     private final Dialect<?, ?> dialect;
+    private final SettledOutcomes settled;
 
-    OutcomesCheck(Dialect<?, ?> dialect) {
+    OutcomesCheck(Dialect<?, ?> dialect, SettledOutcomes settled) {
         this.dialect = dialect;
+        this.settled = settled;
     }
 
     @Override
@@ -52,9 +57,11 @@ final class OutcomesCheck implements Check {
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
         for (var state : unit.states()) {
+            var ofState = settled.of(unit.ref().id(), state.id());
             switch (state.body()) {
-                case StateBody.Auto(var action, var routes) -> action(action, routes, findings);
-                case StateBody.Wait(var acts) -> acts.forEach(act -> action(act.action(), act.routes(), findings));
+                case StateBody.Auto(var action, var routes) -> action(action, routes, ofState, findings);
+                case StateBody.Wait(var acts) ->
+                    acts.forEach(act -> action(act.action(), act.routes(), ofState, findings));
                 case StateBody.Step step -> dialect.stepKind(step.kind())
                         .map(kind -> RouteCoverage.findings(rule(), "the step '" + step.kind() + "'",
                                 kind.outcomes(step).keySet(), step.routes(), step.location()))
@@ -67,10 +74,10 @@ final class OutcomesCheck implements Check {
         return findings;
     }
 
-    private void action(ActionCall call, List<Route> routes, List<Finding> findings) {
+    private void action(ActionCall call, List<Route> routes, Set<String> ofState, List<Finding> findings) {
         dialect.action(call.id())
                 .map(action -> RouteCoverage.findings(rule(), "the action '" + call.id() + "'",
-                        action.outcomes().keySet(), routes, call.location()))
+                        RouteCoverage.toRoute(action.outcomes().keySet(), routes, ofState), routes, call.location()))
                 .ifPresent(findings::addAll);
     }
 }

@@ -58,7 +58,7 @@ unit. `advance`, `resume` and `offer` call it first. It admits an instance in a 
 
 This is new behaviour for every client. pm receives it and need not use it.
 
-Two further things are pm's need alone: a step that is held, with the way on from it, and the act `+step_out+`. They
+Two further things of the runtime are pm's need alone: a step that is held, with the way on from it, and the act `+step_out+`. They
 are in the core as exceptions to the test _Two clients_
 (xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]; ADR-0001), and a dialect that
 uses none of them gets the steps, the offers and the findings that it gets without them.
@@ -75,8 +75,8 @@ run through an exit is. The runtime keeps nothing between two calls, and the lim
 * *The act `+step_out+`.* With the option of the dialect on, `offer` says that the act can be performed in a state
 that waits for an actor inside a called unit, and `advance` performs it: the innermost call ends, and the calling
 state routes the outcome `+stepped_out+`. The verifier then asks every call for that route, whether or not the called
-unit has a terminal state with that outcome, and refuses a unit that declares an act `+step_out+`. With the option off
-nothing of this applies.
+unit has a terminal state with that outcome, unless the client settled the outcome for that call (ADR-0020), and
+refuses a unit that declares an act `+step_out+`. With the option off nothing of this applies.
 
 == Consequences
 
@@ -92,7 +92,7 @@ today.
 
 * A unit keeps its `migrate` declarations for as long as an instance may still stand in the old state.
 * A guard is evaluated twice for one act, once for the offer and once for the act.
-* The core holds two things that one client needs. The test _Two clients_ does not decide alone what is in it.
+* The runtime holds two things that one client needs. The test _Two clients_ does not decide alone what is in it.
 * An instance does not always say whether it waits or was held: in a step that awaits an event the two are equal, so
 a client has a fact to record beside the instance.
 * A step that is held in the outermost unit goes on without the arguments of `start`, because the instance does not
@@ -146,4 +146,4 @@ of pm's units, and an act of a unit takes a route inside that unit, while this o
 * xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
 * xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]
 * xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]
-* ADR-0001, ADR-0018
+* ADR-0001, ADR-0018, ADR-0020

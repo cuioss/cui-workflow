@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.model.Location;
@@ -37,11 +38,26 @@ final class RouteCoverage {
     }
 
     /**
+     * Leaves out the outcomes that need no route: those that the client settled and that no route names. A settled
+     * outcome with a route stays, so its routes are held against the rule as any other.
+     *
+     * @param outcomes every outcome that can occur
+     * @param routes   the routes that the text writes below what has the outcomes
+     * @param settled  the outcomes that the client settled for the state
+     * @return the outcomes that the routes are held against ({@link #findings})
+     */
+    static Set<String> toRoute(Set<String> outcomes, List<Route> routes, Set<String> settled) {
+        var routed = routes.stream().map(Route::outcome).collect(Collectors.toSet());
+        return outcomes.stream().filter(outcome -> routed.contains(outcome) || !settled.contains(outcome))
+                .collect(Collectors.toSet());
+    }
+
+    /**
      * Finds what is wrong with the routes.
      *
      * @param rule     the rule of the findings
      * @param source   what has the outcomes, as a message names it, such as {@code the action 'order.pack'}
-     * @param outcomes every outcome that can occur
+     * @param outcomes every outcome that can occur and needs a route
      * @param routes   the routes that the text writes below it
      * @param at       where it stands, for an outcome that has no route
      * @return the findings; empty when every outcome has its route or its pair and no route names another
