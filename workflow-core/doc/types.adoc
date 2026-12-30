@@ -270,14 +270,14 @@ they hold the same predicate object, or one whose `equals` says so. Beside them 
 enters; an action or a step kind, with the answer `ActionResult.Held`; and the input resolver, with `declines`. A
 dialect that has none of them is never held.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
-(`InputType.OfDialect`, `ParameterType.OfDialect`). `text` is such a type for an input where the dialect names it:
-`text[1..20]` is then the word `text` with the argument `1..20`, which the core does not read as bounds. For a parameter
-`text` is a type of the core. The core does not know which values such a type admits, so the
+(`InputType.OfDialect`, `ParameterType.OfDialect`). The core does not know which values such a type admits, so the
 verifier and the runtime accept every value for an input, an argument or a parameter of it: a value of an enumeration, a number,
 a list, or a name of several words (`ArgValue.Reference`), which no other type takes and which the core keeps and does
 not read. Where a call writes nothing for such an input, the input resolver binds it, with any value. A client that
 admits less holds its units to that with a check of its own, and a guard atom, an action or a step kind looks at such a value
-before it uses it. The core rests nothing on the value: it carries it.
+before it uses it. The core rests nothing on the value: it carries it. `text` is such a type for an input where the
+dialect names it: `text[1..20]` is then the word `text` with the argument `1..20`, which the core does not read as
+bounds. For a parameter `text` is a type of the core, which holds a value to its bounds.
 * *A dotted atom.* An atom with an alias can name one of its arguments whose value the text writes after the alias and
 a dot (`GuardAtom.dottedArgument`): `result.pushed` is the atom of the alias `result` with `pushed` as that argument.
 The dialect names the argument and not its values, so a value that no unit used before needs no change of it.

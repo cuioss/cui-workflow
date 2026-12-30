@@ -72,7 +72,8 @@ public final class UnitParser {
     /**
      * Reads one unit text.
      *
-     * @param resource the name of the resource that holds the text, which every location and every finding names
+     * @param resource the name of the resource that holds the text, which every location and every finding of the core
+     *                 names
      * @param text     the unit text
      * @param dialect  the dialect the text is written in
      * @return the unit, or the findings that refuse the text

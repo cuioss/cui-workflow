@@ -43,7 +43,7 @@ public final class Validations {
     /**
      * Checks a text whose unit has no earlier version.
      *
-     * @param resource the name of the resource that holds the text, which every finding names
+     * @param resource the name of the resource that holds the text, which every finding of the core names
      * @param text     the unit text
      * @param dialect  the dialect of the text
      * @param units    finds the units that the text calls
@@ -56,7 +56,7 @@ public final class Validations {
     /**
      * Checks a text, and the migrations of its unit against the states of an earlier version.
      *
-     * @param resource the name of the resource that holds the text, which every finding names
+     * @param resource the name of the resource that holds the text, which every finding of the core names
      * @param text     the unit text
      * @param dialect  the dialect of the text
      * @param units    finds the units that the text calls
