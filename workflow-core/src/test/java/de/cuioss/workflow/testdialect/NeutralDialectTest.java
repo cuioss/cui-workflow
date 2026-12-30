@@ -84,6 +84,8 @@ class NeutralDialectTest {
     private static final Instance INSTANCE = new Instance(new UnitRef("order", 1), "open", List.of());
     private static final Arguments NO_ARGUMENTS = Arguments.none();
     private static final Parameters NO_PARAMETERS = new Parameters(Map.of());
+    /** The one placeholder of the dialect. A dialect tells whether it admits a word and does not list its placeholders. */
+    private static final String PLACEHOLDER = "item";
 
     private final Dialect<Order, Notice> dialect = NeutralDialect.create();
 
@@ -99,7 +101,7 @@ class NeutralDialectTest {
                         words.scopes().stream().map(Scope::terminal).collect(Collectors.toSet())),
                 () -> assertTrue(vocabularies(words).findAny().isPresent()),
                 () -> assertTrue(vocabularies(words).noneMatch(Set::isEmpty)),
-                () -> assertTrue(words.placeholders().test("item")),
+                () -> assertTrue(words.placeholders().test(PLACEHOLDER)),
                 () -> assertFalse(dialect.stepKinds().isEmpty()),
                 () -> assertFalse(dialect.atoms().isEmpty()),
                 () -> assertTrue(dialect.atoms().stream().anyMatch(atom -> atom.alias().isPresent())),
@@ -128,6 +130,7 @@ class NeutralDialectTest {
     void shouldNameNothingOfAClient() {
         var ids = Stream.of(
                 vocabularies(dialect.words()).flatMap(Set::stream).map(Object::toString),
+                Stream.of(PLACEHOLDER),
                 dialect.words().scopes().stream().map(Scope::word),
                 dialect.clauses().stream().map(ClauseSpec::keyword),
                 dialect.stepKinds().stream().map(StepKind::keyword),
@@ -143,7 +146,10 @@ class NeutralDialectTest {
 
         var found = Stream.concat(ids, names).filter(ClientTerms::isNamedBy).toList();
 
-        assertEquals(List.of(), found);
+        assertAll(
+                () -> assertEquals(List.of(), found),
+                () -> assertEquals(Words.builder().placeholders(PLACEHOLDER).build().placeholders(),
+                        dialect.words().placeholders(), "a placeholder beside the one that is looked at"));
     }
 
     @Test
