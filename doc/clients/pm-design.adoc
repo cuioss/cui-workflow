@@ -56,7 +56,7 @@ pm-core changes only where it names the suffix of a unit file (WFP-2, WFP-5).
 |stay: the loaders become pm's unit source
 
 |unit files
-|renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification. The rename reaches everything that names the suffix, in pm-core and in `pm-mcp-clients` as well. In the production sources of pm-core that is `RecipeRegistry.java:43` and `67` (`pm-core/src/main/java/de/planmarshall/core/recipe/`), `MachineUnitStore.java:65` (`pm-core/src/main/java/de/planmarshall/core/store/`) and `status.schema.json:79` (`pm-core/src/main/resources/de/planmarshall/core/store/`), read in `pm-mcp-core` at `614279637`. In those of `pm-mcp-clients` it is `designer.en.properties:10` and `designer.de.properties:9` (`pm-api/src/main/resources/messages/`) and `ProcessDesigner.svelte:2148-2149` and `2429` (`pm-web-app/src/lib/views/`), read at `0210c599`
+|renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification. The rename reaches everything that names the suffix, in pm-core and in `pm-mcp-clients` as well. Read in `pm-mcp-core` at `614279637` and in `pm-mcp-clients` at `0210c599`
 
 |`plan-marshall-documentation/doc/specification/module-structure.adoc`
 |a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (ADR-0003). Lines 292, 665, 668 and 669 stay true under WFC-B3

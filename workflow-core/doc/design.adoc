@@ -647,8 +647,9 @@ refuses a text beyond that length.
 [[dialect]]
 == The dialect: the one extension surface
 
-A client hands the core one object, its *dialect*. Parser, printer, verifier, runtime, diagram and the
-descriptions all take it. It is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
+A client adds to the core through one object, its *dialect*. Parser, printer, verifier, runtime, diagram and the
+descriptions all take it. The baseline and the settled outcomes, which the verifier takes beside it, are facts about
+units and add nothing to the core (<<verification,Verification>>). The dialect is an explicit value: the core discovers nothing and keeps no global registry, because several dialects live in one
 JVM (git-forms' own, the same with Audit Notary's rule set, the neutral test dialect) and WFC-B4 allows no state between
 calls. A client may assemble its dialect as it likes, a service loader or generated code included; reading
 annotations at run time is excluded by WFC-B7. It is built: the package `spi`

@@ -56,12 +56,13 @@ public interface StepKind<S, E> {
     List<Finding> check(StateBody.Step step);
 
     /**
-     * Names what the step can lead to. A unit routes each outcome. A class that is none of the core is a word that
-     * the dialect names with its words; the verification refuses another one at the step, because the builder of the
-     * dialect has no step to ask.
+     * Names what the step can lead to. A unit routes each outcome that is named here: a step kind that leaves out one
+     * for which the step has no route ({@link StateBody.Step#routes()}) answers for that itself. A class that is none
+     * of the core is a word that the dialect names with its words; the verification refuses another one at the step,
+     * because the builder of the dialect has no step to ask.
      *
      * @param step the body
-     * @return every outcome of the step, with its class
+     * @return every outcome of the step that needs a route, with its class
      */
     Map<String, OutcomeClass> outcomes(StateBody.Step step);
 
