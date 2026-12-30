@@ -47,6 +47,9 @@ public final class VerifyCauses {
     /** {@link VerifyRules#DECLARATIONS}: an exit is declared twice. The element is the exit. */
     public static final String EXIT_TWICE = "exit-twice";
 
+    /** {@link VerifyRules#GRAPH}: an entry is bound twice. The element is the entry. */
+    public static final String ENTRY_TWICE = "entry-twice";
+
     /** {@link VerifyRules#DECLARATIONS}: an act declares a parameter twice. The element is the state of the act. */
     public static final String PARAMETER_TWICE = "parameter-twice";
 

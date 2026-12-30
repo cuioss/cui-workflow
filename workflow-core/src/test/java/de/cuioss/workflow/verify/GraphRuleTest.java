@@ -30,7 +30,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.EntryDeclaration;
 import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Finding;
 
 /**
  * The rule {@code verify.graph}: each way in which the states and routes of a unit are no graph with a start and an
@@ -99,6 +102,25 @@ class GraphRuleTest {
 
         assertEquals(List.of("packing", "sending"), List.copyOf(unit.entryStates().values()));
         assertEquals(List.of(VerifyFixtures.place(RULE, unit.startsAt())), VerifyFixtures.places(verification));
+    }
+
+    @Test
+    @DisplayName("An entry that code binds a second time is refused at the second one, and its state is no root")
+    void shouldRefuseEntryTwiceInBuiltUnit() {
+        var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, "parcel");
+        var first = unit.entries().getFirst();
+        var second = new EntryDeclaration(first.name(), "arrived", unit.entries().getLast().location());
+        var entries = new ArrayList<>(unit.entries());
+        entries.add(second);
+        var built = new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
+                unit.frontmatter(), unit.header(), unit.inputs(), entries, unit.exits(), unit.start(), unit.states(),
+                unit.migrations(), unit.location(), unit.startsAt());
+
+        var findings = Verifier.verify(VerifyFixtures.replacing(built), VerifyFixtures.dialect(),
+                VerifyFixtures.baseline()).findings();
+
+        assertEquals(List.of(Finding.error(RULE, second.location(), "The entry '" + first.name() + "' is bound twice")
+                .about(VerifyCauses.ENTRY_TWICE, first.name())), findings);
     }
 
     @Test

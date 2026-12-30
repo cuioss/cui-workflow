@@ -205,6 +205,32 @@ class BoundInputsTest {
     }
 
     @Test
+    @DisplayName("is not kept where the value of the frame has not the type that the input has now")
+    void shouldDropValueOfAnotherType() {
+        var args = new LinkedHashMap<String, ArgValue>();
+        args.put("mode", new ArgValue.EnumValue("branch"));
+        var without = new Instance(HALL, "slot", List.of(new Frame(NOOK, "start", "sending", args)));
+
+        assertAll(
+                () -> assertEquals(new Migrated.Current(without),
+                        runtime().normalise(inNook(new ArgValue.EnumValue("huge")))),
+                () -> assertEquals(new Migrated.Current(without),
+                        runtime().normalise(inNook(new ArgValue.Reference("store.size")))));
+    }
+
+    @Test
+    @DisplayName("stays unbound where the dialect found nothing for the written name")
+    void shouldKeepThatNothingWasFound() {
+        var hall = parse("hall.cwf", HALL_TEXT.replace("size = store.size", "tag = store.tag"), BINDING);
+        var nook = parse("nook.cwf", NOOK_TEXT.replace("input: size\ninput_type: enum[small|large]\ninput: mode\n"
+                + "input_type: enum[branch|base]", "input: tag\ninput_type: label"), BINDING);
+        var units = assertInstanceOf(Verification.Verified.class, Verifier.verify(List.of(hall, nook), BINDING)).units();
+        var unbound = new Instance(HALL, "slot", List.of(new Frame(NOOK, "start", "sending", Map.of())));
+
+        assertEquals(new Migrated.Current(unbound), Runtime.of(units, BINDING).normalise(unbound));
+    }
+
+    @Test
     @DisplayName("is read again from a name that the frame still holds as written")
     void shouldKeepWrittenNameOfDialectType() {
         var dialect = NeutralDialect.create();

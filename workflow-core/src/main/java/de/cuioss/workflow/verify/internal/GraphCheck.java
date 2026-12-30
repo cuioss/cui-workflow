@@ -88,8 +88,13 @@ final class GraphCheck implements Check {
         return findings;
     }
 
-    /** Reports a state, an act in its state and an exit whose id is taken, at the second use. */
+    /** Reports a state, an act in its state, an entry and an exit whose id is taken, at the second use. */
     private void ids(Unit unit, List<Finding> findings) {
+        var entries = new HashSet<String>();
+        unit.entries().stream().filter(entry -> !entries.add(entry.name()))
+                .map(entry -> Finding.error(rule(), entry.location(), "The entry '" + entry.name()
+                        + "' is bound twice").about(VerifyCauses.ENTRY_TWICE, entry.name()))
+                .forEach(findings::add);
         var states = new HashSet<String>();
         for (var state : unit.states()) {
             if (!states.add(state.id())) {
@@ -136,7 +141,7 @@ final class GraphCheck implements Check {
         if (unit.entries().isEmpty()) {
             roots.add(unit.start());
         } else {
-            unit.entries().forEach(entry -> roots.add(entry.state()));
+            roots.addAll(unit.entryStates().values());
         }
         if (!states.contains(unit.start())) {
             findings.add(Finding.error(rule(), unit.startsAt(), "The start state '" + unit.start()

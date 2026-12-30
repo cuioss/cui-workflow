@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -260,8 +261,9 @@ public final class BodyParser {
         if (!statements.nextIs(Keywords.ENTRY)) {
             throw statements.expected("the line 'start <state>' or a line 'entry <name> -> <state>'");
         }
+        var bound = new HashSet<String>();
         while (statements.nextIs(Keywords.ENTRY)) {
-            entry(entries);
+            entry(entries, bound);
         }
         refuseBoth(Keywords.START);
         return entries.getFirst().state();
@@ -274,7 +276,7 @@ public final class BodyParser {
         }
     }
 
-    private void entry(List<EntryDeclaration> entries) {
+    private void entry(List<EntryDeclaration> entries, Set<String> bound) {
         var line = statements.next();
         var location = context.location(line.first());
         line.expect(Keywords.ENTRY);
@@ -283,7 +285,7 @@ public final class BodyParser {
         line.expect(ARROW);
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
-        if (entries.stream().anyMatch(entry -> entry.name().equals(name))) {
+        if (!bound.add(name)) {
             throw context.refuse(ParseRules.DUPLICATE_ID, at, "The entry '" + context.echo(name) + "' is bound twice");
         }
         entries.add(new EntryDeclaration(name, state, location));

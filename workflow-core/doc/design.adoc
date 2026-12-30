@@ -295,8 +295,10 @@ resolver, so its caller gives every required input.
 * *Arguments after a change.* `normalise` takes the values that the call writes now. An input that the call leaves out
 keeps the value of the frame when the dialect binds it or its type is one of the dialect: the resolver bound it, or an
 earlier text of the call wrote it, and a frame does not tell the two apart. Where the call writes a name for an input
-that the dialect binds, the frame keeps what the resolver found for the name. Where the frame holds a name itself, or
-nothing, the written name stands for an input of a type of the dialect, and an input of another type stays unbound. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
+that the dialect binds, the frame keeps what the resolver found for the name, also that it found nothing. Where the
+frame holds a name itself, or the dialect does not bind the input, the written name stands for an input of a type of
+the dialect, and an input of another type stays unbound. A value of the frame that has not the type that the input has
+now is not kept: the input is then one that nothing binds. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
 then and that the call leaves out stays unbound.
 * *A migration enters no state,* so it returns no effect, and the current units do not say what the state was that they no longer
 have. Whoever writes one answers for three things. A waiting step moves to a step that awaits the same event, or the
@@ -368,7 +370,7 @@ checks are the graph-only parts of pm's rules:
 
 |3 graph
 |`verify.graph`
-|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state other than a terminal state whose outcome is that exit, where a route to the name ends the unit in the same way under both readings; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached, from the start state, from the state of an entry or from a state that the dialect names as entered by the client (`EnteredByClient`); every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none; where the dialect has the option of the act `+step_out+` on, no act of a unit has that id
+|unique ids: a unit among those verified together, a state, an act in its state, an entry, and no exit with the name of a state other than a terminal state whose outcome is that exit, where a route to the name ends the unit in the same way under both readings; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached, from the start state, from the state of an entry or from a state that the dialect names as entered by the client (`EnteredByClient`); every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none; where the dialect has the option of the act `+step_out+` on, no act of a unit has that id
 |which states the client enters itself (abort terminals), and that no route leads to one; reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
 
 |5 migration

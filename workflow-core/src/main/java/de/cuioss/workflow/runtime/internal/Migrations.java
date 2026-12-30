@@ -35,6 +35,7 @@ import de.cuioss.workflow.runtime.Refusal;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.InputResolver;
 import de.cuioss.workflow.verify.VerifiedUnits;
+import de.cuioss.workflow.verify.internal.Fit;
 
 /**
  * Moves an instance to the current version of its units, from the outermost one inwards.
@@ -102,8 +103,10 @@ record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
      * that the call leaves out keeps the value of the frame when the dialect binds it ({@link InputResolver#binds}) or
      * its type is a word of the dialect: the input resolver bound it when the call was made, or an earlier text of the
      * call wrote it, which a frame does not tell apart. Where the call writes a name of several words for an input
-     * that the dialect binds, the frame keeps what the resolver found for the name; where it holds a name itself, or
-     * nothing, the written name stands for an input whose type is a word of the dialect, and no other input is bound.
+     * that the dialect binds, the frame keeps what the resolver found for the name, also that it found nothing; where
+     * the frame holds a name itself, or the dialect does not bind the input, the written name stands for an input whose
+     * type is a word of the dialect, and no other input is bound. A value of the frame that has not the type that the
+     * input has now is not kept: the input is then one that nothing binds.
      */
     private Map<String, ArgValue> arguments(State calling, Unit called, Map<String, ArgValue> before) {
         var arguments = new LinkedHashMap<String, ArgValue>();
@@ -116,14 +119,15 @@ record Migrations(VerifiedUnits units, Dialect<?, ?> dialect) {
             var kept = before.get(name);
             var ofDialect = input.type() instanceof InputType.OfDialect;
             var binds = dialect.inputResolver().filter(resolver -> resolver.binds(called, input)).isPresent();
+            var keeps = kept != null && Fit.fits(kept, input.type());
             if (written == null) {
-                if (kept != null && (binds || ofDialect)) {
+                if (keeps && (binds || ofDialect)) {
                     arguments.put(name, kept);
                 }
             } else if (written instanceof ArgValue.Reference) {
-                if (binds && kept != null && !(kept instanceof ArgValue.Reference)) {
+                if (binds && keeps && !(kept instanceof ArgValue.Reference)) {
                     arguments.put(name, kept);
-                } else if (!ofDialect) {
+                } else if (!ofDialect || binds && kept == null) {
                     arguments.remove(name);
                 }
             }
