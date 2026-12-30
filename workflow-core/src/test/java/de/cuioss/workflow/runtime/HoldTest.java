@@ -312,8 +312,8 @@ class HoldTest {
         @DisplayName("goes on with a runtime of a newer version of the units, to whose state the instance is moved")
         void shouldGoOnWithNewerUnits() {
             var newer = Runtime.of(HeldFixtures.units(text -> text.replace("noted", "recorded")
-                    .replace("version 1", "version 2")
-                    .replace("start noting", "start noting\nmigrate noted -> recorded")),
+                            .replace("version 1", "version 2")
+                            .replace("start noting", "start noting\nmigrate noted -> recorded")),
                     HeldFixtures.dialect(AtEveryState::everywhere));
 
             var held = holding.resume(onFloor("stored", inBay("packing")), by(PAID));
