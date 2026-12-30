@@ -29,6 +29,7 @@ import java.util.Map;
 
 import de.cuioss.workflow.dsl.Parsed;
 import de.cuioss.workflow.dsl.UnitParser;
+import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.model.UnitRef;
@@ -128,7 +129,7 @@ class EnteredByClientTest {
         var resting = assertInstanceOf(Step.Resting.class, runtime.start(NOOK, "start", Map.of(), PAID));
 
         assertEquals(new Step.Ended<Notice>(new Instance(NOOK, "kept", List.of()), "kept", List.of()),
-                runtime.advance(resting.instance(), new de.cuioss.workflow.model.Event.Act("slot", "keep", Map.of()),
+                runtime.advance(resting.instance(), new Event.Act("slot", "keep", Map.of()),
                         PAID));
     }
 

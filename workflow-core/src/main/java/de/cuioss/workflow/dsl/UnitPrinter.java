@@ -353,7 +353,7 @@ public final class UnitPrinter {
                 ofDialect(word, dialect.spelling().typeArgument(word, argument));
             case ParameterType.ListType(var element) -> Keywords.LIST + "<" + spelled(element) + ">";
             case ParameterType.TextType _, ParameterType.IntType _, ParameterType.EnumType _,
-                    ParameterType.OfDialect _ -> type(type);
+                ParameterType.OfDialect _ -> type(type);
         };
     }
 

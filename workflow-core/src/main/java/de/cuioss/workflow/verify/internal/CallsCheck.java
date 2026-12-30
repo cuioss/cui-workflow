@@ -21,8 +21,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
-import de.cuioss.workflow.model.InputDeclaration;
 import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.InputDeclaration;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;

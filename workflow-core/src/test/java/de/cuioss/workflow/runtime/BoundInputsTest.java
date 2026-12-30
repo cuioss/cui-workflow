@@ -183,7 +183,7 @@ class BoundInputsTest {
     void shouldNotSettleWithoutValueOfTheType() {
         assertAll(
                 () -> assertEquals(new Step.Unsettled<Notice>(Step.Cause.INPUT_UNBOUND,
-                        "What the dialect binds to the input 'size' of the unit 'nook' has not the type of the input"),
+                                "What the dialect binds to the input 'size' of the unit 'nook' has not the type of the input"),
                         startWith("huge")),
                 () -> assertEquals(new Step.Unsettled<Notice>(Step.Cause.INPUT_UNBOUND,
                         "Nothing binds the input 'size' of the unit 'nook'"), startWith("")));
