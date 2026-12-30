@@ -45,7 +45,7 @@ of git-forms is known. The first two are parts of the runtime (ADR-0007), the th
 * *A step that is held, and the way on from it.* The runtime ends a step at a state that it has entered and that does
 not rest, with the effects up to there, and goes on later from such a state.
 * *The act `+step_out+`,* which no unit declares: with the option of the dialect on, an actor leaves a called unit
-through it, and every call routes the outcome `+stepped_out+`.
+through it, and every call routes the outcome `+stepped_out+`, unless the client settled it there.
 * *The settled outcomes of a unit.* An outcome of an action, or what a called unit ends with, needs no route in a state
 for which the client names it as settled. That holds for `+stepped_out+` as well.
 
@@ -428,7 +428,9 @@ the called unit, so each call of a unit is settled on its own.
 itself. A settled outcome with one guarded route alone is a finding, and so is a route that names no outcome of the
 action or no end of the called unit. `verify.graph` and `verify.cycles` read the routes that the unit has. An entry that
 matches no unit, no state or no outcome has no effect and is no finding, and neither is one for an outcome that is routed
-all the same. `Verifier.findings`, which holds one unit against the rules, and `Validations`
+all the same. The text format asks for at least one route at every action and at every call. So a state or an act of which
+every outcome is settled and none has a route cannot be written: a run that came to it would have no way on.
+`Verifier.findings`, which holds one unit against the rules, and `Validations`
 (<<descriptions,Descriptions>>) take no settled outcomes: each outcome without a route is a finding there.
 * *A settled outcome that occurs* ends the step `Unsettled`, and the fault is logged (<<runtime,The runtime>>). The run
 stands where it stood before the step: when a step that began inside a called unit ends that unit, the run is still in

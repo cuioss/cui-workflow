@@ -97,7 +97,9 @@ public interface Runtime<S, E> {
      * <p>Where the dialect switches it on ({@link de.cuioss.workflow.spi.Options#implicitStepOut()}), the act
      * {@value de.cuioss.workflow.spi.Options#STEP_OUT} is performed in a state that waits for an actor inside a called
      * unit, without parameters: the innermost call ends, and the state that made it routes the outcome
-     * {@value de.cuioss.workflow.spi.Options#STEPPED_OUT}.
+     * {@value de.cuioss.workflow.spi.Options#STEPPED_OUT}. Where the client settled that outcome for the call
+     * ({@link de.cuioss.workflow.verify.SettledOutcomes}) and no route names it, the step ends {@link Step.Unsettled}
+     * and the call stays open.
      *
      * @param instance   where the run stands
      * @param event      the act of an actor, or an event that the step awaits

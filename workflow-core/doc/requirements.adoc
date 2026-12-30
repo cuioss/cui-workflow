@@ -175,7 +175,7 @@ makes are what the runtime is built from (WFC-X6).
 |D (the document profile), P (plan rules, compiled invariants)
 
 |WFC-V3
-|A client can name, for a state of a unit, the outcomes that it settled: those of an action, and what a unit that the state calls ends with. Such an outcome needs no route in that state. No other finding is lifted, and an entry that matches nothing has no effect.
+|A client can name, for a state of a unit, the outcomes that it settled: those of an action, and what a unit that the state calls ends with. Such an outcome needs no route in that state. No other finding is lifted, and an entry that matches nothing has no effect. The text format asks for at least one route at every action and at every call, so a state or an act of which every outcome is settled and none has a route cannot be written.
 |pm (a unit composed without some states of its template); the owner, as an exception to the test _Two clients_ (ADR-0020)
 |P
 

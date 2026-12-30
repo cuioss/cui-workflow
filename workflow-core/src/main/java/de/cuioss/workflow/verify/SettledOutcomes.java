@@ -35,6 +35,9 @@ import java.util.Set;
  * Whatever routes the unit still writes are held against the rules as ever, and so is the unit against every other
  * rule. The outcomes of a step are not settled here: a step kind names those of its step itself.
  *
+ * <p>The text format asks for at least one route at every action and at every call. So a state or an act of which every
+ * outcome is settled and none has a route cannot be written: a run that came to it would have no way on.
+ *
  * <p>The names are read for the units that are verified: an entry that matches no unit, no state or no outcome has no
  * effect and is no finding, and neither is one for an outcome that is routed all the same.
  *

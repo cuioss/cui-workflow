@@ -61,7 +61,8 @@ public interface Action<S, E> {
     /**
      * {@return every outcome that the action can return, with its class} A unit routes each of them. The one
      * exception is an outcome that the client settles for a state when it has the units verified: it needs no route
-     * there, and an action that returns it all the same ends the step without a result.
+     * there. An action that returns it all the same ends the step without a result where no route names it; a route
+     * that the unit still writes is followed.
      */
     Map<String, OutcomeClass> outcomes();
 

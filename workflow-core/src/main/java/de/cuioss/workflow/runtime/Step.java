@@ -122,8 +122,9 @@ public sealed interface Step<E> {
 
     /**
      * An action, a step or a guard on a route could not tell where to go on, or a part of the dialect broke its
-     * contract, which is logged. Nothing changed: the effects of the actions that ran before in the same step are not
-     * returned either. Only a step that was held returns them ({@link Held}).
+     * contract, or an outcome occurred that the client settled ({@link de.cuioss.workflow.verify.SettledOutcomes}) and
+     * that no route names. The last two are logged. Nothing changed: the effects of the actions that ran before in the
+     * same step are not returned either. Only a step that was held returns them ({@link Held}).
      *
      * @param detail why there is no result; it holds no subject and no value of an argument or a parameter
      * @param <E>    the effect

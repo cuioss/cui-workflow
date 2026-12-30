@@ -106,8 +106,9 @@ the client's choice. What the core promises does not cover that action then: a s
 nothing it did, and its adapter records the progress in the client's own store, so that a retry finds the work done.
 * *What is declared is what is answered.* An action answers one of its `outcomes()`, and an atom that does not hold one
 of its `reasonKeys()`. An answer that is not declared is a fault of the client's code. So is an outcome that the client
-settled for the state when it had the units verified (`SettledOutcomes`) and that the action answers, or the
-called unit ends with, all the same: the state has no route for it. The step ends `Unsettled`, nothing has changed, and the fault is logged with its identifier
+settled for the state when it had the units verified (`SettledOutcomes`), that no route there names, and that the action
+answers, or the called unit ends with, all the same. A route that the unit still writes for a settled outcome is
+followed. After a fault the step ends `Unsettled`, nothing has changed, and the fault is logged with its identifier
 (xref:LogMessages.adoc[Log Messages of `workflow-core`]).
 * *No client data in a text for the log.* The detail of an `Unsettled` or an `Undecided` that a part returns names
 what the unit text names, and holds no subject, no argument and no value of a parameter (WFC-Q4).

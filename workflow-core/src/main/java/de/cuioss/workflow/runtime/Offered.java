@@ -37,7 +37,10 @@ public sealed interface Offered {
      * @param stepOut  whether an actor can leave the called unit now through the act
      *                 {@value de.cuioss.workflow.spi.Options#STEP_OUT}, which no unit declares and which is therefore
      *                 none of {@code acts}: the dialect switches it on, the state waits for an actor, and a call is
-     *                 open. The act has no guard and takes no parameter
+     *                 open. The act has no guard and takes no parameter. The routes of the call are not read for this:
+     *                 where the client settled the outcome {@value de.cuioss.workflow.spi.Options#STEPPED_OUT} for the
+     *                 call ({@link de.cuioss.workflow.verify.SettledOutcomes}) and no route names it, the act ends the
+     *                 step {@link Step.Unsettled}
      */
     record Offer(Instance instance, List<OfferedAct> acts, boolean stepOut) implements Offered {
 

@@ -29,6 +29,7 @@ import static de.cuioss.workflow.runtime.RuntimeFixtures.unsettledDetailOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -354,6 +355,27 @@ class UnsettledTest {
     }
 
     @Test
+    @DisplayName("when an actor leaves a called unit and stepped_out is settled for the caller: the act is offered")
+    void shouldLogSettledStepOut() {
+        var settled = new SettledOutcomes(Map.of(HALL.id(),
+                Map.of("sending", Set.of("broken", Options.STEPPED_OUT))));
+        var options = RuntimeFixtures.dialect().options();
+        var leaving = changed(builder -> builder.options(
+                new Options(options.callDepth(), options.chainLimit(), options.sizes(), true)));
+        var run = verified(leaving, settled, HALL_TEXT, NOOK_TEXT);
+        var inNook = Run.resting(run.start(HALL, START, Map.of(), by(SENT)));
+
+        var offer = run.offer(inNook, by(SENT));
+        var unsettled = run.advance(inNook, RuntimeFixtures.act("slot", Options.STEP_OUT), by(SENT));
+
+        assertAll(
+                () -> assertTrue(offer.stepOut()),
+                () -> assertEquals(List.of(), unsettled.effects()),
+                () -> assertFault("CUI_WORKFLOW-200",
+                        "The state 'sending' of the unit 'hall' got an outcome that has no route", unsettled));
+    }
+
+    @Test
     @DisplayName("when an atom gives a reason that it does not declare, or none, which is logged")
     void shouldLogUndeclaredReason() {
         for (var reason : new String[]{SECRET, null}) {
@@ -438,8 +460,13 @@ class UnsettledTest {
      * one outcome and asks for a notice}
      */
     private static Run<Order, Notice> packing(String outcome, SettledOutcomes settled, String... texts) {
-        var dialect = answering(NeutralDialect.create().action("order.pack").orElseThrow(),
-                new ActionResult.Outcome<>(outcome, List.of(new Notice(SECRET))));
+        return verified(answering(NeutralDialect.create().action("order.pack").orElseThrow(),
+                new ActionResult.Outcome<>(outcome, List.of(new Notice(SECRET)))), settled, texts);
+    }
+
+    /** {@return the run of the kit on units that a dialect reads, verifies with settled outcomes and runs} */
+    private static Run<Order, Notice> verified(Dialect<Order, Notice> dialect, SettledOutcomes settled,
+            String... texts) {
         var kit = Conformance.of(dialect);
         var units = Stream.of(texts).map(text -> kit.reads("unit.cwf", text)).toList();
         return kit.runs(kit.verifies(units, Baseline.none(), settled));
