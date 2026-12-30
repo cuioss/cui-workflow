@@ -17,6 +17,7 @@ package de.cuioss.workflow.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,9 @@ final class HeldFixtures {
 
     private static final String DIRECTORY = "held";
 
+    /** More holds than a run through the units has; a test that comes to them goes round in a circle. */
+    private static final int MOST_HOLDS = 20;
+
     private HeldFixtures() {
     }
 
@@ -72,9 +76,18 @@ final class HeldFixtures {
 
     /** {@return the units, verified with the dialect that holds steps} */
     static VerifiedUnits units() {
+        return units(text -> text);
+    }
+
+    /** {@return the units, verified with the dialect that holds steps, with a change to the text of {@code floor}} */
+    static VerifiedUnits units(UnaryOperator<String> changeOfFloor) {
         var dialect = dialect(builder -> builder);
-        var units = Fixtures.names(DIRECTORY).stream().map(name -> assertInstanceOf(Parsed.Ready.class,
-                UnitParser.parse(name + Fixtures.SUFFIX, Fixtures.text(DIRECTORY, name), dialect)).unit()).toList();
+        var units = Fixtures.names(DIRECTORY).stream().map(name -> {
+            var text = Fixtures.text(DIRECTORY, name);
+            var changed = FLOOR.id().equals(name) ? changeOfFloor.apply(text) : text;
+            return assertInstanceOf(Parsed.Ready.class, UnitParser.parse(name + Fixtures.SUFFIX, changed, dialect))
+                    .unit();
+        }).toList();
         return assertInstanceOf(Verification.Verified.class, Verifier.verify(units, dialect)).units();
     }
 
@@ -123,16 +136,49 @@ final class HeldFixtures {
     }
 
     /**
-     * Expects a step that was held and then went on to arrive where the same step arrives without the hold: in the
-     * same instance or at the same end, with the same effects in the same order.
+     * A run that was held on its way.
+     *
+     * @param held the steps that were held, in their order
+     * @param last the step that was not held any more
      */
+    record Stopped(List<Step.Held<Notice>> held, Step<Notice> last) {
+
+        /** {@return the states at which the run was held, in their order} */
+        List<String> states() {
+            return held.stream().map(step -> step.instance().state()).toList();
+        }
+    }
+
+    /** {@return the run that goes on from a step for the same order until no step is held any more} */
+    static Stopped resumedToEnd(Runtime<Order, Notice> runtime, Step<Notice> first, Order order) {
+        var held = new ArrayList<Step.Held<Notice>>();
+        var step = first;
+        while (step instanceof Step.Held<Notice> stopped) {
+            held.add(stopped);
+            assertTrue(held.size() < MOST_HOLDS, () -> "The run is held again and again: " + held);
+            step = runtime.resume(stopped.instance(), RuntimeFixtures.by(order));
+        }
+        return new Stopped(List.copyOf(held), step);
+    }
+
+    /** Expects as {@link #assertArrivesAs(Step, Stopped)} does, for a step that was held once. */
     static void assertArrivesAs(Step<Notice> direct, Step<Notice> held, Step<Notice> resumed) {
-        var effects = new ArrayList<>(held.effects());
-        effects.addAll(resumed.effects());
-        Step<Notice> joined = switch (resumed) {
+        assertArrivesAs(direct, new Stopped(List.of(held(held)), resumed));
+    }
+
+    /**
+     * Expects a run that was held and went on to arrive where the same step arrives without the hold: in the same
+     * instance or at the same end, with the same effects in the same order.
+     */
+    static void assertArrivesAs(Step<Notice> direct, Stopped stopped) {
+        var effects = new ArrayList<Notice>();
+        stopped.held().forEach(step -> effects.addAll(step.effects()));
+        var last = stopped.last();
+        effects.addAll(last.effects());
+        Step<Notice> joined = switch (last) {
             case Step.Resting<Notice>(var instance, _) -> new Step.Resting<>(instance, effects);
             case Step.Ended<Notice>(var instance, var outcome, _) -> new Step.Ended<>(instance, outcome, effects);
-            case Step.Held<Notice> _, Step.Refused<Notice> _, Step.Unsettled<Notice> _ -> resumed;
+            case Step.Held<Notice> _, Step.Refused<Notice> _, Step.Unsettled<Notice> _ -> last;
         };
         assertEquals(direct, joined);
     }

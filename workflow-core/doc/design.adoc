@@ -243,6 +243,24 @@ action, a step kind or the input resolver can hold the step at the first state a
 entered, also a second time for an instance that waited in it. The runtime does not ask how the instance came into its
 state, so a client can stand an instance in any state of its units and go on from there, a state of the outermost unit
 with no call open for example.
+* *Stopping at every state.* A hold of the dialect that always answers yes, with `resume` from state to state and the
+client's own work in between, is a supported use. What follows from it:
+** *The chain limit holds for each call,* so it ends no cycle here: the client counts the states itself (ADR-0007).
+** *A state in which a run rests or ends is held first.* One more `resume` answers `Resting` in a state that waits, and
+`Ended` in a terminal state of the outermost unit. The acts of a state that waits for an actor can be performed without
+that call. A step that awaits an event is not entered before it, so nothing has asked the client for the event.
+** *The calling state is not asked for on the way back.* A `resume` at a terminal state of a called unit, and a route to
+an exit, leaves through the state that made the call: it routes the outcome, and the hold is asked at the state to
+which that route leads.
+** *`Step.Held` names where the run stands,* not the outcome that led there and not the part that held the step. The
+same instance again is no proof that an action, a step kind or the resolver held it: a route can lead back to the state.
+** *`start` is held at its first state,* before the state does anything, so no state reads the arguments of `start`.
+What the unit needs of them is in the subject.
+** *Each call is applied on its own.* The client applies the effects of a call and keeps its instance before the next
+one, and a later `Unsettled` takes back nothing of the earlier calls.
+** *Each `resume` sees the subject of its own call,* and so what the client's work in between has changed.
+** *Each `resume` moves the instance to the units of its runtime,* so a client can go on with a runtime of a newer
+version of the units.
 * *Waiting or held.* An instance has its three components and no mark of a hold (WFC-I1). In a state that runs an
 action, calls a unit or ends a called unit, the instance says that it was held, because none rests there: `advance`
 refuses an act and an event of a step kind in such a state, and `offer` lists no act. In a state that waits for an actor it need not say so:

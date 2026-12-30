@@ -27,21 +27,34 @@ import static de.cuioss.workflow.runtime.HeldFixtures.inBay;
 import static de.cuioss.workflow.runtime.HeldFixtures.inSlot;
 import static de.cuioss.workflow.runtime.HeldFixtures.onFloor;
 import static de.cuioss.workflow.runtime.HeldFixtures.onShelf;
+import static de.cuioss.workflow.runtime.HeldFixtures.resumedToEnd;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.ELAPSED;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.PACK;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.START;
+import static de.cuioss.workflow.runtime.RuntimeFixtures.act;
 import static de.cuioss.workflow.runtime.RuntimeFixtures.by;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.conformance.LoggedFaults;
 import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Instance;
+import de.cuioss.workflow.model.UnitRef;
+import de.cuioss.workflow.spi.Dialect;
+import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
 import de.cuioss.workflow.testdialect.Order.Payment;
@@ -166,6 +179,150 @@ class HoldTest {
                     () -> assertEquals(new Step.Held<>(onFloor("noting"), List.of()), held),
                     () -> assertEquals(new Step.Resting<>(inSlot("sending"),
                             List.of(Tell.notice("noting", "[]"), TOLD_IN_BAY)), resumed));
+        }
+    }
+
+    @Nested
+    @DisplayName("by a hold that always answers yes, and goes on from state to state")
+    class AtEveryState {
+
+        private static final Order UNKNOWN = new Order(Payment.UNKNOWN, 2, "sent");
+
+        private final Runtime<Order, Notice> holding = HeldFixtures.runtime(AtEveryState::everywhere);
+
+        private static Dialect.Builder<Order, Notice> everywhere(Dialect.Builder<Order, Notice> builder) {
+            return builder.hold((_, _) -> true);
+        }
+
+        @TestFactory
+        @DisplayName("stands at each state it enters, and arrives where the same step arrives without the hold")
+        Stream<DynamicTest> shouldArriveAsWithoutHold() {
+            return Stream.of(
+                    arrives("the start of a unit, through two calls",
+                            runtime -> runtime.start(FLOOR, START, Map.of(), by(PAID)),
+                            "noting", "sending", "telling", "binning", "slot"),
+                    arrives("the return from the innermost unit",
+                            runtime -> runtime.advance(inSlot("sending"), act("slot", "keep"), by(PAID)),
+                            "full", "shelf"),
+                    arrives("a return and the next call",
+                            runtime -> runtime.advance(onShelf("sending"), KEEP_ON_SHELF, by(PAID)),
+                            "stored", "packing", "telling", "binning", "slot"),
+                    arrives("a return, two actions and a step that waits",
+                            runtime -> runtime.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID)),
+                            "stored", "noted", "checking", "ringing"),
+                    arrives("the event of a step",
+                            runtime -> runtime.advance(onFloor("ringing"), ELAPSED, by(PAID)),
+                            "open"),
+                    arrives("the act that leaves a called unit, to the end of the outermost unit",
+                            runtime -> runtime.advance(onShelf("packing"), act("shelf", "step_out"), by(PAID)),
+                            "waving", "closed"),
+                    arrives("the end of the outermost unit",
+                            runtime -> runtime.advance(onFloor("open"), PACK, by(PAID)),
+                            "closed"));
+        }
+
+        private DynamicTest arrives(String name, Function<Runtime<Order, Notice>, Step<Notice>> step,
+                String... states) {
+            return dynamicTest(name, () -> {
+                var stopped = resumedToEnd(holding, step.apply(holding), PAID);
+
+                assertAll(
+                        () -> assertEquals(List.of(states), stopped.states()),
+                        () -> assertArrivesAs(step.apply(direct), stopped));
+            });
+        }
+
+        @Test
+        @DisplayName("does not stop at the calling state on the way back, but at the state to which its route leads")
+        void shouldNotHoldAtCallingStateOnReturn() {
+            assertEquals(new Step.Held<>(onFloor("noted"), List.of()),
+                    holding.resume(onFloor("stored", inBay("packing")), by(PAID)));
+        }
+
+        @Test
+        @DisplayName("stops at a state that waits for an actor, then rests there, and takes its act without going on first")
+        void shouldHoldBeforeRestingAndTakeActWithoutResume() {
+            var held = holding.advance(onFloor("ringing"), ELAPSED, by(PAID));
+            var waiting = held(held).instance();
+
+            assertAll(
+                    () -> assertEquals(new Step.Held<>(onFloor("open"), List.of()), held),
+                    () -> assertEquals(new Step.Resting<>(onFloor("open"), List.of()),
+                            holding.resume(waiting, by(PAID))),
+                    () -> assertEquals(new Step.Held<>(onFloor("closed"), List.of()),
+                            holding.advance(waiting, PACK, by(PAID))));
+        }
+
+        @Test
+        @DisplayName("is not ended by a chain limit that the same step exceeds without the hold")
+        void shouldCountChainLimitForEachCall() {
+            var limited = HeldFixtures.runtime(builder -> limitedTo(3, builder));
+            var limitedAndHolding = HeldFixtures.runtime(builder -> everywhere(limitedTo(3, builder)));
+
+            try (var logged = new LoggedFaults()) {
+                var atOnce = limited.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID));
+                var faults = logged.lines();
+                logged.clear();
+                var stopped = resumedToEnd(limitedAndHolding,
+                        limitedAndHolding.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID)), PAID);
+
+                var fault = "A step passed through more than 3 states without resting, the last one 'checking' of the"
+                        + " unit 'floor'";
+                assertAll(
+                        () -> assertEquals(new Step.Unsettled<>(fault), atOnce),
+                        () -> assertEquals(List.of("SEVERE CUI_WORKFLOW-202: " + fault), faults),
+                        () -> assertArrivesAs(direct.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID)), stopped),
+                        () -> assertEquals(List.of(), logged.lines()));
+            }
+        }
+
+        private static Dialect.Builder<Order, Notice> limitedTo(int chainLimit,
+                Dialect.Builder<Order, Notice> builder) {
+            var options = HeldFixtures.dialect(unchanged -> unchanged).options();
+            return builder.options(new Options(options.callDepth(), chainLimit, options.sizes(),
+                    options.implicitStepOut()));
+        }
+
+        @Test
+        @DisplayName("stands in the same instance again where a route leads back to the state, though no part held it")
+        void shouldStandInSameInstanceAfterRouteBack() {
+            var open = onFloor("open");
+
+            assertEquals(new Step.Held<>(open, List.of()),
+                    holding.advance(open, PACK, by(new Order(Payment.PAID, 0, "sent"))));
+        }
+
+        @Test
+        @DisplayName("sees the subject of each call, and an unsettled call takes back nothing of the earlier ones")
+        void shouldTakeEachCallOnItsOwn() {
+            var held = holding.resume(onFloor("noted"), by(UNPAID));
+            var checking = held(held).instance();
+
+            assertAll(
+                    () -> assertEquals(new Step.Held<>(onFloor("checking"), List.of(NOTED)), held),
+                    () -> assertEquals(new Step.Unsettled<>("the payment cannot be told"),
+                            holding.resume(checking, by(UNKNOWN))),
+                    () -> assertEquals(new Step.Held<>(checking, List.of(OrderCheck.UNPAID)),
+                            holding.resume(checking, by(UNPAID))),
+                    () -> assertEquals(new Step.Held<>(onFloor("ringing"), List.of(OrderCheck.CHECKED)),
+                            holding.resume(checking, by(PAID))));
+        }
+
+        @Test
+        @DisplayName("goes on with a runtime of a newer version of the units, to whose state the instance is moved")
+        void shouldGoOnWithNewerUnits() {
+            var newer = Runtime.of(HeldFixtures.units(text -> text.replace("noted", "recorded")
+                    .replace("version 1", "version 2")
+                    .replace("start noting", "start noting\nmigrate noted -> recorded")),
+                    HeldFixtures.dialect(AtEveryState::everywhere));
+
+            var held = holding.resume(onFloor("stored", inBay("packing")), by(PAID));
+            var resumed = newer.resume(held(held).instance(), by(PAID));
+
+            assertAll(
+                    () -> assertEquals(new Step.Held<>(onFloor("noted"), List.of()), held),
+                    () -> assertEquals(new Step.Held<>(new Instance(new UnitRef("floor", 2), "checking", List.of()),
+                            List.of(Tell.notice("recorded", "[]"))), resumed));
         }
     }
 
