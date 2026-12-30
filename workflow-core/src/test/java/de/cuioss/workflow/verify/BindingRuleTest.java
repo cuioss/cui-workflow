@@ -17,6 +17,7 @@ package de.cuioss.workflow.verify;
 
 import static de.cuioss.workflow.verify.VerifyFixtures.at;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
+import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -94,13 +95,25 @@ class BindingRuleTest {
                         at(RULE, "link alt ship")),
                 expectRefused("a parameter that the action has not", FIXTURE, PARAMETERS,
                         "(note: text?, to: schema[address], count: int)", at(RULE, "link alt ship")),
-                expectRefused("a parameter that is required where the action has it optional", FIXTURE, PARAMETERS,
-                        "(note: text, to: schema[address])", at(RULE, "link alt ship")),
+                expectRefused("a parameter that is optional where the action requires it", FIXTURE, PARAMETERS,
+                        "(note: text?, to: schema[address]?)", at(RULE, "link alt ship")),
                 expectRefused("a parameter of another type", FIXTURE, PARAMETERS, "(note: text?, to: schema[place])",
                         at(RULE, "link alt ship")),
+                expectRefused("a parameter with bounds that the action does not name", FIXTURE, PARAMETERS,
+                        "(note: text[1..80]?, to: schema[address])", at(RULE, "link alt ship")),
+                expectRefused("a required parameter of another type where the action has it optional", FIXTURE,
+                        PARAMETERS, "(note: int, to: schema[address])", at(RULE, "link alt ship")),
                 expectRefused("an action with a required parameter in a state without an actor", FIXTURE,
                         "auto order.pack\n        packed -> closed\n        empty -> closed",
                         "auto order.ship\n        shipped -> closed", at(RULE, "auto order.ship", 5)));
+    }
+
+    @TestFactory
+    @DisplayName("An act may require a parameter that its action leaves optional")
+    Stream<DynamicTest> shouldVerifyParameterThatOnlyTheActRequires() {
+        return Stream.of(
+                expectVerified("a note that the action does without", FIXTURE, PARAMETERS,
+                        "(note: text, to: schema[address])"));
     }
 
     private static DynamicTest wrongValue(String name, String written) {

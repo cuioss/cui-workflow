@@ -32,8 +32,9 @@ public final class VerifyRules {
 
     /**
      * A name of the text does not reach the dialect: an action, an atom or a step kind is unknown, the parameters of
-     * an act are not those of its action, a state without an actor runs an action that needs a parameter, or what the
-     * text writes at an action or an atom does not fit what it declares.
+     * an act are not those of its action, or the act leaves one optional that the action requires, a state without an
+     * actor runs an action that needs a parameter, or what the text writes at an action or an atom does not fit what it
+     * declares. An act may require a parameter that its action leaves optional.
      */
     public static final String BINDING = "verify.binding";
 

@@ -51,8 +51,9 @@ public interface Action<S, E> {
     }
 
     /**
-     * {@return what an actor sends with an act that runs the action} Every act that runs the action declares equal
-     * ones, whatever their order, and the action reads them from the {@link Parameters}. A state that runs the action
+     * {@return what an actor sends with an act that runs the action} Every act that runs the action declares the same
+     * names with equal types, whatever their order. It may require a parameter that is optional here, and leaves none
+     * optional that is required here. The action reads them from the {@link Parameters}. A state that runs the action
      * without an actor sends none, so the verification refuses it there when one of them is required.
      */
     List<ParameterDeclaration> parameters();

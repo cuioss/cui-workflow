@@ -153,7 +153,9 @@ untouched by the extraction, and pm-workflow is the one module of pm that is ada
 unit text writes at the atom or the action, which declares them (`GuardAtom.arguments`, `Action.arguments`). The
 _inputs_ are the arguments of the called unit: what the call of the unit wrote, or what the input resolver found. The
 _parameters_ are what an actor sends with an act; only an action takes them (`Action.parameters`), and the act declares
-the same ones. So an action that takes a written argument is used by an act that asks the actor for nothing. `Arguments`
+the same names with equal types, bounds included. The act may require a parameter that the action leaves optional; it
+may not leave one optional that the action requires, so an action finds every parameter that it requires. A written
+argument is no parameter, so an action that takes one is used by an act that asks the actor for nothing. `Arguments`
 keeps the first two apart: its typed accessors read what the text wrote, and `input` reads an input of the unit, also
 where both have one name. The rule `verify.binding` holds a unit to this (<<verification,Verification>>).
 
@@ -347,7 +349,7 @@ checks are the graph-only parts of pm's rules:
 
 |1 binding
 |`verify.binding`
-|the id of every action, atom and step kind resolves in the dialect; what the text writes at an action or an atom is an argument that it declares, has its type, and leaves no required one out; an argument that stands after a dot is a word; an act's parameters equal those of its action; a state without an actor runs no action that needs a parameter
+|the id of every action, atom and step kind resolves in the dialect; what the text writes at an action or an atom is an argument that it declares, has its type, and leaves no required one out; an argument that stands after a dot is a word; an act declares the parameters of its action, with the same names and equal types, and leaves none optional that the action requires, while it may require one that the action leaves optional; a state without an actor runs no action that needs a parameter
 |entity kinds, role names, question classes, configuration keys, fact kinds, job-starting outcomes
 
 |2 outcomes

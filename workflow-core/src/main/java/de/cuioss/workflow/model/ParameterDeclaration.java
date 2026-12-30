@@ -16,8 +16,9 @@
 package de.cuioss.workflow.model;
 
 /**
- * A parameter that an act, an action or a guard atom declares. It carries no location, because an act and its action
- * must declare equal parameters and only the act stands in a unit text.
+ * A parameter that an act, an action or a guard atom declares. It carries no location, because the parameters of an act
+ * are compared with those of its action, by name and by type, and only the act stands in a unit text. An act may require
+ * a parameter that its action leaves optional.
  *
  * @param name     the name of the parameter
  * @param type     the type of the parameter

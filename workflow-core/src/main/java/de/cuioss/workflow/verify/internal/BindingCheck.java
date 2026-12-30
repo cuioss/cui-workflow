@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -43,8 +44,9 @@ import de.cuioss.workflow.verify.VerifyRules;
 /**
  * The rule {@link VerifyRules#BINDING}: every name of the text reaches the dialect. An action, an atom and a step kind
  * are those of the dialect. What the text writes at an action or an atom is what it declares as its arguments: no name
- * beside them, every required one, each of its type. What an actor sends is declared by the act as the action declares
- * its parameters, and a state that runs an action without an actor runs none that needs a parameter.
+ * beside them, every required one, each of its type. An act and its action declare the same parameters: the same names,
+ * each with an equal type, its bounds included. The act may require one that the action leaves optional, but not leave
+ * one optional that the action requires. A state that runs an action without an actor runs none that needs a parameter.
  *
  * <p>So the typed accessors of the written arguments do not fail on a verified unit for an argument of a type of the
  * core, and an action finds every parameter it asks for. An argument of a type of the dialect takes any value: which
@@ -104,11 +106,28 @@ final class BindingCheck implements Check {
             guard(guard, findings);
         }
         action(act.action(), findings)
-                .filter(action -> !new HashSet<>(act.parameters()).equals(new HashSet<>(action.parameters())))
+                .filter(action -> !serve(new HashSet<>(act.parameters()), new HashSet<>(action.parameters())))
                 .map(action -> Finding.error(rule(), act.location(), "The act '" + act.id() + "' declares the"
                         + " parameters (" + namesOf(act.parameters()) + "), the action '" + action.id() + "' ("
-                        + namesOf(action.parameters()) + "), or one of them with another type"))
+                        + namesOf(action.parameters()) + "), or one of them with another type, or the act leaves one"
+                        + " optional that the action requires"))
                 .ifPresent(findings::add);
+    }
+
+    /**
+     * Says whether the parameters of an act are those of its action. The sizes are compared as well, so that two
+     * declarations of one name on one side do not pass for a single one on the other.
+     */
+    private static boolean serve(Set<ParameterDeclaration> ofAct, Set<ParameterDeclaration> ofAction) {
+        return ofAct.size() == ofAction.size()
+                && ofAct.stream().allMatch(sent -> ofAction.stream().anyMatch(asked -> serves(sent, asked)))
+                && ofAction.stream().allMatch(asked -> ofAct.stream().anyMatch(sent -> serves(sent, asked)));
+    }
+
+    /** Says whether what an actor sends for a parameter of the act is what the action asks for. */
+    private static boolean serves(ParameterDeclaration sent, ParameterDeclaration asked) {
+        return sent.name().equals(asked.name()) && sent.type().equals(asked.type())
+                && (asked.optional() || !sent.optional());
     }
 
     /** Resolves an action and checks what the text writes at it; answers with the action when the dialect has it. */

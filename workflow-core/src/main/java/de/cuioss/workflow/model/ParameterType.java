@@ -70,7 +70,7 @@ public sealed interface ParameterType {
      * A type that the dialect names, such as {@code schema[address]}. The core keeps the word and its argument and reads
      * neither: which values the type admits is said by the client whose action takes them.
      *
-     * <p>It holds no location, because an act and its action must declare equal parameters.
+     * <p>It holds no location, because an act and its action must declare a parameter with equal types.
      *
      * @param word     the word of the dialect, as the unit text writes it
      * @param argument what the text writes in brackets after the word, without the brackets, or {@code null} when it
