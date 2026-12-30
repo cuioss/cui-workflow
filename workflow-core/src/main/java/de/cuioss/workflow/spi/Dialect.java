@@ -36,8 +36,8 @@ import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
- * input resolver, hold, options, labels and building blocks. Parser, printer, verifier, runtime, diagram and the descriptions
- * for a user interface all take it.
+ * input resolver, hold, finding for a unit of another format, options, labels and building blocks. Parser, printer,
+ * verifier, runtime, diagram and the descriptions for a user interface all take it.
  *
  * <p>A dialect never changes and holds no static state, so several can exist side by side. A client extends the dialect
  * of another one with {@link #toBuilder()}, which leaves the original as it is.
@@ -67,6 +67,7 @@ public final class Dialect<S, E> {
     private final List<Check> checks;
     private final @Nullable InputResolver<S> inputResolver;
     private final @Nullable StateHold<S> hold;
+    private final @Nullable OtherFormat otherFormat;
     private final UnitLabels labels;
     private final List<BlockSource> blockSources;
 
@@ -80,6 +81,7 @@ public final class Dialect<S, E> {
         checks = List.copyOf(parts.checks);
         inputResolver = parts.inputResolver;
         hold = parts.hold;
+        otherFormat = parts.otherFormat;
         labels = parts.labels;
         blockSources = List.copyOf(parts.blockSources);
     }
@@ -111,13 +113,14 @@ public final class Dialect<S, E> {
         builder.checks.addAll(checks);
         builder.inputResolver = inputResolver;
         builder.hold = hold;
+        builder.otherFormat = otherFormat;
         builder.labels = labels;
         builder.blockSources.addAll(blockSources);
         return builder;
     }
 
     /**
-     * {@return the closed vocabularies}
+     * {@return the vocabularies}
      */
     public Words words() {
         return words;
@@ -231,6 +234,13 @@ public final class Dialect<S, E> {
     }
 
     /**
+     * {@return what gives the finding for a unit of another format, or empty when the parser reports its own rule}
+     */
+    public Optional<OtherFormat> otherFormat() {
+        return Optional.ofNullable(otherFormat);
+    }
+
+    /**
      * {@return what a person reads in place of the ids of a unit; {@link UnitLabels#NONE} when none was set}
      */
     public UnitLabels labels() {
@@ -252,8 +262,8 @@ public final class Dialect<S, E> {
 
     /**
      * Collects the parts of a dialect. A method that takes one of a kind adds it; {@link #words(Words)},
-     * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)} and
-     * {@link #labels(UnitLabels)} replace what was set before.
+     * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)},
+     * {@link #otherFormat(OtherFormat)} and {@link #labels(UnitLabels)} replace what was set before.
      *
      * @param <S> the subject of the dialect
      * @param <E> the effect of the dialect
@@ -302,6 +312,7 @@ public final class Dialect<S, E> {
         private final List<Finding> failedReplacements = new ArrayList<>();
         private @Nullable InputResolver<S> inputResolver;
         private @Nullable StateHold<S> hold;
+        private @Nullable OtherFormat otherFormat;
         private UnitLabels labels = UnitLabels.NONE;
         private final List<BlockSource> blockSources = new ArrayList<>();
 
@@ -411,6 +422,17 @@ public final class Dialect<S, E> {
         }
 
         /**
+         * Sets what gives the finding for a unit of another version of the text format.
+         *
+         * @param otherFormat gives the finding
+         * @return this builder
+         */
+        public Builder<S, E> otherFormat(OtherFormat otherFormat) {
+            this.otherFormat = otherFormat;
+            return this;
+        }
+
+        /**
          * Sets what a person reads in place of the ids of a unit.
          *
          * @param labels the labels
@@ -462,11 +484,12 @@ public final class Dialect<S, E> {
          * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
          * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
          * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
-         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a class of an
-         * outcome is no word or one of the classes of the core, when a form is given for a relation that the words do
-         * not name, when an action names a class of an outcome that the words do not name, when an atom takes an
-         * argument after a dot that it does not declare, or has no alias to stand before the dot, when a part to
-         * replace was not there, and when an option is out of range. A builder whose replacement failed stays refused.
+         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format other than the type
+         * {@code text} of an input, when a class of an outcome is no word or one of the classes of the core, when a form
+         * is given for a relation that the words do not name, when an action names a class of an outcome that the words
+         * do not name, when an atom takes an argument after a dot that it does not declare, or has no alias to stand
+         * before the dot, when a part to replace was not there, and when an option is out of range. A builder whose
+         * replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -543,7 +566,8 @@ public final class Dialect<S, E> {
 
         /**
          * Reports a type that is no word, or for an input neither a word nor a list of one, and one whose word is a
-         * keyword of the text format. A list is no type of a parameter: the list of the core takes a type of the
+         * keyword of the text format. The type {@code text} of an input is admitted, because the core has none for an
+         * input; {@code list<text>} is not. A list is no type of a parameter: the list of the core takes a type of the
          * dialect as its element, and a text could not tell the two apart.
          */
         private static void reportTypes(Set<String> types, boolean ofInput, List<Finding> findings) {
@@ -553,7 +577,7 @@ public final class Dialect<S, E> {
                 var word = ofInput ? elementOf(type) : type;
                 if (!Keywords.isWord(word)) {
                     findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type + "' is " + form));
-                } else if (Keywords.ALL.contains(word)) {
+                } else if (Keywords.ALL.contains(word) && !(ofInput && Keywords.TEXT.equals(type))) {
                     findings.add(Finding.ofDialect(KEYWORD_CLASH,
                             "The " + kind + " '" + type + "' takes a keyword of the text format"));
                 }

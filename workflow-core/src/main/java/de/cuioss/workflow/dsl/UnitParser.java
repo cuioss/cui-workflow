@@ -43,10 +43,15 @@ import de.cuioss.workflow.spi.Severity;
  * comment is, so {@link UnitPrinter} writes a text in one form.
  *
  * <p>The parser checks the grammar and the closed vocabularies of the dialect: its scopes, types of a unit, relations,
- * keys of the frontmatter, types of an input and of a parameter, placeholders, aliases and reserved words. A clause of
- * the dialect and the body of one of its step kinds, with the clauses in it, are kept as tokens and handed to the
- * dialect to check. Whether the
- * unit holds together (its targets exist, its ids resolve, its outcomes are routed) is said by the verification.
+ * keys of the frontmatter, types of an input and of a parameter, aliases and reserved words. It also asks the dialect
+ * whether it admits a placeholder. A clause of the dialect and the body of one of its step kinds, with the clauses in it,
+ * are kept as tokens and handed to the dialect to check. Whether the unit holds together (its targets exist, its ids
+ * resolve, its outcomes are routed) is said by the verification.
+ *
+ * <p>A unit whose header names another format than {@link TextFormat#VERSION} is refused at the number, and nothing after
+ * it is read. The dialect gives the finding with its {@link de.cuioss.workflow.spi.OtherFormat}; without one it is
+ * {@link ParseRules#FORMAT_VERSION}. The frontmatter is read before the header, by the rules of this format: a unit whose
+ * frontmatter breaks them is refused there, and its format is not looked at.
  *
  * <p>The first place at which the text leaves the grammar ends the reading with one finding. What the dialect finds in
  * its clauses and step kinds up to there is reported with it. For example:
@@ -67,7 +72,8 @@ public final class UnitParser {
     /**
      * Reads one unit text.
      *
-     * @param resource the name of the resource that holds the text, which every location and every finding names
+     * @param resource the name of the resource that holds the text, which every location and every finding of the core
+     *                 names
      * @param text     the unit text
      * @param dialect  the dialect the text is written in
      * @return the unit, or the findings that refuse the text

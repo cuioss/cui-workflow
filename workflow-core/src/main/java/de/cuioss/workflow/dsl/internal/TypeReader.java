@@ -27,10 +27,11 @@ import de.cuioss.workflow.model.ParameterType;
 import de.cuioss.workflow.spi.Keywords;
 
 /**
- * Reads the type of an input and of a parameter. The types of the core are {@code text}, {@code int}, {@code enum[...]}
- * and {@code list<...>}; every other type is one of the dialect, a word or for an input also {@code list<word>},
- * with what the text writes in brackets after it, which is kept as written and not read. The list of the core takes a
- * type of the dialect as its element, so the dialect names no list as a type of a parameter.
+ * Reads the type of an input and of a parameter. The types of the core are {@code int}, {@code enum[...]} and
+ * {@code list<...>}, and for a parameter alone {@code text}; every other type is one of the dialect, a word or for an
+ * input also {@code list<word>}, with what the text writes in brackets after it, which is kept as written and not read.
+ * A dialect can name {@code text} as a type of an input. The list of the core takes a type of the dialect as its
+ * element, so the dialect names no list as a type of a parameter.
  */
 public final class TypeReader {
 

@@ -22,14 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -39,6 +42,8 @@ import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.InputDeclaration;
+import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.Route;
@@ -49,6 +54,9 @@ import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Place;
+import de.cuioss.workflow.spi.Scope;
+import de.cuioss.workflow.spi.Severity;
+import de.cuioss.workflow.spi.Words;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -67,6 +75,7 @@ class DialectGrammarTest {
     private static final String RESOURCE = "reminder.cwf";
     private static final String SALE = "sale.cwf";
     private static final String SCOPE = "scope shop";
+    private static final String FORMAT = "format 1";
     private static final String THE_ACT = "link next go [noop] ()";
     private static final String THE_ACTION = "do order.pack";
     private static final String CLOSED = "state closed terminal done success\n";
@@ -130,6 +139,149 @@ class DialectGrammarTest {
                 () -> assertEquals("packing", bound.start()),
                 () -> assertEquals("start",
                         assertInstanceOf(StateBody.Call.class, calling.states().getFirst().body()).entry()));
+    }
+
+    @TestFactory
+    @DisplayName("A keyword and a reserved word of the dialect are the id of an act, its suffix and the name of an entry")
+    Stream<DynamicTest> shouldReadReservedWordInFreedPosition() {
+        return Stream.of("state", "guard", "do", "start", "timer", "paid").flatMap(word -> Stream.of(
+                freed("link next " + word + " [noop] ()", THE_ACT, DialectGrammarTest::firstAct, word),
+                freed("link next " + word + ":again [noop] ()", THE_ACT, DialectGrammarTest::firstAct, word + ":again"),
+                freed("link next go:" + word + " [noop] ()", THE_ACT, DialectGrammarTest::firstAct, "go:" + word),
+                freed("link next " + word + ":state [noop] ()", THE_ACT, DialectGrammarTest::firstAct,
+                        word + ":state"),
+                freed("link next " + word + ":<item> [noop] ()", THE_ACT, DialectGrammarTest::firstAct,
+                        word + ":<item>"),
+                freed("entry " + word + " -> open", "start open",
+                        read -> String.join(",", read.entries().keySet()), word),
+                freed(CLOSED + "\nstate calling\n    call parcel entry " + word + "\n        delivered -> open\n", CLOSED,
+                        DialectGrammarTest::calledEntry, word)));
+    }
+
+    private DynamicTest freed(String line, String target, Function<Unit, String> name, String expected) {
+        return dynamicTest(line.strip(), () -> {
+            var text = sale.replace(target, line);
+
+            var read = Fixtures.unit(SALE, text);
+
+            assertAll(
+                    () -> assertEquals(expected, name.apply(read)),
+                    () -> assertEquals(text, UnitPrinter.print(read, Fixtures.dialect())));
+        });
+    }
+
+    private static String firstAct(Unit read) {
+        return assertInstanceOf(StateBody.Wait.class, read.states().getFirst().body()).acts().getFirst().id();
+    }
+
+    private static String calledEntry(Unit read) {
+        return assertInstanceOf(StateBody.Call.class, read.states().getLast().body()).entry();
+    }
+
+    @Test
+    @DisplayName("A dialect that admits every word as a placeholder reads one that it does not name, and prints it back")
+    void shouldReadPlaceholderAdmittedByPredicate() {
+        var admitting = plain.toBuilder().words(Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false)
+                .unitTypes("order").relations("next").placeholders(_ -> true).build()).build().orElseThrow();
+        var text = sale.replace(THE_ACT, "link next go:<other> [noop] ()");
+
+        var read = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, text, admitting)).unit();
+
+        assertAll(
+                () -> assertEquals("go:<other>", firstAct(read)),
+                () -> assertEquals(text, UnitPrinter.print(read, admitting)));
+    }
+
+    @TestFactory
+    @DisplayName("The type text of an input is one of the dialect that names it, and its brackets are kept unread")
+    Stream<DynamicTest> shouldReadTextAsTypeOfAnInput() {
+        return Stream.of(
+                textInput("text", null, false),
+                textInput("text[1..20]", "1..20", false),
+                textInput("text[1..20]?", "1..20", true),
+                textInput("text[a b]", "a b", false));
+    }
+
+    private DynamicTest textInput(String written, @Nullable String argument, boolean optional) {
+        return dynamicTest(written, () -> {
+            var typed = plain.toBuilder().words(Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false)
+                    .unitTypes("order").relations("next").inputTypes("text").build()).build().orElseThrow();
+            var text = sale.replace("type: order\n", "type: order\ninput: note\ninput_type: " + written + "\n");
+
+            var read = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, text, typed)).unit();
+
+            assertAll(
+                    () -> assertEquals(List.of(new InputType.OfDialect("text", argument)),
+                            read.inputs().stream().map(InputDeclaration::type).toList()),
+                    () -> assertEquals(optional, read.inputs().getFirst().optional()),
+                    () -> assertEquals(text, UnitPrinter.print(read, typed)));
+        });
+    }
+
+    @TestFactory
+    @DisplayName("The dialect gives the one finding for a unit of another format, and nothing after the number is read")
+    Stream<DynamicTest> shouldRefuseOtherFormatWithFindingOfDialect() {
+        return Stream.of(
+                otherFormat("an older format", "format 0", NeutralDialect.OLDER_FORMAT),
+                otherFormat("a newer format", "format 2", NeutralDialect.NEWER_FORMAT),
+                otherFormat("a newer format with more on its header line", "format 2 ~ extra",
+                        NeutralDialect.NEWER_FORMAT),
+                otherFormat("a newer format with a body that this one refuses", "format 2\nabout\nscope ~",
+                        NeutralDialect.NEWER_FORMAT));
+    }
+
+    private DynamicTest otherFormat(String name, String written, String rule) {
+        return dynamicTest(name, () -> {
+            var findings = refusedBy(NeutralDialect.stepping(), SALE, sale.replace(FORMAT, written));
+
+            assertAll(
+                    () -> assertEquals(List.of(rule + " " + SALE + ":4:32"), placesOf(findings)),
+                    () -> assertEquals(Severity.ERROR, findings.getFirst().severity()));
+        });
+    }
+
+    @Test
+    @DisplayName("A frontmatter that this format refuses is refused before the dialect is asked for another format")
+    void shouldRefuseFrontmatterBeforeOtherFormat() {
+        var text = sale.replaceFirst("---\n", "---\ncolour: red\n").replace(FORMAT, "format 2");
+
+        var findings = refusedBy(NeutralDialect.stepping(), SALE, text);
+
+        assertEquals(List.of(ParseRules.UNKNOWN_WORD + " " + SALE + ":2:1"), placesOf(findings));
+    }
+
+    @Test
+    @DisplayName("A warning of the dialect for a unit of another format is handed out as an error, else unchanged")
+    void shouldTurnWarningForOtherFormatIntoError() {
+        var warning = new Finding("shop.old", Severity.WARNING, "other.cwf", 7, 3, "The unit is old");
+        var warningDialect = plain.toBuilder().otherFormat((_, _) -> warning).build().orElseThrow();
+
+        var findings = refusedBy(warningDialect, SALE, sale.replace(FORMAT, "format 2"));
+
+        assertEquals(List.of(new Finding("shop.old", Severity.ERROR, "other.cwf", 7, 3, "The unit is old")), findings);
+    }
+
+    @Test
+    @DisplayName("The dialect is asked with the number and its place, and only for a number that is another format")
+    void shouldAskDialectForOtherFormatOnly() {
+        var asked = new ArrayList<String>();
+        var asking = plain.toBuilder().otherFormat((format, location) -> {
+            asked.add(format + " " + location);
+            return Finding.error("shop.other", location, "Another format");
+        }).build().orElseThrow();
+
+        var read = UnitParser.parse(SALE, sale, asking);
+        var beyondInt = refusedBy(asking, SALE, sale.replace(FORMAT, "format 99999999999"));
+        var padded = refusedBy(asking, SALE, sale.replace(FORMAT, "format 02"));
+        var askedBefore = List.copyOf(asked);
+        refusedBy(asking, SALE, sale.replace(FORMAT, "format 3"));
+
+        assertAll(
+                () -> assertInstanceOf(Parsed.Ready.class, read),
+                () -> assertEquals(List.of(ParseRules.STRUCTURE + " " + SALE + ":4:32"), placesOf(beyondInt)),
+                () -> assertEquals(List.of(ParseRules.STRUCTURE + " " + SALE + ":4:32"), placesOf(padded)),
+                () -> assertEquals(List.of(), askedBefore),
+                () -> assertEquals(List.of("3 " + new Location(SALE, 4, 32)), asked));
     }
 
     @Test

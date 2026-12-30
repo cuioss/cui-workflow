@@ -32,17 +32,24 @@ public final class ParseRules {
     public static final String FRONTMATTER = "dsl.frontmatter";
     /** The text does not follow the grammar: a token or a statement is missing, unknown or out of its place. */
     public static final String STRUCTURE = "dsl.structure";
-    /** The header names a version of the text format that this parser does not read. */
+    /**
+     * The header names a version of the text format that this parser does not read. A dialect with an
+     * {@link de.cuioss.workflow.spi.OtherFormat} answers with a finding of its own in its place.
+     */
     public static final String FORMAT_VERSION = "dsl.format-version";
     /** The unit names no scope. */
     public static final String MISSING_SCOPE = "dsl.missing-scope";
     /**
      * A word stands where the dialect has a closed vocabulary and is none of it: a scope, a type of a unit, a relation, a
-     * key of the frontmatter, a type of an input or of a parameter, a placeholder, the alias of an atom, or the class
-     * of an outcome, whose vocabulary is the classes of the core and those the dialect names.
+     * key of the frontmatter, a type of an input or of a parameter, the alias of an atom, or the class of an outcome,
+     * whose vocabulary is the classes of the core and those the dialect names. Or a placeholder stands in the id of an act
+     * that the dialect does not admit.
      */
     public static final String UNKNOWN_WORD = "dsl.unknown-word";
-    /** A keyword of the text format or a reserved word of the dialect stands where the text names something. */
+    /**
+     * A keyword of the text format or a reserved word of the dialect stands where the text names something. Such a word
+     * is admitted as the id of an act, as its suffix and as the name of an entry.
+     */
     public static final String RESERVED_WORD = "dsl.reserved-word";
     /** A name is given twice: a state, an entry, an exit, an input, a parameter, an argument, or a value of a list. */
     public static final String DUPLICATE_ID = "dsl.duplicate-id";

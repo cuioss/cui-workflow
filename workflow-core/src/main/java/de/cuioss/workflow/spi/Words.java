@@ -22,15 +22,18 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.model.Form;
 
 /**
- * The closed vocabularies of a dialect. A unit text uses no other word in these places.
+ * The vocabularies of a dialect. A unit text uses no other word in these places. Each is closed but the placeholders,
+ * which a dialect can also admit by a predicate.
  *
  * @param scopes          the scopes of a unit
  * @param unitTypes       the types of a unit
@@ -41,17 +44,20 @@ import de.cuioss.workflow.model.Form;
  *                        the words of {@link de.cuioss.workflow.model.OutcomeClass.Core}
  * @param frontmatter     the keys of the frontmatter beside those of the core, each with what a user interface asks for
  * @param inputTypes      the types of an input beyond those of the core, such as {@code path}: each a word of the text
- *                        format or {@code list<word>}, the word no keyword of the format
+ *                        format or {@code list<word>}, the word no keyword of the format. The one keyword that can stand
+ *                        here is {@code text}, alone and not as the element of a list
  * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}: each a word of the
  *                        text format and no keyword of it. The list of the core takes one as its element
- * @param placeholders    the words that can stand for an object of the client in the id of an act, such as {@code item} in
- *                        {@code pack:<item>}
- * @param reserved        the words that a unit must not use as a name
+ * @param placeholders    tells whether a word can stand for an object of the client in the id of an act, such as
+ *                        {@code item} in {@code pack:<item>}. It is asked with a word of the text format, from several
+ *                        threads
+ * @param reserved        the words that a unit must not use as a name. The id of an act, its suffix and the name of an
+ *                        entry are free; a rule of the dialect can forbid a word there
  * @since 0.1.0
  */
 public record Words(List<Scope> scopes, Set<String> unitTypes, Set<String> relations, Map<String, Form> forms,
 Set<String> outcomeClasses, List<FrontmatterField> frontmatter, Set<String> inputTypes,
-Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
+Set<String> parameterTypes, Predicate<String> placeholders, Set<String> reserved) {
 
     /**
      * Copies the collections and keeps their order.
@@ -65,7 +71,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         frontmatter = List.copyOf(frontmatter);
         inputTypes = copyOf(inputTypes);
         parameterTypes = copyOf(parameterTypes);
-        placeholders = copyOf(placeholders);
+        Objects.requireNonNull(placeholders, "placeholders");
         reserved = copyOf(reserved);
     }
 
@@ -100,6 +106,23 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
     }
 
     /**
+     * The placeholders that a builder collected: the named words and what the predicates admit. Two of them that hold the
+     * same words and no predicate are equal, and so are the words of a dialect that hold them.
+     */
+    private record Placeholders(Set<String> named, List<Predicate<String>> predicates) implements Predicate<String> {
+
+        private Placeholders {
+            named = copyOf(named);
+            predicates = List.copyOf(predicates);
+        }
+
+        @Override
+        public boolean test(String word) {
+            return named.contains(word) || predicates.stream().anyMatch(predicate -> predicate.test(word));
+        }
+    }
+
+    /**
      * Collects the words of a dialect. Each method adds to what was named before.
      */
     public static final class Builder {
@@ -113,6 +136,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         private final Set<String> inputTypes = new LinkedHashSet<>();
         private final Set<String> parameterTypes = new LinkedHashSet<>();
         private final Set<String> placeholders = new LinkedHashSet<>();
+        private final List<Predicate<String>> placeholderPredicates = new ArrayList<>();
         private final Set<String> reserved = new LinkedHashSet<>();
 
         private Builder() {
@@ -201,7 +225,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         }
 
         /**
-         * Adds types of an input.
+         * Adds types of an input. {@code text} is the one keyword of the text format that can be one.
          *
          * @param words the words
          * @return this builder
@@ -234,7 +258,21 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         }
 
         /**
-         * Adds words that a unit must not use as a name.
+         * Admits words that can stand for an object of the client in the id of an act, beside those named with
+         * {@link #placeholders(String...)}. For a dialect whose placeholders are no closed vocabulary.
+         *
+         * @param admitted tells whether a word of the text format is a placeholder; it holds no state, because it is
+         *                 asked from several threads
+         * @return this builder
+         */
+        public Builder placeholders(Predicate<String> admitted) {
+            placeholderPredicates.add(admitted);
+            return this;
+        }
+
+        /**
+         * Adds words that a unit must not use as a name. The id of an act, its suffix and the name of an entry are
+         * free; a rule of the dialect can forbid a word there.
          *
          * @param words the words
          * @return this builder
@@ -249,7 +287,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
          */
         public Words build() {
             return new Words(scopes, unitTypes, relations, forms, outcomeClasses, List.copyOf(frontmatter.values()), inputTypes,
-                    parameterTypes, placeholders, reserved);
+                    parameterTypes, new Placeholders(placeholders, placeholderPredicates), reserved);
         }
     }
 }

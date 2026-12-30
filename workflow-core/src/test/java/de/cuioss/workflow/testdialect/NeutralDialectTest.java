@@ -99,6 +99,7 @@ class NeutralDialectTest {
                         words.scopes().stream().map(Scope::terminal).collect(Collectors.toSet())),
                 () -> assertTrue(vocabularies(words).findAny().isPresent()),
                 () -> assertTrue(vocabularies(words).noneMatch(Set::isEmpty)),
+                () -> assertTrue(words.placeholders().test(NeutralDialect.PLACEHOLDER)),
                 () -> assertFalse(dialect.stepKinds().isEmpty()),
                 () -> assertFalse(dialect.atoms().isEmpty()),
                 () -> assertTrue(dialect.atoms().stream().anyMatch(atom -> atom.alias().isPresent())),
@@ -111,10 +112,23 @@ class NeutralDialectTest {
     }
 
     @Test
+    @DisplayName("Its stepping form adds the hold and the finding for a unit of another format")
+    void shouldUseRemainingExtensionPointsWhenStepping() {
+        var stepping = NeutralDialect.stepping();
+
+        assertAll(
+                () -> assertTrue(dialect.hold().isEmpty()),
+                () -> assertTrue(dialect.otherFormat().isEmpty()),
+                () -> assertTrue(stepping.hold().isPresent()),
+                () -> assertTrue(stepping.otherFormat().isPresent()));
+    }
+
+    @Test
     @DisplayName("No client noun is among its words, its ids and the names of its types and members")
     void shouldNameNothingOfAClient() {
         var ids = Stream.of(
                 vocabularies(dialect.words()).flatMap(Set::stream).map(Object::toString),
+                Stream.of(NeutralDialect.PLACEHOLDER),
                 dialect.words().scopes().stream().map(Scope::word),
                 dialect.clauses().stream().map(ClauseSpec::keyword),
                 dialect.stepKinds().stream().map(StepKind::keyword),
@@ -130,7 +144,10 @@ class NeutralDialectTest {
 
         var found = Stream.concat(ids, names).filter(ClientTerms::isNamedBy).toList();
 
-        assertEquals(List.of(), found);
+        assertAll(
+                () -> assertEquals(List.of(), found),
+                () -> assertEquals(Words.builder().placeholders(NeutralDialect.PLACEHOLDER).build().placeholders(),
+                        dialect.words().placeholders(), "a placeholder beside the one that is looked at"));
     }
 
     @Test

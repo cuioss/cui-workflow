@@ -44,6 +44,8 @@ import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Scope;
+import de.cuioss.workflow.spi.Words;
 
 /**
  * The rule {@code verify.declarations}: what a unit declares holds together. A unit that the parser reads holds most
@@ -176,6 +178,32 @@ class DeclarationsRuleTest {
 
             assertEquals(List.of(atHeader(unit)), verify(built));
         });
+    }
+
+    @Test
+    @DisplayName("The type text of an input holds the rule under a dialect that names it, with the argument of the text")
+    void shouldAcceptTextAsTypeOfAnInput() {
+        var dialect = VerifyFixtures.dialect().toBuilder().words(Words.builder()
+                .scope("shop", Scope.Terminal.OPTIONAL, false).unitTypes("order").relations("next")
+                .frontmatterKeys("name").inputTypes("text").build()).build().orElseThrow();
+        var text = VerifyFixtures.text(VerifyFixtures.VERIFIED, FIXTURE).replace("label[short text]?", "text[1..20]");
+        var unit = ((Parsed.Ready) UnitParser.parse(FIXTURE, text, dialect)).unit();
+        var inputs = new ArrayList<>(unit.inputs());
+        var note = inputs.removeLast();
+        inputs.add(new InputDeclaration(note.name(), new InputType.OfDialect("text", "1..30"), note.optional(),
+                note.location()));
+        var other = VerifyFixtures.withInputs(unit, inputs);
+
+        assertAll(
+                () -> assertEquals(new InputType.OfDialect("text", "1..20"), note.type()),
+                () -> assertEquals(List.of(), brokenIn(Verifier.verify(List.of(unit), dialect))),
+                () -> assertEquals(List.of(atHeader(unit)), brokenIn(Verifier.verify(List.of(other), dialect))));
+    }
+
+    /** {@return the places at which a verification found the rule broken} */
+    private static List<String> brokenIn(Verification verification) {
+        return verification.findings().stream().filter(finding -> RULE.equals(finding.rule()))
+                .map(VerifyFixtures::place).toList();
     }
 
     @TestFactory

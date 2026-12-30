@@ -67,8 +67,8 @@ public sealed interface InputType {
     }
 
     /**
-     * A type that the dialect names, such as {@code path} or {@code label[1..80]}. The core keeps the word and its
-     * argument and reads neither.
+     * A type that the dialect names, such as {@code path} or {@code label[1..80]}. {@code text} is such a word too,
+     * where the dialect names it. The core keeps the word and its argument and reads neither.
      *
      * @param word     the word of the dialect, as the unit text writes it
      * @param argument what the text writes in brackets after the word, without the brackets, or {@code null} when it

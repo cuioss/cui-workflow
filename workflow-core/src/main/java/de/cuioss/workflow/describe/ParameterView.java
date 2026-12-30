@@ -30,10 +30,11 @@ import de.cuioss.workflow.spi.Keywords;
  * A value that a building block takes, by its name.
  *
  * @param name     the name
- * @param type     the type as a unit text writes it, but for the bounds of a text or of an integer
+ * @param type     the type as a unit text writes it, but for the bounds of a text or of an integer of the core. A type of
+ *                 an input that the dialect names stands whole, with what its brackets hold: {@code text[1..20]} too
  * @param optional whether the value may be left out, also because the dialect binds it where a text does not write it
  * @param bounds   the bounds of the length of a text or of an integer, as {@code <low>..<high>}, or {@code null} where the
- *                 type has none. The bounds of the elements of a list stay in its type
+ *                 type has none or is one that the dialect names. The bounds of the elements of a list stay in its type
  * @since 0.1.0
  */
 public record ParameterView(String name, String type, boolean optional, @Nullable String bounds) {

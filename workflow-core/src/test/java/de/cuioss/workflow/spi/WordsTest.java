@@ -17,7 +17,10 @@ package de.cuioss.workflow.spi;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 
 import de.cuioss.workflow.model.Form;
@@ -54,8 +58,49 @@ class WordsTest {
                 () -> assertEquals(Set.of("name"), words.frontmatterKeys()),
                 () -> assertEquals(Set.of("path"), words.inputTypes()),
                 () -> assertEquals(Set.of("schema"), words.parameterTypes()),
-                () -> assertEquals(Set.of("item"), words.placeholders()),
+                () -> assertTrue(words.placeholders().test("item")),
+                () -> assertFalse(words.placeholders().test("other")),
                 () -> assertEquals(Set.of("timer"), words.reserved()));
+    }
+
+    @Test
+    @DisplayName("A placeholder is a word that was named or one that a predicate admits, whatever was said first")
+    void shouldAddUpPlaceholders() {
+        var words = Words.builder()
+                .placeholders(word -> word.startsWith("a"))
+                .placeholders("item").placeholders("box")
+                .placeholders(word -> word.startsWith("b"))
+                .build();
+
+        assertAll(
+                () -> assertEquals(List.of("item", "box", "any", "bag"), Stream.of("item", "box", "any", "bag", "other")
+                        .filter(words.placeholders()).toList()),
+                () -> assertFalse(Words.builder().build().placeholders().test("item")));
+    }
+
+    @Test
+    @DisplayName("Placeholders of words that were built do not change with the builder")
+    void shouldCopyPlaceholders() {
+        var builder = Words.builder().placeholders("item");
+
+        var words = builder.build();
+        builder.placeholders("box").placeholders(_ -> true);
+
+        assertAll(
+                () -> assertTrue(words.placeholders().test("item")),
+                () -> assertFalse(words.placeholders().test("box")),
+                () -> assertTrue(builder.build().placeholders().test("box")));
+    }
+
+    @Test
+    @DisplayName("Words that name the same placeholders and take no predicate are equal")
+    void shouldCompareNamedPlaceholders() {
+        var words = Words.builder().placeholders("item", "box").build();
+
+        assertAll(
+                () -> assertEquals(Words.builder().build(), Words.builder().build()),
+                () -> assertEquals(words, Words.builder().placeholders("box").placeholders("item").build()),
+                () -> assertNotEquals(words, Words.builder().placeholders("item").build()));
     }
 
     @Test

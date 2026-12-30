@@ -75,10 +75,17 @@ final class KeywordBlocks {
                 block(Keywords.AND, "and <condition>", IN_GUARD),
                 block(Keywords.OR, "or <condition>", IN_GUARD),
                 block(Keywords.NOT, "not <condition>", IN_GUARD),
-                block(Keywords.TEXT, "text", IN_ACT),
+                block(Keywords.TEXT, "text", placesOfText(words)),
                 block(Keywords.INT, "int", TextFormat.INPUT_TYPE_KEY, IN_ACT),
                 block(Keywords.ENUM, "enum[<value>|<value>]", TextFormat.INPUT_TYPE_KEY, IN_ACT),
                 block(Keywords.LIST, "list<<type>>", TextFormat.INPUT_TYPE_KEY, IN_ACT));
+    }
+
+    /** {@return where the word {@code text} stands} It is a type of an input only for a dialect that registers it. */
+    private static String[] placesOfText(Words words) {
+        return words.inputTypes().contains(Keywords.TEXT)
+                ? new String[]{TextFormat.INPUT_TYPE_KEY, IN_ACT}
+                : new String[]{IN_ACT};
     }
 
     /** {@return the text of an act of a relation} The relation says the form where the text names none. */

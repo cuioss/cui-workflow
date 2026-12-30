@@ -96,6 +96,29 @@ class UnitParserTest {
                 () -> assertEquals("order", order.type()));
     }
 
+    @TestFactory
+    @DisplayName("A value in brackets of a key of the dialect is one text, written with or without quotes")
+    Stream<DynamicTest> shouldKeepValueInBrackets() {
+        return Stream.of("[origin]", "[]").map(value -> DynamicTest.dynamicTest(value, () -> {
+            var plain = belowInput("name: " + value);
+
+            var read = Fixtures.unit("sale.cwf", plain);
+            var readQuoted = Fixtures.unit("sale.cwf", belowInput("name: \"" + value + "\""));
+
+            assertAll(
+                    () -> assertEquals(value, read.frontmatter().getLast().value()),
+                    () -> assertEquals(value, readQuoted.frontmatter().getLast().value()),
+                    () -> assertEquals(plain, UnitPrinter.print(read, Fixtures.dialect())),
+                    () -> assertEquals(plain, UnitPrinter.print(readQuoted, Fixtures.dialect())));
+        }));
+    }
+
+    /** {@return the fixture sale with an input of a type of the dialect and one more line of the frontmatter below it} */
+    private static String belowInput(String line) {
+        return Fixtures.wellFormed("sale").replace("type: order\n",
+                "type: order\ninput: source\ninput_type: path\n" + line + "\n");
+    }
+
     @Test
     @DisplayName("The inputs and the exits are read from the frontmatter, each with its place")
     void shouldReadDeclarations() {

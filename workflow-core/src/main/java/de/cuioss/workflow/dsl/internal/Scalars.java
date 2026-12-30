@@ -19,7 +19,9 @@ import de.cuioss.workflow.dsl.ParseRules;
 
 /**
  * How the value of a field of the frontmatter is written: plain, or between double quotes with {@code \"} and
- * {@code \\} as the only escapes. The reader and the printer share the rule, so that what one writes the other reads.
+ * {@code \\} as the only escapes. A key of the dialect also takes a value in brackets without quotes, such as
+ * {@code [a, b]}, which is kept as written: the core reads no list in it. The reader and the printer share the rule, so
+ * that what one writes the other reads.
  */
 public final class Scalars {
 
@@ -48,6 +50,18 @@ public final class Scalars {
                 && !holdsSeparator(value);
     }
 
+    /**
+     * Tells whether a value stands in brackets where it may do so without quotes. Such a value is written and read as a
+     * plain one, only that it starts with {@code [}.
+     *
+     * @param key   the key of the field
+     * @param value the value
+     * @return whether the key is none of the core's and the value starts with {@code [} and ends with {@code ]}
+     */
+    public static boolean isBracketed(String key, String value) {
+        return !Declarations.KEYS.contains(key) && value.startsWith("[") && value.endsWith("]");
+    }
+
     private static boolean hasBlankAround(String value) {
         return value.charAt(0) == ' ' || value.charAt(value.length() - 1) == ' ';
     }
@@ -60,11 +74,13 @@ public final class Scalars {
     /**
      * Writes a value as the printer does.
      *
+     * @param key   the key of the field
      * @param value the value, not empty
-     * @return the value itself when it can be written plain, and the value between double quotes otherwise
+     * @return the value itself when it can be written plain or in brackets, and the value between double quotes
+     *         otherwise
      */
-    public static String write(String value) {
-        if (isPlain(value)) {
+    public static String write(String key, String value) {
+        if (isPlain(value) || isBracketed(key, value) && !holdsSeparator(value)) {
             return value;
         }
         return QUOTE + value.replace("\\", "\\\\").replace("\"", "\\\"") + QUOTE;

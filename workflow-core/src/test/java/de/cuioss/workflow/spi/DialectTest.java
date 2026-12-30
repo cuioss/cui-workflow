@@ -100,6 +100,7 @@ class DialectTest {
                 () -> assertTrue(empty.action("order.ship").isEmpty()),
                 () -> assertTrue(empty.checks().isEmpty()),
                 () -> assertTrue(empty.inputResolver().isEmpty()),
+                () -> assertTrue(empty.otherFormat().isEmpty()),
                 () -> assertSame(UnitLabels.NONE, empty.labels()),
                 () -> assertTrue(empty.blockSources().isEmpty()));
     }
@@ -121,6 +122,20 @@ class DialectTest {
                 () -> assertEquals(List.of(first, second), dialect.blockSources()),
                 () -> assertSame(labels, extended.labels()),
                 () -> assertEquals(List.of(first, second), extended.blockSources()));
+    }
+
+    @Test
+    @DisplayName("What answers a unit of another format replaces the one set before and goes into a dialect that extends it")
+    void shouldCarryOtherFormat() {
+        OtherFormat first = (_, location) -> Finding.error("shop.first", location, "The first");
+        OtherFormat second = (_, location) -> Finding.error("shop.second", location, "The second");
+
+        var dialect = Dialect.<Order, Notice>builder().otherFormat(first).otherFormat(second).build().orElseThrow();
+        var extended = dialect.toBuilder().build().orElseThrow();
+
+        assertAll(
+                () -> assertSame(second, dialect.otherFormat().orElseThrow()),
+                () -> assertSame(second, extended.otherFormat().orElseThrow()));
     }
 
     @Test

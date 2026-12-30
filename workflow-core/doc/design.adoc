@@ -532,18 +532,18 @@ and its body. In the body each statement is one line, indentation and blank line
  whole       = keyword [ text ]                       a line that the dialect takes whole
  scope       = "scope" word
  start       = "start" id
- entry       = "entry" ( name | "start" ) "->" id
+ entry       = "entry" word "->" id
  migrate     = "migrate" id "->" id
 
  state       = "state" id "terminal" name class clause*
              | "state" id clause* body
  body        = "auto" call route+
-             | "call" id [ "entry" ( name | "start" ) ] [ arguments ] route+
+             | "call" id [ "entry" word ] [ arguments ] route+
              | act+
              | kind token* clause* route+             a step kind of the dialect
  act         = "link" relation act-id [ "[" form "]" ] "(" [ parameter { "," parameter } ] ")"
                [ guard ] clause* "do" call route+
- act-id      = name [ ":" ( name | "<" placeholder ">" ) ]
+ act-id      = word [ ":" ( word | "<" word ">" ) ]    the word in "<" and ">" is a placeholder
  route       = name "->" id [ guard ] clause*
  clause      = keyword token*                         a clause of the dialect
 
@@ -571,10 +571,14 @@ sign and no zero before it. The form is `submit` or `noop`, and the class of an 
 feed that ends a line.
 * *Names.* A name is a word that the unit gives or that another unit gave: its id, the id of a state and of an act, an
 entry, an outcome, an exit, an input, a parameter, an argument, the target of a route, the unit and the entry of a
-call. It is no reserved word: no keyword of the format other than `entry`, and no reserved word of the dialect. The name
-of an entry may be `start` as well, where the unit binds it and where a call names it. The
-name of an input, of a parameter and of an argument holds no `-`. An id that the dialect gives, of an action or of an
-atom, is only cited and may hold a reserved word.
+call. It is no reserved word: no keyword of the format other than `entry`, and no reserved word of the dialect. Two
+places are free, because what stands around the word tells it from a keyword: the id of an act with its suffix, and the
+name of an entry, where the unit binds it and where a call names it. Every word can stand there, and a rule of the
+dialect can forbid one. The name of an input, of a parameter and of an argument holds no `-`. An id that the dialect
+gives, of an action or of an atom, is only cited and may hold a reserved word.
+* *A placeholder* stands between `<` and `>` after the id of an act, for an object of the client: `+pack:<item>+`. The
+dialect says which words it admits there: the ones it names, and those for which a predicate of the dialect holds
+(`Words.placeholders`). Any other word is refused (`dsl.unknown-word`).
 * *Characters.* No unit text holds a character that can hide what it says, turn the direction in which it is shown or
 look like a blank: a control character other than the line feed, the carriage return before it and, after the
 frontmatter, the tab; a format character; a line separator or a paragraph separator; a space other than the blank;
@@ -582,8 +586,10 @@ half of a pair of surrogates; a character of private use; and a character that i
 character is its general category as `java.lang.Character.getType` reports it. The rule holds in a comment as
 anywhere else, and the message of a finding names such a character by its number and does not repeat it.
 * *The frontmatter.* A field is `key: value` from the first column of its line, or `key:` for an empty value. A value is
-plain, or it stands between double quotes with `\"` and `\\` as the only escapes. The reader is closed: it reads this
-and nothing else, and it refuses a comment, an indented or blank line, a value that starts with an indicator character
+plain, or it stands between double quotes with `\"` and `\\` as the only escapes. The value of a key that the dialect
+names can also stand in brackets, from `[` to `]`, as in `+[a, b]+`. It is one text, which the core keeps as written
+and in which it reads no list, and otherwise the rules of a plain value hold for it. The reader is closed: it reads this
+and nothing else, and it refuses a comment, an indented or blank line, any other value that starts with an indicator character
 of YAML (https://yaml.org/spec/1.2.2/#53-indicator-characters[YAML 1.2.2, 5.3 Indicator Characters]), and a tab. The core reads four keys: `type`, once, a unit type of the dialect; `exit`, the
 name of an exit; and `input`, the name of an input, with `+input_type+` directly below it: `+enum[a|b]+`, `int` with
 optional bounds, `+list<enum[a|b]>+`, or a type of the dialect, a word or `+list<word>+`, with what stands in brackets
@@ -622,8 +628,8 @@ starts an id: with the step kinds `pause` and `pause now`, the line `pause now.x
 kind, and what stands in the brackets of a type of the dialect are kept as the text has them, each token with its place. The dialect checks them
 (`ClauseSpec.check`, `StepKind.check`), and the parser reports what it finds.
 * *Refusals.* The parser checks the grammar and the closed vocabularies of the dialect: its scopes, unit types,
-relations, keys of the frontmatter, types, placeholders, aliases, reserved words and classes of an outcome, and that no state, entry, exit,
-input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
+relations, keys of the frontmatter, types, aliases, reserved words and classes of an outcome, that the dialect admits
+each placeholder, and that no state, entry, exit, input, parameter of an act or argument of a call is named twice. Whether the targets exist, the ids resolve and the
 outcomes are routed is the verifier's (<<verification,Verification>>), and so are two migrations of one state, two acts
 of one id in a state, an exit with the name of a state and a range whose low bound lies above its high one, which the
 parser reads. The first place at which a text
@@ -633,9 +639,17 @@ ends in an exception (WFC-B6). The rules are `dsl.size`, `dsl.frontmatter`, `dsl
 `dsl.missing-scope`, `dsl.unknown-word`, `dsl.reserved-word`, `dsl.duplicate-id`, `dsl.clause-place` and
 `dsl.atom-alias`. The dialect bounds the length of a text and the lines of a frontmatter (`Options`), and a guard nests
 at most 32 parentheses deep.
+* *A unit of another format* is refused at the number of the format in its header, and nothing after the number is read.
+A dialect can give the finding (`OtherFormat`): it gets the number and its place, so it can say that a unit of an older
+format is to be migrated and that one of a newer format needs a newer program. The parser hands the finding out with its
+rule, its place and its message, and as an error whatever its severity is. Without that part of the dialect the finding
+is the parser's own (`dsl.format-version`). Every whole number from 0 is a format. One that is too large for an `int` is
+none: it is refused as a break of the grammar (`dsl.structure`), and the dialect is not asked. The frontmatter is read
+before the header, by the rules of this format: a unit whose frontmatter breaks them is refused there, and the dialect is
+not asked for its format either.
 * *The form of the printer.* The printer writes one form: the frontmatter with each value plain where a plain value can
-carry it; the header with the clause on its line, the whole lines, the scope, the clauses of the header, the start or
-the entries, and the migrations from the first column; a blank line before each state; four blanks for each level below
+carry it, a value in brackets of a key of the dialect included, and between double quotes otherwise; the header with the
+clause on its line, the whole lines, the scope, the clauses of the header, the start or the entries, and the migrations from the first column; a blank line before each state; four blanks for each level below
 a state; the clauses of a step below its line and as deep as it; the form of every act, as it was read; the
 parentheses that a guard needs and no others; an atom by its alias; a line feed at the end of every line. Of the tokens
 that the core keeps unread, the first stands one blank after its keyword, and two of them stand without a blank between
@@ -661,7 +675,7 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |Part of a dialect |Is |pm's |git-forms'
 
 |*Words*
-|the closed vocabularies of the grammar; the classes of an outcome that the dialect names beside those of the core; the form of an act of a relation whose line names none
+|the closed vocabularies of the grammar; the placeholders in the id of an act, named or admitted by a predicate; the classes of an outcome that the dialect names beside those of the core; the form of an act of a relation whose line names none
 |scopes, six unit types, nine link relations, the frontmatter keys, reserved words, the slot-bound input types, `+schema[…]+`, `+id:<entity>+`
 |scope `document` (terminal optional, not callable) and a callable scope for `document.review`; type `document`; the relation `next`
 
@@ -689,6 +703,11 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |whether a step ends at a state that it enters, before the state does anything: `holdsAt(subject, instance)` (<<runtime,The runtime>>)
 |its pauses
 |none
+
+|*Finding for another format*
+|the finding with which a unit of another format is refused: `refuse(format, location)` (<<format,The text format>>)
+|a rule for an older format, with a hint to migrate the unit, and one for a newer format, with a hint to upgrade
+|none: no requirement names one
 
 |*Rule sets*
 |further checks
@@ -722,7 +741,9 @@ whose step kind with its first word or whose alias of an atom is a keyword of th
 the first word of a step kind: the parser could not tell the two apart. It refuses a clause or an alias that is no word
 of the format, a step kind that is not such words with one blank between them, a type of a parameter that is no word,
 a type of an input that is neither a word nor `+list<word>+`, and a type whose word is a keyword: no unit text could
-write them, or the type would take the place of one of the core. It refuses a class of an outcome that is no word or
+write them, or the type would take the place of one of the core. The one exception is `text` as a type of an input: the
+core has a type of this name for a parameter and none for an input, so a dialect can name it there, but not
+`+list<text>+`. It refuses a class of an outcome that is no word or
 is a class of the core, an action whose outcome has a class that the words do not name, and a form for a relation that
 the words do not name. A list is no type of a parameter of the dialect,
 because the list of the core takes a type of the dialect as its element
@@ -780,7 +801,8 @@ there: `result.<name>`.
 * *An input that the dialect binds is no argument a text owes:* with an input resolver, an input of a type of the dialect
 is shown as one that may be left out, as the verification takes it.
 * *A block says where it stands:* `unit`, `state`, `link`, `route`, `guard`, `step`, `workflow` (the header line) and
-`+input_type+`. A client's block names the places the client means.
+`+input_type+`. The block `text` names `+input_type+` only for a dialect that registers `text` as a type of an input. A
+client's block names the places the client means.
 * *A dialect adds blocks* (`BlockSource`). A block of the same kind and id takes the place of the one the core derives,
 and of two sources the later one wins. A source also says why a block cannot be used where the catalogue is shown, by
 a key that the client turns into a text.

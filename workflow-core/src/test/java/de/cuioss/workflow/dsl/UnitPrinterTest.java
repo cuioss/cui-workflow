@@ -84,7 +84,12 @@ class UnitPrinterTest {
                 written("a quote at the start", "\"x\"", "name: \"\\\"x\\\"\""),
                 written("a backslash and a quote inside a quoted value", " a\\\"b", "name: \" a\\\\\\\"b\""),
                 written("a colon without a blank", "a:b", "name: a:b"),
-                written("an indicator inside", "a-[b]#c", "name: a-[b]#c"));
+                written("an indicator inside", "a-[b]#c", "name: a-[b]#c"),
+                written("a value in brackets", "[a, b]", "name: [a, b]"),
+                written("brackets around nothing", "[]", "name: []"),
+                written("a colon and a blank in brackets", "[a: b]", "name: \"[a: b]\""),
+                written("a bracket that is not closed", "[a", "name: \"[a\""),
+                written("a word after the closing bracket", "[a] b", "name: \"[a] b\""));
     }
 
     @RepeatedTest(200)

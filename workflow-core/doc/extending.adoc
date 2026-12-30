@@ -54,8 +54,10 @@ what a step asks the client to do (xref:types.adoc#type-parameters[Types of `wor
 
 |The words
 |`words`, `options`
-|`Words`: the scopes, unit types and relations of its units, the keys of the frontmatter, its types and its reserved
-words. `Options`: call depth, chain limit, size bounds, and whether an actor leaves a called unit through the act
+|`Words`: the scopes, unit types and relations of its units, the keys of the frontmatter, its types, its placeholders and
+its reserved words. A placeholder is a word that the client names or one that a predicate of the client admits. The
+parser does not hold the id of an act, its suffix and the name of an entry against the reserved words; a rule of the
+client can forbid a word there. `Options`: call depth, chain limit, size bounds, and whether an actor leaves a called unit through the act
 `+step_out+` (<<hold,Holding a step>>)
 
 |A guard atom
@@ -87,6 +89,12 @@ with its effects, `ActionResult.Held` or `ActionResult.Unsettled`
 |A hold
 |`hold`
 |`StateHold`: whether a step ends at a state that it enters (<<hold,Holding a step>>)
+
+|A finding for a unit of another format
+|`otherFormat`
+|`OtherFormat`: the finding for a unit whose header names another version of the text format, with a rule of the client's.
+It says what a person has to do, for example to migrate the unit or to upgrade the program. The unit is refused whatever
+the severity of the finding is. Without this part the parser reports `dsl.format-version`
 
 |What a user interface shows
 |`labels`, `blocks`

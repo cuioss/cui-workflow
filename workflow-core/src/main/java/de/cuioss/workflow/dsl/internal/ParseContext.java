@@ -41,7 +41,8 @@ public record ParseContext(String resource, Dialect<?, ?> dialect) {
     }
 
     /**
-     * Tells whether a word may name nothing in a unit.
+     * Tells whether a word is a reserved one, which a unit must not use as a name. The check does not cover the id of an
+     * act, its suffix and the name of an entry, where a unit may use every word.
      *
      * @param word the word
      * @return whether it is a keyword of the text format, other than {@code entry}, or a reserved word of the dialect
