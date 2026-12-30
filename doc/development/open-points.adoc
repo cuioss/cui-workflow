@@ -151,7 +151,9 @@ admits five open calls (`WorkflowStatus.MAX_CALL_DEPTH`)
 link (`1188`) and for a call (`1721-1730`)
 |refuses it unless the client names it as settled in the argument of `Verifier.verify`, for the action of an `auto`
 state or of an act and for a call (ADR-0020); a step kind names the outcomes of its step itself
-|cannot restore it; the argument does
+|cannot restore it. For an action and a call the argument does. For a job, which becomes a step kind, its step kind does:
+it sees the routes of its step (`StepKind.outcomes`) and can leave out an outcome that has none. It cannot tell a settled
+outcome from a forgotten one, so that check stays with pm
 
 |A bounding action without a route out of its cycle
 |admits a cycle of states that do not rest when one of its actions has a cycle measure (`3132-3143`)

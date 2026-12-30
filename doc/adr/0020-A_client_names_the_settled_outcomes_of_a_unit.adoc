@@ -57,7 +57,9 @@ as without it, and so is the rest of the unit.
 * *It holds for actions:* for that of a state without an actor and for that of every act of a state that waits.
 * *It holds for calls:* for what the called unit ends with, an exit, the outcome of a terminal state or `+stepped_out+`.
 The unit and the state that are named are those that call, so each call of a unit is settled on its own.
-* *It does not hold for steps.* A step kind names the outcomes of its step itself (`StepKind.outcomes`).
+* *It does not hold for steps.* A step kind names the outcomes of its step itself (`StepKind.outcomes`). It sees the
+routes of the step and can leave out an outcome that has none; a job of pm becomes such a step kind. It cannot tell a
+settled outcome from a forgotten one, so that check stays with the client.
 * *An entry that matches nothing has no effect* and is no finding. A misspelt one shows by the finding that stays.
 * *Why an outcome is settled is the client's.* The core is given names and asks for no reason.
 * *A settled outcome that occurs is a fault.* The step ends `Unsettled`, nothing has changed, and the fault is logged.
@@ -69,7 +71,8 @@ is stated in units, states and outcomes, without a client noun, and it needs not
 
 === Positive
 
-* A unit that pm composed is verified as it is stored, without a route that nobody wrote.
+* A unit that pm composed is verified as it is stored, without a route that nobody wrote: the argument settles the
+outcomes of its actions and calls, and the step kind of a job leaves out those of the job.
 * A client that names no settled outcome gets the findings that it gets without the argument.
 
 === Negative
@@ -79,6 +82,8 @@ because no second client shows it.
 * The core cannot tell whether an outcome was settled rightly. The client that names it answers for that.
 * One entry holds for every act of its state: a client cannot settle an outcome for one act and not for another that
 runs an action with an outcome of the same name.
+* The text format asks for at least one route at every action and at every call. So a state or an act of which every
+outcome is settled and none has a route cannot be written: a run that came to it would have no way on.
 * `offer` reads the state and the open call and not the routes of the call. So it says that the act `+step_out+` can be
 performed also where `+stepped_out+` is settled for the call, and the act then ends the step `Unsettled`.
 * A unit held alone against the rules (`Verifier.findings`) and the findings of a user interface (`Validations`) take
