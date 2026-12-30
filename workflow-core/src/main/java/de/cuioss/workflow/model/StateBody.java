@@ -40,7 +40,7 @@ public sealed interface StateBody {
      * Runs an action without waiting and goes on.
      *
      * @param action the action to run
-     * @param routes where each outcome of the action leads
+     * @param routes where the outcomes of the action lead; one that the client settled can have no route
      */
     record Auto(ActionCall action, List<Route> routes) implements StateBody {
 
@@ -59,7 +59,8 @@ public sealed interface StateBody {
      * @param entry  the name of the entry of the called unit, or {@code null} when the text names none, which a unit
      *               with one entry admits
      * @param args   the arguments that the text writes out, by name and in the order of the text
-     * @param routes where each exit of the called unit leads
+     * @param routes where the outcomes lead with which the called unit ends; one that the client settled can have no
+     *               route
      */
     record Call(String unit, @Nullable String entry, Map<String, ArgValue> args, List<Route> routes)
             implements StateBody {
