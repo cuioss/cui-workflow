@@ -62,7 +62,7 @@ routes of the step and can leave out an outcome that has none; a job of pm becom
 settled outcome from a forgotten one, so that check stays with the client.
 * *An entry that matches nothing has no effect* and is no finding. A misspelt one shows by the finding that stays.
 * *Why an outcome is settled is the client's.* The core is given names and asks for no reason.
-* *A settled outcome that occurs is a fault.* The step ends `Unsettled`, nothing has changed, and the fault is logged.
+* *A settled outcome that occurs and that no route names is a fault.* The step ends `Unsettled`, nothing has changed, and the fault is logged.
 
 pm alone needs this. It is the third exception to the test _Two clients_ (ADR-0001). It passes the other two tests: it
 is stated in units, states and outcomes, without a client noun, and it needs nothing of the world.

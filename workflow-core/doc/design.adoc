@@ -432,10 +432,11 @@ all the same. The text format asks for at least one route at every action and at
 every outcome is settled and none has a route cannot be written: a run that came to it would have no way on.
 `Verifier.findings`, which holds one unit against the rules, and `Validations`
 (<<descriptions,Descriptions>>) take no settled outcomes: each outcome without a route is a finding there.
-* *A settled outcome that occurs* ends the step `Unsettled`, and the fault is logged (<<runtime,The runtime>>). The run
-stands where it stood before the step: when a step that began inside a called unit ends that unit, the run is still in
-the called unit, and the call is open. `offer` does not read the routes of the call, so it says that the act `+step_out+`
-can be performed also where `+stepped_out+` is settled for the call; the act then ends the step in this way.
+* *A settled outcome that occurs and that no route names* ends the step `Unsettled`, and the fault is logged
+(<<runtime,The runtime>>). The run stands where it stood before the step: when a step that began inside a called unit
+ends that unit, the run is still in the called unit, and the call is open. `offer` does not read the routes of the call,
+so it says that the act `+step_out+` can be performed also where `+stepped_out+` is settled for the call; the act then
+ends the step in this way.
 * *Where a finding stands.* At the part that it is about, with the place that the parser gave it
 (xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state, an entry, a
 missing terminal state, the scope, the baseline, what the frontmatter names or a second unit of an id stands at the

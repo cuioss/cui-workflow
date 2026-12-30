@@ -116,7 +116,8 @@ final class BindingCheck implements Check {
 
     /**
      * Says whether the parameters of an act are those of its action. The sizes are compared as well, so that two
-     * declarations of one name on one side do not pass for a single one on the other.
+     * different declarations of one name on one side do not pass for a single one on the other; two identical ones
+     * count as one.
      */
     private static boolean serve(Set<ParameterDeclaration> ofAct, Set<ParameterDeclaration> ofAction) {
         return ofAct.size() == ofAction.size()
