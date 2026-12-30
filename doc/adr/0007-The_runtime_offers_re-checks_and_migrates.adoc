@@ -75,8 +75,8 @@ run through an exit is. The runtime keeps nothing between two calls, and the lim
 * *The act `+step_out+`.* With the option of the dialect on, `offer` says that the act can be performed in a state
 that waits for an actor inside a called unit, and `advance` performs it: the innermost call ends, and the calling
 state routes the outcome `+stepped_out+`. The verifier then asks every call for that route, whether or not the called
-unit has a terminal state with that outcome, and refuses a unit that declares an act `+step_out+`. With the option off
-nothing of this applies.
+unit has a terminal state with that outcome, unless the client settled the outcome for that call (ADR-0020), and
+refuses a unit that declares an act `+step_out+`. With the option off nothing of this applies.
 
 == Consequences
 
@@ -146,4 +146,4 @@ of pm's units, and an act of a unit takes a route inside that unit, while this o
 * xref:../evidence/research-other-engines.adoc#changing[Other Workflow Engines: Changing a definition while instances run]
 * xref:../../workflow-core/doc/design.adoc#rule[Design of `workflow-core`: The one rule]
 * xref:../clients/pm-design.adoc#hold[Design of the Move of pm-workflow: Where a plan stops]
-* ADR-0001, ADR-0018
+* ADR-0001, ADR-0018, ADR-0020

@@ -71,7 +71,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 
 |a guarded route on a call
 |a field: `Route` carries an optional `Guard`, in the grammar of an act's guard
-|a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. The one exception is an outcome of an action that the client settled: it needs no route (ADR-0020)
+|a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. The one exception is an outcome of an action or of a call that the client settled: it needs no route (ADR-0020)
 
 |a finding
 |a stable code and a severity; its wording is no contract

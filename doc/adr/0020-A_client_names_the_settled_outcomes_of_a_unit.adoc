@@ -6,7 +6,7 @@
 :source-highlighter: highlight.js
 
 // adr-metadata
-// summary: The verifier takes, beside the baseline, the outcomes of actions that a client settled for a state of a unit; such an outcome needs no route
+// summary: The verifier takes, beside the baseline, the outcomes of actions and of called units that a client settled for a state of a unit; such an outcome needs no route
 // tags: verification, outcomes, settled, pm
 // affects: workflow-core
 // supersedes:
@@ -20,17 +20,28 @@ Accepted
 
 == Context
 
-The verifier refuses a unit in which an outcome of an action has no route (`verify.outcomes`): the runtime would not
-know where to go on.
+The verifier refuses a unit in which an outcome of an action, or what a called unit ends with, has no route
+(`verify.outcomes`, `verify.calls`): the runtime would not know where to go on.
 
 pm-workflow composes the unit of a plan from a template and leaves states out. Every transition into such a state goes
-with it, so the unit can hold an action with an outcome for which no route is left. pm records why it left a state
-out, and an outcome whose transitions all led into states with such a record is settled by it. pm's validator takes
-the settled outcomes as an argument, by the id of the state, and counts them as routed. It does so for a state that
-runs a primitive or a job, and for no link
-(`pm-workflow/src/main/java/de/planmarshall/workflow/verify/WorkflowValidator.java` of `pm-mcp-core` at `6bb81fd8a`,
-lines 245 to 274 and 1171 to 1221, and `pm-workflow/src/main/java/de/planmarshall/workflow/plan/InstancePruner.java`,
-lines 164 to 173).
+with it, so an action or a call can be left with an outcome that has no route. pm records why it left a state out, and
+an outcome whose transitions all led into states with such a record is settled by it, that of a call as that of an
+action. The rule `land-lane` leaves out the state `finalize.allocate-remediation`. In the excerpt of the finalize phase
+that pm's specification shows, five calls route `+fix_requested+` to that state alone.
+
+pm's validator takes the settled outcomes as an argument, by the id of the state, and counts them as routed for a state
+that runs a primitive or a job. It does not count them for a link, and its rule for calls does not read them: it refuses
+a call that leaves out an exit of the called unit.
+
+These statements are read in `pm-mcp-core` at `6bb81fd8a`:
+
+* what is settled: `pm-workflow/src/main/java/de/planmarshall/workflow/plan/InstancePruner.java`, lines 164 to 173, over
+the transitions of every state, those of a call in line 268;
+* `land-lane`: `pm-workflow/src/main/resources/de/planmarshall/workflow/plan/composition-rules.json`, line 10; the
+calls in the specification, `doc/specification/workflow-dsl/03-reference-excerpt.adoc`, lines 101, 147, 166, 176
+and 186;
+* the validator: `pm-workflow/src/main/java/de/planmarshall/workflow/verify/WorkflowValidator.java`, lines 245 to 274
+and 1171 to 1221, and its rule for calls in lines 1672 to 1732.
 
 No rule of a client's dialect can bring pm's verdict back: a rule adds findings and takes none away. The unit text does
 not say either that an outcome is settled, and only the client knows it.
@@ -41,11 +52,12 @@ not say either that an outcome is settled, and only the client knows it.
 outcomes by the id of the unit and the id of the state
 (xref:../../workflow-core/doc/design.adoc#verification[Design of `workflow-core`: Verification]).
 
-* *It lifts one finding:* that an outcome of an action is not routed. It holds for the action of a state without an
-actor and for the action of every act of a state that waits. The routes that the unit does write are held against
-every rule as without it, and so is the rest of the unit.
-* *It holds for actions alone.* A step kind names the outcomes of its step itself (`StepKind.outcomes`), and a call
-routes what the called unit ends with.
+* *It lifts one finding:* that an outcome is not routed. The routes that the unit does write are held against every rule
+as without it, and so is the rest of the unit.
+* *It holds for actions:* for that of a state without an actor and for that of every act of a state that waits.
+* *It holds for calls:* for what the called unit ends with, an exit, the outcome of a terminal state or `+stepped_out+`.
+The unit and the state that are named are those that call, so each call of a unit is settled on its own.
+* *It does not hold for steps.* A step kind names the outcomes of its step itself (`StepKind.outcomes`).
 * *An entry that matches nothing has no effect* and is no finding. A misspelt one shows by the finding that stays.
 * *Why an outcome is settled is the client's.* The core is given names and asks for no reason.
 * *A settled outcome that occurs is a fault.* The step ends `Unsettled`, nothing has changed, and the fault is logged.
@@ -67,13 +79,16 @@ because no second client shows it.
 * The core cannot tell whether an outcome was settled rightly. The client that names it answers for that.
 * One entry holds for every act of its state: a client cannot settle an outcome for one act and not for another that
 runs an action with an outcome of the same name.
+* `offer` reads the state and the open call and not the routes of the call. So it says that the act `+step_out+` can be
+performed also where `+stepped_out+` is settled for the call, and the act then ends the step `Unsettled`.
 * A unit held alone against the rules (`Verifier.findings`) and the findings of a user interface (`Validations`) take
 no settled outcomes, so a composed unit shows a finding there that `verify` does not have.
 
 === Risks
 
-* An action answers a settled outcome all the same. The run then stands where it stood before the step, and it stays
-there until the action answers another outcome or the unit is changed.
+* An action answers a settled outcome all the same, or a called unit ends with one. The run then stands where it stood
+before the step: inside the called unit, with the call open, when the step began there. It stays there until the step
+comes to another outcome or the unit is changed.
 
 == Alternatives Considered
 

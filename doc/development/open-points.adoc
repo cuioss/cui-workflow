@@ -147,9 +147,10 @@ admits five open calls (`WorkflowStatus.MAX_CALL_DEPTH`)
 |restores it; `callDepth` 4 does so without a rule
 
 |An outcome without a route
-|counts it as routed when a prune record settles it, for an `auto` state and a job (`258`, `1221`)
+|counts it as routed when a prune record settles it, for an `auto` state and a job (`258`, `1221`); refuses it for a
+link (`1188`) and for a call (`1721-1730`)
 |refuses it unless the client names it as settled in the argument of `Verifier.verify`, for the action of an `auto`
-state or of an act (ADR-0020); a step kind names the outcomes of its step itself
+state or of an act and for a call (ADR-0020); a step kind names the outcomes of its step itself
 |cannot restore it; the argument does
 
 |A bounding action without a route out of its cycle
