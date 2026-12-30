@@ -40,6 +40,9 @@ public final class NeutralDialect {
     /** The rule with which {@link #stepping()} refuses a unit of a newer format. */
     public static final String NEWER_FORMAT = "shop.newer-format";
 
+    /** The one placeholder of the dialect. A dialect tells whether it admits a word and does not list its placeholders. */
+    static final String PLACEHOLDER = "item";
+
     private NeutralDialect() {
     }
 
@@ -141,7 +144,7 @@ public final class NeutralDialect {
                 .frontmatterKeys("name", "author")
                 .inputTypes("path", "label", "list<path>")
                 .parameterTypes("schema")
-                .placeholders("item")
+                .placeholders(PLACEHOLDER)
                 .reserved("timer", "paid");
     }
 }

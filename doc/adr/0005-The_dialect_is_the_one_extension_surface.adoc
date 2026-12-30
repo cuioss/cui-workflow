@@ -75,7 +75,7 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 |a clause is out, because the core never reads one. An outcome is routed once, or twice by a guard and its negation, which the verifier checks by the shape of the two trees. The one exception is an outcome of an action or of a call that the client settled: it needs no route (ADR-0020)
 
 |a unit of another version of the text format
-|the dialect gives the finding, and the unit stays refused, as an error whatever the severity of the finding is. A dialect without this part leaves the finding to the parser
+|the dialect gives the finding, and the unit stays refused, as an error whatever the severity of the finding is. A dialect without this part leaves the finding to the parser. A unit that is refused before the number of its format is read, for example for its frontmatter, does not reach the dialect
 |only the client knows what a person has to do about the unit: to migrate it, or to upgrade the program
 
 |a finding
