@@ -38,21 +38,28 @@ Three tests decide whether something belongs in the core:
 
 What fails a test is a client's, and reaches the core through the dialect (<<dialect,The dialect>>) or not at all.
 
-*Two parts of the runtime fail the test _Two clients_ and are in the core all the same* (ADR-0001, ADR-0007). pm needs
-them, and no need of git-forms is known:
+*Three parts of the core fail the test _Two clients_ and are in it all the same* (ADR-0001). pm needs them, and no need
+of git-forms is known. The first two are parts of the runtime (ADR-0007), the third is an argument of the verifier
+(ADR-0020):
 
 * *A step that is held, and the way on from it.* The runtime ends a step at a state that it has entered and that does
 not rest, with the effects up to there, and goes on later from such a state.
 * *The act `+step_out+`,* which no unit declares: with the option of the dialect on, an actor leaves a called unit
 through it, and every call routes the outcome `+stepped_out+`.
+* *The settled outcomes of a unit.* An outcome of an action, or what a called unit ends with, needs no route in a state
+for which the client names it as settled. That holds for `+stepped_out+` as well.
 
-Both pass the other two tests: each is stated in states, calls and routes, and needs nothing of the world. They are in
-the core because a client cannot do them beside it. The place where a step is held lies between two states of one
-step, which the interpreter alone reaches, and the call that the act ends is a frame of the instance, which the
-interpreter alone opens and closes. Without them pm would have to change what it stores, which the measure of its move
-does not admit (xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]).
-A dialect that has no part that holds a step, and that leaves the option off, gets the steps, the offers and the
-findings that it gets without them (<<runtime,The runtime>>).
+All three pass the other two tests: each is stated in states, calls, routes and outcomes, and needs nothing of the
+world. They are in the core because a client cannot do them beside it. The place where a step is held lies between two
+states of one step, which the interpreter alone reaches, and the call that the act ends is a frame of the instance,
+which the interpreter alone opens and closes. Without these two pm would have to change what it stores, which the
+measure of its move does not admit (xref:../../doc/clients/pm-design.adoc#unchanged[Design of the Move of pm-workflow: What must not change]).
+And a finding of a generic check is the verifier's: a rule of a client adds findings and takes none away.
+
+A client that uses none of the three notices none. A dialect that has no part that holds a step, and that leaves the
+option off, gets the steps, the offers and the findings that it gets without them (<<runtime,The runtime>>), and a call
+of the verifier that names no settled outcome gets the findings that it gets without the argument
+(<<verification,Verification>>).
 
 [[context]]
 == Context
@@ -124,7 +131,7 @@ primitives and `status.json` are untouched by the extraction, and the only modul
 |any atom; `+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+` become pm's atoms
 
 |*Route*
-|outcome → state, with an optional guard; every outcome of an action is routed exactly once by a route without a guard, or twice by a pair of routes that carry a guard and its negation (ADR-0005)
+|outcome → state, with an optional guard; every outcome of an action is routed exactly once by a route without a guard, or twice by a pair of routes that carry a guard and its negation (ADR-0005), and so is everything that a called unit ends with. An outcome of an action or of a call that the client settled needs no route (ADR-0020)
 |step completion (`completes … as …`); the atom of a route's guard. pm's call sites route `done` twice, under `+guard result.<f>+` and `+guard not result.<f>+` (`01-grammar.adoc:220-225`). That guard changes routing, so it is no clause the core never reads: the core models it, and the atom and its rules are pm's (only on a call, only on `done`, always as a pair, the callee declares a result: pm's fixtures `verify/refused/result-guard-*.pmwf`)
 
 |*Outcome class*
@@ -248,7 +255,8 @@ that it was held, as it records the end of a run through an exit, and calls `res
 unit through an act that no unit declares. `offer` says that it can be performed (`Offer.stepOut`): in a state that
 waits for an actor, with a call open. `advance` performs it there, without a guard and without parameters: the
 innermost frame ends, and the state that made the call routes the outcome `+stepped_out+`, as it routes the outcome of
-a terminal state. The verifier asks every call for that route and refuses a unit that declares an act of the name
+a terminal state. The verifier asks every call for that route, unless the client settled the outcome for the state that
+calls, and refuses a unit that declares an act of the name
 (<<verification,Verification>>). With the option off the act is unknown, as any act that the state does not have.
 * *The end.* `Step.Ended` names the outcome of the outermost unit. The instance stands in the terminal state, or, where
 a route led to an exit, in the state from which it led out: an exit is no state. Whether a run has ended is the
@@ -280,10 +288,11 @@ guard fails through a negation alone: what stands under `not` holds and gave no 
 Where a term that fails has a reason, the first such term gives the reason of the guard. An `or` without a term,
 which code can build and no text can write, does not hold and has no reason either. `start` refuses with `PARAMETERS` alone: the unit, its version or the
 entry is not there, or the arguments do not fit.
-* *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that an action or a step does not
-declare, a reason that an atom does not declare, a step that waits and awaits no event, a part that the dialect of the
-runtime does not have, and more states passed in one step than the chain limit admits. The state of a call counts when
-the unit is entered and again when it routes the end of the unit
+* *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that has no route, because an
+action or a step does not declare it, or because the client settled it and an action answers it or a called unit ends
+with it all the same (<<verification,Verification>>), a reason that an atom does not declare, a step that waits and
+awaits no event, a part that the dialect of the runtime does not have, and more states passed in one step than the
+chain limit admits. The state of a call counts when the unit is entered and again when it routes the end of the unit
 (xref:LogMessages.adoc[Log Messages of `workflow-core`]). `offer` shows an act whose atom does so as undecided. An
 exception that a client's code throws is not caught.
 * *A guarded pair of routes* is decided by the core through the dialect's atom: held takes the route that carries
@@ -324,7 +333,7 @@ checks are the graph-only parts of pm's rules:
 
 |2 outcomes
 |`verify.outcomes`
-|every outcome of an action and of a step is routed exactly once without a guard, or by a pair of routes under a guard and its negation; never by one guarded route alone; no route names an outcome that is none
+|every outcome of an action and of a step is routed exactly once without a guard, or by a pair of routes under a guard and its negation; never by one guarded route alone; no route names an outcome that is none. An outcome of an action that the client settled needs no route
 |model-job and question outcomes, the default `lost` route
 
 |3 graph
@@ -339,7 +348,7 @@ checks are the graph-only parts of pm's rules:
 
 |6 calls
 |`verify.calls`
-|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not the unit ends with it. With the option off, a route of `+stepped_out+` of a unit that has neither an exit of that name nor a terminal state with that outcome names no end of that unit and is refused
+|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not the unit ends with it. With the option off, a route of `+stepped_out+` of a unit that has neither an exit of that name nor a terminal state with that outcome names no end of that unit and is refused. An end that the client settled for the unit and the state that call needs no route
 |phase fallbacks, remediation, landing variants, the unit-type table
 
 |7 call graph
@@ -374,19 +383,36 @@ checks are the graph-only parts of pm's rules:
 
 |===
 
-* *One pass.* The verifier takes the units, the dialect and the baseline. For each unit, in the order given, it runs
-the generic checks in the order of `verify.declarations`, `verify.binding`, `verify.outcomes`, `verify.graph`,
-`verify.migration`, `verify.calls`, `verify.call-graph`, `verify.outcome-class`, `verify.cycles` and `verify.form`, and
-then the checks of the dialect. A client's *rule set* is a list of further checks with their own rule ids, run in the
-same pass and reported in the same list and the same shape (rule, resource, line, column, message). A generic check is
-a check as a client's is: it reads a unit and the units beside it, and holds the dialect or the baseline that the
-verifier was given, and nothing of another check.
+* *One pass.* The verifier takes the units, the dialect, the baseline and the settled outcomes. For each unit, in the
+order given, it runs the generic checks in the order of `verify.declarations`, `verify.binding`, `verify.outcomes`,
+`verify.graph`, `verify.migration`, `verify.calls`, `verify.call-graph`, `verify.outcome-class`, `verify.cycles` and
+`verify.form`, and then the checks of the dialect. A client's *rule set* is a list of further checks with their own
+rule ids, run in the same pass and reported in the same list and the same shape (rule, resource, line, column,
+message). A generic check is a check as a client's is: it reads a unit and the units beside it, and holds the dialect,
+the baseline or the settled outcomes that the verifier was given, and nothing of another check.
 * *The answer* is the verified units with the warnings, or the findings. One finding of the severity error refuses
 every unit that was given. Verified units are made by the verifier alone (WFC-X6).
 * *The units are verified together.* A call is followed to the unit that it names among them, so a unit is given with
 every unit it calls, and each id once.
 * *The baseline is an argument* (WFC-D5): for the id of a unit, the state names of its earlier versions. Without one a
 migration is held against its own unit alone.
+* *The settled outcomes are an argument* (`SettledOutcomes`, WFC-V3; ADR-0020): for the id of a unit and the id of a
+state, the names of the outcomes that need no route there. An entry lifts one finding, that an outcome is not routed, and
+leaves every other:
+** *for an action* (`verify.outcomes`), that of a state without an actor and that of every act of a state that waits;
+** *for a call* (`verify.calls`), what the called unit ends with: an exit, the outcome of a terminal state, and
+`+stepped_out+` where the dialect has that option on. The unit and the state that are named are those that call, and not
+the called unit, so each call of a unit is settled on its own.
+* *What a settlement leaves.* The outcomes of a step need their routes, because a step kind names those of its step
+itself. A settled outcome with one guarded route alone is a finding, and so is a route that names no outcome of the
+action or no end of the called unit. `verify.graph` and `verify.cycles` read the routes that the unit has. An entry that
+matches no unit, no state or no outcome has no effect and is no finding, and neither is one for an outcome that is routed
+all the same. `Verifier.findings`, which holds one unit against the rules, and `Validations`
+(<<descriptions,Descriptions>>) take no settled outcomes: each outcome without a route is a finding there.
+* *A settled outcome that occurs* ends the step `Unsettled`, and the fault is logged (<<runtime,The runtime>>). The run
+stands where it stood before the step: when a step that began inside a called unit ends that unit, the run is still in
+the called unit, and the call is open. `offer` does not read the routes of the call, so it says that the act `+step_out+`
+can be performed also where `+stepped_out+` is settled for the call; the act then ends the step in this way.
 * *Where a finding stands.* At the part that it is about, with the place that the parser gave it
 (xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state, an entry, a
 missing terminal state, the scope, the baseline, what the frontmatter names or a second unit of an id stands at the
@@ -706,7 +732,8 @@ that is neither a state nor an exit is shown as a state that the structure does 
 * *A unit with a line `start` has one entry, named `start`,* as the runtime enters it (<<runtime,The runtime>>). A unit that binds an entry of
 this name has no such line, so the two do not meet. A call that names no entry has the only entry of the called unit.
 * *The exits* are the declared ones, and after them each outcome of a terminal state that is none of them: a caller
-routes both. A terminal state has one route, to the exit of its outcome, on its own line.
+routes both, but for one that the client settled (<<verification,Verification>>). A terminal state has one route, to
+the exit of its outcome, on its own line.
 * *The class of an outcome is one string.* A class of the core is the name of its constant (`SUCCESS`, `SKIP`,
 `FAILURE`, `INDETERMINATE`, `UNSETTLED`), and a class of the dialect is its word, as a unit text writes it. The two do
 not meet: a name of the core is upper case, and a word of a dialect is lower case. The class is

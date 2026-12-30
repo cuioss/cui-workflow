@@ -147,7 +147,7 @@ walks through the units of the test dialect.
 |P
 
 |WFC-X9
-|With an option of the dialect on, an actor leaves a called unit through the act `+step_out+`, which no unit declares: `offer` says that it can be performed, `advance` ends one call, and the calling state routes the outcome `+stepped_out+`. The verifier asks every call for that route and refuses a unit that declares the act. With the option off nothing of it applies.
+|With an option of the dialect on, an actor leaves a called unit through the act `+step_out+`, which no unit declares: `offer` says that it can be performed, `advance` ends one call, and the calling state routes the outcome `+stepped_out+`. The verifier asks every call for that route, unless the client settled the outcome there (WFC-V3), and refuses a unit that declares the act. With the option off nothing of it applies.
 |pm (`stepOut`); the owner, as an exception to the test _Two clients_ (ADR-0007)
 |P
 
@@ -173,6 +173,11 @@ makes are what the runtime is built from (WFC-X6).
 |A client's rule set is a list of further checks, run in the same pass and reported in the same shape.
 |new
 |D (the document profile), P (plan rules, compiled invariants)
+
+|WFC-V3
+|A client can name, for a state of a unit, the outcomes that it settled: those of an action, and what a unit that the state calls ends with. Such an outcome needs no route in that state. No other finding is lifted, and an entry that matches nothing has no effect.
+|pm (a unit composed without some states of its template); the owner, as an exception to the test _Two clients_ (ADR-0020)
+|P
 
 |===
 
@@ -362,7 +367,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |WFC-X1 to -X9
 |xref:design.adoc#runtime[Design of `workflow-core`: The runtime]; xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]
 
-|WFC-V1, -V2
+|WFC-V1 to -V3
 |xref:design.adoc#verification[Design of `workflow-core`: Verification]; xref:types.adoc#verify[Types of `workflow-core`: `verify`]
 
 |WFC-E1 to -E3

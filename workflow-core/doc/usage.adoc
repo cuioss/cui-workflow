@@ -32,7 +32,8 @@ a value; none throws for a text, a unit or an act that it refuses
 |the text of the unit in the one form of the printer
 
 |`verify`
-|`Verifier.verify(units, dialect)`, with a `Baseline` where units change
+|`Verifier.verify(units, dialect)`, with a `Baseline` where units change, and with `SettledOutcomes` after the baseline
+for a unit in which an outcome has no route left
 |`Verification.Verified` with the verified units, or `Verification.Refused` with the findings
 
 |`runtime`
@@ -138,6 +139,10 @@ where `offer` says it can be and unknown where not; in a run that repeats, it pe
 no fault, or which one. It collects every record of the core in the JVM, so a test that opens one does not run beside
 another test that calls the core.
 |===
+
+The kit takes no `SettledOutcomes`. A client with a unit in which an outcome has no route left has it verified with
+`Verifier.verify(units, dialect, baseline, settled)` and hands the verified units to `Conformance.runs`, which takes
+them as any others.
 
 A method that asserts fails as an assertion of JUnit does, with the findings or the step it got instead. The Javadoc of
 the package is the reference.
