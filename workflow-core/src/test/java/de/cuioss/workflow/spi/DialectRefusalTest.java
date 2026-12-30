@@ -248,16 +248,24 @@ class DialectRefusalTest {
     }
 
     @TestFactory
-    @DisplayName("A type of the dialect that takes a type of the text format is refused")
+    @DisplayName("A type of the dialect that takes a type of the text format is refused, but for the type text of an input")
     Stream<DynamicTest> shouldRefuseTypeOfTheFormat() {
-        return Stream.of(Keywords.TEXT, Keywords.INT, Keywords.ENUM, Keywords.LIST).flatMap(keyword -> Stream.of(
+        var ofAnInput = Stream.of(Keywords.INT, Keywords.ENUM, Keywords.LIST).map(keyword ->
                 refusal("the type of an input " + keyword, neutral().words(typed(keyword, "schema")),
-                        Dialect.Builder.KEYWORD_CLASH, keyword),
+                        Dialect.Builder.KEYWORD_CLASH, keyword));
+        var others = Stream.of(Keywords.TEXT, Keywords.INT, Keywords.ENUM, Keywords.LIST).flatMap(keyword -> Stream.of(
                 refusal("the type of a parameter " + keyword, neutral().words(typed("path", keyword)),
                         Dialect.Builder.KEYWORD_CLASH, keyword),
                 refusal("the type of an input list<" + keyword + ">",
                         neutral().words(typed("list<" + keyword + ">", "schema")), Dialect.Builder.KEYWORD_CLASH,
                         "list<" + keyword + ">")));
+        return Stream.concat(ofAnInput, others);
+    }
+
+    @Test
+    @DisplayName("A dialect can name text as a type of an input, although it is a keyword of the text format")
+    void shouldAcceptTextAsTypeOfAnInput() {
+        assertInstanceOf(Built.Ready.class, neutral().words(typed("text", "schema")).build());
     }
 
     @Test

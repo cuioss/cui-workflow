@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,8 @@ import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.model.InputDeclaration;
+import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.OutcomeClass;
 import de.cuioss.workflow.model.Route;
@@ -50,6 +53,8 @@ import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Place;
+import de.cuioss.workflow.spi.Scope;
+import de.cuioss.workflow.spi.Words;
 import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
@@ -168,6 +173,32 @@ class DialectGrammarTest {
 
     private static String calledEntry(Unit read) {
         return assertInstanceOf(StateBody.Call.class, read.states().getLast().body()).entry();
+    }
+
+    @TestFactory
+    @DisplayName("The type text of an input is one of the dialect that names it, and its brackets are kept unread")
+    Stream<DynamicTest> shouldReadTextAsTypeOfAnInput() {
+        return Stream.of(
+                textInput("text", null, false),
+                textInput("text[1..20]", "1..20", false),
+                textInput("text[1..20]?", "1..20", true),
+                textInput("text[a b]", "a b", false));
+    }
+
+    private DynamicTest textInput(String written, @Nullable String argument, boolean optional) {
+        return dynamicTest(written, () -> {
+            var typed = plain.toBuilder().words(Words.builder().scope("shop", Scope.Terminal.OPTIONAL, false)
+                    .unitTypes("order").relations("next").inputTypes("text").build()).build().orElseThrow();
+            var text = sale.replace("type: order\n", "type: order\ninput: note\ninput_type: " + written + "\n");
+
+            var read = assertInstanceOf(Parsed.Ready.class, UnitParser.parse(SALE, text, typed)).unit();
+
+            assertAll(
+                    () -> assertEquals(List.of(new InputType.OfDialect("text", argument)),
+                            read.inputs().stream().map(InputDeclaration::type).toList()),
+                    () -> assertEquals(optional, read.inputs().getFirst().optional()),
+                    () -> assertEquals(text, UnitPrinter.print(read, typed)));
+        });
     }
 
     @Test

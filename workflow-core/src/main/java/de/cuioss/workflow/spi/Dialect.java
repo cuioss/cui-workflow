@@ -462,11 +462,12 @@ public final class Dialect<S, E> {
          * share a keyword, when two atoms share an alias, when a clause, the first word of a step kind or an alias is one
          * of the {@link Keywords} of the text format, when a clause or an alias is no word of the text format or a step
          * kind is not such words with one blank between them, when a type of a parameter is no word, a type of an input
-         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format, when a class of an
-         * outcome is no word or one of the classes of the core, when a form is given for a relation that the words do
-         * not name, when an action names a class of an outcome that the words do not name, when an atom takes an
-         * argument after a dot that it does not declare, or has no alias to stand before the dot, when a part to
-         * replace was not there, and when an option is out of range. A builder whose replacement failed stays refused.
+         * neither a word nor {@code list<word>}, or the word of a type a keyword of the text format other than the type
+         * {@code text} of an input, when a class of an outcome is no word or one of the classes of the core, when a form
+         * is given for a relation that the words do not name, when an action names a class of an outcome that the words
+         * do not name, when an atom takes an argument after a dot that it does not declare, or has no alias to stand
+         * before the dot, when a part to replace was not there, and when an option is out of range. A builder whose
+         * replacement failed stays refused.
          *
          * @return the dialect, or what is wrong with its parts
          */
@@ -543,7 +544,8 @@ public final class Dialect<S, E> {
 
         /**
          * Reports a type that is no word, or for an input neither a word nor a list of one, and one whose word is a
-         * keyword of the text format. A list is no type of a parameter: the list of the core takes a type of the
+         * keyword of the text format. The type {@code text} of an input is admitted, because the core has none for an
+         * input; {@code list<text>} is not. A list is no type of a parameter: the list of the core takes a type of the
          * dialect as its element, and a text could not tell the two apart.
          */
         private static void reportTypes(Set<String> types, boolean ofInput, List<Finding> findings) {
@@ -553,7 +555,7 @@ public final class Dialect<S, E> {
                 var word = ofInput ? elementOf(type) : type;
                 if (!Keywords.isWord(word)) {
                     findings.add(Finding.ofDialect(INVALID_WORD, "The " + kind + " '" + type + "' is " + form));
-                } else if (Keywords.ALL.contains(word)) {
+                } else if (Keywords.ALL.contains(word) && !(ofInput && Keywords.TEXT.equals(type))) {
                     findings.add(Finding.ofDialect(KEYWORD_CLASH,
                             "The " + kind + " '" + type + "' takes a keyword of the text format"));
                 }

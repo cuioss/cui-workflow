@@ -41,7 +41,8 @@ import de.cuioss.workflow.model.Form;
  *                        the words of {@link de.cuioss.workflow.model.OutcomeClass.Core}
  * @param frontmatter     the keys of the frontmatter beside those of the core, each with what a user interface asks for
  * @param inputTypes      the types of an input beyond those of the core, such as {@code path}: each a word of the text
- *                        format or {@code list<word>}, the word no keyword of the format
+ *                        format or {@code list<word>}, the word no keyword of the format. The one keyword that can stand
+ *                        here is {@code text}, alone and not as the element of a list
  * @param parameterTypes  the types of a parameter beyond those of the core, such as {@code schema}: each a word of the
  *                        text format and no keyword of it. The list of the core takes one as its element
  * @param placeholders    the words that can stand for an object of the client in the id of an act, such as {@code item} in
@@ -202,7 +203,7 @@ Set<String> parameterTypes, Set<String> placeholders, Set<String> reserved) {
         }
 
         /**
-         * Adds types of an input.
+         * Adds types of an input. {@code text} is the one keyword of the text format that can be one.
          *
          * @param words the words
          * @return this builder

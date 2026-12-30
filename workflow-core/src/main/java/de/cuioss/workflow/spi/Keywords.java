@@ -65,7 +65,7 @@ public final class Keywords {
     public static final String NOT = "not";
     /** Stands before the id of an atom in a guard: {@code predicate:<id>}. */
     public static final String PREDICATE = "predicate";
-    /** The type of a free text. */
+    /** The type of a free text: one of the core for a parameter, and for an input one that a dialect can name. */
     public static final String TEXT = "text";
     /** The type of an integer. */
     public static final String INT = "int";
@@ -76,7 +76,7 @@ public final class Keywords {
 
     /**
      * Every keyword of the text format. A dialect takes none of them for a clause, for the first word of a step kind,
-     * for an alias or for a type.
+     * for an alias or for a type. The one exception is {@link #TEXT}, which can be a type of an input.
      */
     public static final Set<String> ALL = Set.of(WORKFLOW, VERSION, FORMAT, SCOPE, START, ENTRY, MIGRATE, STATE,
             TERMINAL, AUTO, CALL, LINK, GUARD, DO, AND, OR, NOT, PREDICATE, TEXT, INT, ENUM, LIST);
