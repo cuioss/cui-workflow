@@ -73,8 +73,8 @@ public final class Verifier {
     }
 
     /**
-     * Verifies units in which an outcome of an action can be left without a route, because the client settled it, and
-     * their migrations against the states of their earlier versions.
+     * Verifies units in which an outcome of an action, or what a called unit ends with, can be left without a route,
+     * because the client settled it, and their migrations against the states of their earlier versions.
      *
      * @param units    the units that belong together, each with every unit it calls
      * @param dialect  the dialect of the client

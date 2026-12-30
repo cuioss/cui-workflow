@@ -18,7 +18,6 @@ package de.cuioss.workflow.verify.internal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 
 import de.cuioss.workflow.model.ActionCall;
@@ -78,14 +77,7 @@ final class OutcomesCheck implements Check {
     private void action(ActionCall call, List<Route> routes, Set<String> ofState, List<Finding> findings) {
         dialect.action(call.id())
                 .map(action -> RouteCoverage.findings(rule(), "the action '" + call.id() + "'",
-                        toRoute(action.outcomes().keySet(), routes, ofState), routes, call.location()))
+                        RouteCoverage.toRoute(action.outcomes().keySet(), routes, ofState), routes, call.location()))
                 .ifPresent(findings::addAll);
-    }
-
-    /** Leaves out what is settled and has no route: a settled outcome with a route is held against the rule. */
-    private static Set<String> toRoute(Set<String> outcomes, List<Route> routes, Set<String> ofState) {
-        var routed = routes.stream().map(Route::outcome).collect(Collectors.toSet());
-        return outcomes.stream().filter(outcome -> routed.contains(outcome) || !ofState.contains(outcome))
-                .collect(Collectors.toSet());
     }
 }

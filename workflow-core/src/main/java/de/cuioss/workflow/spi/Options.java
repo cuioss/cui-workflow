@@ -26,10 +26,10 @@ package de.cuioss.workflow.spi;
  *                        declares. With it the runtime offers and performs the act in a state that waits for an actor
  *                        inside a called unit: the unit ends with the outcome {@value #STEPPED_OUT}, which the calling
  *                        state routes. The verification then asks every call for a route of that outcome, whatever
- *                        the called unit ends with, and refuses a unit that declares an act of that id. Without it
- *                        the act is refused as every other one that the state does not declare, and the outcome is
- *                        one of a call only where the called unit ends with it, through an exit of that name or a
- *                        terminal state with that outcome
+ *                        the called unit ends with, unless the client settled the outcome for the state that calls,
+ *                        and refuses a unit that declares an act of that id. Without it the act is refused as every
+ *                        other one that the state does not declare, and the outcome is one of a call only where the
+ *                        called unit ends with it, through an exit of that name or a terminal state with that outcome
  * @since 0.1.0
  */
 public record Options(int callDepth, int chainLimit, SizeBounds sizes, boolean implicitStepOut) {

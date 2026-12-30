@@ -60,7 +60,8 @@ public final class VerifyRules {
 
     /**
      * A call does not fit the unit it calls: the unit or its entry does not exist, the unit cannot be called, an
-     * argument is not declared, has another type or is missing, or what the unit ends with is not routed.
+     * argument is not declared, has another type or is missing, or what the unit ends with is not routed. An end that
+     * the client names in {@link SettledOutcomes} for the unit and the state that call needs no route.
      */
     public static final String CALLS = "verify.calls";
 

@@ -20,20 +20,28 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The outcomes of actions that need no route, by unit and state: a client that composes a unit and leaves states out
- * names here each outcome whose routes all led to a state that is left out. Why an outcome is settled is the business
- * of the client.
+ * The outcomes that need no route, by unit and state: a client that composes a unit and leaves states out names here
+ * each outcome whose routes all led to a state that is left out. Why an outcome is settled is the business of the
+ * client.
  *
- * <p>A settlement lifts one finding of the rule {@link VerifyRules#OUTCOMES}: that the outcome of an action is not
- * routed. It holds for the action of a state that runs one without an actor and for the action of every act of a state
- * that waits. Whatever routes the unit still writes are held against the rule as ever, and so is the unit against every
- * other rule. The outcomes of a step and of a call are not settled here.
+ * <p>A settlement lifts one finding, that an outcome is not routed:
+ * <ul>
+ * <li>an outcome of an action ({@link VerifyRules#OUTCOMES}), for the action of a state that runs one without an actor
+ * and for the action of every act of a state that waits;</li>
+ * <li>what a called unit ends with ({@link VerifyRules#CALLS}): an exit, the outcome of a terminal state, and
+ * {@value de.cuioss.workflow.spi.Options#STEPPED_OUT} of an actor who leaves the unit. The unit and the state that are
+ * named are the ones that call, not the called unit, so each call of a unit is settled on its own.</li>
+ * </ul>
+ * Whatever routes the unit still writes are held against the rules as ever, and so is the unit against every other
+ * rule. The outcomes of a step are not settled here: a step kind names those of its step itself.
  *
  * <p>The names are read for the units that are verified: an entry that matches no unit, no state or no outcome has no
  * effect and is no finding, and neither is one for an outcome that is routed all the same.
  *
- * <p>A settled outcome is not expected to occur. When an action returns it at run time and no route names it, the step
- * ends {@code Unsettled} with a logged fault.
+ * <p>A settled outcome is not expected to occur. When an action answers it at run time, or a called unit ends with it,
+ * and no route names it, the step ends {@code Unsettled} with a logged fault. Nothing has changed then: the run stands
+ * where it stood before that step. When the step began inside the called unit, the run is still there and the call is
+ * still open.
  *
  * @param outcomes the names of the settled outcomes, by the id of the unit and the id of the state
  * @since 0.1.0

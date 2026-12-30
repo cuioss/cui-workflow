@@ -31,6 +31,7 @@ import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Options;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.SettledOutcomes;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -40,14 +41,18 @@ import de.cuioss.workflow.verify.VerifyRules;
  * written; one whose type is a word of the dialect may be left to the input resolver of a dialect that has one. What
  * the unit can end with, its exits and the outcomes of its terminal states, is routed as the outcomes of an action
  * are. Where the dialect lets an actor leave a called unit ({@link Options#implicitStepOut()}), every unit can end
- * with the outcome {@value Options#STEPPED_OUT} as well, whether or not one of its terminal states has it.
+ * with the outcome {@value Options#STEPPED_OUT} as well, whether or not one of its terminal states has it. An end that
+ * {@link SettledOutcomes} names for the unit and the state that call needs no route; one that is routed all the same is
+ * held against the rule as any other.
  */
 final class CallsCheck implements Check {
 
     private final Dialect<?, ?> dialect;
+    private final SettledOutcomes settled;
 
-    CallsCheck(Dialect<?, ?> dialect) {
+    CallsCheck(Dialect<?, ?> dialect, SettledOutcomes settled) {
         this.dialect = dialect;
+        this.settled = settled;
     }
 
     @Override
@@ -60,7 +65,8 @@ final class CallsCheck implements Check {
         var findings = new ArrayList<Finding>();
         for (var state : unit.states()) {
             if (state.body() instanceof StateBody.Call call) {
-                units.find(call.unit()).ifPresentOrElse(called -> call(state, call, called, findings),
+                var ofState = settled.of(unit.ref().id(), state.id());
+                units.find(call.unit()).ifPresentOrElse(called -> call(state, call, called, ofState, findings),
                         () -> findings.add(error(state, "calls the unit '" + call.unit()
                                 + "', which is not among the units that are verified together")));
             }
@@ -68,18 +74,18 @@ final class CallsCheck implements Check {
         return findings;
     }
 
-    private void call(State state, StateBody.Call call, Unit called, List<Finding> findings) {
+    private void call(State state, StateBody.Call call, Unit called, Set<String> ofState, List<Finding> findings) {
         if (dialect.words().scope(called.scope()).filter(scope -> !scope.callable()).isPresent()) {
             findings.add(error(state, "calls the unit '" + call.unit() + "', whose scope '" + called.scope()
                     + "' cannot be called"));
         }
         entry(state, call, called, findings);
         arguments(state, call, called, findings);
-        findings.addAll(RouteCoverage.findings(rule(), "the unit '" + call.unit() + "'", ends(called),
-                call.routes(), state.location()));
+        findings.addAll(RouteCoverage.findings(rule(), "the unit '" + call.unit() + "'",
+                RouteCoverage.toRoute(ends(called), call.routes(), ofState), call.routes(), state.location()));
     }
 
-    /** {@return what a call of a unit routes: what the unit ends with, and the outcome of an actor who leaves it} */
+    /** {@return the ends that a call can have: those of the unit, and the outcome of an actor who leaves it} */
     private Set<String> ends(Unit called) {
         var ends = Units.ends(called);
         if (dialect.options().implicitStepOut()) {

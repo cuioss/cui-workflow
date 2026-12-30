@@ -219,6 +219,30 @@ final class VerifyFixtures {
         });
     }
 
+    /** {@return one outcome settled for one state of a unit} */
+    static SettledOutcomes settling(String unit, String state, String outcome) {
+        return new SettledOutcomes(Map.of(unit, Map.of(state, Set.of(outcome))));
+    }
+
+    /**
+     * Puts a changed text in the place of a verified fixture and verifies the units with settled outcomes.
+     *
+     * @param name     what the case shows
+     * @param fixture  the verified fixture whose text is changed
+     * @param changed  the text that takes its place
+     * @param settled  the settled outcomes
+     * @param expected where each finding stands; none when the units are verified
+     */
+    static DynamicTest expectSettled(String name, String fixture, String changed, SettledOutcomes settled,
+            At... expected) {
+        return dynamicTest(name, () -> {
+            var verification = Verifier.verify(replacing(parse(resource(VERIFIED, fixture), changed)), dialect(),
+                    baseline(), settled);
+
+            assertEquals(expected(fixture, changed, expected), places(verification));
+        });
+    }
+
     /**
      * Changes the text of a verified fixture and expects the units to be verified all the same.
      *
