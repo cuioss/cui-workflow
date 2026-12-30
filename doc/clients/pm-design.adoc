@@ -8,7 +8,8 @@
 xref:../README.adoc[cui-workflow documentation] » Clients
 
 How the requirements of xref:pm-requirements.adoc[Requirements of pm-workflow] are met. *Goal:* pm-workflow keeps its behaviour and the content of its units, and
-runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WFC-B3).
+runs on `workflow-core`. It is the only module of pm that sees the core and is adapted to it (WFC-B2 and WFC-B3);
+pm-core changes only where it names the suffix of a unit file (WFP-2, WFP-5).
 
 [[changes]]
 == What changes
@@ -17,7 +18,7 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
  before                                  after
  pm-workflow ──► pm-core                 pm-workflow ──► workflow-core
  pm-provider-* ──► pm-core (SPI)         pm-workflow ──► pm-core            (unchanged)
- pm-runtime    ──► pm-core               pm-provider-*, pm-runtime ──► pm-core   (unchanged; they never see the core)
+ pm-runtime    ──► pm-core               pm-provider-*, pm-runtime ──► pm-core   (unchanged; none of the three sees the core)
 ....
 
 [cols="1,1",options="header"]
@@ -55,7 +56,7 @@ runs on `workflow-core`. It is the only module of pm that changes (WFC-B2 and WF
 |stay: the loaders become pm's unit source
 
 |unit files
-|renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification
+|renamed from `.pmwf` to `.cwf` (WFC-D7, WFP-2), content unchanged: the default units, the fixtures and every path that names them in loaders, tests and the specification. The rename reaches everything that names the suffix, in pm-core and in `pm-mcp-clients` as well
 
 |`plan-marshall-documentation/doc/specification/module-structure.adoc`
 |a third repository. To rewrite: line 164 (the pm-workflow row), 667 ("pm-workflow on pm-core only"), 789 (why pm-workflow is separate), 798 ("the hypermedia state engine … cannot be separated from the interpreter"), and the Artifact Flow section (ADR-0003). Lines 292, 665, 668 and 669 stay true under WFC-B3
@@ -85,8 +86,9 @@ and its positioned layouts (`layout-*.json`)
 default units and the drift tests of `plan-marshall-mcp` are specified and not present yet; once they exist, they
 join the measure.
 * *`status.json`* keeps its format (WFP-3), compared byte for byte through the adapter.
-* *pm-core, pm-runtime and the providers* change no line (WFP-5): the diff of the move touches pm-workflow, the
-root POM and the documentation only.
+* *pm-core, pm-runtime and the providers* never see the core (WFP-5). pm-core changes only where it names the suffix
+of a unit file, and the production code of pm-runtime and the providers does not change: beside that suffix, the diff
+of the move touches pm-workflow, the root POM and the documentation only.
 * *The banned dependencies* of pm-workflow stay banned by the enforcer rules of the root POM (WFP-7).
 
 [[hold]]
@@ -148,7 +150,8 @@ after that one
 (`stepOut`)
 |956 to 997
 |`Options.implicitStepOut` is on in the plan dialect. `Offer.stepOut` says that the act can be performed, `advance`
-performs it as an act of the name `Options.STEP_OUT`, and the rule `verify.calls` asks every call for the route
+performs it as an act of the name `Options.STEP_OUT`, and the rule `verify.calls` asks every call for the route,
+except one for which pm settled the outcome `+stepped_out+` (ADR-0020)
 
 |===
 

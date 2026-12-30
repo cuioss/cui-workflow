@@ -31,8 +31,9 @@ other.
 The core has minimal contracts of its own, and a client's contract is adapted (WFC-B3). pm-core keeps its SPI and
 its status, and pm-workflow adapts.
 
-* *pm-workflow is the only module of pm that changes.* pm-core, the providers' primitives and `status.json` are
-untouched by the extraction.
+* *pm-workflow is the only module of pm that sees the core and is adapted to it.* pm-core does not see the core. The
+one change in pm-core is the renamed suffix of the unit files (ADR-0004). The providers' primitives and `status.json`
+are untouched by the extraction.
 * *An action of pm's dialect is an adapter over a registered pm `Primitive`.*
 * *`Frame` carries no client value.* What pm records per frame beyond the core's `Instance` (`commandId`,
 `correlationId`, `pushedAt`, `argSources`) it keeps beside the frames, aligned by depth.
@@ -41,7 +42,7 @@ untouched by the extraction.
 
 === Positive
 
-* One changed module in pm instead of four.
+* One module of pm is adapted to the core instead of four.
 * No plan concept in the core.
 
 === Negative
@@ -58,7 +59,7 @@ one opaque client value on `Frame`; it gains nothing typed.
 == Alternatives Considered
 
 * *The SPI types and the core part of the status move into the core.* pm-core, the providers and the status codec
-then depend on the core. Rejected: four changed modules in pm instead of one, a plan concept in the core, and a
+then depend on the core. Rejected: four modules of pm to adapt instead of one, a plan concept in the core, and a
 dependency of pm-core on the core that WFC-B2 excludes.
 
 == References

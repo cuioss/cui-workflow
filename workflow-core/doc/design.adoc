@@ -97,8 +97,9 @@ test. Those of the core are built; WFC-B2 is checked by each client (<<boundary,
 ....
 
 Under WFC-B3, `Primitive`, `OutcomeClass`, `AwaitedEvent`, `PrimitiveRegistry`, `CommandSettlement`,
-`WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*. pm-core, the providers'
-primitives and `status.json` are untouched by the extraction, and the only module of pm that changes is pm-workflow.
+`WorkflowExecutionContext`, `CommandId` and `CorrelationId` *stay in pm-core*, which does not see the
+core and changes only where it names the suffix of a unit file. The providers' primitives and `status.json` are
+untouched by the extraction, and pm-workflow is the one module of pm that is adapted.
 
 [[models]]
 == What the core models

@@ -50,7 +50,7 @@ is xref:pm-design.adoc[Design of the Move of pm-workflow]; what the core itself 
 |ID |Requirement |Source
 
 |WFP-5
-|pm-workflow is the only module of pm that changes. pm-core, pm-runtime and the providers change no line and never see the core (WFC-B2).
+|pm-workflow alone sees the core and is adapted to it (WFC-B2). pm-core, pm-runtime and the providers never see it: pm-core changes only where it names the suffix of a unit file (WFP-2), and the production code of pm-runtime and the providers does not change.
 |ADR-0006
 
 |WFP-6
