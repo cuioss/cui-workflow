@@ -219,7 +219,6 @@ final class VerifyFixtures {
         });
     }
 
-    /** {@return one outcome settled for one state of a unit} */
     static SettledOutcomes settling(String unit, String state, String outcome) {
         return new SettledOutcomes(Map.of(unit, Map.of(state, Set.of(outcome))));
     }
