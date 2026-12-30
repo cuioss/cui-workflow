@@ -31,6 +31,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -70,12 +71,12 @@ final class CallGraphCheck implements Check {
         var limit = dialect.options().callDepth();
         var calls = callsFrom(called, units);
         if (calls.containsKey(unit.ref().id())) {
-            return Optional.of(error(state, "calls the unit '" + called.ref().id()
+            return Optional.of(error(state, VerifyCauses.CALL_CYCLE, "calls the unit '" + called.ref().id()
                     + "', whose calls lead back to the unit '" + unit.ref().id() + "'"));
         }
         var below = depth(called.ref().id(), calls);
         return below.isPresent() && 1 + below.getAsInt() > limit
-                ? Optional.of(error(state, "opens a chain of more than " + limit + " calls"))
+                ? Optional.of(error(state, VerifyCauses.CALL_DEPTH, "opens a chain of more than " + limit + " calls"))
                 : Optional.empty();
     }
 
@@ -130,7 +131,8 @@ final class CallGraphCheck implements Check {
                 .flatMap(id -> units.find(id).stream()).toList();
     }
 
-    private Finding error(State state, String what) {
-        return Finding.error(rule(), state.location(), "The state '" + state.id() + "' " + what);
+    private Finding error(State state, String cause, String what) {
+        return Finding.error(rule(), state.location(), "The state '" + state.id() + "' " + what)
+                .about(cause, state.id());
     }
 }

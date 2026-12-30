@@ -22,6 +22,7 @@ import java.util.Map;
 
 import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Guard;
+import de.cuioss.workflow.spi.ClauseSpec;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.Keywords;
@@ -32,7 +33,8 @@ import de.cuioss.workflow.spi.Keywords;
  * dialect gives it or as {@code predicate:<id>}, the word that an atom takes after its alias and a dot, and the other
  * arguments of an atom as {@code (name = value, ...)}.
  *
- * <p>The clauses of the dialect on a guard are not written: a diagram shows the condition.
+ * <p>A clause of the dialect on a guard is not written, unless the dialect gives a text for it
+ * ({@link ClauseSpec#guardLabel}), which stands after the condition.
  *
  * @since 0.1.0
  */
@@ -53,15 +55,19 @@ public final class GuardText {
     }
 
     /**
-     * Writes the condition of a guard.
+     * Writes the condition of a guard, and after it what the dialect writes for the clauses on the guard.
      *
      * @param guard   the guard
-     * @param dialect the dialect of the unit, which says by which alias an atom is written
+     * @param dialect the dialect of the unit, which says by which alias an atom is written and what stands for a clause
      * @return the condition, on one line
      */
     public static String of(Guard guard, Dialect<?, ?> dialect) {
         var text = new GuardText(dialect);
         text.expression(guard.expression(), 0);
+        for (var clause : guard.clauses()) {
+            dialect.clause(clause.keyword()).flatMap(spec -> spec.guardLabel(clause))
+                    .ifPresent(label -> text.out.append(' ').append(label));
+        }
         return text.out.toString();
     }
 

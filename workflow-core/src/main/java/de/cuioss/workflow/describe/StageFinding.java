@@ -33,10 +33,14 @@ import de.cuioss.workflow.spi.Severity;
  * @param message  what is wrong, for a person
  * @param scope    what the text was checked against: for {@link Stage#VERIFY} the scope of the unit, for a stage of a
  *                 client what the client names. {@code null} for {@link Stage#PARSE}, which checks against the grammar
+ * @param cause    which of the cases of the rule it is, as {@link Finding#cause()} says it, or {@code null} when the
+ *                 finding names none
+ * @param element  the id of what the finding is about, as {@link Finding#element()} says it, or {@code null} when the
+ *                 finding names none
  * @since 0.1.0
  */
 public record StageFinding(String stage, String rule, Severity severity, String resource, int line, int column,
-String message, @Nullable String scope) {
+String message, @Nullable String scope, @Nullable String cause, @Nullable String element) {
 
     /**
      * Adds its stage to a finding.
@@ -48,6 +52,6 @@ String message, @Nullable String scope) {
      */
     public static StageFinding of(String stage, Finding finding, @Nullable String scope) {
         return new StageFinding(stage, finding.rule(), finding.severity(), finding.resource(), finding.line(),
-                finding.column(), finding.message(), scope);
+                finding.column(), finding.message(), scope, finding.cause(), finding.element());
     }
 }

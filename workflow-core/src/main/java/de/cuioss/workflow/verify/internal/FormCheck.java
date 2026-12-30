@@ -23,6 +23,7 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -38,10 +39,11 @@ final class FormCheck implements Check {
 
     @Override
     public List<Finding> check(Unit unit, UnitLookup units) {
-        return unit.states().stream().flatMap(state -> Units.acts(state).stream())
+        return unit.states().stream().flatMap(state -> Units.acts(state).stream()
                 .filter(act -> !act.parameters().isEmpty() && act.form() != Form.SUBMIT)
                 .map(act -> Finding.error(rule(), act.location(),
-                        "The act '" + act.id() + "' declares parameters and has not the form submit"))
+                        "The act '" + act.id() + "' declares parameters and has not the form submit")
+                        .about(VerifyCauses.FORM_NOT_SUBMIT, state.id())))
                 .toList();
     }
 }

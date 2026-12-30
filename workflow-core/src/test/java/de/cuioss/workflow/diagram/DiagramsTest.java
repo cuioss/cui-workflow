@@ -470,8 +470,8 @@ class DiagramsTest {
                     List.of(new Route("done", "out", null, List.of(), NOWHERE)), NOWHERE);
             var out = new ExitDeclaration("out", NOWHERE);
             var unit = new Unit(new UnitRef("built", 1), 1, null, List.of(), "shop", "order", List.of(), List.of(),
-                    List.of(), Map.of(), List.of(out, out), "open",
-                    List.of(new State("open", leaving, List.of(), NOWHERE, 1)), List.of(), NOWHERE);
+                    List.of(), List.of(), List.of(out, out), "open",
+                    List.of(new State("open", leaving, List.of(), NOWHERE, 1)), List.of(), NOWHERE, NOWHERE);
 
             var diagram = Diagrams.mermaid(unit, dialect, null);
             var graph = Diagrams.layout(unit, dialect);
@@ -492,7 +492,7 @@ class DiagramsTest {
 
         private static Unit unitOf(List<State> states, String start) {
             return new Unit(new UnitRef("built", 1), 1, null, List.of(), "shop", "order", List.of(), List.of(),
-                    List.of(), Map.of(), List.of(), start, states, List.of(), NOWHERE);
+                    List.of(), List.of(), List.of(), start, states, List.of(), NOWHERE, NOWHERE);
         }
     }
 

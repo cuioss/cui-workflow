@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.testdialect;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -75,12 +76,12 @@ public final class TimerStep implements StepKind<Order, Notice> {
     }
 
     @Override
-    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance, Instant now) {
         return new Entered.Waiting<>(List.of(new Notice("started " + textOf(step))));
     }
 
     @Override
-    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
+    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance, Instant now) {
         return event instanceof Event.OfStepKind(var kind, var name, _) && kind.equals(keyword())
                 && awaitedEvents(step).contains(name)
                 ? new ActionResult.Outcome<>("expired", List.of())

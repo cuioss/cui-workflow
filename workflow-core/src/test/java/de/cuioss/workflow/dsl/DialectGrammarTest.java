@@ -135,7 +135,7 @@ class DialectGrammarTest {
         var calling = Fixtures.unit("start-caller.cwf", Fixtures.text(Fixtures.VERIFIED, "start-caller"));
 
         assertAll(
-                () -> assertEquals(Map.of("start", "packing", "late", "sending"), bound.entries()),
+                () -> assertEquals(Map.of("start", "packing", "late", "sending"), bound.entryStates()),
                 () -> assertEquals("packing", bound.start()),
                 () -> assertEquals("start",
                         assertInstanceOf(StateBody.Call.class, calling.states().getFirst().body()).entry()));
@@ -153,7 +153,7 @@ class DialectGrammarTest {
                 freed("link next " + word + ":<item> [noop] ()", THE_ACT, DialectGrammarTest::firstAct,
                         word + ":<item>"),
                 freed("entry " + word + " -> open", "start open",
-                        read -> String.join(",", read.entries().keySet()), word),
+                        read -> String.join(",", read.entryStates().keySet()), word),
                 freed(CLOSED + "\nstate calling\n    call parcel entry " + word + "\n        delivered -> open\n", CLOSED,
                         DialectGrammarTest::calledEntry, word)));
     }

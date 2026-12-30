@@ -29,6 +29,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -60,26 +61,25 @@ final class MigrationCheck implements Check {
         var moved = new HashSet<String>();
         for (var migration : unit.migrations()) {
             if (!states.contains(migration.to()) && ends.contains(migration.to())) {
-                findings.add(error(migration, "leads to '" + migration.to()
+                findings.add(error(migration, VerifyCauses.MIGRATION_TO_NOWHERE, "leads to '" + migration.to()
                         + "', which is no state of the unit and is moved by no migration"));
             }
             if (!arriving.contains(migration.to())) {
-                findings.add(error(migration, "leads into a circle of migrations and never to a state of the unit"));
+                findings.add(error(migration, VerifyCauses.MIGRATION_CIRCLE, "leads into a circle of migrations and never to a state of the unit"));
             }
             if (states.contains(migration.from())) {
-                findings.add(error(migration, "moves a state that the unit still has"));
+                findings.add(error(migration, VerifyCauses.MIGRATION_OF_A_STATE, "moves a state that the unit still has"));
             }
             if (!moved.add(migration.from())) {
-                findings.add(error(migration, "moves a state a second time"));
+                findings.add(error(migration, VerifyCauses.MIGRATION_TWICE, "moves a state a second time"));
             }
         }
-        var missing = baseline.of(unit.ref().id()).stream()
+        baseline.of(unit.ref().id()).stream()
                 .filter(name -> !states.contains(name) && !moved.contains(name)).sorted()
-                .collect(Collectors.joining("', '"));
-        if (!missing.isEmpty()) {
-            findings.add(Finding.error(rule(), unit.location(), "An earlier version of the unit has the states '"
-                    + missing + "', which are neither states of the unit nor moved by a migration"));
-        }
+                .map(name -> Finding.error(rule(), unit.location(), "An earlier version of the unit has the state '"
+                        + name + "', which is neither a state of the unit nor moved by a migration")
+                        .about(VerifyCauses.BASELINE_STATE_MISSING, name))
+                .forEach(findings::add);
         return findings;
     }
 
@@ -96,7 +96,8 @@ final class MigrationCheck implements Check {
                 Collectors.mapping(Migration::from, Collectors.toList())));
     }
 
-    private Finding error(Migration migration, String what) {
-        return Finding.error(rule(), migration.location(), "The migration of '" + migration.from() + "' " + what);
+    private Finding error(Migration migration, String cause, String what) {
+        return Finding.error(rule(), migration.location(), "The migration of '" + migration.from() + "' " + what)
+                .about(cause, migration.from());
     }
 }

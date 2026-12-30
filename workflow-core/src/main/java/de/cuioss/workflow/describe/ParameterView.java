@@ -53,15 +53,14 @@ public record ParameterView(String name, String type, boolean optional, @Nullabl
     /**
      * Describes an input of a unit as what a call of the unit writes.
      *
-     * @param input    the input
-     * @param resolved whether the dialect binds an input of a type of its own that a call leaves out
+     * @param input the input
+     * @param bound whether the dialect binds the input where a call leaves it out
      */
-    static ParameterView of(InputDeclaration input, boolean resolved) {
+    static ParameterView of(InputDeclaration input, boolean bound) {
+        var optional = input.optional() || bound;
         return switch (input.type()) {
-            case InputType.IntInput(var bounds) -> bounded(input.name(), Keywords.INT, input.optional(), bounds);
-            case InputType.OfDialect type ->
-                new ParameterView(input.name(), UnitPrinter.type(type), input.optional() || resolved, null);
-            case InputType type -> new ParameterView(input.name(), UnitPrinter.type(type), input.optional(), null);
+            case InputType.IntInput(var bounds) -> bounded(input.name(), Keywords.INT, optional, bounds);
+            case InputType type -> new ParameterView(input.name(), UnitPrinter.type(type), optional, null);
         };
     }
 

@@ -21,10 +21,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +33,7 @@ import de.cuioss.workflow.dsl.TextFormat;
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ActionCall;
 import de.cuioss.workflow.model.Clause;
+import de.cuioss.workflow.model.EntryDeclaration;
 import de.cuioss.workflow.model.Form;
 import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.model.Location;
@@ -129,13 +128,14 @@ public final class BodyParser {
         var verbatim = verbatim();
         var scope = scope();
         var clauses = clauses(Place.HEADER);
-        var entries = new LinkedHashMap<String, String>();
+        var entries = new ArrayList<EntryDeclaration>();
+        var startsAt = statements.hasNext() ? context.location(statements.first()) : location;
         var start = start(entries);
         var migrations = migrations();
         var states = states();
         return new Unit(new UnitRef(id, version), format, headerLine, verbatim, scope, declarations.type(),
                 frontmatter.fields(), clauses, declarations.inputs(), entries, declarations.exits(), start, states,
-                migrations, location);
+                migrations, location, startsAt);
     }
 
     /**
@@ -248,7 +248,7 @@ public final class BodyParser {
     }
 
     /** Reads the {@code start} line or the entries, of which a unit has one or the other, and returns the start state. */
-    private String start(Map<String, String> entries) {
+    private String start(List<EntryDeclaration> entries) {
         if (statements.nextIs(Keywords.START)) {
             var line = statements.next();
             line.expect(Keywords.START);
@@ -264,7 +264,7 @@ public final class BodyParser {
             entry(entries);
         }
         refuseBoth(Keywords.START);
-        return entries.values().iterator().next();
+        return entries.getFirst().state();
     }
 
     private void refuseBoth(String other) {
@@ -274,17 +274,19 @@ public final class BodyParser {
         }
     }
 
-    private void entry(Map<String, String> entries) {
+    private void entry(List<EntryDeclaration> entries) {
         var line = statements.next();
+        var location = context.location(line.first());
         line.expect(Keywords.ENTRY);
         var at = line.hasNext() ? line.peek() : line.first();
         var name = names.word(line, THE_NAME_OF_AN_ENTRY).text();
         line.expect(ARROW);
         var state = names.dottedName(line, THE_ID_OF_A_STATE);
         line.expectEnd();
-        if (entries.put(name, state) != null) {
+        if (entries.stream().anyMatch(entry -> entry.name().equals(name))) {
             throw context.refuse(ParseRules.DUPLICATE_ID, at, "The entry '" + context.echo(name) + "' is bound twice");
         }
+        entries.add(new EntryDeclaration(name, state, location));
     }
 
     private List<Migration> migrations() {

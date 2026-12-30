@@ -45,9 +45,12 @@ public final class RuntimeLogMessages {
         public static final LogRecord UNROUTED_OUTCOME = message(200,
                 "The state '%s' of the unit '%s' got an outcome that has no route");
 
-        /** An atom answered that it does not hold, with a reason that is none of its reason keys. */
+        /**
+         * An atom, or a clause that takes part in the decision of its guard, answered that it does not hold, with a
+         * reason that is none of its reason keys.
+         */
         public static final LogRecord UNDECLARED_REASON = message(201,
-                "The atom '%s' gave a reason that it does not declare");
+                "The atom or the clause '%s' gave a reason that it does not declare");
 
         /** One step passed through more states than the dialect admits. */
         public static final LogRecord CHAIN_LIMIT = message(202,

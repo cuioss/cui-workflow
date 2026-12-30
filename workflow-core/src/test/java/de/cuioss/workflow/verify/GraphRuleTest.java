@@ -60,9 +60,9 @@ class GraphRuleTest {
                 expectRefused("a route to nothing, which leaves its state unreached", FIXTURE, "packed -> closed",
                         "packed -> nowhere", at(RULE, "packed -> nowhere"), at(RULE, "state closed")),
                 expectRefused("a start state that does not exist, which is all that is said then", FIXTURE,
-                        "start open", "start nowhere", at(RULE, HEADER)),
+                        "start open", "start nowhere", at(RULE, "start nowhere")),
                 expectRefused("an entry that leads to no state", "parcel", "entry express -> sending",
-                        "entry express -> nowhere", at(RULE, HEADER)),
+                        "entry express -> nowhere", at(RULE, "entry express -> nowhere")),
                 expectRefused("a state that no route leads to", FIXTURE, "state closed terminal done success\n",
                         "state closed terminal done success\n\nstate spare terminal left skip\n",
                         at(RULE, "state spare")));
@@ -97,8 +97,8 @@ class GraphRuleTest {
         var verification = Verifier.verify(VerifyFixtures.replacing(built), VerifyFixtures.dialect(),
                 VerifyFixtures.baseline());
 
-        assertEquals(List.of("packing", "sending"), List.copyOf(unit.entries().values()));
-        assertEquals(List.of(VerifyFixtures.place(RULE, unit.location())), VerifyFixtures.places(verification));
+        assertEquals(List.of("packing", "sending"), List.copyOf(unit.entryStates().values()));
+        assertEquals(List.of(VerifyFixtures.place(RULE, unit.startsAt())), VerifyFixtures.places(verification));
     }
 
     @Test

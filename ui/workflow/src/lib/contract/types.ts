@@ -28,6 +28,8 @@ export interface StructureEntry {
   name: string;
   /** The state the entry leads to. */
   state: string;
+  /** The line on which the entry stands, counted from 1. */
+  line: number;
   description?: string | null;
 }
 
@@ -107,6 +109,10 @@ export interface Finding {
   column: number;
   message: string;
   scope?: string | null;
+  /** Which of the cases of the rule it is: a stable id, unique within the rule. */
+  cause?: string | null;
+  /** The id of what the finding is about, as the text names it; mostly the state. */
+  element?: string | null;
 }
 
 /** One stage of a validation and how it ended. */

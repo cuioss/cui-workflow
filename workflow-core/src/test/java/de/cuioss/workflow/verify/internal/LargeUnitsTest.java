@@ -93,7 +93,7 @@ class LargeUnitsTest {
     private static Unit unit(Unit small, List<State> states) {
         return new Unit(small.ref(), small.format(), small.headerLine(), small.verbatim(), small.scope(), small.type(),
                 small.frontmatter(), small.header(), small.inputs(), small.entries(), small.exits(), "s1", states,
-                small.migrations(), small.location());
+                small.migrations(), small.location(), small.startsAt());
     }
 
     @Test

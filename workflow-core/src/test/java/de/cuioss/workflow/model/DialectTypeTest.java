@@ -40,7 +40,8 @@ class DialectTypeTest {
         var lost = new ExitDeclaration("lost", new Location("parcel.cwf", 5, 5));
 
         var unit = new Unit(new UnitRef("parcel", 1), 1, null, List.of(), "shop", "parcel", List.of(), List.of(), List.of(),
-                Map.of("main", "sent"), List.of(lost, delivered), "sent", List.of(), List.of(), LOCATION);
+                List.of(new EntryDeclaration("main", "sent", LOCATION)), List.of(lost, delivered), "sent", List.of(), List.of(),
+                LOCATION, LOCATION);
 
         assertEquals(List.of(lost, delivered), unit.exits());
     }

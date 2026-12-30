@@ -19,7 +19,9 @@
       "line" : 31,
       "column" : 9,
       "message" : "'acepted' is neither a state nor an exit of the unit",
-      "scope" : "shipment"
+      "scope" : "shipment",
+      "cause" : "unknown-target",
+      "element" : "payment"
     },
     {
       "stage" : "verify",
@@ -29,7 +31,9 @@
       "line" : 15,
       "column" : 5,
       "message" : "The guard of the act refuse lets everybody take it",
-      "scope" : "shipment"
+      "scope" : "shipment",
+      "cause" : null,
+      "element" : null
     }
   ],
   "structure" : {
@@ -45,6 +49,7 @@
       {
         "name" : "start",
         "state" : "accepted",
+        "line" : 8,
         "description" : "A parcel is handed in at the counter"
       }
     ],

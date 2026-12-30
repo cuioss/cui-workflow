@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.testdialect;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,12 +54,12 @@ public record NamedStep(String keyword) implements StepKind<Order, Notice> {
     }
 
     @Override
-    public ActionResult<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+    public ActionResult<Notice> enter(StateBody.Step step, Order order, Instance instance, Instant now) {
         return new ActionResult.Unsettled<>("a step kind of a test");
     }
 
     @Override
-    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
+    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance, Instant now) {
         return new ActionResult.Unsettled<>("a step kind of a test");
     }
 

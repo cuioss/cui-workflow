@@ -16,6 +16,7 @@
 package de.cuioss.workflow.spi;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 
@@ -49,4 +50,16 @@ public interface ClauseSpec {
      * @return what is wrong with it; empty when nothing is
      */
     List<Finding> check(Clause clause);
+
+    /**
+     * Says what a diagram writes for a clause on a guard. A diagram shows the condition of a guard and no clause; what
+     * is answered here stands after the condition, with one blank between the two.
+     *
+     * @param clause a clause with this keyword that stands on a guard
+     * @return the text, on one line, or empty when a diagram writes nothing for the clause; empty unless an
+     *         implementation says otherwise
+     */
+    default Optional<String> guardLabel(Clause clause) {
+        return Optional.empty();
+    }
 }

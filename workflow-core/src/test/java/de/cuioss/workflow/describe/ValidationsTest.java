@@ -41,6 +41,7 @@ import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.Severity;
 import de.cuioss.workflow.spi.UnitLookup;
 import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -113,7 +114,8 @@ class ValidationsTest {
                 () -> assertFalse(validation.valid()),
                 () -> assertEquals(List.of(PARSED, new Stage(Stage.VERIFY, Stage.Status.FAILED)), validation.stages()),
                 () -> assertEquals(new StageFinding(Stage.VERIFY, VerifyRules.GRAPH, Severity.ERROR, RESOURCE,
-                        lineOf(text, "lost -> arived"), 9, finding.message(), "parcel"), finding),
+                        lineOf(text, "lost -> arived"), 9, finding.message(), "parcel", VerifyCauses.UNKNOWN_TARGET,
+                        "handing"), finding),
                 () -> assertEquals(new Target.ToState("arived"),
                         validation.structure().states().getFirst().routes().getLast().target()));
     }
@@ -181,7 +183,7 @@ class ValidationsTest {
                 () -> assertTrue(noted.valid()),
                 () -> assertEquals(new Stage(COMPOSE, Stage.Status.PASSED), noted.stages().getLast()),
                 () -> assertEquals(List.of(new StageFinding(COMPOSE, "shop.fit", Severity.WARNING, RESOURCE, 3, 1,
-                        "It fits badly", "the shop")), noted.findings()),
+                        "It fits badly", "the shop", null, null)), noted.findings()),
                 () -> assertFalse(failed.valid()),
                 () -> assertEquals(new Stage("place", Stage.Status.FAILED), failed.stages().getLast()),
                 () -> assertEquals(2, failed.findings().size()),

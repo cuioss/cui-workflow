@@ -33,8 +33,9 @@ unit ends with it. The message of a call names the state and the unit that call
 
 |CUI_WORKFLOW-201
 |`runtime`
-|The atom '%s' gave a reason that it does not declare
-|a guard atom answers `NotHeld` with a reason that is none of its `reasonKeys()`, or with none
+|The atom or the clause '%s' gave a reason that it does not declare
+|a guard atom, or a clause that takes part in the decision of its guard (`GuardClause`), answers `NotHeld` with a reason
+that is none of its `reasonKeys()`, or with none
 
 |CUI_WORKFLOW-202
 |`runtime`

@@ -216,7 +216,7 @@ public final class Run<S, E> {
                     assertEquals(Optional.of(Refusal.Code.GUARD_NOT_HELD + " " + reason), guard, message);
                 case Grant.Undecided(var detail) ->
                     assertTrue(Optional.of(Refusal.Code.GUARD_UNDECIDED.toString()).equals(guard)
-                            || new Step.Unsettled<E>(detail).equals(step), message);
+                            || new Step.Unsettled<E>(Step.Cause.FAULT, detail).equals(step), message);
             }
         }
         if (offer.stepOut() || offer.acts().stream().noneMatch(offered -> Options.STEP_OUT.equals(offered.act().id()))) {
@@ -295,7 +295,20 @@ public final class Run<S, E> {
      * @return the detail of the step
      */
     public static <E> String unsettled(Step<E> step) {
-        return step instanceof Step.Unsettled<E>(var detail) ? detail : fail("The step is unsettled; it was " + step);
+        return step instanceof Step.Unsettled<E>(_, var detail) ? detail
+                : fail("The step is unsettled; it was " + step);
+    }
+
+    /**
+     * Expects a step to come to no result, and says which case it is.
+     *
+     * @param step the step
+     * @param <E>  the effect
+     * @return the cause of the step
+     */
+    public static <E> Step.Cause unsettledBy(Step<E> step) {
+        return step instanceof Step.Unsettled<E>(var cause, _) ? cause
+                : fail("The step is unsettled; it was " + step);
     }
 
     private static String guardOf(Refusal refusal) {

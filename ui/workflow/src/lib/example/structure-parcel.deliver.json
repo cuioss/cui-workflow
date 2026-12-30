@@ -11,6 +11,7 @@
     {
       "name" : "start",
       "state" : "accepted",
+      "line" : 8,
       "description" : "A parcel is handed in at the counter"
     }
   ],

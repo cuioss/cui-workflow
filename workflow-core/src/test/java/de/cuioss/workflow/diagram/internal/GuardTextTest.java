@@ -154,7 +154,7 @@ class GuardTextTest {
                 open.location(), open.lastLine()), sale.states().getLast());
         return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(),
                 sale.frontmatter(), sale.header(), sale.inputs(), sale.entries(), sale.exits(), sale.start(), states,
-                sale.migrations(), sale.location());
+                sale.migrations(), sale.location(), sale.startsAt());
     }
 
     /** The guards of a unit in the order in which the printer writes them: of an act, then of its routes. */

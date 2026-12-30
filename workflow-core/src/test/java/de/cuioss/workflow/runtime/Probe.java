@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.runtime;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -67,12 +68,12 @@ record Probe(List<String> awaited, Entered<Notice> entered) implements StepKind<
     }
 
     @Override
-    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance, Instant now) {
         return entered;
     }
 
     @Override
-    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
+    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance, Instant now) {
         return new ActionResult.Outcome<>("done", List.of());
     }
 

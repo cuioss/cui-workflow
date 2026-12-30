@@ -72,8 +72,8 @@ class StructuresTest {
                 () -> assertEquals("parcel", structure.scope()),
                 () -> assertEquals("Parcel", structure.displayName()),
                 () -> assertEquals("box", structure.icon()),
-                () -> assertEquals(List.of(new Entry("main", "sent", "enters shop.parcel at main"),
-                        new Entry("retry", "sent.again", "enters shop.parcel at retry")), structure.entries()),
+                () -> assertEquals(List.of(new Entry("main", "sent", 11, "enters shop.parcel at main"),
+                        new Entry("retry", "sent.again", 12, "enters shop.parcel at retry")), structure.entries()),
                 () -> assertEquals(List.of(new ExitView("delivered", "left by delivered"), new ExitView("lost", null)),
                         structure.exits()));
     }
@@ -88,7 +88,7 @@ class StructuresTest {
         assertAll(
                 () -> assertNull(structure.displayName()),
                 () -> assertNull(structure.icon()),
-                () -> assertEquals(new Entry("main", "sent", null), structure.entries().getFirst()),
+                () -> assertEquals(new Entry("main", "sent", 11, null), structure.entries().getFirst()),
                 () -> assertEquals(new ExitView("delivered", null), structure.exits().getFirst()));
     }
 
@@ -97,7 +97,7 @@ class StructuresTest {
     void shouldDescribeStartAsEntry() {
         var structure = of(wellFormed("sale"), NO_UNITS);
 
-        assertEquals(List.of(new Entry("start", "open", "enters sale at start")), structure.entries());
+        assertEquals(List.of(new Entry("start", "open", 6, "enters sale at start")), structure.entries());
     }
 
     @Test
