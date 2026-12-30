@@ -28,13 +28,16 @@ import de.cuioss.workflow.model.Location;
  * Reads the frontmatter with which a unit text opens: the lines between two lines {@code ---}, each
  * {@code key: value} from its first column. The format is closed and this reader reads it itself: it reads like YAML
  * and resolves none of it, so that no tag, anchor or alias ever takes effect. A value is plain or stands between
- * double quotes ({@link Scalars}), which names the source of the characters that open no plain value.
+ * double quotes ({@link Scalars}), which names the source of the characters that open no plain value. The value of a key
+ * of the dialect can also stand in brackets, such as {@code [a, b]}: it is one text like every other value, kept as
+ * written, and what it lists is the business of the dialect.
  *
  * <p>A line ends with a line feed, or with a carriage return and a line feed; the end of a line is no part of it. The
  * reader refuses a missing or unclosed frontmatter, more lines than the dialect admits, a blank or indented line, a
  * line that is no {@code key: value}, a key that is neither one of the core's nor one of the dialect's, a value that
- * is neither plain nor double-quoted, a comment, and every character that no unit text holds ({@link Characters}),
- * the tab among them. It gives no field a meaning: what the core reads from a field is said by {@link Declarations}, and what the others mean by the dialect.
+ * is neither plain nor double-quoted nor, for a key of the dialect, in brackets, a comment, and every character that no
+ * unit text holds ({@link Characters}), the tab among them. It gives no field a meaning: what the core reads from a
+ * field is said by {@link Declarations}, and what the others mean by the dialect.
  */
 public final class FrontmatterReader {
 
@@ -122,7 +125,7 @@ public final class FrontmatterReader {
         var raw = rest.substring(1);
         var column = colon + 3;
         var quoted = !raw.isEmpty() && raw.charAt(0) == '"';
-        return new Frontmatter.Entry(new Field(key, value(raw, number, column), location(number)),
+        return new Frontmatter.Entry(new Field(key, value(key, raw, number, column), location(number)),
                 quoted ? column + 1 : column);
     }
 
@@ -136,15 +139,17 @@ public final class FrontmatterReader {
         refuseIndicator(line, number, 1);
     }
 
-    /** Reads the value after {@code ": "}, which starts at the given column. */
-    private static String value(String raw, int number, int column) {
+    /** Reads the value of a key after {@code ": "}, which starts at the given column. */
+    private static String value(String key, String raw, int number, int column) {
         if (raw.isEmpty() || raw.charAt(0) == ' ') {
             throw refuse(number, column - 1, "A blank after ': ' that starts no value");
         }
         if (raw.charAt(0) == '"') {
             return Scalars.unquote(raw, number, column);
         }
-        refuseIndicator(raw, number, column);
+        if (!Scalars.isBracketed(key, raw)) {
+            refuseIndicator(raw, number, column);
+        }
         if (raw.endsWith(" ")) {
             throw refuse(number, column + raw.length() - 1, "A plain value with a blank at its end");
         }

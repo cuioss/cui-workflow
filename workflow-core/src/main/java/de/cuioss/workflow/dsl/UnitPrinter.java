@@ -51,8 +51,9 @@ import de.cuioss.workflow.spi.Keywords;
  * {@code print(parse(text))} is the text.
  *
  * <p>The form: the frontmatter between its two lines {@code ---}, each field as it stands in the unit, its value plain
- * where a plain value can carry it and between double quotes otherwise; the header, with the clause of the dialect
- * that stands on its line; the lines that the dialect takes whole; the scope; the clauses of the header; the line
+ * where a plain value can carry it and between double quotes otherwise, where a value in brackets of a key of the
+ * dialect, such as {@code [a, b]}, counts as plain; the header, with the clause of the dialect that stands on its line;
+ * the lines that the dialect takes whole; the scope; the clauses of the header; the line
  * {@code start}, or the entries of a unit that binds some; the migrations; and the states in their order, each after a
  * blank line, with what belongs to it indented by four blanks a level. The clauses in the body of a step stand at the
  * level of its line, and its routes one level below. Every act names its form. A guard carries the parentheses that
@@ -192,7 +193,8 @@ public final class UnitPrinter {
     }
 
     private void field(Field field) {
-        line(0, field.value().isEmpty() ? field.key() + ":" : field.key() + ": " + Scalars.write(field.value()));
+        line(0, field.value().isEmpty() ? field.key() + ":"
+                : field.key() + ": " + Scalars.write(field.key(), field.value()));
     }
 
     private void state(State state) {
