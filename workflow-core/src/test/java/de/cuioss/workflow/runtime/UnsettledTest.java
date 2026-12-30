@@ -66,8 +66,6 @@ import de.cuioss.workflow.testdialect.Order;
 import de.cuioss.workflow.testdialect.Order.Payment;
 import de.cuioss.workflow.verify.Baseline;
 import de.cuioss.workflow.verify.SettledOutcomes;
-import de.cuioss.workflow.verify.Verification;
-import de.cuioss.workflow.verify.Verifier;
 
 /**
  * A step that comes to no result changes nothing and returns no effect. Where the cause is a part of the dialect that
@@ -444,9 +442,7 @@ class UnsettledTest {
                 new ActionResult.Outcome<>(outcome, List.of(new Notice(SECRET))));
         var kit = Conformance.of(dialect);
         var units = Stream.of(texts).map(text -> kit.reads("unit.cwf", text)).toList();
-        var verified = assertInstanceOf(Verification.Verified.class,
-                Verifier.verify(units, dialect, Baseline.none(), settled));
-        return kit.runs(verified.units());
+        return kit.runs(kit.verifies(units, Baseline.none(), settled));
     }
 
     private static Dialect<Order, Notice> answering(Action<Order, Notice> replaced, ActionResult<Notice> result) {

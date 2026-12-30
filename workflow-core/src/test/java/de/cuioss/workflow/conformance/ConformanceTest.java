@@ -29,6 +29,7 @@ import org.opentest4j.AssertionFailedError;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 
@@ -53,6 +54,8 @@ import de.cuioss.workflow.testdialect.NeutralDialect;
 import de.cuioss.workflow.testdialect.Notice;
 import de.cuioss.workflow.testdialect.Order;
 import de.cuioss.workflow.testdialect.Order.Payment;
+import de.cuioss.workflow.verify.Baseline;
+import de.cuioss.workflow.verify.SettledOutcomes;
 
 /**
  * The kit fails where the core does not answer what a test expects, and its message names what the core answered. The
@@ -92,6 +95,9 @@ class ConformanceTest {
 
     /** The same unit with a route to a state that it does not have, so that its last state is not reached either. */
     private static final String LEADING_NOWHERE = TEXT.replace("packed -> closed", "packed -> nowhere");
+
+    /** The same unit without a route for an order that has no item. */
+    private static final String WITHOUT_EMPTY = TEXT.replace("            empty -> open\n", "");
 
     private final Conformance<Order, Notice> kit = Conformance.of(NeutralDialect.create());
 
@@ -184,6 +190,37 @@ class ConformanceTest {
 
             assertEquals(List.of("verify.graph till.cwf:12:13", "verify.graph till.cwf:18:1"),
                     Conformance.places(kit.refusesUnits(List.of(unit))));
+        }
+
+        @Test
+        @DisplayName("and verifies a unit in which the outcome without a route is settled")
+        void shouldVerifyWithSettledOutcome() {
+            var units = List.of(kit.reads(RESOURCE, WITHOUT_EMPTY));
+
+            var run = kit.runs(kit.verifies(units, Baseline.none(), settledInOpen("empty")));
+
+            assertEquals(new Instance(TILL, OPEN, List.of()), Run.resting(run.start(TILL, START, Map.of(), by(PAID))));
+        }
+
+        @Test
+        @DisplayName("and answers the finding where another outcome is settled than the one without a route")
+        void shouldAnswerFindingInSpiteOfSettlement() {
+            var units = List.of(kit.reads(RESOURCE, WITHOUT_EMPTY));
+            var place = "verify.outcomes till.cwf:11:12";
+
+            assertAll(
+                    () -> assertEquals(List.of(place), Conformance.places(kit.refusesUnits(units))),
+                    () -> assertEquals(List.of(place), Conformance.places(
+                            kit.refusesUnits(units, Baseline.none(), settledInOpen("packed")))),
+                    () -> assertTrue(failureOf(() -> kit.verifies(units, Baseline.none(), settledInOpen("packed")))
+                            .startsWith("The verifier refused the units:\n  " + place)),
+                    () -> assertTrue(failureOf(
+                            () -> kit.refusesUnits(units, Baseline.none(), settledInOpen("empty")))
+                            .startsWith("The verifier verified the units ")));
+        }
+
+        private static SettledOutcomes settledInOpen(String outcome) {
+            return new SettledOutcomes(Map.of(TILL.id(), Map.of(OPEN, Set.of(outcome))));
         }
     }
 

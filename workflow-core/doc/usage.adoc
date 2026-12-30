@@ -121,8 +121,9 @@ test dialect of the core, a small shop that uses every extension point of a dial
 |`Conformance`
 |Holds the client's dialect. `reads` and `refuses` call the parser; `printsBack` asserts that a text is printed as it
 was read, and `printsStable` that a text in another form reaches the form of the printer in one step; `verifies` and
-`refusesUnits` call the verifier, also against a `Baseline`; `runs` gives a `Run` on verified units. `text` reads a
-unit text from the class path, and `place` writes a finding as `<rule> <resource>:<line>:<column>`.
+`refusesUnits` call the verifier, also against a `Baseline` and with `SettledOutcomes` after it; `runs` gives a `Run`
+on verified units. `text` reads a unit text from the class path, and `place` writes a finding as
+`<rule> <resource>:<line>:<column>`.
 
 |`Run`
 |Calls the runtime and unwraps what it answers: `resting`, `ended`, `held`, `refused` and `unsettled` each assert the
@@ -139,10 +140,6 @@ where `offer` says it can be and unknown where not; in a run that repeats, it pe
 no fault, or which one. It collects every record of the core in the JVM, so a test that opens one does not run beside
 another test that calls the core.
 |===
-
-The kit takes no `SettledOutcomes`. A client with a unit in which an outcome has no route left has it verified with
-`Verifier.verify(units, dialect, baseline, settled)` and hands the verified units to `Conformance.runs`, which takes
-them as any others.
 
 A method that asserts fails as an assertion of JUnit does, with the findings or the step it got instead. The Javadoc of
 the package is the reference.
