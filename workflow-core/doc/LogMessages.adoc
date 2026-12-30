@@ -26,8 +26,10 @@ with the conformance kit in xref:usage.adoc#kit-types[Using `workflow-core`: Its
 
 |CUI_WORKFLOW-200
 |`runtime`
-|The state '%s' of the unit '%s' got an outcome that is not declared
-|an action or a step answers an outcome that is none of its `outcomes()`, so the state has no route for it
+|The state '%s' of the unit '%s' got an outcome that has no route
+|an action or a step answers an outcome that is none of its `outcomes()`, or an outcome occurs that the client settled
+when it had the units verified (`SettledOutcomes`) and that the state does not route: an action answers it, or a called
+unit ends with it. The message of a call names the state and the unit that call
 
 |CUI_WORKFLOW-201
 |`runtime`
