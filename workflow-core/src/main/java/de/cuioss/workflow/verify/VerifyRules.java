@@ -39,7 +39,8 @@ public final class VerifyRules {
 
     /**
      * An outcome of an action or of a step is not routed exactly once without a guard or by a pair of routes under a
-     * guard and its negation, or a route names an outcome that there is none of.
+     * guard and its negation, or a route names an outcome that there is none of. An outcome of an action that the
+     * client names in {@link SettledOutcomes} needs no route.
      */
     public static final String OUTCOMES = "verify.outcomes";
 

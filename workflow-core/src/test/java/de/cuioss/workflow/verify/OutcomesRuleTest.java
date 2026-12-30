@@ -26,11 +26,16 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
+
+
+import de.cuioss.workflow.verify.VerifyFixtures.At;
 
 /**
  * The rule {@code verify.outcomes}: an outcome is routed once without a guard or twice under a guard and its negation,
- * and each other way of routing it is one finding.
+ * and each other way of routing it is one finding. An outcome of an action that the client settled needs no route.
  */
 @DisplayName("The rule outcomes")
 class OutcomesRuleTest {
@@ -46,6 +51,9 @@ class OutcomesRuleTest {
                         empty -> closed
                             guard paid
             """ + GUARDED;
+    private static final String EMPTY = "empty";
+    private static final String CLOSED_BY_EITHER = "        packed -> closed\n        empty -> closed\n";
+    private static final String CLOSED_BY_PACKED = "        packed -> closed\n";
 
     @TestFactory
     @DisplayName("Every outcome of an action and of a step has a route, and no route names another")
@@ -99,6 +107,77 @@ class OutcomesRuleTest {
                         "guard not (not paid)"),
                 verified("a choice", "guard paid", "guard paid or not paid", "guard not paid",
                         "guard not (paid or not paid)"));
+    }
+
+    @TestFactory
+    @DisplayName("A settled outcome of an action needs no route, for every act of the state that is named")
+    Stream<DynamicTest> shouldAdmitSettledOutcomeWithoutRoute() {
+        return Stream.of(
+                settled("the action of a state without an actor", "binding",
+                        VerifyFixtures.changed("binding", CLOSED_BY_EITHER, CLOSED_BY_PACKED),
+                        settling("binding", "packing", EMPTY)),
+                settled("the action of an act", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, ""),
+                        settling(FIXTURE, "open", EMPTY)),
+                settled("the actions of two acts of one state", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, """
+                            link alt again [noop] ()
+                                do order.pack
+                                    packed -> closed
+                        """), settling(FIXTURE, "open", EMPTY)));
+    }
+
+    @TestFactory
+    @DisplayName("A settlement lifts nothing but the missing route of an action's outcome")
+    Stream<DynamicTest> shouldRefuseWhatSettlementDoesNotLift() {
+        return Stream.of(
+                settled("another outcome that is not settled", FIXTURE, VerifyFixtures.changed(FIXTURE, PAIR, ""),
+                        settling(FIXTURE, "open", "packed"), at(RULE, "do order.pack", 3)),
+                settled("an outcome of a step", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "expired -> closed", "elapsed -> closed"),
+                        settling(FIXTURE, "waiting", "expired"), at(RULE, "timer pause"),
+                        at(RULE, "elapsed -> closed")),
+                settled("one route under a guard alone", FIXTURE, VerifyFixtures.changed(FIXTURE, GUARDED, ""),
+                        settling(FIXTURE, "open", EMPTY), at(RULE, "empty -> closed")),
+                settled("a route for an outcome that the action has not", FIXTURE,
+                        VerifyFixtures.changed(FIXTURE, "            packed -> waiting\n",
+                                "            packed -> waiting\n            lost -> closed\n"),
+                        settling(FIXTURE, "open", "lost"), at(RULE, "lost -> closed")),
+                settled("what a called unit ends with", "calls",
+                        VerifyFixtures.changed("calls", "        delivered -> closed\n        lost -> closed\n",
+                                "        delivered -> closed\n"),
+                        settling("calls", "refund", "lost"), at(VerifyRules.CALLS, "state refund")));
+    }
+
+    @TestFactory
+    @DisplayName("A settlement that matches nothing is no finding, and the outcome it was meant for stays one")
+    Stream<DynamicTest> shouldIgnoreSettlementWithoutMatch() {
+        var whole = VerifyFixtures.text(VerifyFixtures.VERIFIED, FIXTURE);
+        var unrouted = VerifyFixtures.changed(FIXTURE, PAIR, "");
+        var finding = at(RULE, "do order.pack", 3);
+        return Stream.of(
+                settled("an unknown unit", FIXTURE, whole, settling("missing", "open", EMPTY)),
+                settled("an unknown state", FIXTURE, whole, settling(FIXTURE, "missing", EMPTY)),
+                settled("an unknown outcome", FIXTURE, whole, settling(FIXTURE, "open", "missing")),
+                settled("an outcome that is routed all the same", FIXTURE, whole, settling(FIXTURE, "open", EMPTY)),
+                settled("a misspelt unit", FIXTURE, unrouted, settling("outcome", "open", EMPTY), finding),
+                settled("a misspelt state", FIXTURE, unrouted, settling(FIXTURE, "opened", EMPTY), finding),
+                settled("a misspelt outcome", FIXTURE, unrouted, settling(FIXTURE, "open", "emtpy"), finding));
+    }
+
+    private static SettledOutcomes settling(String unit, String state, String outcome) {
+        return new SettledOutcomes(Map.of(unit, Map.of(state, Set.of(outcome))));
+    }
+
+    /** Puts a text in the place of a verified fixture and expects where the units are refused with settled outcomes. */
+    private static DynamicTest settled(String name, String fixture, String text, SettledOutcomes settled,
+            At... expected) {
+        return dynamicTest(name, () -> {
+            var unit = VerifyFixtures.parse(VerifyFixtures.resource(VerifyFixtures.VERIFIED, fixture), text);
+
+            var verification = Verifier.verify(VerifyFixtures.replacing(unit), VerifyFixtures.dialect(),
+                    VerifyFixtures.baseline(), settled);
+
+            assertEquals(VerifyFixtures.expected(fixture, text, expected), VerifyFixtures.places(verification));
+        });
     }
 
     /** Changes the two guards of the pair, the second one first, because the first is a part of its text. */
