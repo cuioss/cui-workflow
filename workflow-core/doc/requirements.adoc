@@ -50,8 +50,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 |D, P
 
 |WFC-D3
-|A called unit takes written-out arguments. An undeclared argument, a wrong type and a missing required argument are refused at load. An input of a type of the dialect may be left to the input resolver of the dialect.
-|pm Rule 6
+|A called unit takes written-out arguments. An undeclared argument, a wrong type and a missing required argument are refused at load. The dialect says which inputs it binds, whatever their type; unless it says otherwise, those of a type of its own. A call may leave such an input out, and may write a name of several words for it, which the dialect replaces by a value when the call is made. That value has the type of the input.
+|pm Rule 6; pm (an input with a default or a configuration fallback, and one bound to a slot)
 |D, P
 
 |WFC-D4
@@ -65,8 +65,8 @@ Notary) and pm-workflow (xref:../../doc/clients/pm-requirements.adoc[Requirement
 |D
 
 |WFC-D6
-|The printer writes a unit as text in one form, and for a text in that form `print(parse(text)) = text`. A comment and the spacing of a text are not kept.
-|pm (the printer round trip)
+|The printer writes a unit as text in one form, and for a text in that form `print(parse(text)) = text`. A comment and the spacing of a text are not kept. Between the tokens that the core does not read, those of a clause, of the body of a step and of the argument of a type of the dialect, a blank is written where the text had one, unless the dialect writes these tokens itself.
+|pm (the printer round trip; one text for each unit, of which it stores a digest)
 |D (the category editor, WFD-L2), P
 
 |WFC-D7
@@ -117,7 +117,7 @@ walks through the units of the test dialect.
 |D, P
 
 |WFC-X3
-|Guards are three-valued: held, not held, undecided. Not held carries a reason key that an atom declared. It carries none where the guard fails through a negation alone: what stands under `not` holds, or its own reason does not pass the `not`. An undecided guard changes nothing.
+|Guards are three-valued: held, not held, undecided. Not held carries a reason key that an atom declared, or a clause that takes part in the decision. It carries none where the guard fails through a negation alone: what stands under `not` holds, or its own reason does not pass the `not`. An undecided guard changes nothing.
 |pm (three values); the reason is new
 |D
 
@@ -137,7 +137,7 @@ walks through the units of the test dialect.
 |D, P
 
 |WFC-X7
-|An action that cannot produce an outcome leaves the instance unchanged and says so in one generic form. So does a part of a dialect that breaks its contract, and the core logs that.
+|An action that cannot produce an outcome leaves the instance unchanged and says so in one generic form. So does a part of a dialect that breaks its contract, and the core logs that. The form says which case it is, from a closed list.
 |pm (pending conditions), generalised
 |D, P
 
@@ -179,6 +179,16 @@ makes are what the runtime is built from (WFC-X6).
 |pm (a unit composed without some states of its template); the owner, as an exception to the test _Two clients_ (ADR-0020)
 |P
 
+|WFC-V4
+|A dialect can name the states of a unit that the client enters itself, without a route. The verifier takes each for one more state at which a run of the unit can begin. The runtime never enters one by itself.
+|pm (`plan.aborted`, where the engine puts a plan that is cancelled or aborted)
+|P
+
+|WFC-V5
+|A finding of a generic rule names which case of its rule it is, by a stable id that is unique within the rule, and the id of what it is about: the state in which it lies, or the name of the header that it is about. A finding about an entry stands at the entry.
+|pm (its own rule id and the state for each finding; the line of an entry in its designer)
+|P
+
 |===
 
 [[extension]]
@@ -192,12 +202,12 @@ the verifier and the runtime work with a dialect (xref:types.adoc#dsl[Types of `
 |ID |Requirement |Source |Needed by
 
 |WFC-E1
-|There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver, a hold, a finding for a unit of another format, labels, building blocks and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
+|There is one extension surface, the dialect: words, clauses, step kinds, guard atoms, actions, rule sets, an input resolver, a hold, the states that the client enters itself, a spelling for the printer, a finding for a unit of another format, labels, building blocks and options. A client hands the core one explicit dialect value. The core discovers nothing and holds no global state, so several dialects can exist in one JVM. How a client assembles its dialect (by hand, dependency injection, a service loader, generated code) is the client's business.
 |one surface: ADR-0005; explicit and without global state: WFC-B4, and the dialects of xref:design.adoc#dialect[Design of `workflow-core`: The dialect] that coexist
 |D, P
 
 |WFC-E2
-|A clause is opaque to the core: parsed, checked by the dialect, kept in the model, printed back and never read. It stands where the dialect places it: in the header, at a state, in the body of a step, at an act, a route or a guard, at the end of the header line, or as a whole line before the scope.
+|A clause is opaque to the core: parsed, checked by the dialect, kept in the model, printed back and never read. For a clause on a guard that the dialect lets decide, the core asks the dialect whether it holds and takes the answer for one more term of an `and` with the condition of the guard. It stands where the dialect places it: in the header, at a state, in the body of a step, at an act, a route or a guard, at the end of the header line, or as a whole line before the scope.
 |ADR-0005
 |D (`right`, `step-up`, `finalize`), P (its plan clauses)
 
@@ -229,7 +239,7 @@ of WFC-L2 to WFC-L4 are built as well: the package `describe` (xref:types.adoc#d
 |D, P
 
 |WFC-L2
-|The core describes a unit as data a user interface draws without parsing the text: its states with kind and lines, its routes with their targets and the class of each outcome, its entries and exits. A unit that the verification refuses is described too, so that a person sees where it is wrong.
+|The core describes a unit as data a user interface draws without parsing the text: its states with kind and lines, its routes with their targets and the class of each outcome, its entries with their lines and its exits. A unit that the verification refuses is described too, so that a person sees where it is wrong.
 |ADR-0008; pm (`WorkflowStructure`)
 |D, P
 
@@ -367,7 +377,7 @@ timers, actors and rights, reviews and tasks, jobs and models, the wire.
 |WFC-X1 to -X9
 |xref:design.adoc#runtime[Design of `workflow-core`: The runtime]; xref:types.adoc#runtime[Types of `workflow-core`: `runtime`]
 
-|WFC-V1 to -V3
+|WFC-V1 to -V5
 |xref:design.adoc#verification[Design of `workflow-core`: Verification]; xref:types.adoc#verify[Types of `workflow-core`: `verify`]
 
 |WFC-E1 to -E3

@@ -52,7 +52,7 @@ class RecordListsTest {
     @DisplayName("are copies that cannot be changed")
     Stream<DynamicTest> shouldCopyLists() {
         return Stream.of(
-                copies("Structure.entries", new Entry("main", "open", null), list -> new Structure(UNIT, "order", "shop",
+                copies("Structure.entries", new Entry("main", "open", 3, null), list -> new Structure(UNIT, "order", "shop",
                         null, null, list, List.of(), List.of()).entries()),
                 copies("Structure.exits", new ExitView("done", null), list -> new Structure(UNIT, "order", "shop", null,
                         null, List.of(), list, List.of()).exits()),

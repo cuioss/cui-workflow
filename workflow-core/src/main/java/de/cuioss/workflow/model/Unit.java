@@ -17,6 +17,8 @@ package de.cuioss.workflow.model;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,8 +43,8 @@ import java.util.Map;
  *                    is built and not parsed names them in both places. Every other field is the dialect's
  * @param header      the clauses of the dialect in the header, below the scope
  * @param inputs      the inputs that a call of the unit binds, or the dialect where the call does not
- * @param entries     the ids of the states at which a caller can enter, by the name of the entry and in the order of
- *                    the text
+ * @param entries     the entries by which a caller can enter, in the order of the text, each name once; empty for a
+ *                    unit that names its start state in a line {@code start}
  * @param exits       the exits through which the unit returns to a caller, in the order of the text; empty for a unit
  *                    that ends without returning
  * @param start       the id of the state in which the unit starts; in a unit that binds entries, the state of its
@@ -50,24 +52,35 @@ import java.util.Map;
  * @param states      the states, in the order of the text
  * @param migrations  the moves out of removed states
  * @param location    where the header of the unit starts, the line {@code workflow} below its frontmatter
+ * @param startsAt    where the unit says in which state it starts: its line {@code start}, or its first entry
  * @since 0.1.0
  */
 public record Unit(UnitRef ref, int format, @Nullable Clause headerLine, List<Clause> verbatim, String scope,
 String type, List<Field> frontmatter, List<Clause> header, List<InputDeclaration> inputs,
-Map<String, String> entries, List<ExitDeclaration> exits, String start, List<State> states,
-List<Migration> migrations, Location location) {
+List<EntryDeclaration> entries, List<ExitDeclaration> exits, String start, List<State> states,
+List<Migration> migrations, Location location, Location startsAt) {
 
     /**
-     * Copies the lists, and the map, which keeps its order.
+     * Copies the lists.
      */
     public Unit {
         verbatim = List.copyOf(verbatim);
         frontmatter = List.copyOf(frontmatter);
         header = List.copyOf(header);
         inputs = List.copyOf(inputs);
-        entries = OrderedMaps.copyOf(entries);
+        entries = List.copyOf(entries);
         exits = List.copyOf(exits);
         states = List.copyOf(states);
         migrations = List.copyOf(migrations);
+    }
+
+    /**
+     * {@return the id of the state of each entry, by the name of the entry and in the order of the text; unmodifiable}
+     * Of two entries with one name, which no text can write, the first counts.
+     */
+    public Map<String, String> entryStates() {
+        var states = new LinkedHashMap<String, String>();
+        entries.forEach(entry -> states.putIfAbsent(entry.name(), entry.state()));
+        return Collections.unmodifiableMap(states);
     }
 }

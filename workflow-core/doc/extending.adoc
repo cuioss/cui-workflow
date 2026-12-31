@@ -76,15 +76,33 @@ with its effects, `ActionResult.Held` or `ActionResult.Unsettled`
 
 |A clause
 |`clause`
-|`ClauseSpec`: a keyword with the places where it may stand, and the check of its tokens
+|`ClauseSpec`: a keyword with the places where it may stand, and the check of its tokens. It can give the text that a
+diagram writes for it after the condition of the guard it stands on (`guardLabel`)
+
+|A clause that decides
+|`guardClause`
+|`GuardClause`: a clause on a guard that says whether the guard holds, with the reason keys it can give. The core takes
+its answer for one more term of an `and` with the condition, in `offer`, in `advance` and on a route
 
 |A rule
 |`ruleSet`
 |`Check`: a rule of the client's with its id, which the verifier runs in the same pass as its own
 
-|An unbound input
+|An input that the client binds
 |`inputResolver`
-|`InputResolver`: the value of an input of a type of the dialect that a call leaves out, or that the call is declined
+|`InputResolver`: which inputs the client binds (`binds`; those of a type of the dialect unless it says otherwise), the
+value of one that a call leaves out (`resolve`), what a written name of several words stands for (`dereference`; the
+name itself unless it says otherwise), and why the call is declined (`declines`). A value has the type of its input
+
+|A state that the client enters itself
+|`enteredByClient`
+|`EnteredByClient`: which states of a unit no route has to reach, because the client puts an instance there. The
+runtime goes on from one with `resume`
+
+|One text for each unit
+|`spelling`
+|`Spelling`: how the printer writes the tokens of a clause and of the body of a step, and the argument of a type. Without
+it the printer keeps a blank between two such tokens where the text had one
 
 |A hold
 |`hold`
@@ -146,7 +164,8 @@ its step is not entered
 |answers `ActionResult.Held` with its effects. The step ends at the state of the answer, which takes no route
 
 |`InputResolver`
-|`declines` answers `true` for an input of a call. The step ends at the state that calls, and no frame is opened
+|`declines` answers with a reason for an input of a call that the client binds. The step ends at the state that calls,
+no frame is opened, and `Step.Held` names the reason
 |===
 
 *The answer is `Step.Held`,* with the instance in that state and the effects of the step up to there. The client applies
@@ -157,7 +176,9 @@ resolver can hold it there again. A step held in the outermost unit goes on with
 the unit reads later is in the subject.
 
 *`Held` and `Unsettled` differ in what stays.* An unsettled step changes nothing and returns no effect, and the client
-offers the same event again. A held step keeps what it did up to the state.
+offers the same event again. A held step keeps what it did up to the state. An unsettled step says which case it is
+(`Step.Cause`), so a client tells an input that nothing binds from a guard that is undecided without reading the
+detail.
 
 *The act `+step_out+`.* With `Options.implicitStepOut` on, an actor leaves a called unit through an act that no unit
 declares: `offer` says in `Offer.stepOut` whether it can be performed, and `advance` takes it as
@@ -169,7 +190,8 @@ of that name; the verifier refuses a unit that does not hold either.
 == A step kind
 
 A step kind gives the units of a dialect a state body of the client's own: a keyword, the check of its tokens, its
-outcomes, the events it awaits, what entering it does, and how an event becomes an outcome
+outcomes, the events it awaits, what entering it does, and how an event becomes an outcome, both with the time of the
+call
 (xref:types.adoc#step-kind[Types of `workflow-core`: A step kind]).
 
 *Entering answers one of four* (`Entered`): that the step waits, an outcome, that the step of the runtime is held at

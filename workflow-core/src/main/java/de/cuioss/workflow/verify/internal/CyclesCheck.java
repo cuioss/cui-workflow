@@ -40,6 +40,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -85,11 +86,13 @@ final class CyclesCheck implements Check {
         for (var state : unit.states()) {
             if (stuck.contains(state.id())) {
                 findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
-                        + "' bounds a cycle of states that do not rest, and none of its routes leaves the cycle"));
+                        + "' bounds a cycle of states that do not rest, and none of its routes leaves the cycle")
+                        .about(VerifyCauses.BOUND_WITHOUT_WAY_OUT, state.id()));
             } else if (Units.routes(state).stream().anyMatch(route -> leadsBack(state, route, components))
                     && reported.add(components.get(state.id()))) {
                 findings.add(Finding.error(rule(), state.location(), THE_STATE + state.id()
-                        + "' lies on a cycle of states that do not rest, and no action on it bounds the cycle"));
+                        + "' lies on a cycle of states that do not rest, and no action on it bounds the cycle")
+                        .about(VerifyCauses.CYCLE_NOT_BOUNDED, state.id()));
             }
         }
         return findings;
@@ -208,7 +211,7 @@ final class CyclesCheck implements Check {
         var exits = Units.exitNames(unit);
         var seen = new HashSet<String>();
         var next = new ArrayDeque<String>();
-        next.add(entry == null ? unit.start() : unit.entries().getOrDefault(entry, unit.start()));
+        next.add(entry == null ? unit.start() : unit.entryStates().getOrDefault(entry, unit.start()));
         while (!next.isEmpty()) {
             var state = Optional.ofNullable(called.states().get(next.poll())).filter(found -> seen.add(found.id()));
             if (state.filter(found -> found.body() instanceof StateBody.Terminal).isPresent()) {

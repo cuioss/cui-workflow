@@ -20,7 +20,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -29,6 +28,7 @@ import java.util.Set;
 import de.cuioss.workflow.dsl.UnitPrinter;
 import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.ActionCall;
+import de.cuioss.workflow.model.EntryDeclaration;
 import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
@@ -93,13 +93,15 @@ public final class Structures {
     }
 
     private List<Entry> entries() {
-        return entriesOf(unit).entrySet().stream().map(entry -> new Entry(entry.getKey(), entry.getValue(),
-                dialect.labels().entryDescription(unit, entry.getKey()).orElse(null))).toList();
+        return entriesOf(unit).stream().map(entry -> new Entry(entry.name(), entry.state(), entry.location().line(),
+                dialect.labels().entryDescription(unit, entry.name()).orElse(null))).toList();
     }
 
-    /** {@return the state of each entry; for a unit with a line {@code start} the one entry of that name} */
-    private static Map<String, String> entriesOf(Unit unit) {
-        return unit.entries().isEmpty() ? Map.of(Keywords.START, unit.start()) : unit.entries();
+    /** {@return the entries of a unit; for a unit with a line {@code start} the one entry of that name} */
+    private static List<EntryDeclaration> entriesOf(Unit unit) {
+        return unit.entries().isEmpty()
+                ? List.of(new EntryDeclaration(Keywords.START, unit.start(), unit.startsAt()))
+                : unit.entries();
     }
 
     private StateView state(State state) {
@@ -138,8 +140,8 @@ public final class Structures {
         if (named != null) {
             return named;
         }
-        return units.find(call.unit()).map(called -> entriesOf(called).keySet()).filter(names -> names.size() == 1)
-                .map(names -> names.iterator().next()).orElse(null);
+        return units.find(call.unit()).map(Structures::entriesOf).filter(entries -> entries.size() == 1)
+                .map(entries -> entries.getFirst().name()).orElse(null);
     }
 
     private List<RouteView> routes(List<Route> routes, List<OutcomeView> outcomes) {

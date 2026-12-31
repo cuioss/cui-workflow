@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import de.cuioss.workflow.model.Location;
 import de.cuioss.workflow.model.Route;
 import de.cuioss.workflow.spi.Finding;
+import de.cuioss.workflow.verify.VerifyCauses;
 
 /**
  * Holds the routes below an action, a step or a call against what it can end with: every outcome is routed exactly
@@ -60,24 +61,26 @@ final class RouteCoverage {
      * @param outcomes every outcome that can occur and needs a route
      * @param routes   the routes that the text writes below it
      * @param at       where it stands, for an outcome that has no route
+     * @param state    the id of the state that the routes belong to, which every finding names as its element
      * @return the findings; empty when every outcome has its route or its pair and no route names another
      */
-    static List<Finding> findings(String rule, String source, Set<String> outcomes, List<Route> routes, Location at) {
+    static List<Finding> findings(String rule, String source, Set<String> outcomes, List<Route> routes, Location at,
+            String state) {
         var findings = new ArrayList<Finding>();
         var byOutcome = new LinkedHashMap<String, List<Route>>();
         routes.forEach(route -> byOutcome.computeIfAbsent(route.outcome(), _ -> new ArrayList<>()).add(route));
         outcomes.stream().sorted().filter(outcome -> !byOutcome.containsKey(outcome))
                 .map(outcome -> Finding.error(rule, at, "The outcome '" + outcome + "' of " + source
-                        + " is not routed"))
+                        + " is not routed").about(VerifyCauses.OUTCOME_WITHOUT_ROUTE, state))
                 .forEach(findings::add);
         byOutcome.forEach((outcome, routed) -> {
             if (!outcomes.contains(outcome)) {
                 findings.add(Finding.error(rule, routed.getFirst().location(),
-                        "'" + outcome + "' is no outcome of " + source));
+                        "'" + outcome + "' is no outcome of " + source).about(VerifyCauses.UNKNOWN_OUTCOME, state));
             } else {
                 misrouted(routed).map(route -> Finding.error(rule, route.location(), "The outcome '" + outcome
                         + "' of " + source + " is routed once without a guard, or twice under a guard and its"
-                        + " negation")).ifPresent(findings::add);
+                        + " negation").about(VerifyCauses.ROUTES_OF_OUTCOME, state)).ifPresent(findings::add);
             }
         });
         return findings;

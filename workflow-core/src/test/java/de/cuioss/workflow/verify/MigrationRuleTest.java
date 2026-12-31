@@ -20,7 +20,6 @@ import static de.cuioss.workflow.verify.VerifyFixtures.expectRefused;
 import static de.cuioss.workflow.verify.VerifyFixtures.expectVerified;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,6 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+
+
+import de.cuioss.workflow.spi.Finding;
 
 /**
  * The rule {@code verify.migration}: a state of an earlier version is still there or is moved once, to a state of the
@@ -82,7 +84,7 @@ class MigrationRuleTest {
         var more = new Baseline(Map.of("migration", Set.of("open", "sent", "packed", "kept"), "graph", Set.of("open")));
 
         assertAll(
-                () -> assertEquals(List.of(RULE + " verified/migration.cwf:4:1"),
+                () -> assertEquals(List.of(RULE + " verified/migration.cwf:4:1", RULE + " verified/migration.cwf:4:1"),
                         VerifyFixtures.places(Verifier.verify(units, VerifyFixtures.dialect(), more))),
                 () -> assertInstanceOf(Verification.Verified.class, Verifier.verify(units, VerifyFixtures.dialect())),
                 () -> assertInstanceOf(Verification.Verified.class,
@@ -90,17 +92,17 @@ class MigrationRuleTest {
     }
 
     @Test
-    @DisplayName("The finding names every state of the baseline that is gone, in the order of the names")
+    @DisplayName("Every state of the baseline that is gone has a finding that names it, in the order of the names")
     void shouldNameMissingStates() {
         var more = new Baseline(Map.of("migration", Set.of("sent", "kept", "open")));
 
-        var finding = Verifier.verify(VerifyFixtures.verified(), VerifyFixtures.dialect(), more).findings().getFirst();
+        var findings = Verifier.verify(VerifyFixtures.verified(), VerifyFixtures.dialect(), more).findings();
 
-        var message = finding.message();
         assertAll(
-                () -> assertTrue(message.contains("'kept'") && message.contains("'sent'"), message),
-                () -> assertTrue(message.indexOf("'kept'") < message.indexOf("'sent'"), message),
-                () -> assertFalse(message.contains("'open'"), message));
+                () -> assertEquals(List.of("kept", "sent"), findings.stream().map(Finding::element).toList()),
+                () -> assertEquals(List.of(VerifyCauses.BASELINE_STATE_MISSING, VerifyCauses.BASELINE_STATE_MISSING),
+                        findings.stream().map(Finding::cause).toList()),
+                () -> assertTrue(findings.getFirst().message().contains("'kept'"), findings.getFirst().message()));
     }
 
     @Test

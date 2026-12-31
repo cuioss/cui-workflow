@@ -19,8 +19,11 @@
  * {@link de.cuioss.workflow.spi.ClauseSpec}, a {@link de.cuioss.workflow.spi.Check}, a
  * {@link de.cuioss.workflow.spi.StepKind} or an {@link de.cuioss.workflow.spi.InputResolver}, names its
  * {@link de.cuioss.workflow.spi.Words} and {@link de.cuioss.workflow.spi.Options}, decides with a
- * {@link de.cuioss.workflow.spi.StateHold} where a step is held, answers a unit of another version of
- * the text format with an {@link de.cuioss.workflow.spi.OtherFormat}, says with
+ * {@link de.cuioss.workflow.spi.StateHold} where a step is held, names with an
+ * {@link de.cuioss.workflow.spi.EnteredByClient} the states that it enters itself, lets a
+ * {@link de.cuioss.workflow.spi.GuardClause} take part in the decision of a guard, says with a
+ * {@link de.cuioss.workflow.spi.Spelling} how the printer writes what the core does not read, answers a unit of another
+ * version of the text format with an {@link de.cuioss.workflow.spi.OtherFormat}, says with
  * {@link de.cuioss.workflow.spi.UnitLabels} and a {@link de.cuioss.workflow.spi.BlockSource} what a user interface shows
  * beyond what the core derives, and hands all of them in as one
  * {@link de.cuioss.workflow.spi.Dialect}. The core discovers nothing.

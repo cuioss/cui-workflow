@@ -269,7 +269,7 @@ class HoldTest {
                 var fault = "A step passed through more than 3 states without resting, the last one 'checking' of the"
                         + " unit 'floor'";
                 assertAll(
-                        () -> assertEquals(new Step.Unsettled<>(fault), atOnce),
+                        () -> assertEquals(new Step.Unsettled<>(Step.Cause.CHAIN_LIMIT, fault), atOnce),
                         () -> assertEquals(List.of("SEVERE CUI_WORKFLOW-202: " + fault), faults),
                         () -> assertArrivesAs(direct.advance(onShelf("packing"), KEEP_ON_SHELF, by(PAID)), stopped),
                         () -> assertEquals(List.of(), logged.lines()));
@@ -300,7 +300,7 @@ class HoldTest {
 
             assertAll(
                     () -> assertEquals(new Step.Held<>(onFloor("checking"), List.of(NOTED)), held),
-                    () -> assertEquals(new Step.Unsettled<>("the payment cannot be told"),
+                    () -> assertEquals(new Step.Unsettled<>(Step.Cause.NO_OUTCOME, "the payment cannot be told"),
                             holding.resume(checking, by(UNKNOWN))),
                     () -> assertEquals(new Step.Held<>(checking, List.of(OrderCheck.UNPAID)),
                             holding.resume(checking, by(UNPAID))),
@@ -355,7 +355,7 @@ class HoldTest {
         @Test
         @DisplayName("returns nothing where the action has no outcome instead, as every step that is not settled")
         void shouldReturnNothingWhenUnsettled() {
-            assertEquals(new Step.Unsettled<>("the payment cannot be told"),
+            assertEquals(new Step.Unsettled<>(Step.Cause.NO_OUTCOME, "the payment cannot be told"),
                     direct.resume(onFloor("noted"), by(new Order(Payment.UNKNOWN, 2, "sent"))));
         }
 
@@ -368,7 +368,7 @@ class HoldTest {
             var resumed = direct.resume(held(held).instance(), by(PAID));
 
             assertAll(
-                    () -> assertEquals(new Step.Held<>(onFloor("packing"), List.of()), held),
+                    () -> assertEquals(new Step.Held<>(onFloor("packing"), List.of(), PrintedLabels.PRINTING), held),
                     () -> assertEquals(new Step.Resting<>(inSlot("packing"), List.of(TOLD_IN_BAY)), resumed),
                     () -> assertArrivesAs(direct.advance(onShelf("sending"), KEEP_ON_SHELF, by(PAID)), held, resumed));
         }

@@ -39,6 +39,7 @@ import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -73,7 +74,7 @@ final class BindingCheck implements Check {
             for (var route : Units.routes(state)) {
                 var guard = route.guard();
                 if (guard != null) {
-                    guard(guard, findings);
+                    guard(state, guard, findings);
                 }
             }
         }
@@ -82,10 +83,11 @@ final class BindingCheck implements Check {
 
     private void body(State state, List<Finding> findings) {
         switch (state.body()) {
-            case StateBody.Auto(var action, _) -> withoutActor(action, findings);
-            case StateBody.Wait(var acts) -> acts.forEach(act -> act(act, findings));
+            case StateBody.Auto(var action, _) -> withoutActor(state, action, findings);
+            case StateBody.Wait(var acts) -> acts.forEach(act -> act(state, act, findings));
             case StateBody.Step(var kind, _, _, _, var location) when dialect.stepKind(kind).isEmpty() -> findings
-                    .add(Finding.error(rule(), location, "'" + kind + "' is no step kind of the dialect"));
+                    .add(Finding.error(rule(), location, "'" + kind + "' is no step kind of the dialect")
+                            .about(VerifyCauses.UNKNOWN_STEP_KIND, state.id()));
             case StateBody.Step _, StateBody.Call _, StateBody.Terminal _ -> {
                 // nothing of these names an action or an atom
             }
@@ -93,24 +95,26 @@ final class BindingCheck implements Check {
     }
 
     /** Checks the action of a state that no actor acts in. */
-    private void withoutActor(ActionCall call, List<Finding> findings) {
-        action(call, findings).filter(action -> action.parameters().stream().anyMatch(each -> !each.optional()))
+    private void withoutActor(State state, ActionCall call, List<Finding> findings) {
+        action(state, call, findings).filter(action -> action.parameters().stream().anyMatch(each -> !each.optional()))
                 .map(action -> Finding.error(rule(), call.location(), "The action '" + call.id()
-                        + "' needs a parameter, which a state without an actor does not send"))
+                        + "' needs a parameter, which a state without an actor does not send")
+                        .about(VerifyCauses.PARAMETER_WITHOUT_ACTOR, state.id()))
                 .ifPresent(findings::add);
     }
 
-    private void act(Act act, List<Finding> findings) {
+    private void act(State state, Act act, List<Finding> findings) {
         var guard = act.guard();
         if (guard != null) {
-            guard(guard, findings);
+            guard(state, guard, findings);
         }
-        action(act.action(), findings)
+        action(state, act.action(), findings)
                 .filter(action -> !serve(new HashSet<>(act.parameters()), new HashSet<>(action.parameters())))
                 .map(action -> Finding.error(rule(), act.location(), "The act '" + act.id() + "' declares the"
                         + " parameters (" + namesOf(act.parameters()) + "), the action '" + action.id() + "' ("
                         + namesOf(action.parameters()) + "), or one of them with another type, or the act leaves one"
-                        + " optional that the action requires"))
+                        + " optional that the action requires")
+                        .about(VerifyCauses.PARAMETERS_NOT_OF_ACTION, state.id()))
                 .ifPresent(findings::add);
     }
 
@@ -132,27 +136,29 @@ final class BindingCheck implements Check {
     }
 
     /** Resolves an action and checks what the text writes at it; answers with the action when the dialect has it. */
-    private Optional<? extends Action<?, ?>> action(ActionCall call, List<Finding> findings) {
+    private Optional<? extends Action<?, ?>> action(State state, ActionCall call, List<Finding> findings) {
         var action = dialect.action(call.id());
         if (action.isEmpty()) {
-            findings.add(Finding.error(rule(), call.location(), "'" + call.id() + "' is no action of the dialect"));
+            findings.add(Finding.error(rule(), call.location(), "'" + call.id() + "' is no action of the dialect")
+                    .about(VerifyCauses.UNKNOWN_ACTION, state.id()));
         } else {
             written("the action '" + call.id() + "'", call.args(), action.get().arguments(), call.location(),
-                    findings);
+                    state, findings);
         }
         return action;
     }
 
-    private void guard(Guard guard, List<Finding> findings) {
+    private void guard(State state, Guard guard, List<Finding> findings) {
         for (var atom : Guards.atoms(guard.expression())) {
             var found = dialect.atom(atom.id());
             if (found.isEmpty()) {
                 findings.add(Finding.error(rule(), atom.location(),
-                        "'" + atom.id() + "' is no atom of the dialect"));
+                        "'" + atom.id() + "' is no atom of the dialect")
+                        .about(VerifyCauses.UNKNOWN_ATOM, state.id()));
             } else {
                 written("the atom '" + atom.id() + "'", atom.args(), found.get().arguments(), atom.location(),
-                        findings);
-                afterDot(atom, found.get(), findings);
+                        state, findings);
+                afterDot(state, atom, found.get(), findings);
             }
         }
     }
@@ -161,33 +167,37 @@ final class BindingCheck implements Check {
      * Holds the argument that an atom takes after a dot to a word: a text can write nothing else there, so only a unit
      * that code builds can break this. A value that has not the declared type is reported already.
      */
-    private void afterDot(Guard.Atom atom, GuardAtom<?> declared, List<Finding> findings) {
+    private void afterDot(State state, Guard.Atom atom, GuardAtom<?> declared, List<Finding> findings) {
         declared.arguments().stream()
                 .filter(argument -> declared.dottedArgument().filter(argument.name()::equals).isPresent())
                 .filter(argument -> atom.args().get(argument.name()) instanceof ArgValue value
                         && !(value instanceof ArgValue.EnumValue) && Fit.fits(value, argument.type()))
                 .map(argument -> Finding.error(rule(), atom.location(), "The argument '" + argument.name()
-                        + "' of the atom '" + atom.id() + "' stands after a dot and has to be a word"))
+                        + "' of the atom '" + atom.id() + "' stands after a dot and has to be a word")
+                        .about(VerifyCauses.ARGUMENT_TYPE, state.id()))
                 .forEach(findings::add);
     }
 
     /** Holds what the text writes at an action or an atom against the arguments that it declares. */
     private void written(String target, Map<String, ArgValue> args, List<ParameterDeclaration> declared,
-            Location at, List<Finding> findings) {
+            Location at, State state, List<Finding> findings) {
         var byName = declared.stream().collect(Collectors.toMap(ParameterDeclaration::name, each -> each,
                 (first, _) -> first));
         args.forEach((name, value) -> {
             var declaration = byName.get(name);
             if (declaration == null) {
-                findings.add(Finding.error(rule(), at, "'" + name + "' is no argument of " + target));
+                findings.add(Finding.error(rule(), at, "'" + name + "' is no argument of " + target)
+                        .about(VerifyCauses.UNKNOWN_ARGUMENT, state.id()));
             } else if (!Fit.fits(value, declaration.type())) {
                 findings.add(Finding.error(rule(), at,
-                        "The argument '" + name + "' of " + target + " has not the declared type"));
+                        "The argument '" + name + "' of " + target + " has not the declared type")
+                        .about(VerifyCauses.ARGUMENT_TYPE, state.id()));
             }
         });
         declared.stream().filter(each -> !each.optional() && !args.containsKey(each.name()))
                 .map(each -> Finding.error(rule(), at,
-                        "The argument '" + each.name() + "' of " + target + " is missing"))
+                        "The argument '" + each.name() + "' of " + target + " is missing")
+                        .about(VerifyCauses.ARGUMENT_MISSING, state.id()))
                 .forEach(findings::add);
     }
 

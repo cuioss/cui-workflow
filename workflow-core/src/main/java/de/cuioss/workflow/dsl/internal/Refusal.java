@@ -36,6 +36,8 @@ public final class Refusal extends RuntimeException {
     private final @Nullable String resource;
     private final int line;
     private final int column;
+    private final @Nullable String cause;
+    private final @Nullable String element;
 
     /**
      * Reports where a text leaves the format.
@@ -51,6 +53,8 @@ public final class Refusal extends RuntimeException {
         this.resource = null;
         this.line = line;
         this.column = column;
+        this.cause = null;
+        this.element = null;
     }
 
     /**
@@ -64,16 +68,19 @@ public final class Refusal extends RuntimeException {
         this.resource = finding.resource();
         this.line = finding.line();
         this.column = finding.column();
+        this.cause = finding.cause();
+        this.element = finding.element();
     }
 
     /**
      * Turns the refusal into the finding that the parser answers with.
      *
      * @param read the name of the resource that holds the text
-     * @return the finding, an error; a finding of the dialect keeps its rule, its place and its message
+     * @return the finding, an error; a finding of the dialect keeps its rule, its place, its message, its cause and its
+     *         element
      */
     public Finding toFinding(String read) {
         return new Finding(rule, Severity.ERROR, resource != null ? resource : read, line, column,
-                String.valueOf(getMessage()));
+                String.valueOf(getMessage()), cause, element);
     }
 }

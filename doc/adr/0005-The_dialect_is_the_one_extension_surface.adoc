@@ -32,14 +32,15 @@ every new client.
 
 A client adds to the core through one object, its dialect, and that is the only way in for what it adds. Parser, printer, verifier, runtime,
 diagram and the descriptions for a user interface all take it. Its parts are words, clauses, step kinds, guard atoms,
-actions, rule sets, an input resolver, a hold, a finding for a unit of another format, labels, building blocks and
-options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
+actions, rule sets, an input resolver, a hold, the states that the client enters itself, a spelling for the printer, a
+finding for a unit of another format, labels, building blocks and options (xref:../../workflow-core/doc/design.adoc#dialect[Design of `workflow-core`: The dialect]).
 Two facts about units reach the verifier beside it and add nothing to the core: the state names of their earlier
 versions (WFC-D5) and the outcomes that the client settled (ADR-0020).
 
 * *Clauses are opaque.* The core parses a clause into a keyword, its tokens and a location, lets the dialect check
 it, keeps it in the model, prints it back and never reads it. That generalises pm's grammar without changing one pm
-unit.
+unit. A clause on a guard that the dialect lets decide is asked for, and still not read: the core asks the dialect
+whether it holds, and takes the answer for one more term of an `and` with the condition of the guard.
 * *The dialect is an explicit value.* The core discovers nothing and keeps no global registry.
 * *A dialect is composable.* A client can add rule sets to another's dialect: Audit Notary adds the document profile
 to the dialect of git-forms and writes none of its own.
@@ -82,6 +83,26 @@ The contracts of the surface follow the same rule, that the core reads nothing o
 |a stable code and a severity; its wording is no contract
 |a client and a test match on the code, as the validation call of Step Functions offers it
 
+|the case of a rule, and what a finding is about
+|a finding names both: a cause that is unique within its rule, and the id of the element. Each generic rule stays one check with one rule id (WFC-V1)
+|one rule covers several cases, which stand at the same place for a call, and a client reports the case and the state. A finer rule id for each case would part a check from its rule
+
+|a clause that changes whether an act is possible
+|the dialect registers it as one that decides (`GuardClause`), and the core takes its answer for one more term of an `and` with the condition of the guard
+|the core decides the guard in `offer` and `advance`. A clause that it leaves out there grants an act that the client refuses afterwards, and the client decides every such guard a second time beside the core. The tokens stay unread: the dialect answers
+
+|an input of a type of the core that the client binds
+|the input resolver says which inputs it binds, whatever their type. The verifier follows it, and the runtime holds what the resolver answers against the type
+|a default, a configuration key and a slot exist for every type of an input. By the type alone the verifier refuses a call that the client can make, and a rule of the client cannot take a finding back
+
+|a state that only the client enters
+|the dialect names it, and the verifier takes it for one more state at which a run can begin
+|a rule of the client adds findings and takes none away, so it cannot admit a state that the graph rule refuses
+
+|the blanks between tokens that the core does not read
+|kept as they were read, unless the dialect writes the tokens itself (`Spelling`)
+|the core cannot know where a blank means nothing; a client that stores a digest of the printed text needs one text for each unit
+
 |an implementation of an atom or an action
 |holds no state of its own, and the contract says so
 |one instance serves every call; the engines that share a delegate warn of exactly that
@@ -104,6 +125,9 @@ The sources of the three last rows are in xref:../evidence/research-other-engine
 === Negative
 
 * The core cannot check what a clause means. Each dialect checks its own clauses.
+* A clause that decides is one more answer that the core rests a guard on without knowing it. Of a pair of routes
+under a guard and its negation the guard of the first route decides, so such a clause counts there on that guard
+alone.
 * A client that wants typed arguments writes the accessors by hand.
 
 === Risks

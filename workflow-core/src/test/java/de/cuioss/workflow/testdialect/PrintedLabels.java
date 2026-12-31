@@ -41,7 +41,7 @@ public final class PrintedLabels implements InputResolver<Order> {
     }
 
     @Override
-    public boolean declines(Unit unit, InputDeclaration input, Order order, Instance instance) {
-        return PRINTING.equals(order.label());
+    public Optional<String> declines(Unit unit, InputDeclaration input, Order order, Instance instance) {
+        return PRINTING.equals(order.label()) ? Optional.of(PRINTING) : Optional.empty();
     }
 }

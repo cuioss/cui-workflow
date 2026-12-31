@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.testdialect;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,13 +65,13 @@ public final class LatchStep implements StepKind<Order, Notice> {
     }
 
     @Override
-    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance) {
+    public Entered<Notice> enter(StateBody.Step step, Order order, Instance instance, Instant now) {
         return order.payment() == Order.Payment.PAID ? new Entered.Waiting<>(List.of(LATCHED))
                 : new ActionResult.Held<>(List.of(SHUT));
     }
 
     @Override
-    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance) {
+    public ActionResult<Notice> on(StateBody.Step step, Event event, Order order, Instance instance, Instant now) {
         return order.payment() == Order.Payment.PAID ? new ActionResult.Outcome<>("open", List.of())
                 : new ActionResult.Held<>(List.of(SHUT));
     }

@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Optional;
 
 
-import de.cuioss.workflow.model.Act;
 import de.cuioss.workflow.model.Bounds;
 import de.cuioss.workflow.model.ExitDeclaration;
 import de.cuioss.workflow.model.Field;
@@ -36,6 +35,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -71,7 +71,8 @@ final class DeclarationsCheck implements Check {
     public List<Finding> check(Unit unit, UnitLookup units) {
         var findings = new ArrayList<Finding>();
         if (dialect.words().scope(unit.scope()).isEmpty()) {
-            findings.add(error(unit, "'" + unit.scope() + "' is no scope of the dialect"));
+            findings.add(error(unit, "'" + unit.scope() + "' is no scope of the dialect")
+                    .about(VerifyCauses.UNKNOWN_SCOPE, unit.scope()));
         }
         frontmatter(unit, findings);
         repeated(unit, findings);
@@ -82,13 +83,16 @@ final class DeclarationsCheck implements Check {
     /** Holds the parts that the parser reads from the frontmatter against its fields. */
     private void frontmatter(Unit unit, List<Finding> findings) {
         if (!valuesOf(unit, TYPE_KEY).equals(List.of(unit.type()))) {
-            findings.add(error(unit, "The type '" + unit.type() + "' is not the one that the frontmatter names"));
+            findings.add(error(unit, "The type '" + unit.type() + "' is not the one that the frontmatter names")
+                    .about(VerifyCauses.TYPE_NOT_OF_FRONTMATTER, null));
         }
         if (!valuesOf(unit, EXIT_KEY).equals(unit.exits().stream().map(ExitDeclaration::name).toList())) {
-            findings.add(error(unit, "The exits are not those that the frontmatter names"));
+            findings.add(error(unit, "The exits are not those that the frontmatter names")
+                    .about(VerifyCauses.EXITS_NOT_OF_FRONTMATTER, null));
         }
         if (!namesInputs(unit)) {
-            findings.add(error(unit, "The inputs are not those that the frontmatter names"));
+            findings.add(error(unit, "The inputs are not those that the frontmatter names")
+                    .about(VerifyCauses.INPUTS_NOT_OF_FRONTMATTER, null));
         }
     }
 
@@ -177,19 +181,24 @@ final class DeclarationsCheck implements Check {
         var inputs = new HashSet<String>();
         unit.inputs().stream().filter(input -> !inputs.add(input.name()))
                 .map(input -> Finding.error(rule(), input.location(),
-                        "The input '" + input.name() + "' is declared twice"))
+                        "The input '" + input.name() + "' is declared twice")
+                        .about(VerifyCauses.INPUT_TWICE, input.name()))
                 .forEach(findings::add);
         var exits = new HashSet<String>();
         unit.exits().stream().filter(exit -> !exits.add(exit.name()))
                 .map(exit -> Finding.error(rule(), exit.location(),
-                        "The exit '" + exit.name() + "' is declared twice"))
+                        "The exit '" + exit.name() + "' is declared twice")
+                        .about(VerifyCauses.EXIT_TWICE, exit.name()))
                 .forEach(findings::add);
-        for (var act : acts(unit)) {
-            var parameters = new HashSet<String>();
-            act.parameters().stream().map(ParameterDeclaration::name).filter(name -> !parameters.add(name))
-                    .map(name -> Finding.error(rule(), act.location(),
-                            "The act '" + act.id() + "' declares the parameter '" + name + "' twice"))
-                    .forEach(findings::add);
+        for (var state : unit.states()) {
+            for (var act : Units.acts(state)) {
+                var parameters = new HashSet<String>();
+                act.parameters().stream().map(ParameterDeclaration::name).filter(name -> !parameters.add(name))
+                        .map(name -> Finding.error(rule(), act.location(),
+                                "The act '" + act.id() + "' declares the parameter '" + name + "' twice")
+                                .about(VerifyCauses.PARAMETER_TWICE, state.id()))
+                        .forEach(findings::add);
+            }
         }
     }
 
@@ -198,13 +207,17 @@ final class DeclarationsCheck implements Check {
         unit.inputs().stream()
                 .filter(input -> input.type() instanceof InputType.IntInput(var bounds) && isEmpty(bounds))
                 .map(input -> Finding.error(rule(), input.location(),
-                        "The range of the input '" + input.name() + "' is empty"))
+                        "The range of the input '" + input.name() + "' is empty")
+                        .about(VerifyCauses.INPUT_RANGE_EMPTY, input.name()))
                 .forEach(findings::add);
-        for (var act : acts(unit)) {
-            act.parameters().stream().filter(parameter -> isEmpty(boundsOf(parameter.type())))
-                    .map(parameter -> Finding.error(rule(), act.location(), "The range of the parameter '"
-                            + parameter.name() + "' of the act '" + act.id() + "' is empty"))
-                    .forEach(findings::add);
+        for (var state : unit.states()) {
+            for (var act : Units.acts(state)) {
+                act.parameters().stream().filter(parameter -> isEmpty(boundsOf(parameter.type())))
+                        .map(parameter -> Finding.error(rule(), act.location(), "The range of the parameter '"
+                                + parameter.name() + "' of the act '" + act.id() + "' is empty")
+                                .about(VerifyCauses.PARAMETER_RANGE_EMPTY, state.id()))
+                        .forEach(findings::add);
+            }
         }
     }
 
@@ -219,10 +232,6 @@ final class DeclarationsCheck implements Check {
 
     private static boolean isEmpty(@Nullable Bounds bounds) {
         return bounds != null && bounds.low() > bounds.high();
-    }
-
-    private static List<Act> acts(Unit unit) {
-        return unit.states().stream().flatMap(state -> Units.acts(state).stream()).toList();
     }
 
     private Finding error(Unit unit, String message) {

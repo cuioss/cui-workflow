@@ -17,22 +17,26 @@ package de.cuioss.workflow.runtime.internal;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 
 import de.cuioss.workflow.model.ArgValue;
+import de.cuioss.workflow.model.Clause;
 import de.cuioss.workflow.model.Guard;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.spi.Arguments;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Grant;
+import de.cuioss.workflow.spi.GuardClause;
 
 /**
  * Decides one guard in three values. A term that cannot be told leaves an expression undecided unless another term
  * decides it: one that does not hold under {@code and}, one that holds under {@code or}. Every atom of the guard is
- * evaluated.
+ * evaluated. A clause of the dialect on the guard that takes part in the decision
+ * ({@link de.cuioss.workflow.spi.GuardClause}) is one more term of an {@code and} with the expression.
  *
  * <p>The reason of an expression that does not hold is that of its first term that does not hold and has one. A negated
  * term that holds has none.
@@ -78,7 +82,12 @@ final class GuardDecision<S> {
      * @return the decision
      */
     Decision of(Guard guard) {
-        var grant = decide(guard.expression());
+        var terms = new ArrayList<Grant>();
+        terms.add(decide(guard.expression()));
+        for (var clause : guard.clauses()) {
+            dialect.guardClause(clause.keyword()).ifPresent(deciding -> terms.add(clause(deciding, clause)));
+        }
+        var grant = terms.size() == 1 ? terms.getFirst() : all(terms);
         var broken = fault;
         return broken == null ? new Decision(grant, null) : new Decision(new Grant.Undecided(broken), broken);
     }
@@ -101,6 +110,14 @@ final class GuardDecision<S> {
         return grant instanceof Grant.NotHeld(var reason)
                 && (reason == null || !atom.get().reasonKeys().contains(reason))
                 ? faulty(Faults.log(RuntimeLogMessages.ERROR.UNDECLARED_REASON, cited.id()))
+                : grant;
+    }
+
+    private Grant clause(GuardClause<S> deciding, Clause clause) {
+        var grant = deciding.decide(clause, subject, instance);
+        return grant instanceof Grant.NotHeld(var reason)
+                && (reason == null || !deciding.reasonKeys().contains(reason))
+                ? faulty(Faults.log(RuntimeLogMessages.ERROR.UNDECLARED_REASON, clause.keyword()))
                 : grant;
     }
 

@@ -195,7 +195,7 @@ class RuntimePropertiesTest {
             instance = switch (runtime.advance(instance, station.event(), by(station.order()))) {
                 case Step.Resting<Notice>(var next, _) -> next;
                 case Step.Ended<Notice>(var next, _, _) -> next;
-                case Step.Held<Notice>(var next, _) -> next;
+                case Step.Held<Notice>(var next, _, _) -> next;
                 case Step.Refused<Notice> _, Step.Unsettled<Notice> _ -> instance;
             };
         }

@@ -67,7 +67,8 @@ Step<Signal> step = runtime.start(unit.ref(), "start", Map.of(), new Invocation<
 ----
 
 A `Step.Resting` and a `Step.Ended` hold the instance to store and the effects to perform. After a `Step.Refused` and a
-`Step.Unsettled` nothing has changed, and the client applies nothing.
+`Step.Unsettled` nothing has changed, and the client applies nothing. A `Step.Unsettled` names its case
+(`Step.Cause`).
 
 [[logging]]
 == What the core logs

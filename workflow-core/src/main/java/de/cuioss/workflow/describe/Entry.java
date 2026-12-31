@@ -23,8 +23,10 @@ import org.jspecify.annotations.Nullable;
  *
  * @param name        the name of the entry
  * @param state       the id of the state it leads to
+ * @param line        the line on which the entry stands, counted from 1: the line {@code entry}, or the line
+ *                    {@code start} of a unit that binds no entry
  * @param description what a caller hands over there, or {@code null} when the dialect has no text for it
  * @since 0.1.0
  */
-public record Entry(String name, String state, @Nullable String description) {
+public record Entry(String name, String state, int line, @Nullable String description) {
 }

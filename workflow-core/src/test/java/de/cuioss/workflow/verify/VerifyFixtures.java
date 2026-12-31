@@ -283,21 +283,21 @@ final class VerifyFixtures {
     static Unit withStart(Unit unit, String start) {
         return new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
                 unit.frontmatter(), unit.header(), unit.inputs(), unit.entries(), unit.exits(), start, unit.states(),
-                unit.migrations(), unit.location());
+                unit.migrations(), unit.location(), unit.startsAt());
     }
 
     /** {@return a unit with other fields in its frontmatter} */
     static Unit withFrontmatter(Unit unit, List<Field> frontmatter) {
         return new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
                 frontmatter, unit.header(), unit.inputs(), unit.entries(), unit.exits(), unit.start(), unit.states(),
-                unit.migrations(), unit.location());
+                unit.migrations(), unit.location(), unit.startsAt());
     }
 
     private static Unit copy(Unit unit, String scope, String type, List<InputDeclaration> inputs,
             List<ExitDeclaration> exits, List<State> states) {
         return new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), scope, type, unit.frontmatter(),
                 unit.header(), inputs, unit.entries(), exits, unit.start(), states, unit.migrations(),
-                unit.location());
+                unit.location(), unit.startsAt());
     }
 
     /** {@return the place of a location, as a finding at it reads} */

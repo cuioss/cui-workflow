@@ -172,11 +172,11 @@ public final class Catalogues {
     }
 
     private Block unit(Unit unit) {
-        var resolved = dialect.inputResolver().isPresent();
-        var inputs = unit.inputs().stream().map(input -> ParameterView.of(input, resolved)).toList();
+        var inputs = unit.inputs().stream().map(input -> ParameterView.of(input,
+                dialect.inputResolver().filter(resolver -> resolver.binds(unit, input)).isPresent())).toList();
         var ends = OutcomeView.endsOf(unit);
         var exits = ends.stream().map(OutcomeView::name).toList();
-        var variants = unit.entries().keySet().stream().map(entry -> new BlockDeclaration.Variant(entry,
+        var variants = unit.entryStates().keySet().stream().map(entry -> new BlockDeclaration.Variant(entry,
                 KeywordBlocks.routed(Keywords.CALL + " " + unit.ref().id() + " " + Keywords.ENTRY + " " + entry
                         + written(inputs), exits))).toList();
         var template = variants.isEmpty()

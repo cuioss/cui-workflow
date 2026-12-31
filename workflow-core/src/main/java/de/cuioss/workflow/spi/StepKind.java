@@ -15,6 +15,7 @@
  */
 package de.cuioss.workflow.spi;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -92,11 +93,12 @@ public interface StepKind<S, E> {
      * @param step     the body
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands
+     * @param now      the time of the call; a step kind reads no clock
      * @return that the step waits, or the outcome, each with its effects; that the step of the runtime holds at this
      *         state ({@link ActionResult.Held}), which is entered again when the client goes on; or that no outcome
      *         could be produced
      */
-    Entered<E> enter(StateBody.Step step, S subject, Instance instance);
+    Entered<E> enter(StateBody.Step step, S subject, Instance instance, Instant now);
 
     /**
      * Turns an awaited event into an outcome.
@@ -105,11 +107,12 @@ public interface StepKind<S, E> {
      * @param event    the event, one of {@link #awaitedEvents(StateBody.Step)}
      * @param subject  the client's read view of the instance
      * @param instance where the run of the unit stands
+     * @param now      the time of the call; a step kind reads no clock
      * @return the outcome with its effects, that the step of the runtime holds at this state
      *         ({@link ActionResult.Held}), which is entered again when the client goes on, or that no outcome could
      *         be produced
      */
-    ActionResult<E> on(StateBody.Step step, Event event, S subject, Instance instance);
+    ActionResult<E> on(StateBody.Step step, Event event, S subject, Instance instance, Instant now);
 
     /**
      * Says how the step appears in a diagram.

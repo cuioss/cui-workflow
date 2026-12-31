@@ -30,7 +30,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 
+import de.cuioss.workflow.model.EntryDeclaration;
 import de.cuioss.workflow.model.State;
+import de.cuioss.workflow.model.Unit;
+import de.cuioss.workflow.spi.Finding;
 
 /**
  * The rule {@code verify.graph}: each way in which the states and routes of a unit are no graph with a start and an
@@ -60,9 +63,9 @@ class GraphRuleTest {
                 expectRefused("a route to nothing, which leaves its state unreached", FIXTURE, "packed -> closed",
                         "packed -> nowhere", at(RULE, "packed -> nowhere"), at(RULE, "state closed")),
                 expectRefused("a start state that does not exist, which is all that is said then", FIXTURE,
-                        "start open", "start nowhere", at(RULE, HEADER)),
+                        "start open", "start nowhere", at(RULE, "start nowhere")),
                 expectRefused("an entry that leads to no state", "parcel", "entry express -> sending",
-                        "entry express -> nowhere", at(RULE, HEADER)),
+                        "entry express -> nowhere", at(RULE, "entry express -> nowhere")),
                 expectRefused("a state that no route leads to", FIXTURE, "state closed terminal done success\n",
                         "state closed terminal done success\n\nstate spare terminal left skip\n",
                         at(RULE, "state spare")));
@@ -97,8 +100,27 @@ class GraphRuleTest {
         var verification = Verifier.verify(VerifyFixtures.replacing(built), VerifyFixtures.dialect(),
                 VerifyFixtures.baseline());
 
-        assertEquals(List.of("packing", "sending"), List.copyOf(unit.entries().values()));
-        assertEquals(List.of(VerifyFixtures.place(RULE, unit.location())), VerifyFixtures.places(verification));
+        assertEquals(List.of("packing", "sending"), List.copyOf(unit.entryStates().values()));
+        assertEquals(List.of(VerifyFixtures.place(RULE, unit.startsAt())), VerifyFixtures.places(verification));
+    }
+
+    @Test
+    @DisplayName("An entry that code binds a second time is refused at the second one, and its state is no root")
+    void shouldRefuseEntryTwiceInBuiltUnit() {
+        var unit = VerifyFixtures.unit(VerifyFixtures.VERIFIED, "parcel");
+        var first = unit.entries().getFirst();
+        var second = new EntryDeclaration(first.name(), "arrived", unit.entries().getLast().location());
+        var entries = new ArrayList<>(unit.entries());
+        entries.add(second);
+        var built = new Unit(unit.ref(), unit.format(), unit.headerLine(), unit.verbatim(), unit.scope(), unit.type(),
+                unit.frontmatter(), unit.header(), unit.inputs(), entries, unit.exits(), unit.start(), unit.states(),
+                unit.migrations(), unit.location(), unit.startsAt());
+
+        var findings = Verifier.verify(VerifyFixtures.replacing(built), VerifyFixtures.dialect(),
+                VerifyFixtures.baseline()).findings();
+
+        assertEquals(List.of(Finding.error(RULE, second.location(), "The entry '" + first.name() + "' is bound twice")
+                .about(VerifyCauses.ENTRY_TWICE, first.name())), findings);
     }
 
     @Test

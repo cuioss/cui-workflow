@@ -22,6 +22,7 @@ import java.util.Set;
 
 import de.cuioss.workflow.model.ActionCall;
 import de.cuioss.workflow.model.Route;
+import de.cuioss.workflow.model.State;
 import de.cuioss.workflow.model.StateBody;
 import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Check;
@@ -59,12 +60,12 @@ final class OutcomesCheck implements Check {
         for (var state : unit.states()) {
             var ofState = settled.of(unit.ref().id(), state.id());
             switch (state.body()) {
-                case StateBody.Auto(var action, var routes) -> action(action, routes, ofState, findings);
+                case StateBody.Auto(var action, var routes) -> action(state, action, routes, ofState, findings);
                 case StateBody.Wait(var acts) ->
-                    acts.forEach(act -> action(act.action(), act.routes(), ofState, findings));
+                    acts.forEach(act -> action(state, act.action(), act.routes(), ofState, findings));
                 case StateBody.Step step -> dialect.stepKind(step.kind())
                         .map(kind -> RouteCoverage.findings(rule(), "the step '" + step.kind() + "'",
-                                kind.outcomes(step).keySet(), step.routes(), step.location()))
+                                kind.outcomes(step).keySet(), step.routes(), step.location(), state.id()))
                         .ifPresent(findings::addAll);
                 case StateBody.Call _, StateBody.Terminal _ -> {
                     // a call is routed by what the called unit ends with: the rule of the calls
@@ -74,10 +75,12 @@ final class OutcomesCheck implements Check {
         return findings;
     }
 
-    private void action(ActionCall call, List<Route> routes, Set<String> ofState, List<Finding> findings) {
+    private void action(State state, ActionCall call, List<Route> routes, Set<String> ofState,
+            List<Finding> findings) {
         dialect.action(call.id())
                 .map(action -> RouteCoverage.findings(rule(), "the action '" + call.id() + "'",
-                        RouteCoverage.toRoute(action.outcomes().keySet(), routes, ofState), routes, call.location()))
+                        RouteCoverage.toRoute(action.outcomes().keySet(), routes, ofState), routes, call.location(),
+                        state.id()))
                 .ifPresent(findings::addAll);
     }
 }

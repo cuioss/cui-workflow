@@ -94,7 +94,7 @@ class CycleThroughStepTest {
         var fault = "A step passed through more than 50 states without resting, the last one 'probing' of the unit"
                 + " 'circling'";
         assertAll(
-                () -> assertEquals(new Step.Unsettled<>(fault), step),
+                () -> assertEquals(new Step.Unsettled<>(Step.Cause.CHAIN_LIMIT, fault), step),
                 () -> assertEquals(List.of(), step.effects()),
                 () -> assertEquals(List.of("SEVERE CUI_WORKFLOW-202: " + fault), logged.lines()));
     }

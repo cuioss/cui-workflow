@@ -268,15 +268,15 @@ class NeutralDialectTest {
                 () -> assertEquals(Set.of("elapsed"), timer.awaitedEvents(step)),
                 () -> assertEquals(Map.of("expired", OutcomeClass.Core.SUCCESS), timer.outcomes(step)),
                 () -> assertEquals(new Entered.Waiting<>(List.of(new Notice("started timer pause"))),
-                        timer.enter(step, order, INSTANCE)),
+                        timer.enter(step, order, INSTANCE, Instant.EPOCH)),
                 () -> assertEquals(new ActionResult.Outcome<Notice>("expired", List.of()),
-                        timer.on(step, new Event.OfStepKind("timer", "elapsed", Map.of()), order, INSTANCE)),
+                        timer.on(step, new Event.OfStepKind("timer", "elapsed", Map.of()), order, INSTANCE, Instant.EPOCH)),
                 () -> assertInstanceOf(ActionResult.Unsettled.class,
-                        timer.on(step, new Event.OfStepKind("timer", "stopped", Map.of()), order, INSTANCE)),
+                        timer.on(step, new Event.OfStepKind("timer", "stopped", Map.of()), order, INSTANCE, Instant.EPOCH)),
                 () -> assertInstanceOf(ActionResult.Unsettled.class,
-                        timer.on(step, new Event.OfStepKind("alarm", "elapsed", Map.of()), order, INSTANCE)),
+                        timer.on(step, new Event.OfStepKind("alarm", "elapsed", Map.of()), order, INSTANCE, Instant.EPOCH)),
                 () -> assertInstanceOf(ActionResult.Unsettled.class,
-                        timer.on(step, new Event.Act("open", "pack", Map.of()), order, INSTANCE)),
+                        timer.on(step, new Event.Act("open", "pack", Map.of()), order, INSTANCE, Instant.EPOCH)),
                 () -> assertEquals(new DiagramShape("timer pause", "timer"), timer.shape(step)));
     }
 
@@ -357,7 +357,7 @@ class NeutralDialectTest {
     }
 
     private static Unit unit(String id, String type, List<State> states) {
-        return new Unit(new UnitRef(id, 1), 1, null, List.of(), "shop", type, List.of(), List.of(), List.of(), Map.of(), List.of(), "called",
-                states, List.of(), LOCATION);
+        return new Unit(new UnitRef(id, 1), 1, null, List.of(), "shop", type, List.of(), List.of(), List.of(), List.of(), List.of(), "called",
+                states, List.of(), LOCATION, LOCATION);
     }
 }

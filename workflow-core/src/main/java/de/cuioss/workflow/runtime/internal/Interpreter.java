@@ -58,7 +58,7 @@ public final class Interpreter<S, E> implements Runtime<S, E> {
     public Interpreter(VerifiedUnits units, Dialect<S, E> dialect) {
         this.units = units;
         this.dialect = dialect;
-        migrations = new Migrations(units);
+        migrations = new Migrations(units, dialect);
     }
 
     @Override

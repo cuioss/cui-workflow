@@ -80,7 +80,7 @@ class UnitParserTest {
                 () -> assertEquals(TextFormat.VERSION, order.format()),
                 () -> assertEquals("shop", order.scope()),
                 () -> assertEquals("open", order.start()),
-                () -> assertEquals(Map.of(), order.entries()),
+                () -> assertEquals(List.of(), order.entries()),
                 () -> assertEquals(at(18, 1), order.location()));
     }
 
@@ -292,8 +292,8 @@ class UnitParserTest {
 
         assertAll(
                 () -> assertEquals(new UnitRef("shop.parcel", 12), parcel.ref()),
-                () -> assertEquals(List.of("main", "retry"), List.copyOf(parcel.entries().keySet())),
-                () -> assertEquals(Map.of("main", "sent", "retry", "sent.again"), parcel.entries()),
+                () -> assertEquals(List.of("main", "retry"), List.copyOf(parcel.entryStates().keySet())),
+                () -> assertEquals(Map.of("main", "sent", "retry", "sent.again"), parcel.entryStates()),
                 () -> assertEquals("sent", parcel.start()),
                 () -> assertEquals("shop.parcel", call.unit()),
                 () -> assertNull(call.entry()));

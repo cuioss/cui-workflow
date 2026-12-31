@@ -110,7 +110,7 @@ class OfferTest {
         try (var logged = new LoggedFaults()) {
             var offer = assertInstanceOf(Offered.Offer.class, faulty.offer(atDesk("open"), by(SENT)));
 
-            var detail = "The atom 'order.paid' gave a reason that it does not declare";
+            var detail = "The atom or the clause 'order.paid' gave a reason that it does not declare";
             var line = "SEVERE CUI_WORKFLOW-201: " + detail;
             assertAll(
                     () -> assertEquals(List.of(new Grant.Undecided(detail), new Grant.Held(),

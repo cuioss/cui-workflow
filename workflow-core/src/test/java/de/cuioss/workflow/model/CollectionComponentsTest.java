@@ -58,7 +58,7 @@ class CollectionComponentsTest {
     private static final ParamValue PARAM = new ParamValue.ListValue(List.of(ELEMENT));
     private static final StateBody BODY = new StateBody.Terminal("shipped", OutcomeClass.Core.SUCCESS);
     private static final Unit UNIT = new Unit(REF, 1, null, List.of(), "shop", "order", List.of(), List.of(), List.of(),
-            Map.of(), List.of(), "open", List.of(), List.of(), LOCATION);
+            List.of(), List.of(), "open", List.of(), List.of(), LOCATION, LOCATION);
 
     @TestFactory
     @DisplayName("The record is independent of the collection and hands out an unmodifiable one")
@@ -127,7 +127,7 @@ class CollectionComponentsTest {
                 list("Unit.inputs", new InputDeclaration("amount", new InputType.IntInput(null), false, LOCATION),
                         given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), given, UNIT.entries(),
                                 UNIT.exits(), UNIT.states(), UNIT.migrations()).inputs()),
-                map("Unit.entries", "open", given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(),
+                list("Unit.entries", new EntryDeclaration("main", "open", LOCATION), given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(),
                         UNIT.inputs(), given, UNIT.exits(), UNIT.states(), UNIT.migrations()).entries()),
                 list("Unit.exits", new ExitDeclaration("shipped", LOCATION),
                         given -> unit(UNIT.verbatim(), UNIT.frontmatter(), UNIT.header(), UNIT.inputs(),
@@ -141,10 +141,10 @@ class CollectionComponentsTest {
     }
 
     private static Unit unit(List<Clause> verbatim, List<Field> frontmatter, List<Clause> header,
-            List<InputDeclaration> inputs, Map<String, String> entries, List<ExitDeclaration> exits,
+            List<InputDeclaration> inputs, List<EntryDeclaration> entries, List<ExitDeclaration> exits,
             List<State> states, List<Migration> migrations) {
         return new Unit(REF, 1, null, verbatim, "shop", "order", frontmatter, header, inputs, entries, exits, "open",
-                states, migrations, LOCATION);
+                states, migrations, LOCATION, LOCATION);
     }
 
     private static Act act(List<ParameterDeclaration> parameters, List<Route> routes, List<Clause> clauses) {

@@ -45,6 +45,7 @@ import de.cuioss.workflow.model.Unit;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.GuardAtom;
 import de.cuioss.workflow.spi.Keywords;
+import de.cuioss.workflow.spi.Spelling;
 
 /**
  * Writes a unit as text, in the one form in which {@link UnitParser} reads the same unit back: for a text in this form,
@@ -59,7 +60,9 @@ import de.cuioss.workflow.spi.Keywords;
  * level of its line, and its routes one level below. Every act names its form. A guard carries the parentheses that
  * its expression needs and no others. A clause of the dialect and the body of one of its step kinds are written back
  * token by token: one blank after the keyword, and two tokens without a blank between them where the text they were
- * read from had none. Every line ends with a line feed.
+ * read from had none. The argument of a type of the dialect is written as it stands. A dialect that has a
+ * {@link Spelling} writes these three itself, so that texts which differ in such blanks alone print as one. Every line
+ * ends with a line feed.
  *
  * <p>The printer checks nothing: it writes the unit it is given. A unit that holds what no text can write, such as an
  * argument that the dialect bound, gives a text that the parser refuses or reads into another unit. Nor does it hold
@@ -179,22 +182,41 @@ public final class UnitPrinter {
         var onHeaderLine = unit.headerLine();
         line(0, Keywords.WORKFLOW + BLANK + unit.ref().id() + BLANK + Keywords.VERSION + BLANK + unit.ref().version()
                 + BLANK + Keywords.FORMAT + BLANK + unit.format()
-                + (onHeaderLine != null ? BLANK + onHeaderLine.keyword() + tokens(onHeaderLine.tokens()) : ""));
+                + (onHeaderLine != null ? BLANK + clause(onHeaderLine) : ""));
         clauses(0, unit.verbatim());
         line(0, Keywords.SCOPE + BLANK + unit.scope());
         clauses(0, unit.header());
         if (unit.entries().isEmpty()) {
             line(0, Keywords.START + BLANK + unit.start());
         }
-        unit.entries().forEach((name, state) -> line(0, Keywords.ENTRY + BLANK + name + ARROW + state));
+        unit.entryStates().forEach((name, state) -> line(0, Keywords.ENTRY + BLANK + name + ARROW + state));
         unit.migrations().forEach(
                 migration -> line(0, Keywords.MIGRATE + BLANK + migration.from() + ARROW + migration.to()));
         unit.states().forEach(this::state);
     }
 
     private void field(Field field) {
-        line(0, field.value().isEmpty() ? field.key() + ":"
-                : field.key() + ": " + Scalars.write(field.key(), field.value()));
+        var value = TextFormat.INPUT_TYPE_KEY.equals(field.key()) ? spelled(field.value()) : field.value();
+        line(0, value.isEmpty() ? field.key() + ":" : field.key() + ": " + Scalars.write(field.key(), value));
+    }
+
+    /**
+     * Writes the type of an input as the frontmatter has it, with the argument of a type of the dialect as the
+     * dialect spells it. Everything outside the brackets stays as it stands.
+     */
+    private String spelled(String type) {
+        var opening = type.indexOf('[');
+        var closing = type.lastIndexOf(']');
+        if (opening < 0 || closing < opening) {
+            return type;
+        }
+        var word = type.substring(0, opening).replaceAll("[ \\t]", "");
+        if (!dialect.words().inputTypes().contains(word)) {
+            return type;
+        }
+        return type.substring(0, opening + 1)
+                + dialect.spelling().typeArgument(word, type.substring(opening + 1, closing))
+                + type.substring(closing);
     }
 
     private void state(State state) {
@@ -224,8 +246,13 @@ public final class UnitPrinter {
                 routes(2, routes);
             }
             case StateBody.Wait(var acts) -> acts.forEach(this::act);
-            case StateBody.Step(var kind, var tokens, var clauses, var routes, _) -> {
-                line(1, kind + tokens(tokens));
+            case StateBody.Step step -> {
+                var kind = step.kind();
+                var tokens = step.tokens();
+                var clauses = step.clauses();
+                var routes = step.routes();
+                line(1, kind + dialect.spelling().step(step).map(UnitPrinter::afterKeyword)
+                        .orElseGet(() -> tokens(tokens)));
                 clauses(1, clauses);
                 routes(2, routes);
             }
@@ -235,7 +262,7 @@ public final class UnitPrinter {
     private void act(Act act) {
         line(1, Keywords.LINK + BLANK + act.relation() + BLANK + act.id() + " ["
                 + act.form().name().toLowerCase(Locale.ROOT) + "] ("
-                + act.parameters().stream().map(UnitPrinter::parameter).collect(Collectors.joining(SEPARATOR)) + ")");
+                + act.parameters().stream().map(this::parameter).collect(Collectors.joining(SEPARATOR)) + ")");
         guard(2, act.guard());
         clauses(2, act.clauses());
         line(2, Keywords.DO + BLANK + action(act.action()));
@@ -258,7 +285,17 @@ public final class UnitPrinter {
     }
 
     private void clauses(int depth, List<Clause> clauses) {
-        clauses.forEach(clause -> line(depth, clause.keyword() + tokens(clause.tokens())));
+        clauses.forEach(clause -> line(depth, clause(clause)));
+    }
+
+    private String clause(Clause clause) {
+        return clause.keyword() + dialect.spelling().clause(clause).map(UnitPrinter::afterKeyword)
+                .orElseGet(() -> tokens(clause.tokens()));
+    }
+
+    /** Writes what the dialect spells after a keyword: with one blank before it, or nothing where it is empty. */
+    private static String afterKeyword(String spelled) {
+        return spelled.isEmpty() ? "" : BLANK + spelled;
     }
 
     /**
@@ -305,8 +342,19 @@ public final class UnitPrinter {
         return "[" + String.join(SEPARATOR, values) + "]";
     }
 
-    private static String parameter(ParameterDeclaration parameter) {
-        return parameter.name() + ": " + type(parameter.type()) + (parameter.optional() ? "?" : "");
+    private String parameter(ParameterDeclaration parameter) {
+        return parameter.name() + ": " + spelled(parameter.type()) + (parameter.optional() ? "?" : "");
+    }
+
+    /** Writes the type of a parameter, with the argument of a type of the dialect as the dialect spells it. */
+    private String spelled(ParameterType type) {
+        return switch (type) {
+            case ParameterType.OfDialect(var word, var argument) when argument != null ->
+                ofDialect(word, dialect.spelling().typeArgument(word, argument));
+            case ParameterType.ListType(var element) -> Keywords.LIST + "<" + spelled(element) + ">";
+            case ParameterType.TextType _, ParameterType.IntType _, ParameterType.EnumType _,
+                ParameterType.OfDialect _ -> type(type);
+        };
     }
 
     private static String bounds(@Nullable Bounds bounds) {

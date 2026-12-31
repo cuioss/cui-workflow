@@ -183,12 +183,12 @@ final class ParcelDialect {
         }
 
         @Override
-        public ActionResult<Object> enter(StateBody.Step step, Object subject, Instance instance) {
+        public ActionResult<Object> enter(StateBody.Step step, Object subject, Instance instance, Instant now) {
             return new ActionResult.Unsettled<>(NOT_RUN);
         }
 
         @Override
-        public ActionResult<Object> on(StateBody.Step step, Event event, Object subject, Instance instance) {
+        public ActionResult<Object> on(StateBody.Step step, Event event, Object subject, Instance instance, Instant now) {
             return new ActionResult.Unsettled<>(NOT_RUN);
         }
 

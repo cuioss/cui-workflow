@@ -74,7 +74,7 @@ export type OutcomeClass =                                    // a class of the 
 export interface Structure {
   unit: UnitRef; type: string; scope: string;
   displayName?: string | null; icon?: string | null;
-  entries: StructureEntry[];        // name, state, description
+  entries: StructureEntry[];        // name, state, line, description
   exits:   StructureExit[];         // name, description
   states:  StructureState[];
 }
@@ -93,7 +93,8 @@ export interface StructureRoute {
 }
 
 export interface Finding { stage: string; rule: string; severity: 'ERROR' | 'WARNING'; resource: string;
-                           line: number; column: number; message: string; scope?: string | null; }
+                           line: number; column: number; message: string; scope?: string | null;
+                           cause?: string | null; element?: string | null; }
 export interface Validation {
   valid: boolean;
   stages: ValidationStage[];               // name, and status: 'PASSED' | 'FAILED' | 'NOT_RUN'

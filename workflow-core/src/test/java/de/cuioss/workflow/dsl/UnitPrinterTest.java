@@ -247,7 +247,7 @@ class UnitPrinterTest {
         var fields = new ArrayList<>(sale.frontmatter());
         fields.add(new Field("name", value, new Location(RESOURCE, 3, 1)));
         return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(), fields, sale.header(), sale.inputs(),
-                sale.entries(), sale.exits(), sale.start(), sale.states(), sale.migrations(), sale.location());
+                sale.entries(), sale.exits(), sale.start(), sale.states(), sale.migrations(), sale.location(), sale.startsAt());
     }
 
     private Unit withGuard(Guard.Expression expression) {
@@ -263,6 +263,6 @@ class UnitPrinterTest {
         var states = List.of(new State(first.id(), body, first.clauses(), first.location(), first.lastLine()),
                 sale.states().getLast());
         return new Unit(sale.ref(), sale.format(), sale.headerLine(), sale.verbatim(), sale.scope(), sale.type(), sale.frontmatter(), sale.header(),
-                sale.inputs(), sale.entries(), sale.exits(), sale.start(), states, sale.migrations(), sale.location());
+                sale.inputs(), sale.entries(), sale.exits(), sale.start(), states, sale.migrations(), sale.location(), sale.startsAt());
     }
 }

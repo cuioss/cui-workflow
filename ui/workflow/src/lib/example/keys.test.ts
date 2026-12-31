@@ -67,7 +67,7 @@ const RECORDED: [string, string[], object[]][] = [
   ],
   [
     'StructureEntry',
-    keysOf<StructureEntry>({ name: true, state: true, description: true }),
+    keysOf<StructureEntry>({ name: true, state: true, line: true, description: true }),
     structures.flatMap((structure) => structure.entries),
   ],
   [
@@ -137,6 +137,8 @@ const RECORDED: [string, string[], object[]][] = [
       column: true,
       message: true,
       scope: true,
+      cause: true,
+      element: true,
     }),
     validations.flatMap((validation) => validation.findings),
   ],

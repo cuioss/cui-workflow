@@ -67,8 +67,11 @@ without the last argument or the last two
 `VerifiedUnits` has no public constructor: only the verifier makes one, so an unverified unit cannot reach the
 runtime (WFC-X6). It does not hold the dialect that it was verified with: a client gives `Runtime.of` the same one, or
 one that replaces parts by others with the same declarations. A finding is `Finding(String rule, Severity severity, String resource, int line, int column,
-String message)` (WFC-D4). The rule id is its stable code; `Severity` is `ERROR` or `WARNING`, and only an error
-refuses a unit. The wording of `message` is no contract: a caller matches on the rule id.
+String message, String cause, String element)` (WFC-D4). The rule id is its stable code; `Severity` is `ERROR` or
+`WARNING`, and only an error refuses a unit. `cause` says which case of the rule it is and `element` names the id of
+what it is about; both can be missing, and a finding of a generic rule of the verifier names both where it is about
+more than the unit as a whole (WFC-V5). The wording of `message` is no contract: a caller matches on the rule id and
+the cause.
 
 [[type-parameters]]
 == The two type parameters
@@ -103,7 +106,7 @@ depends on nothing else of the core.
 |Part |Types
 
 |The definition
-|`Unit`, `UnitRef`, `Field`, `InputDeclaration` with `InputType`, `ExitDeclaration`, `State` with `StateBody`, `Act` with `Form` and
+|`Unit`, `UnitRef`, `Field`, `InputDeclaration` with `InputType`, `EntryDeclaration`, `ExitDeclaration`, `State` with `StateBody`, `Act` with `Form` and
 `ParameterDeclaration`, `ParameterType` and its `Bounds`, `Guard` with its `Expression`, `ActionCall`, `Route`, `OutcomeClass`, `Migration`
 
 |What the core keeps unread
@@ -145,8 +148,11 @@ or the description of a unit points at:
 |`State`
 |its line `state`, and beside it `lastLine`: the last line that belongs to the state
 
-|`Act`, `Route`, `Migration`
+|`Act`, `Route`, `Migration`, `EntryDeclaration`
 |the first token of its line
+
+|where a unit starts (`Unit.startsAt`)
+|the first token of its line `start`, or of its first entry
 
 |`StateBody.Step`
 |the keyword of the step kind, so that a finding about a body without a token has a place
@@ -159,8 +165,8 @@ or the description of a unit points at:
 
 |===
 
-A declared parameter, a written-out argument, an entry, the start state and the bodies `auto`, `call` and the wait for
-an act carry none: a finding about one of them names the act, the atom or the action, the state, or the unit.
+A declared parameter, a written-out argument and the bodies `auto`, `call` and the wait for an act carry none: a
+finding about one of them names the act, the atom or the action, or the state.
 
 [[frontmatter]]
 === The frontmatter
@@ -208,11 +214,21 @@ inputs of the unit
 |A state of the client's
 |`StepKind` with `DiagramShape`, and `Entered`: what entering a step answers
 
-|An unbound input
-|`InputResolver`
+|An input that the dialect binds
+|`InputResolver`: which inputs the dialect binds, the value of one that a call leaves out, what a written name stands
+for, and why a call is declined
 
 |A hold
 |`StateHold`: whether a step ends at a state that it enters
+
+|A clause that decides
+|`GuardClause`, a `ClauseSpec` that says whether its guard holds, as one more term of an `and` with the condition
+
+|A state that the client enters
+|`EnteredByClient`: which states of a unit no route has to reach
+
+|What the printer writes of the unread
+|`Spelling`: the tokens of a clause and of the body of a step, and the argument of a type
 
 |A unit of another format
 |`OtherFormat`: the finding with which a unit is refused whose header names another version of the text format
@@ -238,7 +254,7 @@ with `Arguments.input`, so an input and an argument of one name do not meet. Wha
 === A step kind
 
 `StepKind` is the one seam for a state body of the client's: its keyword, the check of its tokens and of the clauses in
-its body, its outcomes with their classes, the events it awaits, what entering it does, how an event becomes an outcome, and its shape in a diagram (ADR-0005). It is
+its body, its outcomes with their classes, the events it awaits, what entering it does, how an event becomes an outcome, and its shape in a diagram (ADR-0005). Entering and an event get the time of the call, as an action does; a step kind reads no clock. It is
 the least certain interface of the package. Whether pm's three plan state bodies fit it is what its move onto the core
 shows (P1 of xref:../../doc/development/open-points.adoc#building[Open Points and Where to Continue: What only building shows]).
 
@@ -267,13 +283,15 @@ they hold the same predicate object, or one whose `equals` says so. Beside them 
 (`OutcomeClass.OfDialect`), and for a relation the form of an act whose line names none. *`Options`* holds call depth, chain limit, size bounds and whether an actor leaves a called unit through the act
 `+step_out+`, with the names of that act and of its outcome (xref:design.adoc#runtime[Design of `workflow-core`: The runtime]).
 * *Three parts can hold a step:* `StateHold`, which the dialect may have and which is asked at every state that a step
-enters; an action or a step kind, with the answer `ActionResult.Held`; and the input resolver, with `declines`. A
-dialect that has none of them is never held.
+enters; an action or a step kind, with the answer `ActionResult.Held`; and the input resolver, with `declines`, whose
+reason the held step names. A dialect that has none of them is never held.
 * *A type that the dialect names* (`path`, `+schema[address]+`) is kept by the model as its word and its argument
 (`InputType.OfDialect`, `ParameterType.OfDialect`). The core does not know which values such a type admits, so the
 verifier and the runtime accept every value for an input, an argument or a parameter of it: a value of an enumeration, a number,
 a list, or a name of several words (`ArgValue.Reference`), which no other type takes and which the core keeps and does
-not read. Where a call writes nothing for such an input, the input resolver binds it, with any value. A client that
+not read. Where a call writes nothing for such an input, the input resolver binds it, with any value. The resolver can
+bind an input of a type of the core as well (`InputResolver.binds`): a call may then leave it out or write a name of
+several words for it, and what the resolver answers is held against the type of the input. A client that
 admits less holds its units to that with a check of its own, and a guard atom, an action or a step kind looks at such a value
 before it uses it. The core rests nothing on the value: it carries it. `text` is such a type for an input where the
 dialect names it: `text[1..20]` is then the word `text` with the argument `1..20`, which the core does not read as
@@ -344,7 +362,8 @@ public constructor, and it does not hold the dialect: the runtime takes the dial
 called units that need no route there (WFC-V3)
 
 |The rules of a finding
-|`VerifyRules`, the ids of the generic rules. A finding of a client's check carries the client's own rule
+|`VerifyRules`, the ids of the generic rules, and `VerifyCauses`, the cases of each rule, which say what the element of
+a finding is. A finding of a client's check carries the client's own rule
 
 |===
 
@@ -480,7 +499,8 @@ thread
 |`Invocation`: the subject and the time. The instance and the event are types of <<model,`model`>>
 
 |What `start`, `advance` and `resume` answer
-|`Step`, a closed choice: `Resting`, `Ended`, `Held`, `Refused` and `Unsettled`
+|`Step`, a closed choice: `Resting`, `Ended`, `Held`, `Refused` and `Unsettled`. `Held` names the reason for which the
+input resolver declined a call, and `Unsettled` which case it is, a `Step.Cause`
 
 |What `offer` answers
 |`Offered`, a closed choice: `Offer` with an `OfferedAct` for each act and whether the act `+step_out+` can be
@@ -538,7 +558,7 @@ xref:design.adoc#descriptions[Design of `workflow-core`: Descriptions].
 |Part |Types
 
 |The structure of a unit
-|`Structures.of(unit, units, dialect)` answers with `Structure`: `Entry`, `ExitView`, and for each state a `StateView`
+|`Structures.of(unit, units, dialect)` answers with `Structure`: `Entry` with its line, `ExitView`, and for each state a `StateView`
 with its `ActView`, `CallView` and `RouteView`. The `Target` of a route is a closed choice: `ToState` or `ToExit`
 
 |The catalogue of a dialect
@@ -595,19 +615,19 @@ the rules `VerifyRules.GRAPH` and `VerifyRules.CALLS`
 |`VerifiedUnits`, which `Verifier` alone makes and `Runtime.of` takes
 
 |WFC-X7
-|`ActionResult.Unsettled`, which is an `Entered` as well; `Step.Unsettled`
+|`ActionResult.Unsettled`, which is an `Entered` as well; `Step.Unsettled` with `Step.Cause`
 
 |WFC-X8
-|`StateHold` with `Dialect.hold`, `ActionResult.Held`, `InputResolver.declines`; `Step.Held`, `Runtime.resume`
+|`StateHold` with `Dialect.hold`, `ActionResult.Held`, `InputResolver.declines`; `Step.Held` with its reason, `Runtime.resume`
 
 |WFC-X9
 |`Options.implicitStepOut` with `Options.STEP_OUT` and `Options.STEPPED_OUT`; `Offered.Offer.stepOut`
 
-|WFC-V1 to -V3
-|`Verifier`, `Verification`, `VerifyRules`, `SettledOutcomes`; `Check`, `UnitLookup`, `Finding`, `Dialect.checks`
+|WFC-V1 to -V5
+|`Verifier`, `Verification`, `VerifyRules`, `VerifyCauses`, `SettledOutcomes`; `Check`, `UnitLookup`, `Finding` with its cause and its element, `Dialect.checks`; `EnteredByClient`; `EntryDeclaration`
 
 |WFC-E1 to -E3
-|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `Entered`, `InputResolver`, `StateHold`, `OtherFormat`, `ClauseSpec` with `Place`, `Clause` with `Token`
+|`Dialect`, `Dialect.Builder`, `Built`, `Words`, `Options`, `Keywords`, `StepKind`, `Entered`, `InputResolver`, `StateHold`, `EnteredByClient`, `Spelling`, `OtherFormat`, `ClauseSpec` with `Place`, `GuardClause`, `Clause` with `Token`
 
 |WFC-E4
 |`GuardAtom`, `Action`: the core's own contracts, which pm adapts its `Primitive` to

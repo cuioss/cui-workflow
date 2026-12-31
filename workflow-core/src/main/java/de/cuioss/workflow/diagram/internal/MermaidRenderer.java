@@ -118,7 +118,7 @@ public final class MermaidRenderer {
         if (unit.entries().isEmpty()) {
             line(1, START + ARROW + aliases.get(unit.start()));
         }
-        unit.entries().forEach((entry, state) -> line(1,
+        unit.entryStates().forEach((entry, state) -> line(1,
                 START + ARROW + aliases.get(state) + " : " + MermaidText.of(Keywords.ENTRY + " " + entry)));
         edges.forEach(edge -> line(1, aliases.get(edge.source()) + ARROW + aliases.get(edge.target().name()) + " : "
                 + MermaidText.of(edge.label())));
@@ -153,7 +153,7 @@ public final class MermaidRenderer {
         var aliases = new LinkedHashMap<String, String>();
         states.forEach(state -> aliases.computeIfAbsent(state.id(), name -> allocate(name, taken)));
         aliases.computeIfAbsent(unit.start(), name -> allocate(name, taken));
-        unit.entries().values().forEach(state -> aliases.computeIfAbsent(state, name -> allocate(name, taken)));
+        unit.entryStates().values().forEach(state -> aliases.computeIfAbsent(state, name -> allocate(name, taken)));
         edges.forEach(edge -> aliases.computeIfAbsent(edge.target().name(), name -> allocate(name, taken)));
         return aliases;
     }

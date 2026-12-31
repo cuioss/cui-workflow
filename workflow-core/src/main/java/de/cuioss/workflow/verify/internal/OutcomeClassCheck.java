@@ -27,6 +27,7 @@ import de.cuioss.workflow.spi.Check;
 import de.cuioss.workflow.spi.Dialect;
 import de.cuioss.workflow.spi.Finding;
 import de.cuioss.workflow.spi.UnitLookup;
+import de.cuioss.workflow.verify.VerifyCauses;
 import de.cuioss.workflow.verify.VerifyRules;
 
 /**
@@ -54,14 +55,16 @@ final class OutcomeClassCheck implements Check {
             switch (state.body()) {
                 case StateBody.Terminal(var outcome, var outcomeClass) when !isKnown(outcomeClass) -> findings.add(
                         Finding.error(rule(), state.location(), "The class '" + outcomeClass.word()
-                                + "' of the outcome '" + outcome + "' is none of the core and none of the dialect"));
+                                + "' of the outcome '" + outcome + "' is none of the core and none of the dialect")
+                                .about(VerifyCauses.UNKNOWN_OUTCOME_CLASS, state.id()));
                 case StateBody.Step step -> dialect.stepKind(step.kind()).stream()
                         .flatMap(kind -> kind.outcomes(step).entrySet().stream())
                         .filter(outcome -> !isKnown(outcome.getValue()))
                         .sorted(Map.Entry.comparingByKey())
                         .map(outcome -> Finding.error(rule(), step.location(), "The class '"
                                 + outcome.getValue().word() + "' of the outcome '" + outcome.getKey()
-                                + "' is none of the core and none of the dialect"))
+                                + "' is none of the core and none of the dialect")
+                                .about(VerifyCauses.UNKNOWN_OUTCOME_CLASS, state.id()))
                         .forEach(findings::add);
                 case StateBody.Terminal _, StateBody.Auto _, StateBody.Call _, StateBody.Wait _ -> {
                     // a class of the core, or outcomes that the dialect was built with

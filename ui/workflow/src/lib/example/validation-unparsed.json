@@ -19,7 +19,9 @@
       "line" : 11,
       "column" : 52,
       "message" : "Expected ')' but the line ends",
-      "scope" : null
+      "scope" : null,
+      "cause" : null,
+      "element" : null
     }
   ],
   "structure" : null,

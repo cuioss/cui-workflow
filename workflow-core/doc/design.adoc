@@ -128,7 +128,7 @@ untouched by the extraction, and pm-workflow is the one module of pm that is ada
 |step-up, right, finalize: clauses a dialect adds (<<dialect,The dialect>>); pm's parameter type `+schema[…]+` and its entity placeholder `+id:<entity>+`: dialect words
 
 |*Guard*
-|a tree of `and`, `or`, `not` over atoms; the result held, not held (reason key), undecided (detail). The first term that does not hold and has a reason gives the reason, under `and` and `or` alike; a negated term that holds has none. Beside the tree, the clauses the dialect puts on a guard
+|a tree of `and`, `or`, `not` over atoms; the result held, not held (reason key), undecided (detail). The first term that does not hold and has a reason gives the reason, under `and` and `or` alike; a negated term that holds has none. Beside the tree, the clauses the dialect puts on a guard; one that the dialect lets decide (`GuardClause`) is one more term of an `and` with the tree
 |any atom; `+in_worktree+`, `+has_open_findings+`, `+all_tasks_completed+` become pm's atoms
 
 |*Route*
@@ -141,7 +141,7 @@ untouched by the extraction, and pm-workflow is the one module of pm that is ada
 
 |*Call*
 |callee, entry, written-out arguments: a value of an enumeration, a number, a list, or a name of several words, which is kept as written and which only a type of the dialect takes; a stack of frames; a terminal pops one frame and routes by the callee's exit
-|how an unbound input is found (pm: slot, configuration key, default): an input resolver of the dialect
+|which inputs the dialect binds, whatever their type, and how: what a written name stands for (pm: `+slot.<name>+`), and the value of an input that the call leaves out (pm: configuration key, default). Both are the input resolver of the dialect
 
 |*Migration*
 |`+migrate <old> -> <new>+`; the static check against a baseline of state names (pm Rule 5, which pm applies to its default units only); *applying it to a status*
@@ -239,7 +239,8 @@ is entered, and at a terminal state of a called unit before it returns;
 ** *an action,* and a step kind, answers `ActionResult.Held` with its effects: the step ends at the state of that
 answer, which takes no route;
 ** *the input resolver* declines a call (`InputResolver.declines`): the step ends at the state that calls, and no frame
-is opened. It is asked for each input of a type of the dialect that the call leaves out, before it binds one.
+is opened. It is asked for each input that the dialect binds and the call does not bind by a written value, before it
+binds one, and it says why: the held step names the reason (`Step.Held.reason`).
 * *Going on.* `resume` takes an instance and no event. The hold of the dialect is not asked for the state from which it
 goes on, so a client that has lifted what held the step gets past it; it is asked at every state after that one, and an
 action, a step kind or the input resolver can hold the step at the first state again. A step that awaits an event is
@@ -282,15 +283,22 @@ calls, and refuses a unit that declares an act of the name
 * *The end.* `Step.Ended` names the outcome of the outermost unit. The instance stands in the terminal state, or, where
 a route led to an exit, in the state from which it led out: an exit is no state. Whether a run has ended is the
 client's to record, because the instance alone does not say it of an exit.
-* *Arguments.* A call binds what the text writes and asks the input resolver for an input of a type of the dialect that
-the text leaves out. An input that is required and that nothing binds ends the step `Unsettled`. The arguments of a
-call are in its frame. Those that start the outermost unit are read by the atoms and the actions of that step alone,
+* *Arguments.* A call binds a value that the text writes. For an input that the dialect binds (`InputResolver.binds`),
+whatever its type, the input resolver is asked: for the value of one that the text leaves out (`resolve`), and for
+what a written name of several words stands for (`dereference`). Unless the resolver says otherwise it binds the
+inputs of a type of the dialect, and a written name stays as it is. What the resolver answers is held against the
+type of the input. A value of another type, and an input that is required and that nothing binds, end the step
+`Unsettled`. The arguments of a call are in its frame, so a frame holds a value of the type of its input. Those that start the outermost unit are read by the atoms and the actions of that step alone,
 because an instance does not hold them (WFC-I1): what a client needs later belongs to its subject. That holds for a
 step that was held in the outermost unit as well: `resume` goes on without the arguments of `start`. `start` asks no
 resolver, so its caller gives every required input.
-* *Arguments after a change.* `normalise` takes what the call writes now. An input of a type of the dialect that the
-call leaves out keeps the value of the frame: the resolver bound it, or an earlier text of the call wrote it, and a
-frame does not tell the two apart. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
+* *Arguments after a change.* `normalise` takes the values that the call writes now. An input that the call leaves out
+keeps the value of the frame when the dialect binds it or its type is one of the dialect: the resolver bound it, or an
+earlier text of the call wrote it, and a frame does not tell the two apart. Where the call writes a name for an input
+that the dialect binds, the frame keeps what the resolver found for the name, also that it found nothing. Where the
+frame holds a name itself, or the dialect does not bind the input, the written name stands for an input of a type of
+the dialect, and an input of another type stays unbound. A value of the frame that has not the type that the input has
+now is not kept: the input is then one that nothing binds. A frame also keeps the name of the entry through which it was opened. An input that the called unit declares since
 then and that the call leaves out stays unbound.
 * *A migration enters no state,* so it returns no effect, and the current units do not say what the state was that they no longer
 have. Whoever writes one answers for three things. A waiting step moves to a step that awaits the same event, or the
@@ -311,7 +319,7 @@ which code can build and no text can write, does not hold and has no reason eith
 entry is not there, or the arguments do not fit.
 * *A fault of the client's code* ends the step `Unsettled` and is logged: an outcome that has no route, because an
 action or a step does not declare it, or because the client settled it and an action answers it or a called unit ends
-with it all the same (<<verification,Verification>>), a reason that an atom does not declare, a step that waits and
+with it all the same (<<verification,Verification>>), a reason that an atom or a clause that decides does not declare, a step that waits and
 awaits no event, a part that the dialect of the runtime does not have, and more states passed in one step than the
 chain limit admits. The state of a call counts when the unit is entered and again when it routes the end of the unit
 (xref:LogMessages.adoc[Log Messages of `workflow-core`]). `offer` shows an act whose atom does so as undecided. An
@@ -319,6 +327,9 @@ exception that a client's code throws is not caught.
 * *A guarded pair of routes* is decided by the core through the dialect's atom: held takes the route that carries
 the guard, not held the route that carries its negation, and undecided ends the step `Unsettled`, with nothing
 routed.
+* *`Unsettled` says which case it is* (`Step.Cause`): an outcome without a route, a guard on a route that is undecided,
+an input that nothing binds, an action or a step kind that produced no outcome, a fault of the client's code, or the
+chain limit. Its detail is for a person, and its wording is no contract.
 * *`Unsettled`* is the one generic form of "the action could not produce an outcome". pm maps it to its pending
 conditions; git-forms maps it to an unavailable result. The core has no condition overlay: pm's `pendingCondition`,
 which blocks every advance until cleared, stays pm's and is checked by pm before it calls the core.
@@ -359,8 +370,8 @@ checks are the graph-only parts of pm's rules:
 
 |3 graph
 |`verify.graph`
-|unique ids: a unit among those verified together, a state, an act in its state, and no exit with the name of a state; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached; every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none; where the dialect has the option of the act `+step_out+` on, no act of a unit has that id
-|abort terminals, reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
+|unique ids: a unit among those verified together, a state, an act in its state, an entry, and no exit with the name of a state other than a terminal state whose outcome is that exit, where a route to the name ends the unit in the same way under both readings; the start state, the state of every entry and the target of every route exist; a unit with entries starts in the state of the first one; every state is reached, from the start state, from the state of an entry or from a state that the dialect names as entered by the client (`EnteredByClient`); every exit is left through; where the scope's terminal trait demands a terminal state the unit has one and every state leads to an end, and where it forbids one the unit has none; where the dialect has the option of the act `+step_out+` on, no act of a unit has that id
+|which states the client enters itself (abort terminals), and that no route leads to one; reserved targets, the machine resting state, the `scope workspace` path back to the start state, reachability under every `+depends_on_config+` combination
 
 |5 migration
 |`verify.migration`
@@ -369,7 +380,7 @@ checks are the graph-only parts of pm's rules:
 
 |6 calls
 |`verify.calls`
-|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out but one of a type of the dialect that its input resolver binds; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not the unit ends with it. With the option off, a route of `+stepped_out+` of a unit that has neither an exit of that name nor a terminal state with that outcome names no end of that unit and is refused. An end that the client settled for the unit and the state that call needs no route
+|the called unit is among those verified together and its scope can be called; the entry exists, and a call that names none calls a unit with at most one; the arguments fit the inputs, and no required input is left out. An input that the input resolver of the dialect binds may be left out, and a call may write a name of several words for it, whatever its type; the exit contract is routed: the exits of the called unit and the outcomes of its terminal states, and, where the dialect has the option of the act `+step_out+` on, the outcome `+stepped_out+` of every called unit, whether or not the unit ends with it. With the option off, a route of `+stepped_out+` of a unit that has neither an exit of that name nor a terminal state with that outcome names no end of that unit and is refused. An end that the client settled for the unit and the state that call needs no route
 |phase fallbacks, remediation, landing variants, the unit-type table
 
 |7 call graph
@@ -438,15 +449,20 @@ ends that unit, the run is still in the called unit, and the call is open. `offe
 so it says that the act `+step_out+` can be performed also where `+stepped_out+` is settled for the call and no
 route names it; the act then ends the step in this way.
 * *Where a finding stands.* At the part that it is about, with the place that the parser gave it
-(xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state, an entry, a
-missing terminal state, the scope, the baseline, what the frontmatter names or a second unit of an id stands at the
-header of the unit. One about a call stands at the state that calls, and one about a route of a call, which names no
+(xref:types.adoc#places[Types of `workflow-core`: Where a part stands]). A finding about the start state stands where
+the unit says where it starts, its line `start` or its first entry, and one about an entry at the entry. A finding
+about a missing terminal state, the scope, the baseline, what the frontmatter names or a second unit of an id stands at
+the header of the unit. One about a call stands at the state that calls, and one about a route of a call, which names no
 end of the called unit or is one too many, at the route.
 * *What the verifier leaves to others.* The syntax of a step and of a clause is checked by the dialect when the parser
 reads the text (`StepKind.check`, `ClauseSpec.check`), so a unit that code builds is not held to it. A unit of the
 baseline that is not among the units is not looked for: the baseline is read for the units that are given.
-* *The rule id is the contract.* The wording of a message is not, and neither is the number of findings that one defect
-ends in.
+* *The rule id is the contract, and within a rule the cause.* Every finding of a generic rule names which case of the
+rule it is (`Finding.cause`, one of `VerifyCauses`) and the id of what it is about (`Finding.element`): the state in
+which it lies, or the name of the header that it is about, such as a state that an entry or the baseline names and the
+unit has not. A state of the baseline that is neither kept nor moved has a finding of its own. The wording of a message
+is no contract, and neither is the number of findings that one defect ends in. A rule of a client names causes of its
+own, or none.
 * *The fixtures.* Each rule has a unit of the test dialect that breaks it and no other (`units/refused`), and the unit
 of the same id that holds it, among units that hold every rule together (`units/verified`). A rule of the test dialect
 is refused in the same pass.
@@ -479,7 +495,8 @@ of the unit. They check nothing, so they also draw a unit that the verification 
 `<trigger> [<guard of the act>] [<guard of the route>] / <outcome>`. The trigger is `auto`, `call`, the route label of
 the shape of a step kind, or for an act its relation, its id and its form (`next pack [noop]`). A guard is written by
 its expression, as the text format writes it. The table keeps the two guards in columns of their own, _Offered when_
-and _Routed when_. The clauses of the dialect, on a state, an act, a route or a guard, are not shown.
+and _Routed when_. The clauses of the dialect, on a state, an act, a route or a guard, are not shown. The one exception is a clause on a
+guard for which the dialect gives a text (`ClauseSpec.guardLabel`): it stands after the expression of the guard.
 * *An exit* that a route leads to is a state with the description `exit` in the Mermaid diagram and a node of the kind
 `exit` in the layout graph. The table names it as the target of the route. A route to a name that is neither a state
 nor an exit of the unit is shown in the two texts with the name as it is written, and the layout graph has no edge
@@ -653,7 +670,9 @@ clause on its line, the whole lines, the scope, the clauses of the header, the s
 a state; the clauses of a step below its line and as deep as it; the form of every act, as it was read; the
 parentheses that a guard needs and no others; an atom by its alias; a line feed at the end of every line. Of the tokens
 that the core keeps unread, the first stands one blank after its keyword, and two of them stand without a blank between
-them where the text had none. For a text in this form
+them where the text had none; the argument of a type of the dialect is written as it stands. A dialect that has a
+`Spelling` writes these itself: the tokens of a clause, those of the body of a step, and the argument of a type. With it,
+texts that differ in such blanks alone print as one text. For a text in this form
 `print(parse(text)) = text` (WFC-D6). A comment, other spacing, a carriage return before a line feed, a quoted value
 that could stand plain, a left-out form and spare parentheses are read and not kept. The printer checks nothing, the
 length that the dialect admits included: this form can be longer than the text a unit was read from, and the parser
@@ -680,12 +699,12 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |scope `document` (terminal optional, not callable) and a callable scope for `document.review`; type `document`; the relation `next`
 
 |*Clauses*
-|extra keywords at eight places (the header line, a whole line, header, state, step, act, route, guard). The core parses a clause into `Clause(keyword, tokens, location)`, lets the dialect check it, keeps it in the model, prints it back, and never reads it
+|extra keywords at eight places (the header line, a whole line, header, state, step, act, route, guard). The core parses a clause into `Clause(keyword, tokens, location)`, lets the dialect check it, keeps it in the model, prints it back, and never reads it. The one exception is a clause on a guard that the dialect lets decide (`GuardClause`): the runtime asks the dialect for it, and takes the answer for one more term of an `and` with the condition. A clause can also give the text that a diagram writes for it after the condition of its guard (`ClauseSpec.guardLabel`)
 |`declare`, `decide`, `instance`, `result`, `+derived_from+`; `skill`, `facts`, `fills`; `completes … as`; `+depends_on_config+`
 |on an act: `with right=…`, `with step-up`, `with finalize`
 
 |*Step kinds*
-|a state body of the client's: its keyword, the check of its tokens and of the clauses in its body, which the core keeps and prints back, the events it awaits, what entering it does and whether it then waits, how an event becomes an outcome, its outcomes with their classes for the verifier, its shape in a diagram
+|a state body of the client's: its keyword, the check of its tokens and of the clauses in its body, which the core keeps and prints back, the events it awaits, what entering it does and whether it then waits, how an event becomes an outcome, both with the time of the call as an action gets it, its outcomes with their classes for the verifier, its shape in a diagram
 |`job`, `job llm`, `+composite_job+`, `question` with the events job settled, tasks settled, question resolved, time elapsed
 |none
 
@@ -704,6 +723,16 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |its pauses
 |none
 
+|*States entered by the client*
+|which states of a unit the client enters itself, without a route: `enters(unit, state)`. The verifier takes each for one more state at which a run can begin (<<verification,Verification>>); the runtime never enters one by itself
+|`plan.aborted`, where the engine puts a plan that is cancelled or aborted
+|none
+
+|*Spelling*
+|how the printer writes what the core does not read: the tokens of a clause and of the body of a step, and the argument of a type (<<format,The text format>>)
+|one text for each unit, of which it stores a digest
+|none
+
 |*Finding for another format*
 |the finding with which a unit of another format is refused: `refuse(format, location)` (<<format,The text format>>)
 |a rule for an older format, with a hint to migrate the unit, and one for a newer format, with a hint to upgrade
@@ -715,8 +744,8 @@ annotations at run time is excluded by WFC-B7. It is built: the package `spi`
 |its own; Audit Notary adds the document profile
 
 |*Input resolver*
-|finds an input no call binds, or declines the call, which holds the step at the state that calls
-|slot, configuration fallback, default; a call that pm refuses
+|says which inputs the dialect binds, finds the value of one that a call leaves out and what a written name stands for, or declines the call with a reason, which holds the step at the state that calls
+|slot, configuration fallback, default, for an input of any type; a call that pm refuses, and why
 |none: every argument is written out
 
 |*Labels*
@@ -777,6 +806,7 @@ that is neither a state nor an exit is shown as a state that the structure does 
 `null`.
 * *A unit with a line `start` has one entry, named `start`,* as the runtime enters it (<<runtime,The runtime>>). A unit that binds an entry of
 this name has no such line, so the two do not meet. A call that names no entry has the only entry of the called unit.
+An entry names the line on which it stands: its line `entry`, or the line `start`.
 * *The exits* are the declared ones, and after them each outcome of a terminal state that is none of them: a caller
 routes both, but for one that the client settled (<<verification,Verification>>). A terminal state has one route, to
 the exit of its outcome, on its own line.
@@ -798,8 +828,8 @@ in the block of an atom.
 keeps the two apart (<<definition,The definition>>). The template of an atom that takes an argument after a dot shows it
 there: `result.<name>`.
 * *A terminal state is one block,* the whole line `state … terminal …`, because no other body stands on that line.
-* *An input that the dialect binds is no argument a text owes:* with an input resolver, an input of a type of the dialect
-is shown as one that may be left out, as the verification takes it.
+* *An input that the dialect binds is no argument a text owes:* an input that the input resolver binds is shown as one
+that may be left out, as the verification takes it.
 * *A block says where it stands:* `unit`, `state`, `link`, `route`, `guard`, `step`, `workflow` (the header line) and
 `+input_type+`. The block `text` names `+input_type+` only for a dialect that registers `text` as a type of an input. A
 client's block names the places the client means.

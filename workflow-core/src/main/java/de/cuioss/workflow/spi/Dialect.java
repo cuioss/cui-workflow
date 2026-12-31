@@ -36,7 +36,8 @@ import de.cuioss.workflow.model.ParameterType;
 
 /**
  * Everything a client adds to the core, as one value: its words, clauses, step kinds, guard atoms, actions, rule sets,
- * input resolver, hold, finding for a unit of another format, options, labels and building blocks. Parser, printer,
+ * input resolver, hold, states that it enters itself, spelling, finding for a unit of another format, options, labels
+ * and building blocks. Parser, printer,
  * verifier, runtime, diagram and the descriptions for a user interface all take it.
  *
  * <p>A dialect never changes and holds no static state, so several can exist side by side. A client extends the dialect
@@ -68,6 +69,9 @@ public final class Dialect<S, E> {
     private final @Nullable InputResolver<S> inputResolver;
     private final @Nullable StateHold<S> hold;
     private final @Nullable OtherFormat otherFormat;
+    private final @Nullable EnteredByClient enteredByClient;
+    private final Map<String, GuardClause<S>> guardClauses;
+    private final Spelling spelling;
     private final UnitLabels labels;
     private final List<BlockSource> blockSources;
 
@@ -82,6 +86,9 @@ public final class Dialect<S, E> {
         inputResolver = parts.inputResolver;
         hold = parts.hold;
         otherFormat = parts.otherFormat;
+        enteredByClient = parts.enteredByClient;
+        guardClauses = byName(parts.guardClauses, GuardClause::keyword);
+        spelling = parts.spelling;
         labels = parts.labels;
         blockSources = List.copyOf(parts.blockSources);
     }
@@ -107,6 +114,7 @@ public final class Dialect<S, E> {
         builder.words = words;
         builder.options = options;
         builder.clauses.addAll(clauses.values());
+        builder.guardClauses.addAll(guardClauses.values());
         builder.stepKinds.addAll(stepKinds.values());
         builder.atoms.addAll(atoms.values());
         builder.actions.addAll(actions.values());
@@ -114,6 +122,8 @@ public final class Dialect<S, E> {
         builder.inputResolver = inputResolver;
         builder.hold = hold;
         builder.otherFormat = otherFormat;
+        builder.enteredByClient = enteredByClient;
+        builder.spelling = spelling;
         builder.labels = labels;
         builder.blockSources.addAll(blockSources);
         return builder;
@@ -148,6 +158,16 @@ public final class Dialect<S, E> {
      */
     public Optional<ClauseSpec> clause(String keyword) {
         return Optional.ofNullable(clauses.get(keyword));
+    }
+
+    /**
+     * Finds a clause that takes part in the decision of its guard.
+     *
+     * @param keyword the keyword of the clause
+     * @return the clause, or empty when the dialect has none with this keyword that decides
+     */
+    public Optional<GuardClause<S>> guardClause(String keyword) {
+        return Optional.ofNullable(guardClauses.get(keyword));
     }
 
     /**
@@ -241,6 +261,20 @@ public final class Dialect<S, E> {
     }
 
     /**
+     * {@return what says which states the client enters itself, or empty when every state is reached by a route}
+     */
+    public Optional<EnteredByClient> enteredByClient() {
+        return Optional.ofNullable(enteredByClient);
+    }
+
+    /**
+     * {@return how the printer writes what the core does not read; {@link Spelling#AS_READ} when none was set}
+     */
+    public Spelling spelling() {
+        return spelling;
+    }
+
+    /**
      * {@return what a person reads in place of the ids of a unit; {@link UnitLabels#NONE} when none was set}
      */
     public UnitLabels labels() {
@@ -263,7 +297,8 @@ public final class Dialect<S, E> {
     /**
      * Collects the parts of a dialect. A method that takes one of a kind adds it; {@link #words(Words)},
      * {@link #options(Options)}, {@link #inputResolver(InputResolver)}, {@link #hold(StateHold)},
-     * {@link #otherFormat(OtherFormat)} and {@link #labels(UnitLabels)} replace what was set before.
+     * {@link #enteredByClient(EnteredByClient)}, {@link #spelling(Spelling)}, {@link #otherFormat(OtherFormat)} and
+     * {@link #labels(UnitLabels)} replace what was set before.
      *
      * @param <S> the subject of the dialect
      * @param <E> the effect of the dialect
@@ -313,6 +348,9 @@ public final class Dialect<S, E> {
         private @Nullable InputResolver<S> inputResolver;
         private @Nullable StateHold<S> hold;
         private @Nullable OtherFormat otherFormat;
+        private @Nullable EnteredByClient enteredByClient;
+        private final List<GuardClause<S>> guardClauses = new ArrayList<>();
+        private Spelling spelling = Spelling.AS_READ;
         private UnitLabels labels = UnitLabels.NONE;
         private final List<BlockSource> blockSources = new ArrayList<>();
 
@@ -349,6 +387,20 @@ public final class Dialect<S, E> {
          */
         public Builder<S, E> clause(ClauseSpec spec) {
             clauses.add(spec);
+            return this;
+        }
+
+        /**
+         * Adds a clause that takes part in the decision of the guard it stands on. It is a clause of the dialect as
+         * one that {@link #clause(ClauseSpec)} adds, and one of {@link Dialect#clauses()}.
+         *
+         * @param clause the clause
+         * @return this builder
+         */
+        @SuppressWarnings("unchecked") // a clause only takes S in
+        public Builder<S, E> guardClause(GuardClause<? super S> clause) {
+            clauses.add(clause);
+            guardClauses.add((GuardClause<S>) clause);
             return this;
         }
 
@@ -418,6 +470,28 @@ public final class Dialect<S, E> {
         @SuppressWarnings("unchecked") // a hold only takes S in
         public Builder<S, E> hold(StateHold<? super S> hold) {
             this.hold = (StateHold<S>) hold;
+            return this;
+        }
+
+        /**
+         * Sets what says which states of a unit the client enters itself.
+         *
+         * @param enteredByClient names the states
+         * @return this builder
+         */
+        public Builder<S, E> enteredByClient(EnteredByClient enteredByClient) {
+            this.enteredByClient = enteredByClient;
+            return this;
+        }
+
+        /**
+         * Sets how the printer writes what the core does not read.
+         *
+         * @param spelling the spelling
+         * @return this builder
+         */
+        public Builder<S, E> spelling(Spelling spelling) {
+            this.spelling = spelling;
             return this;
         }
 

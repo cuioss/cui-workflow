@@ -254,7 +254,7 @@ class UnsettledTest {
         assertAll(
                 () -> assertEquals(new Notice("shipped to Rome at " + RuntimeFixtures.NOW),
                         assertInstanceOf(Step.Resting.class, settled).effects().getFirst()),
-                () -> assertEquals(new Step.Unsettled<>("no pen"), unsettled),
+                () -> assertEquals(new Step.Unsettled<>(Step.Cause.NO_OUTCOME, "no pen"), unsettled),
                 () -> assertEquals(List.of(), unsettled.effects()));
     }
 
@@ -279,7 +279,7 @@ class UnsettledTest {
         var step = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(faulty)))
                 .advance(deep(), RuntimeFixtures.KEEP, by(SENT));
 
-        assertFault("CUI_WORKFLOW-201", "The atom 'order.result' gave a reason that it does not declare", step);
+        assertFault("CUI_WORKFLOW-201", "The atom or the clause 'order.result' gave a reason that it does not declare", step);
     }
 
     @Test
@@ -311,7 +311,7 @@ class UnsettledTest {
         var undeclared = RuntimeFixtures.runtime(
                 RuntimeFixtures.probing(List.of(), new ActionResult.Outcome<>(SECRET, List.of())));
 
-        assertEquals(new Step.Unsettled<>("no probe"), undecided.start(PROBING, START, Map.of(), by(SENT)));
+        assertEquals(new Step.Unsettled<>(Step.Cause.NO_OUTCOME, "no probe"), undecided.start(PROBING, START, Map.of(), by(SENT)));
         assertEquals(List.of(), logged.lines());
         assertFault("CUI_WORKFLOW-200", "The state 'probing' of the unit 'probing' got an outcome that has no route",
                 undeclared.start(PROBING, START, Map.of(), by(SENT)));
@@ -378,7 +378,7 @@ class UnsettledTest {
         for (var reason : new String[]{SECRET, null}) {
             var runtime = RuntimeFixtures.runtime(changed(builder -> builder.replaceAtom(new Unpaid(reason))));
 
-            var text = "The atom 'order.paid' gave a reason that it does not declare";
+            var text = "The atom or the clause 'order.paid' gave a reason that it does not declare";
             assertFault("CUI_WORKFLOW-201", text, runtime.advance(atDesk("open"), PACK, by(SENT)));
             assertFault("CUI_WORKFLOW-201", text,
                     runtime.advance(atDesk("open"), PACK, by(new Order(Payment.PAID, 1, ""))));
@@ -478,12 +478,21 @@ class UnsettledTest {
                 + " dialect";
     }
 
-    /** Expects one log line since the last check, the same text in the result, and nothing else in either. */
+    /** {@return the cause that a step names for a logged fault} */
+    private static Step.Cause causeOf(String identifier) {
+        return switch (identifier) {
+            case "CUI_WORKFLOW-200" -> Step.Cause.OUTCOME_WITHOUT_ROUTE;
+            case "CUI_WORKFLOW-202" -> Step.Cause.CHAIN_LIMIT;
+            default -> Step.Cause.FAULT;
+        };
+    }
+
+    /** Expects one log line since the last check, the same text and its cause in the result, and nothing else in either. */
     private void assertFault(String identifier, String text, Step<Notice> step) {
         var lines = logged.lines();
         logged.clear();
         assertAll(
-                () -> assertEquals(new Step.Unsettled<>(text), step),
+                () -> assertEquals(new Step.Unsettled<>(causeOf(identifier), text), step),
                 () -> assertEquals(List.of("SEVERE " + identifier + ": " + text), lines));
     }
 }

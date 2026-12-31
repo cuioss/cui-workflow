@@ -31,7 +31,6 @@ import de.cuioss.workflow.model.ArgValue;
 import de.cuioss.workflow.model.Event;
 import de.cuioss.workflow.model.Frame;
 import de.cuioss.workflow.model.Guard;
-import de.cuioss.workflow.model.InputType;
 import de.cuioss.workflow.model.Instance;
 import de.cuioss.workflow.model.ParamValue;
 import de.cuioss.workflow.model.ParameterDeclaration;
@@ -183,7 +182,7 @@ final class Passage<S, E> {
         var decision = decide(act.guard());
         var fault = decision.fault();
         if (fault != null) {
-            return unsettled(fault);
+            return unsettled(Step.Cause.FAULT, fault);
         }
         return switch (decision.grant()) {
             case Grant.Held _ -> run(act.action(), new Parameters(sent.params()), act.routes());
@@ -201,13 +200,13 @@ final class Passage<S, E> {
         }
         var kind = dialect.stepKind(step.kind());
         if (kind.isEmpty()) {
-            return faulty(RuntimeLogMessages.ERROR.UNKNOWN_PART, step.kind());
+            return faulty(Step.Cause.FAULT, RuntimeLogMessages.ERROR.UNKNOWN_PART, step.kind());
         }
         if (!kind.get().awaitedEvents(step).contains(event.name())) {
             return refused(Refusal.Code.UNKNOWN_ACT, null, "The step '" + step.kind() + "' in the state '" + state.id()
                     + "' awaits no such event");
         }
-        return answered(kind.get().on(step, event, invocation.subject(), instance), step.routes());
+        return answered(kind.get().on(step, event, invocation.subject(), instance, invocation.now()), step.routes());
     }
 
     /** Says what is wrong with the parameters of an act, by their declared names alone. */
@@ -239,12 +238,12 @@ final class Passage<S, E> {
     private Optional<Step<E>> enter(StateBody.Step step) {
         var kind = dialect.stepKind(step.kind());
         if (kind.isEmpty()) {
-            return faulty(RuntimeLogMessages.ERROR.UNKNOWN_PART, step.kind());
+            return faulty(Step.Cause.FAULT, RuntimeLogMessages.ERROR.UNKNOWN_PART, step.kind());
         }
-        return switch (kind.get().enter(step, invocation.subject(), instance)) {
+        return switch (kind.get().enter(step, invocation.subject(), instance, invocation.now())) {
             case ActionResult<E> result -> passing().or(() -> answered(result, step.routes()));
             case Entered.Waiting<E> _ when kind.get().awaitedEvents(step).isEmpty() ->
-                faulty(RuntimeLogMessages.ERROR.WAITING_FOR_NOTHING, step.kind(), instance.state(), unit().ref().id());
+                faulty(Step.Cause.FAULT, RuntimeLogMessages.ERROR.WAITING_FOR_NOTHING, step.kind(), instance.state(), unit().ref().id());
             case Entered.Waiting<E>(var asked) -> {
                 effects.addAll(asked);
                 yield resting();
@@ -265,7 +264,11 @@ final class Passage<S, E> {
     }
 
     private Optional<Step<E>> held() {
-        return Optional.of(new Step.Held<>(instance, effects));
+        return held(null);
+    }
+
+    private Optional<Step<E>> held(@Nullable String reason) {
+        return Optional.of(new Step.Held<>(instance, effects, reason));
     }
 
     /** Counts a state that does not rest, and ends the step when it is one more than the dialect admits. */
@@ -273,7 +276,7 @@ final class Passage<S, E> {
         passed++;
         var limit = dialect.options().chainLimit();
         return passed > limit
-                ? faulty(RuntimeLogMessages.ERROR.CHAIN_LIMIT, limit, instance.state(), unit().ref().id())
+                ? faulty(Step.Cause.CHAIN_LIMIT, RuntimeLogMessages.ERROR.CHAIN_LIMIT, limit, instance.state(), unit().ref().id())
                 : Optional.empty();
     }
 
@@ -284,7 +287,7 @@ final class Passage<S, E> {
     private Optional<Step<E>> run(ActionCall call, Parameters params, List<Route> routes) {
         var action = dialect.action(call.id());
         if (action.isEmpty()) {
-            return faulty(RuntimeLogMessages.ERROR.UNKNOWN_PART, call.id());
+            return faulty(Step.Cause.FAULT, RuntimeLogMessages.ERROR.UNKNOWN_PART, call.id());
         }
         return answered(action.get().run(invocation.subject(), new Arguments(call.args(), inputs()), params, instance,
                 invocation.now()), routes);
@@ -300,7 +303,7 @@ final class Passage<S, E> {
                 effects.addAll(asked);
                 yield held();
             }
-            case ActionResult.Unsettled<E>(var detail) -> unsettled(detail);
+            case ActionResult.Unsettled<E>(var detail) -> unsettled(Step.Cause.NO_OUTCOME, detail);
         };
     }
 
@@ -312,13 +315,15 @@ final class Passage<S, E> {
     private Optional<Step<E>> route(String outcome, List<Route> routes) {
         var ofOutcome = routes.stream().filter(route -> route.outcome().equals(outcome)).toList();
         if (ofOutcome.isEmpty()) {
-            return faulty(RuntimeLogMessages.ERROR.UNROUTED_OUTCOME, instance.state(), unit().ref().id());
+            return faulty(Step.Cause.OUTCOME_WITHOUT_ROUTE, RuntimeLogMessages.ERROR.UNROUTED_OUTCOME, instance.state(),
+                    unit().ref().id());
         }
         var decision = decide(ofOutcome.getFirst().guard());
         return switch (decision.grant()) {
             case Grant.Held _ -> follow(ofOutcome.getFirst().target());
             case Grant.NotHeld _ -> follow(ofOutcome.getLast().target());
-            case Grant.Undecided(var detail) -> unsettled(detail);
+            case Grant.Undecided(var detail) ->
+                unsettled(decision.fault() != null ? Step.Cause.FAULT : Step.Cause.GUARD_UNDECIDED, detail);
         };
     }
 
@@ -344,20 +349,37 @@ final class Passage<S, E> {
         return passing().or(() -> route(outcome, ((StateBody.Call) state().body()).routes()));
     }
 
+    /**
+     * Makes a call. An input that the call binds by a written value has it. For every other input that the dialect
+     * binds, the input resolver is asked: whether it declines the call, and for the value of an input that the call
+     * leaves out, or for what a written name of several words stands for. What it answers is held against the type of
+     * the input.
+     */
     private Optional<Step<E>> call(StateBody.Call call) {
         var called = units.find(call.unit()).orElseThrow();
         var args = new LinkedHashMap<>(call.args());
         var resolver = dialect.inputResolver().orElse(null);
         for (var input : called.inputs()) {
-            if (resolver != null && !args.containsKey(input.name()) && input.type() instanceof InputType.OfDialect) {
-                if (resolver.declines(called, input, invocation.subject(), instance)) {
-                    return held();
+            var name = input.name();
+            var written = args.get(name);
+            if (resolver != null && (written == null || written instanceof ArgValue.Reference)
+                    && resolver.binds(called, input)) {
+                var declined = resolver.declines(called, input, invocation.subject(), instance);
+                if (declined.isPresent()) {
+                    return held(declined.get());
                 }
-                resolver.resolve(called, input, invocation.subject(), instance)
-                        .ifPresent(value -> args.put(input.name(), value));
+                var bound = written instanceof ArgValue.Reference reference
+                        ? resolver.dereference(called, input, reference, invocation.subject(), instance)
+                        : resolver.resolve(called, input, invocation.subject(), instance);
+                if (bound.filter(value -> !Fit.fits(value, input.type())).isPresent()) {
+                    return unsettled(Step.Cause.INPUT_UNBOUND, "What the dialect binds to the input '" + name
+                            + "' of the unit '" + call.unit() + "' has not the type of the input");
+                }
+                bound.ifPresentOrElse(value -> args.put(name, value), () -> args.remove(name));
             }
-            if (!args.containsKey(input.name()) && !input.optional()) {
-                return unsettled("Nothing binds the input '" + input.name() + "' of the unit '" + call.unit() + "'");
+            if (!args.containsKey(name) && !input.optional()) {
+                return unsettled(Step.Cause.INPUT_UNBOUND, "Nothing binds the input '" + name + "' of the unit '"
+                        + call.unit() + "'");
             }
         }
         var entry = Definitions.entryOf(call, called);
@@ -391,11 +413,11 @@ final class Passage<S, E> {
         return Optional.of(new Step.Refused<>(new Refusal(code, reason, detail)));
     }
 
-    private Optional<Step<E>> faulty(LogRecord message, Object... names) {
-        return unsettled(Faults.log(message, names));
+    private Optional<Step<E>> faulty(Step.Cause cause, LogRecord message, Object... names) {
+        return unsettled(cause, Faults.log(message, names));
     }
 
-    private Optional<Step<E>> unsettled(String detail) {
-        return Optional.of(new Step.Unsettled<>(detail));
+    private Optional<Step<E>> unsettled(Step.Cause cause, String detail) {
+        return Optional.of(new Step.Unsettled<>(cause, detail));
     }
 }

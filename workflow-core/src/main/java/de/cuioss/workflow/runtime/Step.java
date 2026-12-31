@@ -15,6 +15,8 @@
  */
 package de.cuioss.workflow.runtime;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 
@@ -91,15 +93,28 @@ public sealed interface Step<E> {
      * @param instance where the run stands now: in the state at which the step was held
      * @param effects  what the client is asked to do, in the order in which the step came to it: the effects up to
      *                 the hold, and those of the answer that held it
+     * @param reason   why the input resolver declined the call
+     *                 ({@link de.cuioss.workflow.spi.InputResolver#declines}), a key of the client; {@code null} for
+     *                 every other hold, which says why by its effects or in the subject
      * @param <E>      the effect
      */
-    record Held<E>(Instance instance, List<E> effects) implements Step<E> {
+    record Held<E>(Instance instance, List<E> effects, @Nullable String reason) implements Step<E> {
 
         /**
          * Copies the list.
          */
         public Held {
             effects = List.copyOf(effects);
+        }
+
+        /**
+         * Makes a held step that names no reason.
+         *
+         * @param instance where the run stands now
+         * @param effects  what the client is asked to do
+         */
+        public Held(Instance instance, List<E> effects) {
+            this(instance, effects, null);
         }
     }
 
@@ -126,10 +141,12 @@ public sealed interface Step<E> {
      * that no route names. The last two are logged. Nothing changed: the effects of the actions that ran before in the
      * same step are not returned either. Only a step that was held returns them ({@link Held}).
      *
-     * @param detail why there is no result; it holds no subject and no value of an argument or a parameter
+     * @param cause  which case it is
+     * @param detail why there is no result, for a person; it holds no subject and no value of an argument or a
+     *               parameter, and its wording is no contract
      * @param <E>    the effect
      */
-    record Unsettled<E>(String detail) implements Step<E> {
+    record Unsettled<E>(Cause cause, String detail) implements Step<E> {
 
         /**
          * {@return an empty list, also when actions of the step asked for something before it came to no result}
@@ -138,5 +155,38 @@ public sealed interface Step<E> {
         public List<E> effects() {
             return List.of();
         }
+    }
+
+    /**
+     * Why a step came to no result ({@link Unsettled}). The list is closed.
+     */
+    enum Cause {
+
+        /**
+         * An outcome occurred that no route names: one that the client settled
+         * ({@link de.cuioss.workflow.verify.SettledOutcomes}), or one that the action or the step kind does not
+         * declare. It is logged.
+         */
+        OUTCOME_WITHOUT_ROUTE,
+
+        /** Whether the guard on a route holds cannot be told. */
+        GUARD_UNDECIDED,
+
+        /**
+         * Nothing binds a required input of a call, or what the input resolver bound has not the type of the input.
+         */
+        INPUT_UNBOUND,
+
+        /** An action or a step kind answered that it could produce no outcome. */
+        NO_OUTCOME,
+
+        /**
+         * A part of the dialect broke its contract: a part that a unit names is not there, an atom or a clause gave a
+         * reason that it does not declare, or a step waits and awaits no event. It is logged.
+         */
+        FAULT,
+
+        /** The step passed more states that do not rest than the dialect admits. It is logged. */
+        CHAIN_LIMIT
     }
 }

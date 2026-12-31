@@ -44,7 +44,7 @@ final class Definitions {
         if (unit.entries().isEmpty()) {
             return Keywords.START.equals(entry) ? Optional.of(unit.start()) : Optional.empty();
         }
-        return Optional.ofNullable(unit.entries().get(entry));
+        return Optional.ofNullable(unit.entryStates().get(entry));
     }
 
     /** {@return the name of the entry through which a call enters: the one it names, or the only one of the unit} */
@@ -53,6 +53,6 @@ final class Definitions {
         if (named != null) {
             return named;
         }
-        return called.entries().keySet().stream().findFirst().orElse(Keywords.START);
+        return called.entryStates().keySet().stream().findFirst().orElse(Keywords.START);
     }
 }
